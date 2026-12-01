@@ -813,4 +813,4 @@
   - 還沒打開的隱藏選手只顯示黑影。
 - **影響範圍**：typing-ninja.html、punctuation.html、keyboard-hero.html（三檔仍只差第 2、6 行；新關卡只在英文出現）、levels-data.js、race.html、typing.html。網址參數：`lv` 多一個代號 `hurdle`、race.html 多 `keys`、`t`、`from`（舊網址都照舊）。紀錄：`syups.race.v1` 多了其他字母組的跑道，格式不變。
 - **撤銷方式**：在 GitHub 這個 PR 按「Revert」。
-- **狀態**：PR 已開，因為新增網址參數，等老師同意才合併。
+- **狀態**：已完成（2026-12-01），老師同意新增的網址參數後合併。
