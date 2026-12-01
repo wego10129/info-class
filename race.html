@@ -69,6 +69,29 @@ p{margin:0}
 .runner .bob{animation:bob .34s ease-in-out infinite alternate}
 .runner.idle .bob{animation:none}
 .runner.fast .bob{animation-duration:.2s}
+/* 選手的招牌特效（老師 2026-12-01 選 A）：只改畫面、不改速度、不震動；特效在選手後面，不擋字母；衝刺時加倍；影子沒有特效 */
+.fxl{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.runner.idle .fxl{display:none}
+.fxl .p{position:absolute;width:20%;aspect-ratio:1;animation-name:var(--a);animation-duration:var(--d);animation-delay:var(--dl);animation-iteration-count:infinite;animation-timing-function:linear}
+.runner.fast .fxl .p{animation-duration:calc(var(--d) * .55)}
+.fxl .p svg,.burst svg{display:block;width:100%;height:100%}
+@keyframes trail{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(-160%,var(--dy,0%)) scale(.4);opacity:0}}
+.fxl .p{--dy:0%}
+@keyframes trailx{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(-700%,var(--dy)) scale(.4);opacity:0}}
+@keyframes fall{0%{transform:translate(0,0);opacity:1}100%{transform:translate(-420%,320%);opacity:0}}
+@keyframes rise{0%{transform:translate(0,0) scale(.6);opacity:.9}100%{transform:translate(-560%,-200%) scale(1.4);opacity:0}}
+@keyframes flick{0%,100%{opacity:0}20%,60%{opacity:1}}
+.fxl .blink{animation:flick .8s steps(1) infinite}
+.fxl .copy{position:absolute;inset:0}
+.fxl .copy svg{display:block;width:100%;height:auto}
+.burst{position:absolute;left:40%;top:40%;width:22%;aspect-ratio:1;opacity:0;pointer-events:none;z-index:4}
+.runner.win .burst{animation:boom 1.4s ease-out forwards}
+@keyframes boom{0%{transform:translate(0,0) scale(.3);opacity:1}100%{transform:translate(var(--bx),var(--by)) scale(1.1);opacity:0}}
+.runner.win .bob{animation:win 1.4s ease-out}
+@keyframes win{0%{transform:none}25%{transform:translateY(-38%) scale(1.15,.9)}45%{transform:translateY(0) scale(.9,1.12)}60%{transform:translateY(-14%)}100%{transform:none}}
+.rainbow{position:absolute;left:10%;top:16%;width:30%;opacity:0;z-index:1;pointer-events:none}
+.rainbow.on{animation:show 1.8s ease-out forwards}
+@keyframes show{0%{opacity:0}20%,80%{opacity:1}100%{opacity:0}}
 .runner.ghost{opacity:.4;z-index:2}
 .runner.bonk .bob{animation:bonk .4s ease-in-out}
 @keyframes bob{to{transform:translateY(-7%)}}
@@ -118,7 +141,7 @@ p{margin:0}
 #errBox{position:fixed;left:8px;bottom:8px;z-index:60;max-width:min(560px,calc(100% - 16px));background:#fff;border:3px solid var(--bad);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--bad)}
 @media(max-width:820px){.menu,.res,.under{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.stage{aspect-ratio:4/3}.roster{gap:6px}.mon small{display:none}}
-@media(prefers-reduced-motion:reduce){.runner .bob,.mon.new{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.runner .bob,.mon.new{animation:none!important}.fxl,.burst,.rainbow{display:none!important}}
 </style>
 </head>
 <body>
@@ -166,7 +189,8 @@ p{margin:0}
       <div id="hurdles"></div>
       <div class="runner ghost idle" id="ghost"><div class="bob"></div></div>
       <span class="edge" id="ghostEdge" hidden></span>
-      <div class="runner idle" id="me"><div style="position:relative"><div class="speed" id="speed" hidden><i style="width:80%"></i><i style="width:55%"></i><i style="width:70%"></i></div><div class="bob"></div></div></div>
+      <div class="rainbow" id="rainbow"></div>
+      <div class="runner idle" id="me"><div style="position:relative"><div class="fxl" id="fxl"></div><div id="burst"></div><div class="speed" id="speed" hidden><i style="width:80%"></i><i style="width:55%"></i><i style="width:70%"></i></div><div class="bob"></div></div></div>
       <div class="hud">
         <span class="chip" id="hudQ">第 1 / 20 題</span>
         <span class="watch" id="watch">00:00.0</span>
@@ -324,6 +348,42 @@ function spikes(fill, n, r1, r2, cy){
   return s;
 }
 const monSVG = m => `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="96" rx="30" ry="4" fill="rgba(0,0,0,.22)"/>${m.svg(m.c)}</svg>`;
+/* 招牌特效的小圖案 */
+const PS = {
+  drop:c => `<svg viewBox="0 0 20 20"><path d="M10 2 Q16 10 16 13 A6 6 0 0 1 4 13 Q4 10 10 2Z" fill="${c}" stroke="${INK}" stroke-width="2"/></svg>`,
+  bolt:() => `<svg viewBox="0 0 20 20"><path d="M11 1 L4 11 H9 L7 19 L16 8 H11 Z" fill="#FFE066" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/></svg>`,
+  spark:c => `<svg viewBox="0 0 20 20"><path d="M10 1 L12.5 7.5 L19 10 L12.5 12.5 L10 19 L7.5 12.5 L1 10 L7.5 7.5Z" fill="${c}" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+  rain:() => `<svg viewBox="0 0 20 20"><path d="M10 3 Q14 10 14 13 A4 4 0 0 1 6 13 Q6 10 10 3Z" fill="#7DD3FC" stroke="${INK}" stroke-width="1.5"/></svg>`,
+  puff:() => `<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#CBD5E1" stroke="${INK}" stroke-width="2"/></svg>`,
+  flake:() => `<svg viewBox="0 0 20 20"><g stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"><path d="M10 1v18M2 5.5l16 9M2 14.5l16-9"/></g></svg>`,
+  coin:() => `<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#FACC15" stroke="${INK}" stroke-width="2"/><path d="M10 5v10" stroke="#B45309" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+  star:() => `<svg viewBox="0 0 20 20"><path d="M10 1l2.6 6 6.4.6-4.9 4.2 1.5 6.3L10 14.8 4.4 18.1l1.5-6.3L1 7.6l6.4-.6z" fill="#FFE066" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+  conf:c => `<svg viewBox="0 0 20 20"><rect x="5" y="2" width="10" height="16" rx="2" fill="${c}" stroke="${INK}" stroke-width="1.5"/></svg>`,
+};
+const RAINBOW = `<svg viewBox="0 0 200 100"><g fill="none" stroke-width="7">${['#E5484D','#F59E0B','#FACC15','#22C55E','#3B82F6','#8B5CF6'].map((c, i) => `<path d="M${20 + i * 7} 95 A${80 - i * 7} ${80 - i * 7} 0 0 1 ${180 - i * 7} 95" stroke="${c}"/>`).join('')}</g></svg>`;
+/* 每位選手：run＝跑步特效（位置是選手圖的 %）、fin＝衝線時炸開的圖案 */
+const FX = {
+  goo:   {run:'每一步濺出小水滴', fin:'超大彈跳，冒出星星', parts:i => ({s:PS.drop('#22C3A6'), x:12, y:80, a:'trailx', d:.9, dy:(i % 2 ? 60 : -30) + '%'}), n:6, burst:() => PS.star()},
+  horn:  {run:'頭上的角冒出小閃電', fin:'一圈閃電亮起來', parts:() => ({s:PS.bolt(), x:40, y:0, a:'trailx', d:.7, dy:'-80%'}), n:4, burst:() => PS.bolt()},
+  shadow:{run:'身後留下兩個殘影', fin:'咻一聲變成一團煙', copies:true, burst:() => PS.puff()},
+  spike: {run:'腳下噴出火花', fin:'火花一圈炸開', parts:i => ({s:PS.spark(i % 2 ? '#F97316' : '#FDE047'), x:14, y:82, a:'trailx', d:.6, dy:((i % 3) - 1) * 60 + '%'}), n:7, burst:() => PS.spark('#F97316')},
+  cloud: {run:'邊跑邊下小雨', fin:'天空出現彩虹', parts:() => ({s:PS.rain(), x:0, y:30, a:'fall', d:.8}), n:7, burst:() => PS.rain(), rainbow:true},
+  robot: {run:'背後噴出小煙、天線一閃一閃', fin:'頭頂噴出彩色紙片', parts:() => ({s:PS.puff(), x:6, y:50, a:'rise', d:1}), n:5, blink:true, burst:i => PS.conf(['#E5484D', '#3B82F6', '#22C55E', '#FACC15'][i % 4])},
+  ice:   {run:'雪花一路飄在後面', fin:'一大圈雪花散開', parts:i => ({s:PS.flake(), x:4, y:20 + (i % 3) * 20, a:'trailx', d:1.1, dy:(i % 2 ? 40 : -40) + '%'}), n:6, burst:() => PS.flake()},
+  king:  {run:'一路掉金幣', fin:'金幣像噴泉一樣噴出來', parts:() => ({s:PS.coin(), x:8, y:50, a:'fall', d:.8}), n:6, burst:() => PS.coin()},
+};
+function fxLayer(m){
+  const f = FX[m.id]; if (!f) return '';
+  let h = '';
+  if (f.copies) h += [1, 2].map(k => `<div class="copy" style="left:${-k * 34}%;opacity:${k === 1 ? .32 : .16}"><div class="bob" style="animation-delay:-${k * .08}s">${monSVG(m)}</div></div>`).join('');
+  for (let i = 0; i < (f.n || 0); i++){ const o = f.parts(i), d = o.d;
+    h += `<span class="p" style="left:${o.x}%;top:${o.y}%;--a:${o.a};--d:${d}s;--dl:${(-d * i / f.n).toFixed(2)}s;--dy:${o.dy || '0%'}">${o.s}</span>`; }
+  if (f.blink) h += `<span class="p blink" style="left:40%;top:-8%;width:20%">${PS.spark('#E5484D')}</span>`;
+  return h;
+}
+function fxBurst(m){ const f = FX[m.id]; if (!f) return ''; let h = ''; const n = 12;
+  for (let i = 0; i < n; i++){ const a = Math.PI * 2 * i / n; h += `<span class="burst" style="--bx:${(Math.cos(a) * 260).toFixed(0)}%;--by:${(Math.sin(a) * 190).toFixed(0)}%">${f.burst(i)}</span>`; }
+  return h; }
 const HURDLE_SVG = `<svg viewBox="0 0 60 50" aria-hidden="true"><rect x="6" y="10" width="7" height="40" fill="#fff" stroke="${INK}" stroke-width="3"/><rect x="47" y="10" width="7" height="40" fill="#fff" stroke="${INK}" stroke-width="3"/>
   <rect class="bar1" x="2" y="6" width="56" height="12" rx="3" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M14 7.5 h10 v9 h-10 Z M34 7.5 h10 v9 h-10 Z" fill="#E5484D"/></svg>`;
 
@@ -378,7 +438,7 @@ function drawMenu(){
   $('#roster').innerHTML = MON.map(m => { const o = isOpen(m);
     const ct = setOf(curSet).type, cx = m.hidden && hiddenNeed(m).find(x => x.t === ct);   /* 只寫目前這條跑道的條件，三年級才看得懂 */
     const cond = cx && !o ? `這條跑道 ${Math.round(cx.sec * LETTERS(ct))} 秒內跑完（每字 ${cx.sec} 秒）` : m.d;
-    return `<button class="mon${m.id === pick ? ' on' : ''}${o ? '' : ' lock'}${fresh.includes(m.id) ? ' new' : ''}" type="button" data-mon="${m.id}" ${o ? '' : 'aria-disabled="true"'}>${monSVG(m)}<b>${o ? m.name : '？？？'}</b><small>${o ? esc(m.d) : '隱藏選手：' + esc(cond)}</small></button>`; }).join('');
+    return `<button class="mon${m.id === pick ? ' on' : ''}${o ? '' : ' lock'}${fresh.includes(m.id) ? ' new' : ''}" type="button" data-mon="${m.id}" ${o ? '' : 'aria-disabled="true"'}>${monSVG(m)}<b>${o ? m.name : '？？？'}</b><small>${o ? esc(FX[m.id] ? FX[m.id].run : m.d) : '隱藏選手：' + esc(cond)}</small></button>`; }).join('');
   const s = setOf(curSet);
   $('#histTitle').textContent = `我的歷史紀錄（${s.name}）`;
   drawHist($('#hist'), curSet);
@@ -430,7 +490,8 @@ function startRace(){
   show('game');
   /* 影子＝跑出最快紀錄時用的選手（老師 2026-12-01）；舊紀錄沒有記選手的，用這次的選手 */
   const gm = R.best && MON.find(x => x.id === R.best.mon) || m;
-  $('#me .bob').innerHTML = monSVG(m); $('#ghost .bob').innerHTML = monSVG(gm);
+  $('#me > div > .bob').innerHTML = monSVG(m); $('#ghost .bob').innerHTML = monSVG(gm);
+  $('#fxl').innerHTML = fxLayer(m); $('#burst').innerHTML = ''; $('#me').classList.remove('win'); $('#rainbow').classList.remove('on'); $('#rainbow').innerHTML = '';
   $('#ghost').hidden = !R.best; $('#gLabel').textContent = R.best ? `最快的你（${gm.name}）・${fmt(R.best.ms)} 秒` : '最快的你：跑完一次就會出現';
   $('#hurdles').innerHTML = s.qs.map((q, i) => `<div class="hurdle" data-i="${i}">${HURDLE_SVG}<span class="tag2"></span></div>`).join('');
   $('#hudBest').hidden = !R.best; if (R.best) $('#hudBest').textContent = `最快 ${fmt(R.best.ms)} 秒`;
@@ -533,7 +594,11 @@ function finish(ms){
     save();
   }
   isRec ? Sound.win() : Sound.hop();
-  setTimeout(() => { if (R === r) result(ms, prev, isRec); }, 1100);
+  /* 衝線動作：衝過終點時播放，播完才顯示結果 */
+  setTimeout(() => { if (R !== r) return; const m = MON.find(x => x.id === pick) || MON[0];
+    $('#burst').innerHTML = fxBurst(m); $('#me').classList.add('win');
+    if (FX[m.id] && FX[m.id].rainbow){ $('#rainbow').innerHTML = RAINBOW; $('#rainbow').classList.add('on'); } }, 650);
+  setTimeout(() => { if (R === r) result(ms, prev, isRec); }, 2300);
 }
 function result(ms, prev, isRec){
   const s = R.s, rec = P.sets[s.id];
