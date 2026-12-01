@@ -166,6 +166,12 @@ button{font-family:inherit}
 .chip.g-arrow{color:var(--ink)}
 .bg-esc{background:var(--g-esc)} .bg-left{background:var(--g-left)} .bg-space{background:var(--g-space)} .bg-edit{background:var(--g-edit)} .bg-arrow{background:var(--g-arrow)}
 
+/* 遊戲進行中暫停：整個畫面蓋住，點回來先倒數 3 秒（老師 2026-12-01，比照打字忍者 2026-11-24 的修正） */
+#pauseCover{position:fixed;inset:0;z-index:40;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:16px;cursor:pointer}
+#pauseCover[hidden]{display:none}
+#pauseCover h2{margin:0;font:900 clamp(30px,6vh,48px)/1.2 var(--f-display);color:var(--hl)}
+#pauseCover p{margin:0;font:700 clamp(17px,2.6vh,22px)/1.5 var(--f-body)}
+#pauseCover .pc-num{font:900 clamp(80px,18vh,150px)/1 var(--f-display);color:var(--hl)}
 .focus-pill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;background:var(--ink);color:#fff;border:3px solid var(--hl);border-radius:999px;padding:10px 22px;font:700 16px var(--f-body);cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.25);animation:bob 1.4s ease-in-out infinite;max-width:calc(100% - 32px)}
 @keyframes bob{50%{transform:translate(-50%,-4px)}}
 
@@ -440,6 +446,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
   </section>
 </div>
 <button id="focusPill" class="focus-pill" type="button" hidden>點一下這裡，讓鍵盤連上遊戲</button>
+<div id="pauseCover" role="button" tabindex="-1" hidden></div>
 
 <!-- 鍵盤小勇士證書（集滿 4 頂皇冠時跳出） -->
 <div id="certWrap" class="cert-wrap" hidden>
@@ -595,12 +602,26 @@ function listenKeys(kb, onPress){
 }
 
 /* ---------- 焦點提示 ---------- */
+/* 遊戲進行中（hooks.inGame）暫停：整個畫面蓋住（看不到題目和鍵盤），點回來後倒數 3 秒才繼續（老師 2026-12-01）；
+   其他畫面照舊只出現下方的小提示 */
 function setupFocus(pill, hooks){
-  const off = () => { pill.hidden = false; pill.textContent = hooks.pausedText ? hooks.pausedText() : '點一下這裡，讓鍵盤連上畫面'; hooks.blur && hooks.blur(); };
-  const on = () => { pill.hidden = true; hooks.focus && hooks.focus(); };
+  const cover = $('#pauseCover'), CD = 3; let cdT = 0;
+  const off = () => { hooks.blur && hooks.blur();
+    if (hooks.inGame && hooks.inGame()){ clearInterval(cdT); cdT = 0; cover.innerHTML = '<h2>⏸ 遊戲暫停中</h2><p>時間已經停住了。<br>點一下這裡繼續（會先倒數 3 秒）</p>'; cover.hidden = false; pill.hidden = true; return; }
+    pill.hidden = false; pill.textContent = hooks.pausedText ? hooks.pausedText() : '點一下這裡，讓鍵盤連上畫面'; };
+  const go = () => { cover.hidden = true; pill.hidden = true; hooks.focus && hooks.focus(); };
+  const on = () => {
+    if (cover.hidden){ go(); return; }
+    if (cdT) return;   /* 已經在倒數 */
+    if (!(hooks.inGame && hooks.inGame())){ go(); return; }
+    let n = CD; const draw = () => { cover.innerHTML = `<p>準備好，要繼續囉！</p><div class="pc-num">${n}</div>`; };
+    draw(); Sound.tick();
+    cdT = setInterval(() => { n--; if (n > 0){ draw(); Sound.tick(); return; } clearInterval(cdT); cdT = 0; Sound.good(); go(); }, 1000);
+  };
   window.addEventListener('blur', off);
   window.addEventListener('focus', on);
   pill.addEventListener('click', () => { window.focus(); on(); });
+  cover.addEventListener('click', () => { window.focus(); on(); });
   setTimeout(() => { if (!document.hasFocus()) off(); }, 600);
 }
 
@@ -1412,12 +1433,14 @@ function vEnd(fin){
 /* ---------- 鍵盤與暫停 ---------- */
 listenKeys(kb, code => {
   if (!$('#certWrap').hidden) return;
+  if (paused!=null && (screen==='game' || screen==='virus')) return;   /* 暫停、倒數中按鍵不算 */
   if (screen==='warm') warmPress(code);
   else if (screen==='review') reviewPress(code);
   else if (screen==='game') gamePress(code);
   else if (screen==='virus') vPress(code);
 });
 setupFocus($('#focusPill'), {
+  inGame: () => (screen==='game' && !!G) || (screen==='virus' && !!V),
   pausedText: () => ((screen==='game' && G) || (screen==='virus' && V)) ? '遊戲暫停中：點一下這裡繼續' : '點一下這裡，讓鍵盤連上遊戲',
   blur: () => { kb.upAll(); if (paused==null) paused = performance.now(); },
   focus: () => { if (paused!=null){ const d = performance.now()-paused; if (G){ G.deadline += d; G.start += d; } if (V){ V.deadline += d; V.start += d; } paused = null; } }
