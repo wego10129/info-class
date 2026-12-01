@@ -623,6 +623,8 @@ function result(ms, prev, isRec){
 function focusTin(){ if (screen === 'game') tin.focus({preventScroll:true}); }
 /* 點到比賽畫面的空白處：把鍵盤接回打字欄 */
 document.addEventListener('pointerup', () => { if (screen === 'game' && document.activeElement !== tin) focusTin(); });
+/* 比賽中按 Tab 不要把游標移到別的按鈕（老師 2026-12-01） */
+document.addEventListener('keydown', e => { if (e.key === 'Tab' && screen === 'game'){ e.preventDefault(); focusTin(); } }, true);
 
 /* ---------- 暫停：視窗失去焦點時停住時間、蓋住整個畫面，點回來先倒數 3 秒（比照其他遊戲 2026-11-24） ---------- */
 (function(){

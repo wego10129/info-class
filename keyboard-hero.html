@@ -1570,6 +1570,8 @@ function show(name){
   $('#homeFix').hidden = DEMO;
   document.querySelectorAll('.footnav').forEach(n => n.hidden = ![...n.children].some(c => !c.hidden));
 }
+/* 遊戲中按 Tab 不要把游標移到別的按鈕（老師 2026-12-01：按了 Tab 像跳關）；重要按鍵練習的 Tab 是題目，不擋 */
+document.addEventListener('keydown', e => { if (e.key === 'Tab' && KIND !== 'key' && ['drill','ninja','race','boss'].includes(screen)){ e.preventDefault(); focusTin(); } }, true);
 $('#homeBtn').onclick = () => { const fromResult = screen === 'result'; stopAll(); fromResult ? goHome() : show('home'); };
 $('#setsBtn').onclick = () => show('sets');
 $('#backSets').onclick = () => show('sets');
@@ -2403,7 +2405,7 @@ function pillGot(){
     later(SMASH_MS - SMASH_HIT, () => {
       ms.forEach(m => m.el.remove()); bh.style.display = 'none'; if (anim) anim.cancel(); $('#hammer').style.visibility = '';
       const now2 = performance.now(), d = now2 - n.smashAt; n.smashAt = null;
-      n.endAt += d; if (n.frozenUntil){ n.frozenAt += d; n.frozenUntil += d; } n.es.forEach(x => x.start += d); n.nextAt = now2; n.holdUntil0 = now2 + 300; n.locked = false;
+      n.endAt += d; if (n.t0) n.t0 += d; if (n.frozenUntil){ n.frozenAt += d; n.frozenUntil += d; } n.es.forEach(x => x.start += d); n.nextAt = now2; n.holdUntil0 = now2 + 300; n.locked = false;
       hammerIdle(); ninjaHud(); focusTin();
     });
   };
@@ -3405,7 +3407,7 @@ document.querySelector('[data-screen=drill] .stage').addEventListener('click', f
 
 /* ---------- 暫停後接著玩：把暫停的時間加回去 ---------- */
 function resumeGame(){ if (paused == null) return; const d = performance.now() - paused; paused = null;
-  if (D){ D.start += d; D.deadline += d; } if (N){ N.es.forEach(x => x.start += d); N.nextAt += d; N.holdUntil0 += d; if (N.rest) N.restAt += d; if (N.endAt) N.endAt += d; if (N.smashAt) N.smashAt += d; if (N.frozenUntil){ N.frozenAt += d; N.frozenUntil += d; } } if (B && B.t0) B.t0 += d; if (RC && RC.t0) RC.t0 += d; }
+  if (D){ D.start += d; D.deadline += d; } if (N){ N.es.forEach(x => x.start += d); N.nextAt += d; N.holdUntil0 += d; if (N.rest) N.restAt += d; if (N.endAt) N.endAt += d; if (N.t0) N.t0 += d;   /* t0＝打地鼠換小關的起點，要一起往後延，否則暫停回來會跳關（老師 2026-12-01 影片） */ if (N.smashAt) N.smashAt += d; if (N.frozenUntil){ N.frozenAt += d; N.frozenUntil += d; } } if (B && B.t0) B.t0 += d; if (RC && RC.t0) RC.t0 += d; }
 /* ---------- 視窗失去焦點時暫停 ---------- */
 (function(){
   const pill = $('#focusPill');
