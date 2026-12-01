@@ -162,7 +162,7 @@ p{margin:0}
       </div>
       <div class="card">
         <h2>2. 選一位選手</h2>
-        <p class="note">選手只有樣子不一樣，跑步速度全部一樣。黑影是隱藏選手，跑進規定的秒數就能打開。</p>
+        <p class="note">選手只有樣子不一樣，跑步速度全部一樣。黑影是隱藏選手：每條跑道各打開一位，三條都跑進規定的秒數，還有一位最厲害的。</p>
         <div class="roster" id="roster"></div>
       </div>
     </div>
@@ -282,11 +282,10 @@ const TRACKS = [['1', '一個字母'], ['2', '兩個字母'], ['3', '三個字�
 const DATA = {
   sets: TRACKS.map(([t, nm]) => { const g = makeQs(KEYS, +t);
     return {id:'p_' + KEYS + t, type:t, name:nm, sub:`${SHOW}，一題 ${t} 個字母`, qs:g.qs, pats:g.pats, letters:g.qs.join('').length}; }),
-  /* 隱藏選手的解鎖條件＝平均每個字母幾秒以內（2026-12-01 第三版）
-     老師實測（下排 ZXCVBNM，6 位學生）：一題 1 個字母第一次約 1.3～2.8 秒／字，最快 0.76～2.1 秒／字，原本的秒數第一次就全部打開。
-     一題字母越多，平均每個字母越慢，所以 2、3 個字母放寬一點（2 個字母只有 2 筆資料、3 個字母還沒有資料，試玩後再調）。
-     依題型各有門檻，任何範圍、任何一條跑道做到就打開；依順序第 1～4 隻 */
-  unlock: {'1':[1.4, 1.1, 0.9, 0.75], '2':[1.7, 1.35, 1.1, 0.9], '3':[1.9, 1.5, 1.2, 1.0]},
+  /* 隱藏選手的解鎖條件（2026-12-01 第四版，老師選①）：每條跑道各自打開一位，三條都做到才打開金冠王，2、3 個字母的跑道才有意義
+     數字＝平均每個字母幾秒以內，任何字母範圍做到都算。依據：老師實測（下排，6 位學生）一題 1 個字母最快 0.76～2.1 秒／字；
+     一題字母越多平均越慢，所以 2、3 個字母放寬（2 個字母只有 2 筆資料、3 個字母還沒有資料，試玩後再調） */
+  unlock: {cloud:{'1':0.9}, robot:{'2':1.1}, ice:{'3':1.2}, king:{'1':0.9, '2':1.0, '3':1.1}},
 };
 const KEEP = 30;   /* 每條跑道保留最近幾次 */
 const STORE = 'syups.race.v1';   /* 新工具的鍵名加 syups. 前綴（開發手冊第九節） */
@@ -422,10 +421,12 @@ const P = load();
 const isOpen = m => DEMO || !m.hidden || P.unlocked.includes(m.id);
 /* 第 k 隻隱藏選手的條件：任何一條跑道跑進該跑道的第 k 個秒數 */
 const TYPE_NAME = {'1':'一題 1 個字母', '2':'一題 2 個字母', '3':'一題 3 個字母'};
-const hiddenNeed = m => Object.keys(DATA.unlock).map(t => ({t, sec:DATA.unlock[t][m.hidden - 1]})).filter(x => x.sec);
+const TRACK_NAME = {'1':'一個字母', '2':'兩個字母', '3':'三個字母'};
+const hiddenNeed = m => Object.entries(DATA.unlock[m.id] || {}).map(([t, sec]) => ({t, sec}));
 const typeOf = id => id.slice(-1);   /* 跑道代號最後一個字＝題型 */
 const LETTERS = t => QN * +t;   /* 每條跑道的字母總數（20 題 × 一題幾個字母） */
-const meets = m => hiddenNeed(m).some(x => Object.keys(P.sets).some(id => typeOf(id) === x.t && P.sets[id] && P.sets[id].best && P.sets[id].best.ms <= x.sec * LETTERS(x.t) * 1000));
+const doneNeed = x => Object.keys(P.sets).some(id => typeOf(id) === x.t && P.sets[id] && P.sets[id].best && P.sets[id].best.ms <= x.sec * LETTERS(x.t) * 1000);
+const meets = m => { const n = hiddenNeed(m); return n.length > 0 && n.every(doneNeed); };   /* 列出的條件全部做到才打開 */
 
 let curSet = (DATA.sets.find(s => s.type === Q.get('t')) || setOf(P.set)).id, pick = (MON.find(m => m.id === P.pick && isOpen(m)) || MON[0]).id, fresh = [];
 
@@ -433,11 +434,14 @@ let curSet = (DATA.sets.find(s => s.type === Q.get('t')) || setOf(P.set)).id, pi
    選單
    ===================================================================== */
 function drawMenu(){
+  /* 以前的成績已經做到條件的（例如規則改過以後），回到選單時直接打開 */
+  if (!DEMO){ const add = MON.filter(m => m.hidden && !P.unlocked.includes(m.id) && meets(m)); if (add.length){ add.forEach(m => { P.unlocked.push(m.id); fresh.push(m.id); }); save(); } }
   $('#sets').innerHTML = DATA.sets.map(s => { const r = P.sets[s.id];
     return `<button class="set${s.id === curSet ? ' on' : ''}" type="button" data-set="${s.id}"><span><b>${esc(s.name)}</b><small>${esc(s.sub)}・${s.qs.length} 題・跑過 ${r.plays} 次</small></span><span class="best">${r.best ? `最快 ${fmt(r.best.ms)} 秒` : '還沒跑過'}</span></button>`; }).join('');
   $('#roster').innerHTML = MON.map(m => { const o = isOpen(m);
-    const ct = setOf(curSet).type, cx = m.hidden && hiddenNeed(m).find(x => x.t === ct);   /* 只寫目前這條跑道的條件，三年級才看得懂 */
-    const cond = cx && !o ? `這條跑道 ${Math.round(cx.sec * LETTERS(ct))} 秒內跑完（每字 ${cx.sec} 秒）` : m.d;
+    const nd = m.hidden ? hiddenNeed(m) : [], secOf = x => Math.round(x.sec * LETTERS(x.t));
+    const cond = !o && nd.length ? (nd.length === 1 ? `「${TRACK_NAME[nd[0].t]}」${secOf(nd[0])} 秒內跑完`
+      : '三條跑道都跑進：' + nd.map(x => `${doneNeed(x) ? '✓' : ''}${x.t} 個字母 ${secOf(x)} 秒`).join('、')) : m.d;
     return `<button class="mon${m.id === pick ? ' on' : ''}${o ? '' : ' lock'}${fresh.includes(m.id) ? ' new' : ''}" type="button" data-mon="${m.id}" ${o ? '' : 'aria-disabled="true"'}>${monSVG(m)}<b>${o ? m.name : '？？？'}</b><small>${o ? esc(FX[m.id] ? FX[m.id].run : m.d) : '隱藏選手：' + esc(cond)}</small></button>`; }).join('');
   const s = setOf(curSet);
   $('#histTitle').textContent = `我的歷史紀錄（${s.name}）`;
