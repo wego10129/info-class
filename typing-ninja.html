@@ -1160,7 +1160,7 @@ const RACE = {
   master:{name:'大師盃', len:40, chunk:[3,5], pace:1.3},
 };
 const FOURTH = KIND === 'punc' ? 'boss' : KIND === 'en' ? 'race' : null;
-const STAGES = ['l1','l2'].concat(NM, FOURTH ? [FOURTH] : []);   /* 英文：l1, l2, m（流星雨）, n（忍者）, race */
+const STAGES = ['l1','l2'].concat(NM, FOURTH ? [FOURTH] : [], KIND === 'en' ? ['hurdle'] : []);   /* 英文：l1, l2, m（流星雨）, n（忍者）, race, hurdle（打字運動會） */
 const SCORE = {base:100, speed:100};
 const VSTAGES_NAME = ['電腦有點怪怪的…','病毒變多了！','警報！警報！','紅色危險！','最終防線！'];   /* 每擊退一隻：100 分＋越快越多（最多再加 100） */
 const THEMES_ = [
@@ -1212,7 +1212,7 @@ const fourthDone = () => KIND === 'punc' ? !!(P.boss && P.boss.cleared) : KIND =
 const legendOK = () => !!FOURTH && has(FOURTH) && fourthDone() && NMON().every(md => recOf(md).master.cleared);
 /* 全部通關（老師 2026-11-08）：每個有開的關卡都達到「打開下一關」的標準，打敵人的關卡要打通最高一級、第四關要全部過關
    星星拿滿、全程制霸是隱藏成就，不算在全部通關的條件裡 */
-const allClear = () => !!P && STAGES.filter(has).every(st => st === FOURTH ? fourthDone() : stageDone(st));
+const allClear = () => !!P && STAGES.filter(st => has(st) && st !== 'hurdle').every(st => st === FOURTH ? fourthDone() : stageDone(st));
 const gradeIndex = () => legendOK() ? (starsFull() && ninjaFull() ? 6 : 5) : titleIndex() < 0 ? -1 : isPerfect() ? 4 : titleIndex();
 const gradeTitle = gi => gi === 6 ? PK.supreme : gi === 5 ? PK.legend : gi === 4 ? PK.perfect : TITLES[Math.max(0, Math.min(gi, 3))];
 let TITLE_RULE = [];   /* 關卡安排之後才知道開了哪幾個關卡 */
@@ -1230,7 +1230,7 @@ const LV = (() => { const raw = Q.get('lv'); if (!raw) return null; const o = {}
   raw.split(/[,\s]+/).forEach(t => { const [k, v] = t.split('.'); if (STAGES.includes(k)) o[k] = NINJA_ORDER.includes(v) ? v : true; });
   return Object.keys(o).length ? o : null; })();
 /* 沒有指定關卡時的預設：英文＝第一、二關＋流星雨＋影子賽車（不含忍者）；舊連結 l3=ninja＝用忍者取代流星雨 */
-const DEF = KIND !== 'en' ? STAGES : STAGES.filter(st => st !== 'w' && st !== (Q.get('l3') === 'ninja' ? 'm' : 'n'));   /* 打地鼠預設不開 */
+const DEF = KIND !== 'en' ? STAGES : STAGES.filter(st => st !== 'w' && st !== 'hurdle' && st !== (Q.get('l3') === 'ninja' ? 'm' : 'n'));   /* 打地鼠、打字運動會預設不開 */
 const has = st => LV ? !!LV[st] : DEF.includes(st);
 /* 關卡編號自動排（老師 2026-11-05）：依有開的關卡順序算第幾關 */
 const numOf = st => STAGES.filter(x => has(x)).indexOf(st) + 1;
@@ -1652,7 +1652,7 @@ function renderHome(){
   const ladder = NMON().length ? `<span class="ladder">${TITLES.map((t,i)=>`<span class="${i<=ti?'on':''}" title="${TITLE_RULE[i]}">${t}</span>`).join('')}</span>` : '';
   const tb = `<div class="titlebar" style="grid-column:1/-1"><span>目前稱號：</span><b>${gi<0 ? '還沒有' : gradeTitle(gi)}</b>${awd}<button class="review-btn" type="button" id="reviewBtn">📈 我的紀錄</button>${ladder}
     <span class="tnote" style="width:100%">${nextT}</span></div>`;
-  $('#entries').innerHTML = tb + c1 + (SUB2 ? c2en : c2) + c3 + c4b + c4r;
+  $('#entries').innerHTML = tb + c1 + (SUB2 ? c2en : c2) + c3 + c4b + c4r + hurdleCard();
   if ($('#awardBtn')) $('#awardBtn').onclick = () => showAward(false);
   $('#reviewBtn').onclick = showReview;
 }
@@ -1715,7 +1715,27 @@ $('#entries').addEventListener('click', e => {
   const n = e.target.closest('[data-n]'); if (n && !n.disabled) return startNinja(n.dataset.n, n.dataset.md);
   const bb = e.target.closest('[data-boss]'); if (bb && !bb.disabled) return startBoss();
   const rc = e.target.closest('[data-race]'); if (rc && !rc.disabled) return startRace(rc.dataset.race);
+  const hd = e.target.closest('[data-hurdle]'); if (hd && !hd.disabled) return goHurdle(hd.dataset.hurdle);
 });
+/* ---------- 英文・打字運動會・跨欄賽跑（老師 2026-12-01）：遊戲在 race.html，這裡只放關卡卡片
+   老師勾選才出現（lv 加 hurdle）；不算獎狀、稱號的條件；一直都打得開（沒有生命，誰都能跑完）
+   題目照這一組字母產生，每次都一樣；成績存在 race.html 的紀錄（syups.race.v1），這裡只讀出最快紀錄 */
+const HURDLE_TRACKS = [['1', '一題 1 個字母'], ['3', '一題 3 個字母']];
+const hurdleBase = k => k === 'asdfghjkl' ? 'home' : 'k_' + k;   /* 和 race.html 的跑道代號一樣 */
+function hurdleCard(){
+  if (KIND !== 'en' || !has('hurdle')) return '';
+  let rec = {}; try{ rec = (JSON.parse(localStorage.getItem('syups.race.v1') || '{}') || {}).sets || {}; }catch(e){}
+  const base = hurdleBase(SETS[SET].keys);
+  const btns = HURDLE_TRACKS.map(([t, nm]) => { const r = rec[base + t], b = r && r.best && r.best.ms;
+    return `<button class="diff" type="button" data-hurdle="${t}"><span>${nm}<small>20 題・題目每次都一樣・打錯不扣命，比誰最快跑完</small></span>
+      <span class="lv-r"><span class="lv-best">${b ? `最快 ${(b / 1000).toFixed(1)} 秒` : '還沒挑戰'}</span></span></button>`; }).join('');
+  return card('hurdle', '#C2410C', ['GO'], `第\u200d${CN[numOf('hurdle')]}關・打字運動會・跨欄賽跑`, btns, '');
+}
+function goHurdle(t){
+  const q = new URLSearchParams(location.hash.replace(/^#/, ''));
+  q.set('keys', SETS[SET].keys); q.set('t', t); q.set('from', 'en');
+  location.href = 'race.html#' + q.toString();
+}
 
 function countdown(el, title, sub, done){
   el.hidden = false; let n = 3;
