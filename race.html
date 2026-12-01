@@ -464,7 +464,8 @@ $('#menuBtn').addEventListener('click', () => show('menu'));
 let screen = 'menu';
 function show(name){ screen = name;
   $('#scMenu').hidden = name !== 'menu'; $('#scGame').hidden = name !== 'game'; $('#scRes').hidden = name !== 'res';
-  $('#backBtn').hidden = name === 'game';   /* 比賽中先藏起來，避免誤按 */
+  /* 比賽中也看得到「回到關卡選單」（比照其他遊戲的「回關卡選單」，老師 2026-12-01）；比賽中要連按兩下才離開，避免誤按 */
+  disarmBack();
   if (name === 'menu') drawMenu();
   window.scrollTo(0, 0);
 }
@@ -640,6 +641,15 @@ document.addEventListener('pointerup', () => { if (screen === 'game' && document
 })();
 
 if (DEMO){ $('#demoBar').hidden = false; }
+let backArm = 0, backTxt = '';
+function disarmBack(){ clearTimeout(backArm); backArm = 0; const b = $('#backBtn'); b.classList.remove('primary'); if (backTxt) b.textContent = backTxt; }
+$('#backBtn').addEventListener('click', e => {
+  if (screen !== 'game' || !R || R.done) return;   /* 選單、結果畫面：直接離開 */
+  if (backArm){ R.done = true; return; }   /* 第二下：離開（這一局不算成績） */
+  e.preventDefault(); const b = e.currentTarget; backTxt = b.textContent;
+  b.textContent = '再按一次離開（這一局不算）'; b.classList.add('primary');
+  backArm = setTimeout(disarmBack, 3000); focusTin();
+});
 /* 從英文打字的關卡選單來：回到關卡選單（網址帶回原本的參數） */
 if (FROM){ const q = new URLSearchParams(Q); q.delete('t'); q.delete('from'); if (!q.get('keys')) q.delete('keys');
   $('#backBtn').href = 'typing-ninja.html#' + q.toString(); $('#backBtn').textContent = '← 回到關卡選單'; }
