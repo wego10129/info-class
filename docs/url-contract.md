@@ -33,7 +33,7 @@
 - `<title>`：中英文打字修練
 - 網址參數：沒有
 - 儲存：沒有
-- 說明：分類頁，連到 typing-setup.html、typing-ninja.html、punct-setup.html、punctuation.html、words-setup.html。
+- 說明：分類頁，連到 typing-setup.html、typing-ninja.html、punct-setup.html、punctuation.html、words-setup.html、race.html（2026-12-01 新增）。
 
 ---
 
@@ -192,6 +192,23 @@
   - 改以前：沒給 `tw`，或 `tw` 不是 `0`＝「台」「臺」都算對；`tw=0`＝一定要打「臺」。設定頁的勾選預設是勾的。
   - 改了以後：不論網址有沒有 `tw`，都一定要打「臺」。舊連結裡的 `tw=0` 照樣可以開，結果相同；沒有 `tw` 的舊連結會從「都算對」變成「一定要打臺」，這是老師決定的改動。
   - words.html 開頭的註解、words-data.js 的註解已一起改正。設定頁不再產生 `tw`。
+
+---
+
+## 四之一、學生遊戲頁：打字運動會・跨欄賽跑（2026-12-01 新增）
+
+### race.html
+- `<title>`：打字運動會
+- 網址參數（放在 `#` 後面）：
+
+| 參數 | 值 | 意思 | 沒給時 |
+|---|---|---|---|
+| `demo` | 只寫 `#demo`，或 `demo=1` | 老師示範：8 位選手全部打開，成績不保存 | 一般學生模式 |
+
+- 儲存（localStorage）：鍵名 `syups.race.v1`（新工具依開發手冊加 `syups.` 前綴），內容：
+  - `sets.<跑道>`：`plays` 跑過幾次、`runs` 最近 30 次（`ms` 毫秒、`err` 打錯次數、`at` 日期）、`best` 最快一次（`ms`、`err`、`at`、`splits` 每題完成時的毫秒，給「最快的你」陪跑用）
+  - `unlocked`：打開的隱藏選手 id；`pick`：選的選手；`set`：選的跑道
+- 跑道 id：`home1` 主鍵列・一個字母、`home3` 主鍵列・三個字母（題目寫在 race.html 最上面的 `DATA`）
 
 ---
 

@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>打字運動會</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<style>
+/* 打字運動會・跨欄賽跑（老師 2026-12-01）：題目、題數固定，比誰最快跑完；沒有生命，打錯被欄架擋住、改對才能繼續 */
+:root{--paper:#E3EDF2;--grid:#D0DEE6;--ink:#1B2836;--soft:#4C5D6E;--card:#fff;--wash:#F3F7FA;--hl:#FFE066;--good:#1FA963;--bad:#E5484D;--track:#D9653B;
+  --f-display:'LXGW WenKai TC','Noto Sans TC','Microsoft JhengHei',sans-serif;--f-body:'Noto Sans TC','Microsoft JhengHei',sans-serif;--f-key:'Fredoka','Noto Sans TC',sans-serif;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:16px/1.6 var(--f-body);overflow-x:hidden}
+.wrap{max-width:1100px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));display:grid;gap:16px}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.2}
+h1{font-size:clamp(28px,4.4vw,42px)}
+h2{font-size:22px}
+p{margin:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.tag{display:inline-block;background:var(--hl);border:3px solid var(--ink);border-radius:10px;padding:0 8px;box-shadow:3px 3px 0 var(--ink);font:700 20px var(--f-key);transform:rotate(-4deg);margin-right:10px;vertical-align:middle}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;font:700 16px var(--f-body);padding:6px 18px;border:3px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink);box-shadow:3px 3px 0 var(--ink);cursor:pointer;text-decoration:none}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.primary{background:var(--hl)}
+.btn.big{font-size:22px;min-height:60px;padding:8px 34px}
+.note{font-size:14px;color:var(--soft)}
+.num{font-family:var(--f-key);font-variant-numeric:tabular-nums}
+.demo-bar{background:#7C3AED;color:#fff;font-weight:900;border:3px solid var(--ink);border-radius:12px;padding:6px 14px}
+[hidden]{display:none!important}
+/* 選單 */
+.menu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:16px;align-items:start}
+.sets{display:grid;gap:10px;margin-top:10px}
+.set{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;text-align:left;width:100%;font:inherit;color:inherit;background:var(--wash);border:3px solid var(--ink);border-radius:14px;padding:10px 14px;cursor:pointer;min-height:44px}
+.set b{font-size:18px}
+.set small{display:block;color:var(--soft);font-size:14px}
+.set.on{background:var(--hl);box-shadow:3px 3px 0 var(--ink)}
+.set .best{font:700 18px var(--f-key);white-space:nowrap;text-align:right}
+.roster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.mon{font:inherit;color:inherit;background:var(--wash);border:3px solid var(--ink);border-radius:14px;padding:6px 4px 8px;cursor:pointer;display:grid;justify-items:center;gap:2px;min-height:44px}
+.mon svg{width:100%;max-width:92px;height:auto;aspect-ratio:1}
+.mon b{font-size:16px}
+.mon small{font-size:12px;color:var(--soft);line-height:1.35;text-align:center;padding:0 2px}
+.mon.on{background:var(--hl);box-shadow:3px 3px 0 var(--ink)}
+.mon.lock{cursor:default;background:#C9D3DD}
+.mon.lock svg{opacity:.55}
+.mon.new{animation:glow 1s ease-in-out 3}
+@keyframes glow{50%{box-shadow:0 0 0 6px var(--hl)}}
+.start{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;align-items:center}
+.hist{display:grid;gap:5px;margin-top:8px}
+.row{display:grid;grid-template-columns:4.6em minmax(0,1fr) 4.8em;align-items:center;gap:8px;font-size:14px}
+.row .bar{height:16px;background:#C9D3DD;border:2px solid var(--ink);border-radius:5px}
+.row.best .bar{background:var(--hl)}
+.row.last{font-weight:900}
+.row .t{text-align:right;white-space:nowrap}
+.empty{color:var(--soft);padding:8px 0}
+/* 比賽畫面 */
+.stage{position:relative;aspect-ratio:16/9;max-height:calc(100svh - 190px);width:100%;margin:0 auto;border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);overflow:hidden;background:linear-gradient(#8FD3FF,#CDEEFF 38%);user-select:none;-webkit-user-select:none}
+.stands{position:absolute;left:0;right:0;top:12%;height:28%;background-repeat:repeat-x;background-size:auto 100%}
+.trackbg{position:absolute;left:0;right:0;top:40%;bottom:0;background:var(--track);border-top:4px solid #fff}
+.lane{position:absolute;left:0;right:0;top:68%;height:3px;background:rgba(255,255,255,.85)}
+.finish{position:absolute;top:40%;bottom:0;width:3%;background:repeating-conic-gradient(#1B2836 0 25%,#fff 0 50%) 0 0/100% 7%}
+.lanelabel{position:absolute;left:1.5%;font:700 clamp(10px,1.4vw,14px) var(--f-body);color:#fff;background:rgba(27,40,54,.6);padding:0 8px;border-radius:999px;white-space:nowrap;z-index:2}
+.runner{position:absolute;width:clamp(44px,11%,120px);transform:translate(-50%,-100%);z-index:3}
+.runner svg{display:block;width:100%;height:auto}
+.runner .bob{animation:bob .34s ease-in-out infinite alternate}
+.runner.idle .bob{animation:none}
+.runner.fast .bob{animation-duration:.2s}
+.runner.ghost{opacity:.4;z-index:2}
+.runner.bonk .bob{animation:bonk .4s ease-in-out}
+@keyframes bob{to{transform:translateY(-7%)}}
+@keyframes bonk{25%{transform:translateX(-6%) rotate(-8deg)}75%{transform:translateX(3%) rotate(4deg)}}
+.speed{position:absolute;right:92%;top:28%;width:70%;height:50%}
+.speed i{display:block;height:4px;border-radius:4px;background:#fff;margin:9% 0 0 auto;opacity:.9}
+.edge{position:absolute;font:900 clamp(11px,1.5vw,15px) var(--f-body);color:#fff;background:rgba(27,40,54,.6);border-radius:999px;padding:0 8px;transform:translate(-50%,-100%);white-space:nowrap;z-index:2}
+.hurdle{position:absolute;top:95%;width:clamp(26px,5.2%,56px);transform:translate(-50%,-100%);z-index:1}
+.hurdle svg{display:block;width:100%}
+.hurdle.hit .bar1{fill:var(--bad)}
+.tag2{position:absolute;left:50%;bottom:112%;transform:translateX(-50%);background:#fff;border:3px solid var(--ink);border-radius:10px;padding:0 .35em;font:700 clamp(15px,2.6vw,30px)/1.25 var(--f-key);white-space:nowrap;box-shadow:2px 2px 0 var(--ink);letter-spacing:.04em}
+.tag2 .ok{color:var(--good)}
+.hurdle.now .tag2{background:var(--hl);font-size:clamp(20px,3.8vw,44px)}
+.hurdle.done .tag2{display:none}
+.hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;padding:1.4% 1.6%;z-index:5}
+.chip{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:.05em .6em;font-weight:900;font-size:clamp(11px,1.6vw,17px);line-height:1.4;white-space:nowrap}
+.watch{background:var(--ink);color:#fff;border-radius:14px;padding:.05em .5em;font:700 clamp(20px,4.4vw,46px)/1.15 var(--f-key);font-variant-numeric:tabular-nums}
+.hud .right{display:grid;gap:4px;justify-items:end}
+.chip.ahead{background:var(--good);color:#fff}
+.chip.behind{background:var(--bad);color:#fff}
+.combo{position:absolute;left:50%;top:14%;transform:translateX(-50%) rotate(-4deg);font:900 clamp(13px,2vw,20px) var(--f-body);background:var(--hl);border:3px solid var(--ink);border-radius:999px;padding:0 .7em;z-index:5;white-space:nowrap}
+.cover{position:absolute;inset:0;z-index:8;display:grid;place-items:center;align-content:center;gap:8px;background:rgba(27,40,54,.55);color:#fff;text-align:center;padding:16px}
+.cover .n{font:700 clamp(80px,16vw,160px)/1 var(--f-key);color:var(--hl);text-shadow:4px 4px 0 var(--ink)}
+.cover p{font:900 clamp(17px,2.4vw,24px)/1.5 var(--f-body);text-shadow:2px 2px 0 var(--ink)}
+.under{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;margin-top:12px}
+.field{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 12px;font-weight:700}
+.field input{font:700 26px var(--f-key);width:6em;border:0;border-bottom:3px solid var(--ink);text-align:center;text-transform:uppercase;outline:none;background:transparent;color:var(--ink);padding:0}
+.field .hint{font-size:14px;color:var(--soft)}
+.field .hint.warn{color:var(--bad);font-weight:900}
+.mini{position:relative;height:56px;background:#fff;border:3px solid var(--ink);border-radius:14px}
+.mini .line{position:absolute;left:18px;right:18px;top:26px;height:4px;background:#C9D3DD;border-radius:4px}
+.mini .dot{position:absolute;top:28px;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;border:3px solid var(--ink)}
+.mini .lab{position:absolute;transform:translateX(-50%);font-size:12px;font-weight:700;white-space:nowrap}
+.gameTop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+/* 結果 */
+.res{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px}
+.resBig{text-align:center;display:grid;gap:8px;align-content:center;background:linear-gradient(#fff,#FFF7CC)}
+.resBig .t{font:700 clamp(56px,9vw,88px)/1 var(--f-key)}
+.resBig .t small{font-size:.4em}
+.rec{justify-self:center;background:var(--bad);color:#fff;font-weight:900;border:3px solid var(--ink);border-radius:999px;padding:2px 18px;transform:rotate(-3deg)}
+.unlock{display:flex;align-items:center;gap:12px;background:var(--hl);border:3px solid var(--ink);border-radius:14px;padding:8px 12px;text-align:left}
+.unlock svg{width:72px;height:72px;flex:none}
+#pauseCover{position:fixed;inset:0;z-index:40;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:16px;cursor:pointer}
+#pauseCover h2{font-size:clamp(30px,6vh,48px);color:var(--hl)}
+#pauseCover p{font:700 clamp(17px,2.6vh,22px)/1.5 var(--f-body)}
+#pauseCover .pc-num{font:700 clamp(80px,18vh,150px)/1 var(--f-key);color:var(--hl)}
+#errBox{position:fixed;left:8px;bottom:8px;z-index:60;max-width:min(560px,calc(100% - 16px));background:#fff;border:3px solid var(--bad);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--bad)}
+@media(max-width:820px){.menu,.res,.under{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stage{aspect-ratio:4/3}.roster{gap:6px}.mon small{display:none}}
+@media(prefers-reduced-motion:reduce){.runner .bob,.mon.new{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top" id="topBar">
+    <h1><span class="tag">GO</span>打字運動會・跨欄賽跑</h1>
+    <a class="btn" id="backBtn" href="typing.html">← 回到上一頁</a>
+  </div>
+  <div class="demo-bar" id="demoBar" hidden>老師示範：8 隻選手全部打開，這次的成績不會保存</div>
+
+  <!-- 選單 -->
+  <section id="scMenu">
+    <div class="menu">
+      <div class="card">
+        <h2>1. 選一條跑道</h2>
+        <p class="note">題目和順序每次都一樣，看看自己能不能越跑越快！</p>
+        <div class="sets" id="sets"></div>
+      </div>
+      <div class="card">
+        <h2>2. 選一位選手</h2>
+        <p class="note">選手只有樣子不一樣，跑步速度全部一樣。灰色的是隱藏選手，跑進規定的秒數就能打開。</p>
+        <div class="roster" id="roster"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="start"><button class="btn primary big" id="goBtn" type="button">開始比賽</button>
+        <p class="note">打出欄架上的字母就能跳過去（不用按 Enter）。打錯了會被欄架擋住，打對才能繼續跑。記得切換成英文輸入法。</p></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2 id="histTitle">我的歷史紀錄</h2>
+      <p class="note">每一次的成績都會留下來（最近 30 次）；黃色＝最快的一次。長條越短跑得越快。紀錄只存在這台電腦。</p>
+      <div class="hist" id="hist"></div>
+    </div>
+  </section>
+
+  <!-- 比賽 -->
+  <section id="scGame" hidden>
+    <div class="stage" id="stage">
+      <div class="stands" id="stands"></div>
+      <div class="trackbg"></div>
+      <div class="lane"></div>
+      <div class="finish" id="finish"></div>
+      <span class="lanelabel" style="top:43%" id="gLabel">最快的你</span>
+      <span class="lanelabel" style="top:71%">你</span>
+      <div id="hurdles"></div>
+      <div class="runner ghost idle" id="ghost"><div class="bob"></div></div>
+      <span class="edge" id="ghostEdge" hidden></span>
+      <div class="runner idle" id="me"><div style="position:relative"><div class="speed" id="speed" hidden><i style="width:80%"></i><i style="width:55%"></i><i style="width:70%"></i></div><div class="bob"></div></div></div>
+      <div class="hud">
+        <span class="chip" id="hudQ">第 1 / 20 題</span>
+        <span class="watch" id="watch">00:00.0</span>
+        <div class="right"><span class="chip" id="hudBest" hidden></span><span class="chip" id="hudDiff" hidden></span></div>
+      </div>
+      <span class="combo" id="combo" hidden></span>
+      <div class="cover" id="cd" hidden></div>
+    </div>
+    <div class="under">
+      <label class="field"><span style="white-space:nowrap">打字欄</span><input id="tin" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="打字欄"><span class="hint" id="hint">打出黃色欄架上的字母</span></label>
+      <div class="mini" id="mini" aria-hidden="true"><div class="line"></div></div>
+    </div>
+  </section>
+
+  <!-- 結果 -->
+  <section id="scRes" hidden>
+    <div class="res">
+      <div class="card resBig" id="resBig"></div>
+      <div class="card"><h2 id="resHistTitle">我的歷史紀錄</h2><div class="hist" id="resHist"></div><p id="resGain" style="margin-top:10px"></p></div>
+    </div>
+    <div class="start" style="margin-top:16px"><button class="btn primary big" id="againBtn" type="button">再跑一次</button><button class="btn big" id="menuBtn" type="button">回到選單</button></div>
+  </section>
+</div>
+<div id="pauseCover" role="button" tabindex="-1" hidden></div>
+<div id="errBox" hidden></div>
+
+<script>
+/* 程式出錯時，左下角用中文寫出原因（不要白畫面） */
+window.addEventListener('error', e => { const b = document.getElementById('errBox'); if (!b) return; b.hidden = false; b.textContent = '程式出錯了，請告訴老師：' + (e.message || '不明的錯誤'); });
+</script>
+<script>
+(function(){
+/* =====================================================================
+   資料：跑道（題組）和選手。改題目、改解鎖秒數只要改這裡。
+   題目一律用小寫寫，畫面顯示大寫；學生打大寫、小寫都算對（老師 2026-11-10 的決定）
+   ===================================================================== */
+const DATA = {
+  sets: [
+    {id:'home1', name:'主鍵列・一個字母', sub:'A S D F G H J K L，一題 1 個字母',
+     qs:['f','j','d','k','s','l','a','g','h','j','f','d','k','s','l','a','h','g','j','f']},
+    {id:'home3', name:'主鍵列・三個字母', sub:'A S D F G H J K L，一題 3 個字母',
+     qs:['sad','fad','dad','had','lad','gal','gas','has','ask','add','all','ash','lag','sag','jag','hag','asd','jkl','fgh','lkj']}
+  ],
+  /* 隱藏選手的解鎖秒數（老師 2026-12-01：用「跑進幾秒」解鎖，避免第一次故意打慢）
+     ⚠ 暫定，老師還在想：每條跑道各自的門檻，任何一條跑進就打開；依順序第 1～4 隻 */
+  unlock: {home1:[100, 85, 72, 60], home3:[160, 140, 120, 100]},
+};
+const KEEP = 30;   /* 每條跑道保留最近幾次 */
+const STORE = 'syups.race.v1';   /* 新工具的鍵名加 syups. 前綴（開發手冊第九節） */
+const DEMO = /(^|[#&])demo(=|&|$)/.test(location.hash.replace(/^#/, '#'));
+
+const INK = '#1B2836';
+/* 8 位選手：前 4 隻一開始就能選，後 4 隻是隱藏選手。viewBox 0 0 100 100，腳踩在 y=96 */
+const MON = [
+  {id:'goo', name:'咕嚕', c:'#22C3A6', d:'軟軟的果凍怪', svg:c => `
+    <path d="M14 94 Q10 48 50 30 Q90 48 86 94 Q68 88 50 94 Q32 88 14 94 Z" fill="${c}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M28 52 Q36 40 48 37" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>
+    <path d="M50 30 Q46 18 54 10 Q58 22 50 30 Z" fill="${c}" stroke="${INK}" stroke-width="3"/>
+    ${eyes(38, 62, 62, 62, 9)}<path d="M42 78 Q50 85 58 78" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`},
+  {id:'horn', name:'角角', c:'#9466EE', d:'大眼睛、閃電角', svg:c => `
+    <ellipse cx="36" cy="90" rx="10" ry="6" fill="${c}" stroke="${INK}" stroke-width="3.5"/><ellipse cx="64" cy="90" rx="10" ry="6" fill="${c}" stroke="${INK}" stroke-width="3.5"/>
+    <path d="M44 30 L50 6 L56 30 Z" fill="#FFE066" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+    <circle cx="50" cy="58" r="30" fill="${c}" stroke="${INK}" stroke-width="4"/>
+    <circle cx="50" cy="54" r="14" fill="#fff" stroke="${INK}" stroke-width="3.5"/><circle cx="54" cy="55" r="6.5" fill="${INK}"/><circle cx="56" cy="52" r="2" fill="#fff"/>
+    <path d="M38 76 Q50 72 62 76 L58 80 L54 76 L50 80 L46 76 L42 80 Z" fill="#fff" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`},
+  {id:'shadow', name:'影丸', c:'#2B3A55', d:'影子忍者怪', svg:c => `
+    <path d="M30 40 L6 30 L12 44 L2 52 L30 50 Z" fill="#E5484D" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M26 94 Q20 60 30 38 Q50 14 70 38 Q80 60 74 94 Z" fill="${c}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+    <rect x="28" y="40" width="46" height="14" rx="7" fill="#E5484D" stroke="${INK}" stroke-width="3"/>
+    <path d="M36 62 L48 66 L36 68 Z M66 62 L54 66 L66 68 Z" fill="#FFE066" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M40 80 L46 77 L50 81 L54 77 L60 80" stroke="#8FA3BF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`},
+  {id:'spike', name:'刺刺', c:'#F59E0B', d:'全身是刺的小火球', svg:c => `${spikes('#D97706', 12, 28, 42, 60)}
+    <circle cx="50" cy="62" r="30" fill="${c}" stroke="${INK}" stroke-width="4"/>
+    ${eyes(40, 58, 60, 58, 7)}<path d="M40 74 Q50 80 60 74" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M54 76 L56 82 L58 75 Z" fill="#fff" stroke="${INK}" stroke-width="2"/>`},
+  /* 隱藏選手 */
+  {id:'cloud', name:'棉棉', c:'#F8FAFC', d:'會飄的雲朵怪', hidden:1, svg:c => `
+    <path d="M18 88 Q6 86 8 72 Q8 58 22 58 Q22 38 42 38 Q54 24 68 36 Q86 34 86 54 Q96 60 92 74 Q92 88 78 88 Z" fill="${c}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M30 96 l4 -8 M50 96 l0 -8 M70 96 l-4 -8" stroke="#7DD3FC" stroke-width="4" stroke-linecap="round"/>
+    ${eyes(40, 64, 62, 64, 7)}<ellipse cx="30" cy="74" rx="6" ry="3.5" fill="#FDA4AF"/><ellipse cx="72" cy="74" rx="6" ry="3.5" fill="#FDA4AF"/>
+    <path d="M45 76 Q51 81 57 76" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`},
+  {id:'robot', name:'鐵罐', c:'#94A3B8', d:'會發光的機器怪', hidden:2, svg:c => `
+    <path d="M50 22 L50 10" stroke="${INK}" stroke-width="4"/><circle cx="50" cy="8" r="6" fill="#E5484D" stroke="${INK}" stroke-width="3"/>
+    <rect x="34" y="84" width="10" height="12" fill="#64748B" stroke="${INK}" stroke-width="3"/><rect x="56" y="84" width="10" height="12" fill="#64748B" stroke="${INK}" stroke-width="3"/>
+    <rect x="20" y="22" width="60" height="64" rx="12" fill="${c}" stroke="${INK}" stroke-width="4"/>
+    <rect x="28" y="32" width="44" height="26" rx="8" fill="#1E293B" stroke="${INK}" stroke-width="3"/>
+    <circle cx="41" cy="45" r="5" fill="#5EEAD4"/><circle cx="59" cy="45" r="5" fill="#5EEAD4"/>
+    <rect x="34" y="66" width="32" height="10" rx="3" fill="#E2E8F0" stroke="${INK}" stroke-width="3"/><path d="M42 66 v10 M50 66 v10 M58 66 v10" stroke="${INK}" stroke-width="2"/>`},
+  {id:'ice', name:'冰晶', c:'#7DD3FC', d:'冰做的鑽石怪', hidden:3, svg:c => `
+    <path d="M50 8 L84 44 L50 94 L16 44 Z" fill="${c}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M16 44 L84 44 M50 8 L36 44 L50 94 M50 8 L64 44 L50 94" stroke="#E0F2FE" stroke-width="2.5" fill="none" opacity=".9"/>
+    <path d="M10 22 l6 6 M8 30 l7 0 M88 20 l-6 6" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    ${eyes(41, 54, 59, 54, 6.5)}<path d="M44 66 Q50 71 56 66" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`},
+  {id:'king', name:'金冠王', c:'#FACC15', d:'戴王冠的咕嚕國王', hidden:4, svg:c => `
+    <path d="M14 94 Q10 52 50 36 Q90 52 86 94 Q68 88 50 94 Q32 88 14 94 Z" fill="${c}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M30 58 Q38 46 50 43" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".75"/>
+    <path d="M30 38 L28 14 L40 26 L50 8 L60 26 L72 14 L70 38 Z" fill="#F59E0B" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+    <circle cx="50" cy="28" r="4" fill="#E5484D" stroke="${INK}" stroke-width="2"/>
+    ${eyes(38, 66, 62, 66, 8.5)}<path d="M40 80 Q50 88 60 80" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`},
+];
+function eyes(x1, y1, x2, y2, r){ const e = (x, y) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="${x + r * .35}" cy="${y + 1}" r="${(r * .45).toFixed(1)}" fill="${INK}"/>`; return e(x1, y1) + e(x2, y2); }
+function spikes(fill, n, r1, r2, cy){
+  let s = '';
+  for (let i = 0; i < n; i++){ const a = Math.PI * (1.05 + i / (n - 1) * .9) - Math.PI / 2, w = .17;
+    const p = (r, t) => `${(50 + r * Math.cos(t)).toFixed(1)} ${(cy + r * Math.sin(t)).toFixed(1)}`;
+    s += `<path d="M${p(r1, a - w)} L${p(r2, a)} L${p(r1, a + w)} Z" fill="${fill}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`; }
+  return s;
+}
+const monSVG = (m, lock) => `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="96" rx="30" ry="4" fill="rgba(0,0,0,.22)"/>${lock ? m.svg('#94A3B8').replace(/fill="#(?!fff\b)[0-9A-Fa-f]{6}"/g, 'fill="#64748B"') : m.svg(m.c)}</svg>`;
+const HURDLE_SVG = `<svg viewBox="0 0 60 50" aria-hidden="true"><rect x="6" y="10" width="7" height="40" fill="#fff" stroke="${INK}" stroke-width="3"/><rect x="47" y="10" width="7" height="40" fill="#fff" stroke="${INK}" stroke-width="3"/>
+  <rect class="bar1" x="2" y="6" width="56" height="12" rx="3" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M14 7.5 h10 v9 h-10 Z M34 7.5 h10 v9 h-10 Z" fill="#E5484D"/></svg>`;
+
+/* ---------- 小工具 ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = ms => (ms / 1000).toFixed(1);
+const clock = ms => { const s = Math.max(0, ms) / 1000, m = Math.floor(s / 60); return `${String(m).padStart(2, '0')}:${(s - m * 60).toFixed(1).padStart(4, '0')}`; };
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const setOf = id => DATA.sets.find(s => s.id === id) || DATA.sets[0];
+
+/* ---------- 聲音 ---------- */
+const Sound = {
+  ac:null,
+  init(){ if (!this.ac){ try{ this.ac = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} } try{ if (this.ac && this.ac.state === 'suspended') this.ac.resume(); }catch(e){} },
+  tone(f, d, type, when, vol){ const ac = this.ac; if (!ac) return; try{
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + (when || 0);
+    o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(vol || .12, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + .03); }catch(e){} },
+  hop(){ this.tone(660, .08, 'triangle'); this.tone(880, .1, 'triangle', .05); },
+  bad(){ this.tone(170, .22, 'square', 0, .06); },
+  tick(){ this.tone(660, .1, 'sine', 0, .08); },
+  go(){ this.tone(990, .25, 'triangle', 0, .12); },
+  win(){ [523, 659, 784, 1047].forEach((f, i) => this.tone(f, .22, 'triangle', i * .11)); },
+};
+
+/* ---------- 紀錄（只存在這台電腦；老師示範不保存） ----------
+   {sets:{<跑道>:{plays, runs:[{ms, err, at}], best:{ms, err, at, splits:[每題完成時的毫秒]}}}, unlocked:[隱藏選手 id], pick:<選手 id>, set:<跑道 id>} */
+function load(){ let d = null; try{ d = JSON.parse(localStorage.getItem(STORE) || 'null'); }catch(e){} d = d && typeof d === 'object' ? d : {};
+  d.sets = d.sets && typeof d.sets === 'object' ? d.sets : {}; d.unlocked = Array.isArray(d.unlocked) ? d.unlocked : [];
+  DATA.sets.forEach(s => { const r = d.sets[s.id] = d.sets[s.id] || {}; r.plays = +r.plays || 0; r.runs = Array.isArray(r.runs) ? r.runs : []; if (!(r.best && r.best.ms > 0 && Array.isArray(r.best.splits) && r.best.splits.length === s.qs.length)) r.best = null; });
+  return d; }
+function save(){ if (DEMO) return; try{ localStorage.setItem(STORE, JSON.stringify(P)); }catch(e){} }
+const P = load();
+const isOpen = m => DEMO || !m.hidden || P.unlocked.includes(m.id);
+/* 第 k 隻隱藏選手的條件：任何一條跑道跑進該跑道的第 k 個秒數 */
+const hiddenNeed = m => DATA.sets.map(s => ({s, sec:(DATA.unlock[s.id] || [])[m.hidden - 1]})).filter(x => x.sec);
+const meets = m => hiddenNeed(m).some(x => P.sets[x.s.id].best && P.sets[x.s.id].best.ms <= x.sec * 1000);
+
+let curSet = setOf(P.set).id, pick = (MON.find(m => m.id === P.pick && isOpen(m)) || MON[0]).id, fresh = [];
+
+/* =====================================================================
+   選單
+   ===================================================================== */
+function drawMenu(){
+  $('#sets').innerHTML = DATA.sets.map(s => { const r = P.sets[s.id];
+    return `<button class="set${s.id === curSet ? ' on' : ''}" type="button" data-set="${s.id}"><span><b>${esc(s.name)}</b><small>${esc(s.sub)}・${s.qs.length} 題・跑過 ${r.plays} 次</small></span><span class="best">${r.best ? `最快 ${fmt(r.best.ms)} 秒` : '還沒跑過'}</span></button>`; }).join('');
+  $('#roster').innerHTML = MON.map(m => { const o = isOpen(m);
+    const cond = m.hidden && !o ? hiddenNeed(m).map(x => `${x.s.name.replace('主鍵列・', '')}跑進 ${x.sec} 秒`).join('，或') : m.d;
+    return `<button class="mon${m.id === pick ? ' on' : ''}${o ? '' : ' lock'}${fresh.includes(m.id) ? ' new' : ''}" type="button" data-mon="${m.id}" ${o ? '' : 'aria-disabled="true"'}>${monSVG(m, !o)}<b>${o ? m.name : '？？？'}</b><small>${o ? esc(m.d) : '隱藏選手：' + esc(cond)}</small></button>`; }).join('');
+  const s = setOf(curSet);
+  $('#histTitle').textContent = `我的歷史紀錄（${s.name}）`;
+  drawHist($('#hist'), curSet);
+  fresh = [];
+}
+function drawHist(el, setId){
+  const r = P.sets[setId], runs = r.runs;
+  if (!runs.length){ el.innerHTML = '<p class="empty">還沒有紀錄。跑完一次，這裡就會出現你的成績。</p>'; return; }
+  const max = Math.max(...runs.map(x => x.ms)), best = Math.min(...runs.map(x => x.ms)), first = r.plays - runs.length + 1;
+  el.innerHTML = runs.map((x, i) => `<div class="row${x.ms === best ? ' best' : ''}${i === runs.length - 1 ? ' last' : ''}"><span>第 ${first + i} 次</span><div class="bar" style="width:${Math.max(4, x.ms / max * 100).toFixed(1)}%"></div><span class="t num">${fmt(x.ms)} 秒</span></div>`).join('');
+}
+$('#sets').addEventListener('click', e => { const b = e.target.closest('[data-set]'); if (!b) return; curSet = b.dataset.set; P.set = curSet; save(); drawMenu(); });
+$('#roster').addEventListener('click', e => { const b = e.target.closest('[data-mon]'); if (!b) return; const m = MON.find(x => x.id === b.dataset.mon); if (!isOpen(m)) return; pick = m.id; P.pick = pick; save(); drawMenu(); });
+$('#goBtn').addEventListener('click', () => startRace());
+$('#againBtn').addEventListener('click', () => startRace());
+$('#menuBtn').addEventListener('click', () => show('menu'));
+
+let screen = 'menu';
+function show(name){ screen = name;
+  $('#scMenu').hidden = name !== 'menu'; $('#scGame').hidden = name !== 'game'; $('#scRes').hidden = name !== 'res';
+  $('#backBtn').hidden = name === 'game';   /* 比賽中先藏起來，避免誤按 */
+  if (name === 'menu') drawMenu();
+  window.scrollTo(0, 0);
+}
+
+/* =====================================================================
+   比賽
+   世界座標：第 i 題的欄架在 (i + HUR) 格，終點在 N 格；一格＝畫面寬度的 GAP %；你固定在畫面 PX % 的地方，跑道往左捲
+   ===================================================================== */
+const GAP = 19, PX = 26, HUR = .7, COMBO = 5;
+let R = null, raf = 0, paused = null;
+
+/* 看台：一排排觀眾（固定亂數），做成可以左右捲的背景 */
+(function(){
+  let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const FANS = ['#E5484D', '#3A9FEF', '#FFE066', '#9466EE', '#1FA963', '#EE4F8B', '#F59E0B'];
+  let g = '<rect x="0" y="0" width="560" height="160" fill="#5B6B7D"/>';
+  for (let r = 0; r < 4; r++){ g += `<rect x="0" y="${r * 40 + 30}" width="560" height="10" fill="#7D8C9C"/>`;
+    for (let x = 14 + (r % 2) * 14; x < 560; x += 28){ const c = FANS[Math.floor(rnd() * FANS.length)];
+      g += `<circle cx="${x}" cy="${r * 40 + 16}" r="10" fill="${c}" stroke="${INK}" stroke-width="2"/><circle cx="${x}" cy="${r * 40 + 2}" r="7" fill="#FFE0BD" stroke="${INK}" stroke-width="2"/>`; } }
+  $('#stands').style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 160" width="560" height="160">${g}</svg>`)}")`;
+})();
+
+function startRace(){
+  Sound.init();
+  const s = setOf(curSet), rec = P.sets[s.id], m = MON.find(x => x.id === pick) || MON[0];
+  R = {s, N:s.qs.length, qi:0, typed:'', err:0, combo:0, maxCombo:0, splits:[], t0:0, pauseMs:0, best:rec.best, disp:0, gdisp:0, last:0, locked:true, done:false, bonkUntil:0};
+  show('game');
+  $('#me .bob').innerHTML = monSVG(m); $('#ghost .bob').innerHTML = monSVG(m);
+  $('#ghost').hidden = !R.best; $('#gLabel').textContent = R.best ? `最快的你・${fmt(R.best.ms)} 秒` : '最快的你：跑完一次就會出現';
+  $('#hurdles').innerHTML = s.qs.map((q, i) => `<div class="hurdle" data-i="${i}">${HURDLE_SVG}<span class="tag2"></span></div>`).join('');
+  $('#hudBest').hidden = !R.best; if (R.best) $('#hudBest').textContent = `最快 ${fmt(R.best.ms)} 秒`;
+  $('#hudDiff').hidden = true; $('#combo').hidden = true; $('#speed').hidden = true;
+  $('#mini').innerHTML = `<div class="line"></div>${R.best ? '<span class="dot" id="mG" style="background:#22C3A6;opacity:.4"></span><span class="lab" id="mGl" style="bottom:0">最快的你</span>' : ''}<span class="dot" id="mMe" style="background:var(--hl)"></span><span class="lab" id="mMel" style="top:0">你</span><span class="lab" style="top:0;left:calc(100% - 22px)">終點</span>`;
+  const tin = $('#tin'); tin.value = ''; setHint();
+  drawTags(); place(0);
+  /* 倒數真正的 3 秒，「砰！」之後開始計時 */
+  const cd = $('#cd'); let n = 3; const r = R;
+  const draw = () => { cd.innerHTML = `<p>${esc(s.name)}・${s.qs.length} 題</p><div class="n">${n}</div><p>打出欄架上的字母，跳過去！</p>`; };
+  cd.hidden = false; draw(); Sound.tick();
+  const t = setInterval(() => { if (R !== r){ clearInterval(t); return; } if (paused != null) return;
+    n--; if (n > 0){ draw(); Sound.tick(); return; }
+    clearInterval(t); cd.innerHTML = '<div class="n">GO!</div>'; Sound.go();
+    setTimeout(() => { if (R === r) cd.hidden = true; }, 500);
+    R.locked = false; R.t0 = performance.now(); R.last = R.t0; focusTin();
+    $('#me').classList.remove('idle'); if (R.best) $('#ghost').classList.remove('idle');
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }, 1000);
+}
+const elapsed = now => now - R.t0 - R.pauseMs;
+function drawTags(){
+  document.querySelectorAll('#hurdles .hurdle').forEach(h => { const i = +h.dataset.i, q = R.s.qs[i].toUpperCase();
+    h.classList.toggle('now', i === R.qi); h.classList.toggle('done', i < R.qi);
+    h.querySelector('.tag2').innerHTML = i === R.qi ? `<span class="ok">${esc(q.slice(0, R.typed.length))}</span>${esc(q.slice(R.typed.length))}` : esc(q); });
+}
+/* 影子：照最快那一次每題的完成時間，算出現在跑到第幾格 */
+function ghostAt(ms){ const sp = R.best.splits; let k = 0; while (k < sp.length && sp[k] <= ms) k++;
+  if (k >= sp.length) return R.N; const a = k ? sp[k - 1] : 0; return k + (ms - a) / (sp[k] - a); }
+/* 跳欄：每一格的 0.35～0.95 之間跳起來（欄架在 0.7） */
+const hop = p => { if (p <= 0 || p >= R.N) return 0; const f = p - Math.floor(p); return f > .35 && f < .95 ? Math.sin(Math.PI * (f - .35) / .6) : 0; };
+function place(now){
+  const cam = R.disp, sx = w => PX + (w - cam) * GAP;
+  const me = $('#me'); me.style.left = PX + '%'; me.style.top = `calc(95% - ${(hop(R.disp) * 20).toFixed(2)}%)`;
+  document.querySelectorAll('#hurdles .hurdle').forEach(h => { const x = sx(+h.dataset.i + HUR); h.style.left = x + '%'; h.hidden = x < -10 || x > 110; });
+  const fx = sx(R.N); $('#finish').style.left = fx + '%'; $('#finish').hidden = fx > 110;
+  $('#stands').style.backgroundPosition = `${(-cam * GAP / 100 * ($('#stage').clientWidth || 800) * .35).toFixed(1)}px 0`;   /* 看台捲得比跑道慢 */
+  const W = 100 - 36 / ($('#mini').clientWidth || 300) * 100;   /* 迷你進度條：左右各留 18px */
+  const mp = p => `calc(18px + ${(Math.min(1, p / R.N) * W).toFixed(2)}%)`;
+  $('#mMe').style.left = mp(R.disp); $('#mMel').style.left = mp(R.disp);
+  if (R.best){
+    const g = R.gdisp, gx = sx(g), gh = $('#ghost'), edge = $('#ghostEdge');
+    const off = gx > 97 ? 'r' : gx < 3 ? 'l' : '';
+    gh.hidden = !!off; gh.style.left = gx + '%'; gh.style.top = `calc(66% - ${(hop(g) * 20).toFixed(2)}%)`;
+    edge.hidden = !off; if (off){ edge.style.left = off === 'r' ? '90%' : '10%'; edge.style.top = '62%'; edge.textContent = off === 'r' ? '最快的你在前面 →' : '← 最快的你在後面'; }
+    $('#mG').style.left = mp(g); $('#mGl').style.left = mp(g);
+  }
+}
+function tick(now){
+  if (!R || R.done) return;
+  raf = requestAnimationFrame(tick);
+  if (paused != null || R.locked) return;
+  const dt = Math.min(.1, (now - R.last) / 1000); R.last = now;
+  const ms = elapsed(now);
+  /* 你：慢慢追上目標位置（打到一半的長題目先往前挪一點） */
+  const target = R.qi + (R.typed.length / R.s.qs[Math.min(R.qi, R.N - 1)].length) * .3;
+  R.disp += (target - R.disp) * Math.min(1, dt * 9);
+  if (R.best) R.gdisp = ghostAt(ms);
+  $('#watch').textContent = clock(ms);
+  place(now);
+  $('#me').classList.toggle('bonk', now < R.bonkUntil);
+}
+const tin = $('#tin');
+function setHint(warn){ const h = $('#hint'); h.classList.toggle('warn', !!warn); h.textContent = warn || '打出黃色欄架上的字母'; }
+tin.addEventListener('input', e => {
+  if (!R || R.locked || R.done || paused != null || e.isComposing){ if (R && (R.locked || paused != null)) tin.value = R.typed; return; }
+  const q = R.s.qs[R.qi], v = tin.value.toLowerCase();
+  if (/[^\x00-\x7f]/.test(v)){ tin.value = R.typed; setHint('請切換成英文輸入法'); return; }
+  if (q.startsWith(v)){ R.typed = v; setHint(); }
+  else {   /* 打錯：被欄架擋住，只留打對的部分，改對才能繼續（不扣時間） */
+    tin.value = R.typed; R.err++; R.combo = 0; R.bonkUntil = performance.now() + 400; Sound.bad();
+    const h = document.querySelector(`#hurdles .hurdle[data-i="${R.qi}"]`); if (h){ h.classList.add('hit'); setTimeout(() => h.classList.remove('hit'), 400); }
+    $('#combo').hidden = true; $('#speed').hidden = true; $('#me').classList.remove('fast');
+  }
+  if (R.typed === q) clearQ();
+  drawTags();
+});
+tin.addEventListener('compositionend', () => { if (R && !R.locked){ tin.value = R.typed; setHint('請切換成英文輸入法'); } });
+function clearQ(){
+  const now = performance.now(), ms = elapsed(now);
+  R.splits.push(ms); R.qi++; R.typed = ''; tin.value = ''; R.combo++; R.maxCombo = Math.max(R.maxCombo, R.combo); Sound.hop();
+  $('#hudQ').textContent = `第 ${Math.min(R.qi + 1, R.N)} / ${R.N} 題`;
+  if (R.combo >= COMBO){ $('#combo').hidden = false; $('#combo').textContent = `連續 ${R.combo} 題！`; $('#speed').hidden = false; $('#me').classList.add('fast'); }
+  if (R.best){ const d = ms - R.best.splits[R.qi - 1], el = $('#hudDiff'); el.hidden = false;
+    el.className = 'chip ' + (d <= 0 ? 'ahead' : 'behind'); el.textContent = d <= 0 ? `領先 ${fmt(-d)} 秒` : `落後 ${fmt(d)} 秒`; }
+  if (R.qi >= R.N) finish(ms);
+}
+function finish(ms){
+  R.done = true; R.locked = true;
+  const r = R, s = r.s, rec = P.sets[s.id], prev = rec.best;
+  /* 衝線：讓角色跑過終點再顯示結果 */
+  const t0 = performance.now(), from = r.disp;
+  (function run(now){ const k = Math.min(1, (now - t0) / 700); r.disp = from + (r.N + .6 - from) * k; if (r.best) r.gdisp = ghostAt(ms); place(now); if (k < 1) requestAnimationFrame(run); })(t0);
+  $('#watch').textContent = clock(ms);
+  const isRec = !prev || ms < prev.ms;
+  if (!DEMO){
+    rec.plays++; rec.runs.push({ms:Math.round(ms), err:r.err, at:today()}); if (rec.runs.length > KEEP) rec.runs = rec.runs.slice(-KEEP);
+    if (isRec) rec.best = {ms:Math.round(ms), err:r.err, at:today(), splits:r.splits.map(Math.round)};
+    MON.filter(m => m.hidden && !P.unlocked.includes(m.id) && meets(m)).forEach(m => { P.unlocked.push(m.id); fresh.push(m.id); });
+    save();
+  }
+  isRec ? Sound.win() : Sound.hop();
+  setTimeout(() => { if (R === r) result(ms, prev, isRec); }, 1100);
+}
+function result(ms, prev, isRec){
+  const s = R.s, rec = P.sets[s.id];
+  const newMons = fresh.map(id => MON.find(m => m.id === id));
+  $('#resBig').innerHTML = `${isRec && prev ? '<span class="rec">新紀錄！</span>' : !prev ? '<span class="rec" style="background:var(--good)">第一次的紀錄</span>' : ''}
+    <div class="t num">${fmt(ms)}<small> 秒</small></div>
+    <p>${prev ? (isRec ? `比之前最快的 <b class="num">${fmt(prev.ms)}</b> 秒，快了 <b class="num">${fmt(prev.ms - ms)}</b> 秒` : `最快紀錄是 <b class="num">${fmt(prev.ms)}</b> 秒，還差 <b class="num">${fmt(ms - prev.ms)}</b> 秒`) : '下一次會出現「最快的你」陪你一起跑！'}</p>
+    <p class="note">${esc(s.name)}・打錯 ${R.err} 次・最多連續答對 ${R.maxCombo} 題</p>
+    ${newMons.map(m => `<div class="unlock">${monSVG(m)}<div><b>打開隱藏選手「${m.name}」！</b><br><span class="note" style="color:var(--ink)">回到選單就能選牠。</span></div></div>`).join('')}
+    ${DEMO ? '<p class="note">老師示範：成績沒有保存</p>' : ''}`;
+  $('#resHistTitle').textContent = `我的歷史紀錄（${s.name}）`;
+  drawHist($('#resHist'), s.id);
+  const runs = rec.runs; $('#resGain').innerHTML = runs.length > 1 && !DEMO ? `第 ${rec.plays - runs.length + 1} 次 <b class="num">${fmt(runs[0].ms)}</b> 秒 → 這次 <b class="num">${fmt(ms)}</b> 秒${runs[0].ms > ms ? `，進步 <b class="num">${fmt(runs[0].ms - ms)}</b> 秒` : ''}` : '';
+  show('res');
+}
+function focusTin(){ if (screen === 'game') tin.focus({preventScroll:true}); }
+/* 點到比賽畫面的空白處：把鍵盤接回打字欄 */
+document.addEventListener('pointerup', () => { if (screen === 'game' && document.activeElement !== tin) focusTin(); });
+
+/* ---------- 暫停：視窗失去焦點時停住時間、蓋住整個畫面，點回來先倒數 3 秒（比照其他遊戲 2026-11-24） ---------- */
+(function(){
+  const cover = $('#pauseCover'); let cdT = 0;
+  const inGame = () => screen === 'game' && R && !R.done && !R.locked;
+  const off = () => { if (!inGame() || paused != null) return; paused = performance.now(); clearInterval(cdT); cdT = 0;
+    cover.innerHTML = '<h2>遊戲暫停中</h2><p>時間已經停住了。<br>點一下這裡繼續（會先倒數 3 秒）</p>'; cover.hidden = false; };
+  const go = () => { cover.hidden = true; if (paused != null && R){ const d = performance.now() - paused; R.pauseMs += d; R.last = performance.now(); } paused = null; focusTin(); };
+  const on = () => { if (cover.hidden || cdT) return;
+    let n = 3; const draw = () => { cover.innerHTML = `<p>準備好，要繼續囉！</p><div class="pc-num">${n}</div>`; };
+    draw(); Sound.tick();
+    cdT = setInterval(() => { n--; if (n > 0){ draw(); Sound.tick(); return; } clearInterval(cdT); cdT = 0; Sound.go(); go(); }, 1000); };
+  window.addEventListener('blur', off);
+  window.addEventListener('focus', on);
+  cover.addEventListener('click', () => { window.focus(); on(); });
+})();
+
+if (DEMO){ $('#demoBar').hidden = false; }
+show('menu');
+})();
+</script>
+</body>
+</html>
