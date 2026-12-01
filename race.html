@@ -50,11 +50,12 @@ p{margin:0}
 @keyframes glow{50%{box-shadow:0 0 0 6px var(--hl)}}
 .start{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;align-items:center}
 .hist{display:grid;gap:5px;margin-top:8px}
-.row{display:grid;grid-template-columns:4.6em minmax(0,1fr) 4.8em;align-items:center;gap:8px;font-size:14px}
+.row{display:grid;grid-template-columns:4.6em minmax(0,1fr) 4.8em 7.6em;align-items:center;gap:8px;font-size:14px}
 .row .bar{height:16px;background:#C9D3DD;border:2px solid var(--ink);border-radius:5px}
 .row.best .bar{background:var(--hl)}
 .row.last{font-weight:900}
 .row .t{text-align:right;white-space:nowrap}
+.row .per{text-align:right;white-space:nowrap;color:var(--soft)}
 .empty{color:var(--soft);padding:8px 0}
 /* 比賽畫面 */
 .stage{position:relative;aspect-ratio:16/9;max-height:calc(100svh - 190px);width:100%;margin:0 auto;border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);overflow:hidden;background:linear-gradient(#8FD3FF,#CDEEFF 38%);user-select:none;-webkit-user-select:none}
@@ -133,7 +134,7 @@ p{margin:0}
     <div class="menu">
       <div class="card">
         <h2>1. 選一條跑道</h2>
-        <p class="note">題目和順序每次都一樣，看看自己能不能越跑越快！</p>
+        <p class="note">題目和順序每次都一樣，看看自己能不能越跑越快！題目由簡單到難：相鄰的字母 → 左右手同一根手指 → 跳來跳去。</p>
         <div class="sets" id="sets"></div>
       </div>
       <div class="card">
@@ -202,37 +203,64 @@ window.addEventListener('error', e => { const b = document.getElementById('errBo
    資料：跑道（題組）和選手。改題目、改解鎖秒數只要改這裡。
    題目一律用小寫寫，畫面顯示大寫；學生打大寫、小寫都算對（老師 2026-11-10 的決定）
    ===================================================================== */
-/* 網址參數（#後面）：keys＝練習的字母（從英文打字的關卡選單進來時帶入）；t＝先選哪一條跑道（1／3）；from=en＝回到英文打字的關卡選單；demo＝老師示範 */
+/* 網址參數（#後面）：keys＝練習的字母（從英文打字的關卡選單進來時帶入）；t＝先選哪一條跑道（1／2／3）；from=en＝回到英文打字的關卡選單；demo＝老師示範 */
 const Q = new URLSearchParams(location.hash.replace(/^#/, ''));
 const DEMO = Q.has('demo');
 const KEYS = (() => { const k = [...new Set([...(Q.get('keys') || '').toLowerCase()].filter(c => c >= 'a' && c <= 'z'))].join(''); return k.length >= 2 ? k : 'asdfghjkl'; })();
 const FROM = Q.get('from') === 'en';
 const QN = 20;   /* 每條跑道幾題 */
-/* 題目照字母組產生，用固定的亂數種子，所以同一組字母每次都一樣 */
+/* 題目循序漸進（老師 2026-12-01 試玩：比照「第二關 字母組合」，不要一開始就亂數）：
+   第 1～7 題＝相鄰的字母（同一排左右連著打，例 fds、jkl；有上下排時改成同一根手指上下）
+   第 8～14 題＝左右手同一根手指（例 fj、dk；湊不出來就退回相鄰）
+   第 15～20 題＝跳來跳去
+   用固定的亂數種子，同一組字母每次題目都一樣，成績才能比 */
+const PART = [['near', 7], ['cross', 7], ['jump', 6]];
+const PAT_TXT = {near:'相鄰的字母', vert:'同一根手指上下', cross:'左右手同一根手指', xcross:'左右手同一根手指、換一排', jump:'跳來跳去'};
 function seeded(str){ let h = 2166136261; for (const c of str){ h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } h = h % 2147483646 + 1; return () => (h = h * 16807 % 2147483647) / 2147483647; }
-function makeQs(keys, len){
-  const rnd = seeded(keys + '|' + len), pick = () => keys[Math.floor(rnd() * keys.length)], out = [];
-  if (len === 1){   /* 每個字母都會出現，前後兩題不一樣 */
-    const pool = []; while (pool.length < QN) pool.push(...keys); pool.length = QN;
-    for (let i = pool.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-    for (let i = 1; i < pool.length; i++) if (pool[i] === pool[i - 1]){ const j = pool.findIndex((c, x) => x > i && c !== pool[i] && pool[x - 1] !== c && (x + 1 >= pool.length || pool[x + 1] !== pool[i])); if (j > 0) [pool[i], pool[j]] = [pool[j], pool[i]]; }
-    return pool;
-  }
-  while (out.length < QN){ let w = ''; while (w.length < len){ const c = pick(); if (c !== w[w.length - 1]) w += c; } if (w !== out[out.length - 1]) out.push(w); }
-  return out;
+const EN_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+const EN_MIRROR = (() => { const m = {q:'p', w:'o', e:'i', r:'u', t:'y', s:'l', d:'k', f:'j', g:'h', v:'m', b:'n'}; Object.keys(m).forEach(k => m[m[k]] = k); return m; })();
+const EN_COLS = ['qaz', 'wsx', 'edc', 'rfv', 'tgb', 'yhn', 'ujm', 'ik', 'ol'];
+const enCols = keys => EN_COLS.map(c => [...c].filter(k => keys.includes(k))).filter(c => c.length >= 2);
+const enPairs = keys => [...keys].filter(k => 'qwertasdfgzxcvb'.includes(k) && EN_MIRROR[k] && keys.includes(EN_MIRROR[k])).map(k => [k, EN_MIRROR[k]]);
+/* 這一組字母實際能出哪一種題（和第二關一樣：湊不出來就往簡單的退） */
+function patOf(pat, keys){ if (pat === 'jump') return 'jump'; if (pat === 'cross' && enPairs(keys).length) return 'cross'; return enCols(keys).length ? 'vert' : 'near'; }
+function walk(list, len, rnd){   /* 在一排（或一直行）裡從隨機起點往左或往右走，到盡頭折回 */
+  let i = Math.floor(rnd() * list.length), d = i === 0 ? 1 : i === list.length - 1 ? -1 : (rnd() < .5 ? 1 : -1), w = '';
+  for (let t = 0; t < len; t++){ w += list[i]; if (i + d < 0 || i + d >= list.length) d = -d; i += d; }
+  return w;
 }
-const HOME = KEYS === 'asdfghjkl', SHOW = KEYS.toUpperCase().split('').join(' ');
-const BASE = HOME ? 'home' : 'k_' + KEYS;   /* 跑道代號：中排沿用 home1、home3（2026-12-01 第一版的紀錄） */
+function patWord(pat, keys, len, rnd){
+  const pick = arr => arr[Math.floor(rnd() * arr.length)];
+  if (pat === 'jump'){ let w = ''; while (w.length < len){ const c = pick([...keys]); if (c !== w[w.length - 1]) w += c; } return w; }
+  if (pat === 'vert') return walk(pick(enCols(keys)), len, rnd);
+  if (pat === 'cross'){ const pairs = enPairs(keys), rh = rnd() < .5; let w = '', prev = null;
+    while (w.length < len){ const c = pairs.length > 1 ? pairs.filter(p => p !== prev) : pairs, pk = pick(c); w += rh ? pk[1] + pk[0] : pk[0] + pk[1]; prev = pk; }
+    return w.slice(0, len); }
+  let rows = EN_ROWS.map(r => [...r].filter(c => keys.includes(c))).filter(r => r.length >= 2);
+  if (!rows.length) rows = [[...keys]];
+  return walk(pick(rows), len, rnd);
+}
+function makeQs(keys, len){
+  const rnd = seeded(keys + '|' + len), out = [], pats = [];
+  PART.forEach(([pt, n]) => { const pat = patOf(pt, keys);
+    if (len === 1){   /* 一個字母：整段連成一串再拆開（例 a s d f d s a），前後兩題不一樣 */
+      let w = patWord(pat, keys, n + 6, rnd).split('').filter((c, i, a) => i === 0 || c !== a[i - 1]);
+      if (out.length && w[0] === out[out.length - 1]) w = w.slice(1);
+      while (w.length < n) w.push(patWord('jump', keys, 1, rnd));
+      w.slice(0, n).forEach(c => { out.push(c); pats.push(pat); });
+    } else for (let k = 0; k < n; k++){ let w = '', t = 0; do { w = patWord(pat, keys, len, rnd); } while (w === out[out.length - 1] && ++t < 8); out.push(w); pats.push(pat); }
+  });
+  return {qs:out, pats};
+}
+const SHOW = KEYS.toUpperCase().split('').join(' ');
+const TRACKS = [['1', '一個字母'], ['2', '兩個字母'], ['3', '三個字母']];   /* 老師 2026-12-01：1、2、3 個字母三種難度 */
+/* 跑道代號：p_＋字母組＋題型（例 p_asdfghjkl2）。2026-12-01 第一版的 home1、home3、k_… 是舊題目，紀錄留著但不再顯示 */
 const DATA = {
-  sets: [
-    {id:BASE + '1', type:'1', name:'一個字母', sub:`${SHOW}，一題 1 個字母`,
-     qs:HOME ? ['f','j','d','k','s','l','a','g','h','j','f','d','k','s','l','a','h','g','j','f'] : makeQs(KEYS, 1)},
-    {id:BASE + '3', type:'3', name:'三個字母', sub:`${SHOW}，一題 3 個字母`,
-     qs:HOME ? ['sad','fad','dad','had','lad','gal','gas','has','ask','add','all','ash','lag','sag','jag','hag','asd','jkl','fgh','lkj'] : makeQs(KEYS, 3)}
-  ],
+  sets: TRACKS.map(([t, nm]) => { const g = makeQs(KEYS, +t);
+    return {id:'p_' + KEYS + t, type:t, name:nm, sub:`${SHOW}，一題 ${t} 個字母`, qs:g.qs, pats:g.pats, letters:g.qs.join('').length}; }),
   /* 隱藏選手的解鎖秒數（老師 2026-12-01：用「跑進幾秒」解鎖，避免第一次故意打慢；暫定，先試玩再決定）
-     依題型（一題 1 個／3 個字母）各有門檻；任何範圍、任何一條跑道跑進就打開；依順序第 1～4 隻 */
-  unlock: {'1':[100, 85, 72, 60], '3':[160, 140, 120, 100]},
+     依題型（一題 1／2／3 個字母）各有門檻；任何範圍、任何一條跑道跑進就打開；依順序第 1～4 隻（2 個字母是 1 和 3 的中間值） */
+  unlock: {'1':[100, 85, 72, 60], '2':[130, 112, 96, 80], '3':[160, 140, 120, 100]},
 };
 const KEEP = 30;   /* 每條跑道保留最近幾次 */
 const STORE = 'syups.race.v1';   /* 新工具的鍵名加 syups. 前綴（開發手冊第九節） */
@@ -301,6 +329,7 @@ const HURDLE_SVG = `<svg viewBox="0 0 60 50" aria-hidden="true"><rect x="6" y="1
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = ms => (ms / 1000).toFixed(1);
+const gap = (a, b) => ((Math.round(a / 100) - Math.round(b / 100)) / 10).toFixed(1);   /* 兩個成績差幾秒（先各自四捨五入，畫面上的數字才對得起來） */
 const clock = ms => { const s = Math.max(0, ms) / 1000, m = Math.floor(s / 60); return `${String(m).padStart(2, '0')}:${(s - m * 60).toFixed(1).padStart(4, '0')}`; };
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const setOf = id => DATA.sets.find(s => s.id === id) || DATA.sets[0];
@@ -330,7 +359,7 @@ function save(){ if (DEMO) return; try{ localStorage.setItem(STORE, JSON.stringi
 const P = load();
 const isOpen = m => DEMO || !m.hidden || P.unlocked.includes(m.id);
 /* 第 k 隻隱藏選手的條件：任何一條跑道跑進該跑道的第 k 個秒數 */
-const TYPE_NAME = {'1':'一題 1 個字母', '3':'一題 3 個字母'};
+const TYPE_NAME = {'1':'一題 1 個字母', '2':'一題 2 個字母', '3':'一題 3 個字母'};
 const hiddenNeed = m => Object.keys(DATA.unlock).map(t => ({t, sec:DATA.unlock[t][m.hidden - 1]})).filter(x => x.sec);
 const typeOf = id => id.slice(-1);   /* 跑道代號最後一個字＝題型 */
 const meets = m => hiddenNeed(m).some(x => Object.keys(P.sets).some(id => typeOf(id) === x.t && P.sets[id] && P.sets[id].best && P.sets[id].best.ms <= x.sec * 1000));
@@ -351,11 +380,12 @@ function drawMenu(){
   drawHist($('#hist'), curSet);
   fresh = [];
 }
+const perLetter = (ms, s) => (ms / 1000 / s.letters).toFixed(2);   /* 平均每個字母幾秒（老師 2026-12-01） */
 function drawHist(el, setId){
-  const r = P.sets[setId], runs = r.runs;
+  const r = P.sets[setId], runs = r.runs, s = setOf(setId);
   if (!runs.length){ el.innerHTML = '<p class="empty">還沒有紀錄。跑完一次，這裡就會出現你的成績。</p>'; return; }
   const max = Math.max(...runs.map(x => x.ms)), best = Math.min(...runs.map(x => x.ms)), first = r.plays - runs.length + 1;
-  el.innerHTML = runs.map((x, i) => `<div class="row${x.ms === best ? ' best' : ''}${i === runs.length - 1 ? ' last' : ''}"><span>第 ${first + i} 次</span><div class="bar" style="width:${Math.max(4, x.ms / max * 100).toFixed(1)}%"></div><span class="t num">${fmt(x.ms)} 秒</span></div>`).join('');
+  el.innerHTML = runs.map((x, i) => `<div class="row${x.ms === best ? ' best' : ''}${i === runs.length - 1 ? ' last' : ''}"><span>第 ${first + i} 次</span><div class="bar" style="width:${Math.max(4, x.ms / max * 100).toFixed(1)}%"></div><span class="t num">${fmt(x.ms)} 秒</span><span class="per num">每字 ${perLetter(x.ms, s)} 秒</span></div>`).join('');
 }
 $('#sets').addEventListener('click', e => { const b = e.target.closest('[data-set]'); if (!b) return; curSet = b.dataset.set; P.set = curSet; save(); drawMenu(); });
 $('#roster').addEventListener('click', e => { const b = e.target.closest('[data-mon]'); if (!b) return; const m = MON.find(x => x.id === b.dataset.mon); if (!isOpen(m)) return; pick = m.id; P.pick = pick; save(); drawMenu(); });
@@ -394,8 +424,10 @@ function startRace(){
   const s = setOf(curSet), rec = P.sets[s.id], m = MON.find(x => x.id === pick) || MON[0];
   R = {s, N:s.qs.length, qi:0, typed:'', err:0, combo:0, maxCombo:0, splits:[], t0:0, pauseMs:0, best:rec.best, disp:0, gdisp:0, last:0, locked:true, done:false, bonkUntil:0};
   show('game');
-  $('#me .bob').innerHTML = monSVG(m); $('#ghost .bob').innerHTML = monSVG(m);
-  $('#ghost').hidden = !R.best; $('#gLabel').textContent = R.best ? `最快的你・${fmt(R.best.ms)} 秒` : '最快的你：跑完一次就會出現';
+  /* 影子＝跑出最快紀錄時用的選手（老師 2026-12-01）；舊紀錄沒有記選手的，用這次的選手 */
+  const gm = R.best && MON.find(x => x.id === R.best.mon) || m;
+  $('#me .bob').innerHTML = monSVG(m); $('#ghost .bob').innerHTML = monSVG(gm);
+  $('#ghost').hidden = !R.best; $('#gLabel').textContent = R.best ? `最快的你（${gm.name}）・${fmt(R.best.ms)} 秒` : '最快的你：跑完一次就會出現';
   $('#hurdles').innerHTML = s.qs.map((q, i) => `<div class="hurdle" data-i="${i}">${HURDLE_SVG}<span class="tag2"></span></div>`).join('');
   $('#hudBest').hidden = !R.best; if (R.best) $('#hudBest').textContent = `最快 ${fmt(R.best.ms)} 秒`;
   $('#hudDiff').hidden = true; $('#combo').hidden = true; $('#speed').hidden = true;
@@ -457,7 +489,8 @@ function tick(now){
   $('#me').classList.toggle('bonk', now < R.bonkUntil);
 }
 const tin = $('#tin');
-function setHint(warn){ const h = $('#hint'); h.classList.toggle('warn', !!warn); h.textContent = warn || '打出黃色欄架上的字母'; }
+function setHint(warn){ const h = $('#hint'); h.classList.toggle('warn', !!warn); const pt = R && R.s.pats[Math.min(R.qi, R.N - 1)];
+  h.textContent = warn || `現在是「${PAT_TXT[pt] || ''}」`; }
 tin.addEventListener('input', e => {
   if (!R || R.locked || R.done || paused != null || e.isComposing){ if (R && (R.locked || paused != null)) tin.value = R.typed; return; }
   const q = R.s.qs[R.qi], v = tin.value.toLowerCase();
@@ -479,7 +512,7 @@ function clearQ(){
   if (R.combo >= COMBO){ $('#combo').hidden = false; $('#combo').textContent = `連續 ${R.combo} 題！`; $('#speed').hidden = false; $('#me').classList.add('fast'); }
   if (R.best){ const d = ms - R.best.splits[R.qi - 1], el = $('#hudDiff'); el.hidden = false;
     el.className = 'chip ' + (d <= 0 ? 'ahead' : 'behind'); el.textContent = d <= 0 ? `領先 ${fmt(-d)} 秒` : `落後 ${fmt(d)} 秒`; }
-  if (R.qi >= R.N) finish(ms);
+  if (R.qi >= R.N) finish(ms); else if (R.s.pats[R.qi] !== R.s.pats[R.qi - 1]) setHint();
 }
 function finish(ms){
   R.done = true; R.locked = true;
@@ -490,8 +523,8 @@ function finish(ms){
   $('#watch').textContent = clock(ms);
   const isRec = !prev || ms < prev.ms;
   if (!DEMO){
-    rec.plays++; rec.runs.push({ms:Math.round(ms), err:r.err, at:today()}); if (rec.runs.length > KEEP) rec.runs = rec.runs.slice(-KEEP);
-    if (isRec) rec.best = {ms:Math.round(ms), err:r.err, at:today(), splits:r.splits.map(Math.round)};
+    rec.plays++; rec.runs.push({ms:Math.round(ms), err:r.err, at:today(), mon:pick}); if (rec.runs.length > KEEP) rec.runs = rec.runs.slice(-KEEP);
+    if (isRec) rec.best = {ms:Math.round(ms), err:r.err, at:today(), mon:pick, splits:r.splits.map(Math.round)};
     MON.filter(m => m.hidden && !P.unlocked.includes(m.id) && meets(m)).forEach(m => { P.unlocked.push(m.id); fresh.push(m.id); });
     save();
   }
@@ -503,13 +536,14 @@ function result(ms, prev, isRec){
   const newMons = fresh.map(id => MON.find(m => m.id === id));
   $('#resBig').innerHTML = `${isRec && prev ? '<span class="rec">新紀錄！</span>' : !prev ? '<span class="rec" style="background:var(--good)">第一次的紀錄</span>' : ''}
     <div class="t num">${fmt(ms)}<small> 秒</small></div>
-    <p>${prev ? (isRec ? `比之前最快的 <b class="num">${fmt(prev.ms)}</b> 秒，快了 <b class="num">${fmt(prev.ms - ms)}</b> 秒` : `最快紀錄是 <b class="num">${fmt(prev.ms)}</b> 秒，還差 <b class="num">${fmt(ms - prev.ms)}</b> 秒`) : '下一次會出現「最快的你」陪你一起跑！'}</p>
-    <p class="note">${esc(s.name)}・打錯 ${R.err} 次・最多連續答對 ${R.maxCombo} 題</p>
+    <p>${prev ? (isRec ? `比之前最快的 <b class="num">${fmt(prev.ms)}</b> 秒，快了 <b class="num">${gap(prev.ms, ms)}</b> 秒` : `最快紀錄是 <b class="num">${fmt(prev.ms)}</b> 秒，還差 <b class="num">${gap(ms, prev.ms)}</b> 秒`) : '下一次會出現「最快的你」陪你一起跑！'}</p>
+    <p>平均每個字母 <b class="num">${perLetter(ms, s)}</b> 秒${prev && !isRec ? `（最快那次 <b class="num">${perLetter(prev.ms, s)}</b> 秒）` : ''}</p>
+    <p class="note">${esc(s.name)}・${s.letters} 個字母・打錯 ${R.err} 次・最多連續答對 ${R.maxCombo} 題</p>
     ${newMons.map(m => `<div class="unlock">${monSVG(m)}<div><b>打開隱藏選手「${m.name}」！</b><br><span class="note" style="color:var(--ink)">回到選單就能選牠。</span></div></div>`).join('')}
     ${DEMO ? '<p class="note">老師示範：成績沒有保存</p>' : ''}`;
   $('#resHistTitle').textContent = `我的歷史紀錄（${s.name}）`;
   drawHist($('#resHist'), s.id);
-  const runs = rec.runs; $('#resGain').innerHTML = runs.length > 1 && !DEMO ? `第 ${rec.plays - runs.length + 1} 次 <b class="num">${fmt(runs[0].ms)}</b> 秒 → 這次 <b class="num">${fmt(ms)}</b> 秒${runs[0].ms > ms ? `，進步 <b class="num">${fmt(runs[0].ms - ms)}</b> 秒` : ''}` : '';
+  const runs = rec.runs; $('#resGain').innerHTML = runs.length > 1 && !DEMO ? `第 ${rec.plays - runs.length + 1} 次 <b class="num">${fmt(runs[0].ms)}</b> 秒 → 這次 <b class="num">${fmt(ms)}</b> 秒${runs[0].ms > ms ? `，進步 <b class="num">${gap(runs[0].ms, ms)}</b> 秒` : ''}` : '';
   show('res');
 }
 function focusTin(){ if (screen === 'game') tin.focus({preventScroll:true}); }

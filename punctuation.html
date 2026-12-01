@@ -1720,14 +1720,14 @@ $('#entries').addEventListener('click', e => {
 /* ---------- 英文・打字運動會・跨欄賽跑（老師 2026-12-01）：遊戲在 race.html，這裡只放關卡卡片
    老師勾選才出現（lv 加 hurdle）；不算獎狀、稱號的條件；一直都打得開（沒有生命，誰都能跑完）
    題目照這一組字母產生，每次都一樣；成績存在 race.html 的紀錄（syups.race.v1），這裡只讀出最快紀錄 */
-const HURDLE_TRACKS = [['1', '一題 1 個字母'], ['3', '一題 3 個字母']];
-const hurdleBase = k => k === 'asdfghjkl' ? 'home' : 'k_' + k;   /* 和 race.html 的跑道代號一樣 */
+const HURDLE_TRACKS = [['1', '一題 1 個字母'], ['2', '一題 2 個字母'], ['3', '一題 3 個字母']];   /* 老師 2026-12-01：1、2、3 個字母三種難度 */
+const hurdleBase = k => 'p_' + k;   /* 和 race.html 的跑道代號一樣（p_＋字母組＋題型） */
 function hurdleCard(){
   if (KIND !== 'en' || !has('hurdle')) return '';
   let rec = {}; try{ rec = (JSON.parse(localStorage.getItem('syups.race.v1') || '{}') || {}).sets || {}; }catch(e){}
   const base = hurdleBase(SETS[SET].keys);
   const btns = HURDLE_TRACKS.map(([t, nm]) => { const r = rec[base + t], b = r && r.best && r.best.ms;
-    return `<button class="diff" type="button" data-hurdle="${t}"><span>${nm}<small>20 題・題目每次都一樣・打錯不扣命，比誰最快跑完</small></span>
+    return `<button class="diff" type="button" data-hurdle="${t}"><span>${nm}<small>20 題・題目每次都一樣、由簡單到難・打錯不扣命，比誰最快跑完</small></span>
       <span class="lv-r"><span class="lv-best">${b ? `最快 ${(b / 1000).toFixed(1)} 秒` : '還沒挑戰'}</span></span></button>`; }).join('');
   return card('hurdle', '#C2410C', ['GO'], `第\u200d${CN[numOf('hurdle')]}關・打字運動會・跨欄賽跑`, btns, '');
 }
