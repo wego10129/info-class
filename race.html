@@ -175,7 +175,7 @@ p{margin:0}
     </div>
     <div class="card" style="margin-top:16px">
       <div class="start"><button class="btn primary big" id="goBtn" type="button">開始比賽</button>
-        <p class="note">打出欄架上的字母就能跳過去（不用按 Enter）。打錯了會被欄架擋住，打對才能繼續跑。記得切換成英文輸入法。</p></div>
+        <p class="note">打出欄架上的字母就能跳過去（不用按 Enter）。打錯了會被欄架擋住，打對才能繼續跑。平均每個字母超過 4 秒就不算紀錄。記得切換成英文輸入法。</p></div>
     </div>
     <div class="card" style="margin-top:16px">
       <h2 id="histTitle">我的歷史紀錄</h2>
@@ -296,7 +296,8 @@ const DATA = {
   /* 隱藏選手：要哪條跑道的第幾面獎牌（0 銅、1 銀、2 金）；任何字母範圍都算 */
   unlock: {cloud:{'1':1}, robot:{'2':1}, ice:{'3':1}, king:{'1':2, '2':2, '3':2}},
 };
-const KEEP = 30;   /* 每條跑道保留最近幾次 */
+const KEEP = 30;
+const SLOW = 4;   /* 平均每個字母超過幾秒＝「這次比較慢，不算紀錄」（老師 2026-12-01：擋第一次故意拖時間；兩班最慢的一次約每字 2.8 秒） */   /* 每條跑道保留最近幾次 */
 const STORE = 'syups.race.v1';   /* 新工具的鍵名加 syups. 前綴（開發手冊第九節） */
 
 const INK = '#1B2836';
@@ -607,8 +608,9 @@ function finish(ms){
   const t0 = performance.now(), from = r.disp;
   (function run(now){ const k = Math.min(1, (now - t0) / 700); r.disp = from + (r.N + .6 - from) * k; if (r.best) r.gdisp = ghostAt(ms); place(now); if (k < 1) requestAnimationFrame(run); })(t0);
   $('#watch').textContent = clock(ms);
-  const isRec = !prev || ms < prev.ms;
-  if (!DEMO){
+  const slow = ms / 1000 / s.letters > SLOW; r.slow = slow;
+  const isRec = !slow && (!prev || ms < prev.ms);
+  if (!DEMO && !slow){
     rec.plays++; rec.runs.push({ms:Math.round(ms), err:r.err, at:today(), mon:pick}); if (rec.runs.length > KEEP) rec.runs = rec.runs.slice(-KEEP);
     if (isRec) rec.best = {ms:Math.round(ms), err:r.err, at:today(), mon:pick, splits:r.splits.map(Math.round)};
     MON.filter(m => m.hidden && !P.unlocked.includes(m.id) && meets(m)).forEach(m => { P.unlocked.push(m.id); fresh.push(m.id); });
@@ -628,6 +630,11 @@ function result(ms, prev, isRec){
   const t = s.type, kNow = medalOf(ms, t), kOld = medalOf(prev ? prev.ms : 0, t), kBest = Math.max(kNow, kOld);
   const award = kNow > kOld ? `<div class="award">${MEDAL_SVG(kNow, 64)}<div><b>拿到${esc(s.name)}的${MEDAL[kNow]}！</b><br><span class="note" style="color:var(--ink)">平均每個字母 ${DATA.medals[t][kNow]} 秒以內</span></div></div>` : '';
   const nextTxt = kBest < 2 ? `<p class="next">${MEDAL_SVG(kBest + 1, 22)} 再快 <b class="num">${Math.max(0.1, (ms - medalSec(t, kBest + 1) * 1000) / 1000).toFixed(1)}</b> 秒，就拿到${MEDAL[kBest + 1]}（${medalSec(t, kBest + 1)} 秒內）</p>` : '<p class="next">三面獎牌都拿到了，挑戰更快的自己！</p>';
+  if (R.slow){   /* 太慢：不記入紀錄，影子也不改 */
+    $('#resBig').innerHTML = `<span class="rec" style="background:var(--soft)">這次比較慢，不算紀錄</span><div class="t num">${fmt(ms)}<small> 秒</small></div>
+      <p>平均每個字母 <b class="num">${perLetter(ms, s)}</b> 秒，超過 ${SLOW} 秒就不算紀錄。</p><p>認真跑一次，看看自己可以多快！</p>`;
+    $('#resHistTitle').textContent = `我的歷史紀錄（${s.name}）`; drawHist($('#resHist'), s.id); $('#resGain').innerHTML = ''; show('res'); return;
+  }
   $('#resBig').innerHTML = `${isRec && prev ? '<span class="rec">新紀錄！</span>' : !prev ? '<span class="rec" style="background:var(--good)">第一次的紀錄</span>' : ''}
     <div class="t num">${fmt(ms)}<small> 秒</small></div>
     <p>${prev ? (isRec ? `比之前最快的 <b class="num">${fmt(prev.ms)}</b> 秒，快了 <b class="num">${gap(prev.ms, ms)}</b> 秒` : `最快紀錄是 <b class="num">${fmt(prev.ms)}</b> 秒，還差 <b class="num">${gap(ms, prev.ms)}</b> 秒`) : '下一次會出現「最快的你」陪你一起跑！'}</p>
