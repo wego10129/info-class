@@ -38,6 +38,13 @@ p{margin:0}
 .set small{display:block;color:var(--soft);font-size:14px}
 .set.on{background:var(--hl);box-shadow:3px 3px 0 var(--ink)}
 .set .best{font:700 18px var(--f-key);white-space:nowrap;text-align:right}
+.medals{display:flex;align-items:center;gap:4px;margin-top:4px;flex-wrap:wrap}
+.medals small{margin-left:4px}
+.award{display:flex;align-items:center;gap:12px;background:#FFF7CC;border:3px solid var(--ink);border-radius:14px;padding:8px 14px;text-align:left;justify-self:center;animation:awardIn .7s cubic-bezier(.2,1.6,.4,1) both}
+.award .medal{animation:shine 1.2s ease-in-out .7s 2}
+@keyframes awardIn{0%{transform:scale(.3) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes shine{50%{transform:rotate(-10deg) scale(1.12)}}
+.next{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
 .roster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
 .mon{font:inherit;color:inherit;background:var(--wash);border:3px solid var(--ink);border-radius:14px;padding:6px 4px 8px;cursor:pointer;display:grid;justify-items:center;gap:2px;min-height:44px}
 .mon svg{width:100%;max-width:92px;height:auto;aspect-ratio:1}
@@ -141,7 +148,7 @@ p{margin:0}
 #errBox{position:fixed;left:8px;bottom:8px;z-index:60;max-width:min(560px,calc(100% - 16px));background:#fff;border:3px solid var(--bad);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--bad)}
 @media(max-width:820px){.menu,.res,.under{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.stage{aspect-ratio:4/3}.roster{gap:6px}.mon small{display:none}}
-@media(prefers-reduced-motion:reduce){.runner .bob,.mon.new{animation:none!important}.fxl,.burst,.rainbow{display:none!important}}
+@media(prefers-reduced-motion:reduce){.runner .bob,.mon.new,.award,.award .medal{animation:none!important}.fxl,.burst,.rainbow{display:none!important}}
 </style>
 </head>
 <body>
@@ -157,12 +164,12 @@ p{margin:0}
     <div class="menu">
       <div class="card">
         <h2>1. 選一條跑道</h2>
-        <p class="note">題目和順序每次都一樣，看看自己能不能越跑越快！題目由簡單到難：相鄰的字母 → 左右手同一根手指 → 跳來跳去。</p>
+        <p class="note">題目和順序每次都一樣。每條跑道有銅、銀、金三面獎牌，跑進規定的秒數就拿得到！題目由簡單到難：相鄰的字母 → 左右手同一根手指 → 跳來跳去。</p>
         <div class="sets" id="sets"></div>
       </div>
       <div class="card">
         <h2>2. 選一位選手</h2>
-        <p class="note">選手只有樣子不一樣，跑步速度全部一樣。黑影是隱藏選手：每條跑道各打開一位，三條都跑進規定的秒數，還有一位最厲害的。</p>
+        <p class="note">選手只有樣子不一樣，跑步速度全部一樣。黑影是隱藏選手：每條跑道拿到銀牌就打開一位，三條都拿到金牌，還有一位最厲害的。</p>
         <div class="roster" id="roster"></div>
       </div>
     </div>
@@ -282,10 +289,12 @@ const TRACKS = [['1', '一個字母'], ['2', '兩個字母'], ['3', '三個字�
 const DATA = {
   sets: TRACKS.map(([t, nm]) => { const g = makeQs(KEYS, +t);
     return {id:'p_' + KEYS + t, type:t, name:nm, sub:`${SHOW}，一題 ${t} 個字母`, qs:g.qs, pats:g.pats, letters:g.qs.join('').length}; }),
-  /* 隱藏選手的解鎖條件（2026-12-01 第四版，老師選①）：每條跑道各自打開一位，三條都做到才打開金冠王，2、3 個字母的跑道才有意義
-     數字＝平均每個字母幾秒以內，任何字母範圍做到都算。依據：老師實測（下排，6 位學生）一題 1 個字母最快 0.76～2.1 秒／字；
-     一題字母越多平均越慢，所以 2、3 個字母放寬（2 個字母只有 2 筆資料、3 個字母還沒有資料，試玩後再調） */
-  unlock: {cloud:{'1':0.9}, robot:{'2':1.1}, ice:{'3':1.2}, king:{'1':0.9, '2':1.0, '3':1.1}},
+  /* 獎牌（2026-12-01 第五版，老師同意）：每條跑道銅、銀、金三面，看「平均每個字母幾秒以內」（固定秒數，故意打慢拿不到，破紀錄才有意義）
+     依據：兩班 15 人一個字母的最快紀錄（每字 0.76～2.10 秒，中位數約 1.1 秒）→ 銅 13 人、銀 9 人、金 4 人做得到。
+     兩個字母只有 4 筆、三個字母沒有資料，秒數是推估的，試玩後再調 */
+  medals: {'1':[1.6, 1.2, 0.85], '2':[1.8, 1.35, 1.0], '3':[2.0, 1.5, 1.1]},
+  /* 隱藏選手：要哪條跑道的第幾面獎牌（0 銅、1 銀、2 金）；任何字母範圍都算 */
+  unlock: {cloud:{'1':1}, robot:{'2':1}, ice:{'3':1}, king:{'1':2, '2':2, '3':2}},
 };
 const KEEP = 30;   /* 每條跑道保留最近幾次 */
 const STORE = 'syups.race.v1';   /* 新工具的鍵名加 syups. 前綴（開發手冊第九節） */
@@ -422,9 +431,14 @@ const isOpen = m => DEMO || !m.hidden || P.unlocked.includes(m.id);
 /* 第 k 隻隱藏選手的條件：任何一條跑道跑進該跑道的第 k 個秒數 */
 const TYPE_NAME = {'1':'一題 1 個字母', '2':'一題 2 個字母', '3':'一題 3 個字母'};
 const TRACK_NAME = {'1':'一個字母', '2':'兩個字母', '3':'三個字母'};
-const hiddenNeed = m => Object.entries(DATA.unlock[m.id] || {}).map(([t, sec]) => ({t, sec}));
+const MEDAL = ['銅牌', '銀牌', '金牌'], MEDAL_C = ['#CD7F32', '#C7CED8', '#FACC15'];
+const hiddenNeed = m => Object.entries(DATA.unlock[m.id] || {}).map(([t, k]) => ({t, k, sec:DATA.medals[t][k]}));
 const typeOf = id => id.slice(-1);   /* 跑道代號最後一個字＝題型 */
 const LETTERS = t => QN * +t;   /* 每條跑道的字母總數（20 題 × 一題幾個字母） */
+/* 這個成績（毫秒）在這條跑道拿到第幾面獎牌：-1＝還沒有、0 銅、1 銀、2 金 */
+const medalOf = (ms, t) => { let k = -1; if (ms > 0) DATA.medals[t].forEach((sec, i) => { if (ms <= sec * LETTERS(t) * 1000) k = i; }); return k; };
+const medalSec = (t, k) => Math.round(DATA.medals[t][k] * LETTERS(t));
+const MEDAL_SVG = (k, size = 28) => `<svg class="medal" viewBox="0 0 40 48" width="${size}" height="${size * 1.2}" aria-hidden="true"><path d="M12 0 L20 16 L28 0 Z" fill="${k < 0 ? '#E2E8F0' : '#3A9FEF'}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="20" cy="30" r="15" fill="${k < 0 ? '#F1F5F9' : MEDAL_C[k]}" stroke="${INK}" stroke-width="3" ${k < 0 ? 'stroke-dasharray="4 3"' : ''}/>${k < 0 ? '' : '<path d="M20 21 l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="#fff" opacity=".85"/>'}</svg>`;
 const doneNeed = x => Object.keys(P.sets).some(id => typeOf(id) === x.t && P.sets[id] && P.sets[id].best && P.sets[id].best.ms <= x.sec * LETTERS(x.t) * 1000);
 const meets = m => { const n = hiddenNeed(m); return n.length > 0 && n.every(doneNeed); };   /* 列出的條件全部做到才打開 */
 
@@ -436,12 +450,14 @@ let curSet = (DATA.sets.find(s => s.type === Q.get('t')) || setOf(P.set)).id, pi
 function drawMenu(){
   /* 以前的成績已經做到條件的（例如規則改過以後），回到選單時直接打開 */
   if (!DEMO){ const add = MON.filter(m => m.hidden && !P.unlocked.includes(m.id) && meets(m)); if (add.length){ add.forEach(m => { P.unlocked.push(m.id); fresh.push(m.id); }); save(); } }
-  $('#sets').innerHTML = DATA.sets.map(s => { const r = P.sets[s.id];
-    return `<button class="set${s.id === curSet ? ' on' : ''}" type="button" data-set="${s.id}"><span><b>${esc(s.name)}</b><small>${esc(s.sub)}・${s.qs.length} 題・跑過 ${r.plays} 次</small></span><span class="best">${r.best ? `最快 ${fmt(r.best.ms)} 秒` : '還沒跑過'}</span></button>`; }).join('');
+  $('#sets').innerHTML = DATA.sets.map(s => { const r = P.sets[s.id], k = medalOf(r.best ? r.best.ms : 0, s.type);
+    const next = k < 2 ? `下一面：${MEDAL[k + 1]} ${medalSec(s.type, k + 1)} 秒內` : '三面獎牌都拿到了！';
+    return `<button class="set${s.id === curSet ? ' on' : ''}" type="button" data-set="${s.id}"><span><b>${esc(s.name)}</b><small>${esc(s.sub)}・${s.qs.length} 題・跑過 ${r.plays} 次</small>
+      <span class="medals">${[0, 1, 2].map(i => MEDAL_SVG(i <= k ? i : -1)).join('')}<small>${next}</small></span></span><span class="best">${r.best ? `最快 ${fmt(r.best.ms)} 秒` : '還沒跑過'}</span></button>`; }).join('');
   $('#roster').innerHTML = MON.map(m => { const o = isOpen(m);
-    const nd = m.hidden ? hiddenNeed(m) : [], secOf = x => Math.round(x.sec * LETTERS(x.t));
-    const cond = !o && nd.length ? (nd.length === 1 ? `「${TRACK_NAME[nd[0].t]}」${secOf(nd[0])} 秒內跑完`
-      : '三條跑道都跑進：' + nd.map(x => `${doneNeed(x) ? '✓' : ''}${x.t} 個字母 ${secOf(x)} 秒`).join('、')) : m.d;
+    const nd = m.hidden ? hiddenNeed(m) : [], secOf = x => medalSec(x.t, x.k);
+    const cond = !o && nd.length ? (nd.length === 1 ? `「${TRACK_NAME[nd[0].t]}」拿到${MEDAL[nd[0].k]}（${secOf(nd[0])} 秒內）`
+      : `三條跑道都拿到${MEDAL[nd[0].k]}：` + nd.map(x => `${doneNeed(x) ? '✓' : ''}${x.t} 個字母 ${secOf(x)} 秒`).join('、')) : m.d;
     return `<button class="mon${m.id === pick ? ' on' : ''}${o ? '' : ' lock'}${fresh.includes(m.id) ? ' new' : ''}" type="button" data-mon="${m.id}" ${o ? '' : 'aria-disabled="true"'}>${monSVG(m)}<b>${o ? m.name : '？？？'}</b><small>${o ? esc(FX[m.id] ? FX[m.id].run : m.d) : '隱藏選手：' + esc(cond)}</small></button>`; }).join('');
   const s = setOf(curSet);
   $('#histTitle').textContent = `我的歷史紀錄（${s.name}）`;
@@ -608,11 +624,16 @@ function finish(ms){
 function result(ms, prev, isRec){
   const s = R.s, rec = P.sets[s.id];
   const newMons = fresh.map(id => MON.find(m => m.id === id));
+  /* 獎牌：這次拿到新的獎牌就頒獎；還沒拿滿就寫出離下一面還差幾秒（破紀錄才有意義） */
+  const t = s.type, kNow = medalOf(ms, t), kOld = medalOf(prev ? prev.ms : 0, t), kBest = Math.max(kNow, kOld);
+  const award = kNow > kOld ? `<div class="award">${MEDAL_SVG(kNow, 64)}<div><b>拿到${esc(s.name)}的${MEDAL[kNow]}！</b><br><span class="note" style="color:var(--ink)">平均每個字母 ${DATA.medals[t][kNow]} 秒以內</span></div></div>` : '';
+  const nextTxt = kBest < 2 ? `<p class="next">${MEDAL_SVG(kBest + 1, 22)} 再快 <b class="num">${Math.max(0.1, (ms - medalSec(t, kBest + 1) * 1000) / 1000).toFixed(1)}</b> 秒，就拿到${MEDAL[kBest + 1]}（${medalSec(t, kBest + 1)} 秒內）</p>` : '<p class="next">三面獎牌都拿到了，挑戰更快的自己！</p>';
   $('#resBig').innerHTML = `${isRec && prev ? '<span class="rec">新紀錄！</span>' : !prev ? '<span class="rec" style="background:var(--good)">第一次的紀錄</span>' : ''}
     <div class="t num">${fmt(ms)}<small> 秒</small></div>
     <p>${prev ? (isRec ? `比之前最快的 <b class="num">${fmt(prev.ms)}</b> 秒，快了 <b class="num">${gap(prev.ms, ms)}</b> 秒` : `最快紀錄是 <b class="num">${fmt(prev.ms)}</b> 秒，還差 <b class="num">${gap(ms, prev.ms)}</b> 秒`) : '下一次會出現「最快的你」陪你一起跑！'}</p>
     <p>平均每個字母 <b class="num">${perLetter(ms, s)}</b> 秒${prev && !isRec ? `（最快那次 <b class="num">${perLetter(prev.ms, s)}</b> 秒）` : ''}</p>
     <p class="note">${esc(s.name)}・${s.letters} 個字母・打錯 ${R.err} 次・最多連續答對 ${R.maxCombo} 題</p>
+    ${award}${nextTxt}
     ${newMons.map(m => `<div class="unlock">${monSVG(m)}<div><b>打開隱藏選手「${m.name}」！</b><br><span class="note" style="color:var(--ink)">回到選單就能選牠。</span></div></div>`).join('')}
     ${DEMO ? '<p class="note">老師示範：成績沒有保存</p>' : ''}`;
   $('#resHistTitle').textContent = `我的歷史紀錄（${s.name}）`;
