@@ -17,6 +17,7 @@ localStorage、sessionStorage 是依網站（`wego10129.github.io`）分開存�
 | keyboard-w1.html、keyboard-w2.html、keyboard-w3.html | `games/weekly-keys/` 同檔名 |
 | race.html | `games/race/race.html` |
 | words.html | `games/words/words.html` |
+| （新頁面，沒有舊網址） | `games/maze/maze.html`、`games/maze/art.js` |
 | levels-data.js、words-data.js（不是網頁，沒有轉頁檔） | `data/` 同檔名 |
 
 - 教師設定頁新產生的學生網址、捷徑檔，直接指向新位置。
@@ -234,6 +235,27 @@ localStorage、sessionStorage 是依網站（`wego10129.github.io`）分開存�
 - 跑道 id：`p_<字母組><題型>`（例 `p_asdfghjkl2`），題型 1／2／3＝一題幾個字母；最後一個字＝題型，解鎖秒數依題型算。第一版（2026-12-01 早上）的 `home1`、`home3`、`k_…` 是舊題目，紀錄留著、仍算解鎖，但畫面不再顯示
 
 ---
+
+## 四之二、學生遊戲頁：字母探險迷宮（2026-12-08 新增）
+
+### games/maze/maze.html
+- `<title>`：字母探險迷宮
+- 網址參數（`#` 後面）：
+
+| 參數 | 值 | 意思 | 沒給時 |
+|---|---|---|---|
+| `keys` | a～z 的字母串 | 路牌用的字母（重複的只留一個，至少 2 個才算數）；有給時不顯示「選字母」按鈕 | 學生自己選中排 asdfghjkl／上排 qwertyuiop／下排 zxcvbnm（記住上次選的） |
+| `demo` | 任何值 | 老師示範：每張地圖都打開、成績不保存（還在製作中的等級不打開） | 一般學生模式 |
+
+- localStorage 鍵名：`syups.maze.v1`（老師 2026-12-08 同意新增）
+
+```
+{ sets: { "<字母>": { "<等級 id>": [ {stars, best, gems, plays}, …每張地圖 ] } }, grp: "mid|top|bot" }
+```
+  - 等級 id：`grass`（新手・草原）；之後 `forest`、`desert`、`ice`。
+  - `stars` 最多拿過幾顆星（0～3），`best` 最快幾毫秒，`gems` 最多撿到幾顆寶石，`plays` 走完幾次。
+  - 不存名字、班級座號。
+- 從 typing.html 的卡片進入；目前沒有教師設定頁，也不在 levels.html 的關卡清單裡。
 
 ## 五、教師設定頁
 

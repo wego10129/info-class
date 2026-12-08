@@ -36,7 +36,7 @@ info-class/
 
 - 入口頁
   - index.html：網站首頁，連到「重要按鍵練習」和「中英文打字修練」
-  - typing.html：中英文打字修練的分類頁，連到英文打字、標點符號、重要語詞、打字運動會
+  - typing.html：中英文打字修練的分類頁，連到英文打字、標點符號、重要語詞、打字運動會、字母探險迷宮
 - teacher/ 教師設定頁（老師勾選內容，產生給學生的網址）
   - keyboard.html：重要按鍵練習 → 學生頁 games/weekly-keys/keyboard-w1～w3.html、games/ninja/keyboard-hero.html
   - typing-setup.html：英文打字 → 學生頁 games/ninja/typing-ninja.html
@@ -48,6 +48,7 @@ info-class/
   - weekly-keys/：keyboard-w1～w3.html，鍵盤小勇士第 1～3 週
   - race/：race.html，打字運動會
   - words/：words.html，重要語詞訓練
+  - maze/：maze.html（字母探險迷宮）、art.js（自繪素材）
 - data/ 資料檔
   - levels-data.js：關卡清單（window.LEVELS），教師設定頁與 levels.html 共用。裡面的 `setup` 路徑是從 teacher/ 看的
   - words-data.js：重要語詞題庫（window.WBANK），words-setup.html 與 words.html 共用
