@@ -31,6 +31,7 @@ info-class/
 ├ data/                     題庫與關卡清單
 ├ assets/                   圖片、音效
 ├ docs/                     規格與紀錄，開工前先讀 docs/handoff.md
+├ tools/                    開發用工具（網站不會用到），例：record-previews.js 錄「看玩法」影片
 └ 舊網址的轉頁小檔          typing-ninja.html 等 13 個，見下面
 ```
 
@@ -52,6 +53,7 @@ info-class/
 - data/ 資料檔
   - levels-data.js：關卡清單（window.LEVELS），教師設定頁與 levels.html 共用。裡面的 `setup` 路徑是從 teacher/ 看的
   - words-data.js：重要語詞題庫（window.WBANK），words-setup.html 與 words.html 共用
+- tools/ 開發用工具（老師 2026-12-08 同意建立）：record-previews.js 讓電腦自己玩、錄成 assets/previews/*.mp4（關卡選單的「看玩法」影片）。遊戲畫面改版後執行 `node tools/record-previews.js` 重錄
 - site.css：共用樣式，入口頁、教師設定頁和 words.html 有用；其他學生遊戲頁的樣式寫在各自的 HTML 裡
 - **根目錄的轉頁小檔**：舊網址（學生桌面的捷徑檔、以前發的連結）打開後，自動轉到新位置，`#` 後面的參數一起帶過去。不要刪；新功能不要寫在這些檔案裡。
 - 新的學生遊戲放 `games/<名稱>/`，新的設定頁放 `teacher/`；路徑一律用相對路徑（例如 `../../assets/`）。
