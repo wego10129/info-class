@@ -75,27 +75,13 @@ main>[data-screen=home],main>[data-screen=sets],main>[data-screen=result]{overfl
 /* 首頁卡片 */
 .entries{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;align-items:start}
 .entry{display:flex;flex-direction:column;background:var(--card);border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);overflow:hidden}
-.entry-band{min-height:52px;border-bottom:3px solid var(--ink);position:relative;display:flex;align-items:center;gap:10px;padding:8px 12px;color:#fff}
-.entry-band h2{flex:1;min-width:0;font-size:19px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.entry-band{height:58px;border-bottom:3px solid var(--ink);position:relative;display:flex;align-items:flex-end;padding:10px 14px}
 .entry-band .num{font:600 15px var(--f-key);background:#fff;border:2px solid var(--ink);border-radius:8px;padding:0 9px}
-.entry-band .num{color:var(--ink)}
-.entry-band .deco{display:flex;gap:6px;color:var(--ink)}
+.entry-band .deco{position:absolute;right:14px;top:8px;display:flex;gap:6px;align-items:center}   /* 右上角：▶ 看玩法＋裝飾圖示 */
 .entry-band .deco span{font:600 15px var(--f-key);background:#fff;border:2px solid var(--ink);border-radius:7px;padding:1px 8px;box-shadow:0 3px 0 var(--ink)}
-.entry-body{padding:12px;display:flex;flex-direction:column;gap:10px}
-.entry.locked .entry-band{opacity:.45}
-/* 練習區、遊戲區（2026-12-08） */
-.zone{grid-column:1/-1;display:grid;gap:8px}
-.zone-h{font-size:21px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.zone-h small{font:900 13px var(--f-body);color:var(--ink-soft)}
-.zone-in{display:grid;gap:14px;align-items:start;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
-.z-pr .zone-in{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
-@media(min-width:760px){.z-pr.wide2 .zone-in:has(> :nth-child(2)){grid-template-columns:1fr 2fr}}
-.zone .diffs{grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:6px}
-.zone .diff{flex-direction:column;justify-content:center;text-align:center;gap:2px;min-height:58px;padding:6px 4px;font-size:16px}
-.zone .lv-best{font-size:11px}
-.zone .diff small{display:none}
-.zone .lv-r{justify-items:center}
-.zone .diff.crisis{grid-column:1/-1}
+.entry-body{padding:14px;display:flex;flex-direction:column;gap:10px}
+.entry-body h2{font-size:25px}
+.entry.locked .entry-band,.entry.locked .entry-body h2{opacity:.45}
 /* 看玩法：▶ 圓鈕＋浮動影片視窗 */
 .pv-btn{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:#fff;cursor:pointer;position:relative;padding:0}
 .pv-btn::before{content:"";position:absolute;left:15px;top:11px;border-left:13px solid var(--ink);border-top:8px solid transparent;border-bottom:8px solid transparent}
@@ -104,7 +90,6 @@ main>[data-screen=home],main>[data-screen=sets],main>[data-screen=result]{overfl
 .entry.pv-on{outline:4px solid var(--c-mid);outline-offset:3px}
 #pvPop{position:fixed;z-index:60;background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink);padding:8px;pointer-events:none;animation:pvIn .18s ease-out}
 #pvPop[hidden]{display:none}
-@media (max-width:1180px){.z-gm .entry-band .deco{display:none}}   /* 窄畫面（iPad）遊戲卡比較窄：裝飾圖示收起來，標題才不會擠成兩行 */
 #pvPop video,#pvPop img{display:block;width:100%;aspect-ratio:8/5;object-fit:cover;border-radius:10px;border:2px solid var(--ink);background:var(--wash)}
 #pvPop .pv-cap{margin:6px 2px 0;font-size:14px;font-weight:900;color:var(--ink);line-height:1.35}
 #pvPop::before{content:"";position:absolute;top:var(--ay,24px);border:12px solid transparent}
@@ -1686,9 +1671,9 @@ addEventListener('scroll', pvHide, true); addEventListener('resize', pvHide);
 function card(num, color, deco, title, inner, lock){
   const pv = typeof num === 'string' ? PV[KIND + '.' + num] : null;
   if (typeof num === 'string') num = numOf(num);
-  title = String(title).replace(/^(第[^・]*關|§[wmn]§)・/, '');   /* 關卡選單分成練習區、遊戲區（老師 2026-12-08）：標題不再寫「第幾關」，編號看左邊的數字 */
-  return `<div class="entry ${lock?'locked':''}"${pv ? ` data-pv="${pv[0]}"` : ''}><div class="entry-band" style="background:${color}"><span class="num">${num}</span><h2>${H(title)}</h2>${pv ? `<button class="pv-btn" type="button" aria-label="看玩法" title="看玩法"></button>` : ''}<span class="deco">${deco.map(d=>`<span>${H(d)}</span>`).join('')}</span></div>
-    <div class="entry-body">${lock?`<p class="lockmsg">🔒 ${H(lock)}</p>`:''}<div class="diffs">${inner}</div></div></div>`;
+  /* 2026-12-08 老師：關卡選單改回分區以前的版型（標題在卡片裡、每一級一整列附規則），只保留色帶右上角的 ▶ 看玩法 */
+  return `<div class="entry ${lock?'locked':''}"${pv ? ` data-pv="${pv[0]}"` : ''}><div class="entry-band" style="background:${color}"><span class="num">${num}</span><span class="deco">${pv ? `<button class="pv-btn" type="button" aria-label="看玩法" title="看玩法"></button>` : ''}${deco.map(d=>`<span>${H(d)}</span>`).join('')}</span></div>
+    <div class="entry-body"><h2>${H(title)}</h2>${lock?`<p class="lockmsg">🔒 ${H(lock)}</p>`:''}<div class="diffs">${inner}</div></div></div>`;
 }
 function renderHome(){
   const S = SETS[SET], k0 = S.keys[0].toUpperCase();
@@ -1713,7 +1698,7 @@ function renderHome(){
   const nCard = md => { useMode(md); const M = MODES[md], sN = startIdx(md);
     const nBtns = NINJA_ORDER.map((id,i) => { const C = nConf(md, id), R = recOf(md)[id], o = nOpen(md, id);
       const lock = nLock(md, i);
-      return `<button class="diff" type="button" data-n="${id}" data-md="${md}" ${o?'':'disabled'}><span>${C.name.replace(/^打擊/, '')}${star(i, sN)}<small>${o ? `${C.secs ? `${C.secs} 秒限時賽・${M.hit} ${C.pass} ${M.cnt}就過關・沒敲到不扣分` : `${M.hit} ${C.goal} ${M.cnt}${M.foe}・${C.lives} 條命・${KIND === 'key' ? '按錯' : '打錯'}不扣命`}${C.tip ? '・' + C.tip : C.glow ? '・鍵盤會提示' : C.blank ? '・鍵帽沒有字' : C.blankFrom ? `・第 ${C.blankFrom} 關起鍵帽沒有字` : ''}${C.rest && C.rest.length ? '・中途有休息站' : ''}${C.heal ? (md === 'm' ? '・換關時會飛來補血愛心' : '・換關時會飛來補血飯糰') : ''}${C.items ? '・還有道具' : ''}` : lock}</small></span>
+      return `<button class="diff" type="button" data-n="${id}" data-md="${md}" ${o?'':'disabled'}><span>${C.name}${star(i, sN)}<small>${o ? `${C.secs ? `${C.secs} 秒限時賽・${M.hit} ${C.pass} ${M.cnt}就過關・沒敲到不扣分` : `${M.hit} ${C.goal} ${M.cnt}${M.foe}・${C.lives} 條命・${KIND === 'key' ? '按錯' : '打錯'}不扣命`}${C.tip ? '・' + C.tip : C.glow ? '・鍵盤會提示' : C.blank ? '・鍵帽沒有字' : C.blankFrom ? `・第 ${C.blankFrom} 關起鍵帽沒有字` : ''}${C.rest && C.rest.length ? '・中途有休息站' : ''}${C.heal ? (md === 'm' ? '・換關時會飛來補血愛心' : '・換關時會飛來補血飯糰') : ''}${C.items ? '・還有道具' : ''}` : lock}</small></span>
         <span class="lv-r">${o ? `<span class="lv-best">${R.cleared ? '🏆 通關！' : ''}</span><span class="lv-best">${R.best ? `最高 ${R.best} 分` : '還沒挑戰'}</span>` : '🔒'}</span></button>`; }).join('');
     const CR = crisisOpen(md) ? crisisRec(md) : null, CT = CRISIS_TXT[md];
     const crisisBtn = !CR ? '' : `<button class="diff crisis" type="button" data-n="crisis" data-md="${md}"><span>🔥 ${CT.title}<small>隱藏關卡・${CT.menu}</small></span>
@@ -1749,11 +1734,7 @@ function renderHome(){
   const ladder = NMON().length ? `<span class="ladder">${TITLES.map((t,i)=>`<span class="${i<=ti?'on':''}" title="${TITLE_RULE[i]}">${t}</span>`).join('')}</span>` : '';
   const tb = `<div class="titlebar" style="grid-column:1/-1"><span>目前稱號：</span><b>${gi<0 ? '還沒有' : gradeTitle(gi)}</b>${awd}<button class="review-btn" type="button" id="reviewBtn">📈 我的紀錄</button>${ladder}
     <span class="tnote" style="width:100%">${nextT}</span></div>`;
-  /* 關卡選單分兩區（老師 2026-12-08）：練習區（第一、二關）＋遊戲區；按鈕只寫關卡名稱，規則在開始前的畫面說明 */
-  const pr = c1 + (SUB2 ? c2en : c2), gm = c3 + c4b + c4r + hurdleCard() + mazeCard(), nG = (gm.match(/class="entry /g) || []).length;
-  const zone = (cls, h, sub, html) => html ? `<section class="zone ${cls}${cls === 'z-pr' && SUB2 ? ' wide2' : ''}"><h2 class="zone-h">${h}<small>${sub}</small></h2><div class="zone-in">${html}</div></section>` : '';
-  $('#entries').innerHTML = tb + zone('z-pr', '① 練習區', pr && gm ? '先把這裡完成，下面的遊戲就會打開' : '', pr)
-    + zone('z-gm', pr ? '② 遊戲區' : '遊戲區', (nG > 1 && KIND === 'en' ? '挑你喜歡的玩，' : '') + '新手過了開勇者，勇者過了開大師', gm);
+  $('#entries').innerHTML = tb + c1 + (SUB2 ? c2en : c2) + c3 + c4b + c4r + hurdleCard() + mazeCard();
   if ($('#awardBtn')) $('#awardBtn').onclick = () => showAward(false);
   $('#reviewBtn').onclick = showReview;
 }
@@ -1822,7 +1803,7 @@ $('#entries').addEventListener('click', e => {
 /* ---------- 英文・打字運動會・跨欄賽跑（老師 2026-12-01）：遊戲在 race.html，這裡只放關卡卡片
    老師勾選才出現（lv 加 hurdle）；不算獎狀、稱號的條件；一直都打得開（沒有生命，誰都能跑完）
    題目照這一組字母產生，每次都一樣；成績存在 race.html 的紀錄（syups.race.v1），這裡只讀出最快紀錄 */
-const HURDLE_TRACKS = [['1', '1 個字母'], ['2', '2 個字母'], ['3', '3 個字母']];   /* 老師 2026-12-01：1、2、3 個字母三種難度 */
+const HURDLE_TRACKS = [['1', '一題 1 個字母'], ['2', '一題 2 個字母'], ['3', '一題 3 個字母']];   /* 老師 2026-12-01：1、2、3 個字母三種難度 */
 const hurdleBase = k => 'p_' + k;   /* 和 race.html 的跑道代號一樣（p_＋字母組＋題型） */
 function hurdleCard(){
   if (KIND !== 'en' || !has('hurdle')) return '';
@@ -1831,7 +1812,7 @@ function hurdleCard(){
   const btns = HURDLE_TRACKS.map(([t, nm]) => { const r = rec[base + t], b = r && r.best && r.best.ms;
     return `<button class="diff" type="button" data-hurdle="${t}"><span>${nm}<small>20 題・題目每次都一樣、由簡單到難・打錯不扣命，比誰最快跑完</small></span>
       <span class="lv-r"><span class="lv-best">${b ? `最快 ${(b / 1000).toFixed(1)} 秒` : '還沒挑戰'}</span></span></button>`; }).join('');
-  return card('hurdle', '#C2410C', ['GO'], '打字運動會', btns, '');
+  return card('hurdle', '#C2410C', ['GO'], `第\u200d${CN[numOf('hurdle')]}關・打字運動會・跨欄賽跑`, btns, '');
 }
 function goHurdle(t){
   const q = new URLSearchParams(location.hash.replace(/^#/, ''));
@@ -1849,7 +1830,7 @@ function mazeCard(){
   const g = Array.isArray(rec.grass) ? rec.grass : [], got = g.reduce((t, r) => t + ((r && r.stars) || 0), 0), o = mazeOpen();
   const btn = `<button class="diff" type="button" data-maze="1" ${o ? '' : 'disabled'}><span>新手・草原<small>3 張地圖・打出路牌上的字母走迷宮、撿寶石・沒有生命，走完一張就有星星（勇者、大師、單字關製作中）</small></span>
     <span class="lv-r">${o ? `<span class="lv-best">${g.some(r => r && r.plays) ? `★ ${got}／9` : '還沒挑戰'}</span>` : '🔒'}</span></button>`;
-  return card('maze', '#1FA963', ['M'], '字母探險迷宮', btn, o ? '' : entryLock('maze'));
+  return card('maze', '#1FA963', ['M'], `第\u200d${CN[numOf('maze')]}關・字母探險迷宮`, btn, o ? '' : entryLock('maze'));
 }
 function goMaze(){
   const q = new URLSearchParams(location.hash.replace(/^#/, ''));
