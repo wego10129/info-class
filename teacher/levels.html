@@ -16,23 +16,38 @@
 .mode b{font-size:18px}
 .mode small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
 .stages{display:grid;gap:12px}
-.stages.off{opacity:.45;pointer-events:none}
-.st{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;border:3px solid var(--ink);border-radius:14px;padding:12px 14px;background:#fff}
+/* 「預設、依序解鎖」時：勾選框和起始級變淡、不能按；遊戲畫面照樣可以點來看玩法（老師 2026-12-08） */
+.stages.off .st > input,.stages.off .lvpick{opacity:.4;pointer-events:none}
+.stages.off .st h3{pointer-events:none}
+.stages.off .st{background:#fff;border-color:var(--edge)}
+.st{display:grid;grid-template-columns:auto 240px minmax(0,1fr);align-items:start;gap:4px 14px;border:3px solid var(--ink);border-radius:14px;padding:12px 14px;background:#fff}
 .st.on{background:#EAF8F0;border-color:var(--good)}
-.st input[type=checkbox]{width:26px;height:26px;accent-color:var(--good);margin-top:2px;grid-row:span 2;cursor:pointer}
+.st input[type=checkbox]{width:26px;height:26px;accent-color:var(--good);margin-top:2px;grid-row:span 4;cursor:pointer}
 .st h3{font-size:20px;cursor:pointer}
 .st p{font-size:15px;font-weight:400;color:var(--soft)}
-.lvpick{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px;font-weight:900;font-size:15px}
+.st h3,.st > p{grid-column:3}
+.lvpick{grid-column:3;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px;font-weight:900;font-size:15px}
 .lvpick button{font:700 15px 'Noto Sans TC',sans-serif;border:3px solid var(--ink);border-radius:999px;padding:2px 14px;background:#fff;cursor:pointer}
 .lvpick button[aria-pressed=true]{background:var(--ink);color:#fff}
 .lvpick button:disabled{opacity:.4;cursor:not-allowed}
-.lvnote{grid-column:2;font-size:14px;font-weight:700;color:var(--good)}
+.lvnote{grid-column:3;font-size:14px;font-weight:700;color:var(--good)}
 .tip-block{border-left:5px solid #F28C38;border-radius:8px;padding:8px 14px;background:#FFF4E5;font-size:15px}
 .tip-block ul{margin:4px 0 0;padding-left:1.2em;font-weight:400}
 .result{background:var(--wash);border:2px solid var(--dim);border-radius:12px;padding:10px 14px;font-weight:700}
 .msg{font-weight:900;color:var(--bad)}
 .msg:empty{display:none}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
+.grp{font-size:21px;margin:6px 0 -2px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.grp small{font:400 14px 'Noto Sans TC',sans-serif;color:var(--soft)}
+/* 看玩法：遊戲畫面＋一行玩法，點 ▶ 原地播放影片（影片和學生關卡選單共用 assets/previews/） */
+.pv{grid-column:2;grid-row:span 4;position:relative;width:240px;aspect-ratio:16/10;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:#0d1520;cursor:pointer;padding:0}
+.pv img,.pv video{width:100%;height:100%;object-fit:cover;display:block}
+.pv .play{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:#fff;border:3px solid var(--ink);display:grid;place-items:center;box-shadow:3px 3px 0 var(--ink)}
+.pv .play::before{content:"";border-left:18px solid var(--ink);border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:5px}
+.pv.on .play{display:none}
+.pv .cap{position:absolute;left:0;right:0;bottom:0;background:rgba(27,40,54,.82);color:#fff;font-size:13px;padding:3px 8px;text-align:left}
+.pv:focus-visible{outline:3px solid var(--c1);outline-offset:3px}
+@media (max-width:700px){ .st{grid-template-columns:auto minmax(0,1fr)} .pv{grid-column:2;grid-row:auto;width:100%} .st h3,.st > p,.lvpick,.lvnote{grid-column:2} .st input[type=checkbox]{grid-row:span 5} }
 </style>
 </head>
 <body>
@@ -86,12 +101,27 @@ document.title = `關卡安排・${K.app}`; $('#h1').textContent = `關卡安排
 $('#backCrumb').textContent = `${K.app}・教師設定`;
 document.querySelector(`input[name=mode][value=${cur ? 'pick' : 'all'}]`).checked = true;
 const mode = () => document.querySelector('input[name=mode]:checked').value;
+/* 看玩法（老師 2026-12-08）：老師發給學生前先看遊戲長什麼樣子。影片和說明同 games/ninja/typing-ninja.html 的 PV，改一邊要同步 */
+const PV = {
+  'en.l1':['en-l1','看字母 → 按同一個鍵'], 'en.l2':['en-l2','看字母組合 → 一個一個按'],
+  'en.w':['en-mole','地鼠頭上的字母 → 按同一個鍵 → 敲下去'], 'en.m':['en-meteor','流星上的字母 → 按同一個鍵 → 流星碎掉'],
+  'en.n':['en-ninja','敵人頭上的字母 → 按同一個鍵 → 擊退'], 'en.race':['en-race','照順序打字母 → 車子往前衝'],
+  'en.hurdle':['en-hurdle','打出欄架上的字母 → 跳過去'], 'en.maze':['en-maze','打出路牌上的字母 → 往那裡走'],
+  'punc.l1':['punc-l1','看符號 → 按住 Ctrl 再按符號鍵'], 'punc.l2':['punc-l2','看符號 → 一個一個打出來'],
+  'punc.n':['punc-ninja','敵人頭上的符號 → 打出來 → 擊退'], 'punc.boss':['punc-boss','句子少了符號 → 打對就攻擊魔王'],
+  'key.l1':['key-l1','看電腦畫面的狀況 → 按對的鍵'], 'key.l2':['key-l2','比一比之前、之後 → 按了哪個鍵'],
+  'key.n':['key-virus','病毒衝過來 → 按對的鍵 → 擊退']};
+const pvImg = id => `<img src="../assets/previews/${id}.jpg" alt="">`;
+/* 練習區＝第一、二關，其他是遊戲區（和學生關卡選單一樣分兩區） */
+const PRACTICE = ['l1', 'l2'], firstGame = (K.stages.find(st => !PRACTICE.includes(st.id)) || {}).id;
 function draw(){
   const pick = mode() === 'pick';
   $('#stages').classList.toggle('off', !pick);
   const no = lvNumbers(KIND, pick ? value() : '');
-  $('#stages').innerHTML = K.stages.map(st => { const s = sel[st.id], on = pick ? s.on : st.def !== false;
-    return `<div class="st ${on ? 'on' : ''}"><input type="checkbox" data-on="${st.id}" ${on ? 'checked' : ''} aria-label="${st.name}"><h3 data-tg="${st.id}">${on && no[st.id] ? no[st.id] + '・' : ''}${st.name}</h3><p>${st.desc}</p>
+  $('#stages').innerHTML = K.stages.map((st, i) => { const s = sel[st.id], on = pick ? s.on : st.def !== false, pv = PV[KIND + '.' + st.id];
+    const head = i === 0 && PRACTICE.includes(st.id) ? '<h2 class="grp">① 練習區<small>第一、二關：學生先在這裡練</small></h2>'
+      : st.id === firstGame ? '<h2 class="grp">② 遊戲區<small>練習區完成後打開；新手過了開勇者，勇者過了開大師</small></h2>' : '';
+    return head + `<div class="st ${on ? 'on' : ''}"><input type="checkbox" data-on="${st.id}" ${on ? 'checked' : ''} aria-label="${st.name}">${pv ? `<button class="pv" type="button" data-pv="${pv[0]}" aria-label="看「${st.name}」的玩法">${pvImg(pv[0])}<span class="play"></span><span class="cap">${pv[1]}</span></button>` : ''}<h3 data-tg="${st.id}">${on && no[st.id] ? no[st.id] + '・' : ''}${st.name}</h3><p>${st.desc}</p>
       ${st.lv ? `<div class="lvpick"><span>從哪一級開始：</span>${st.lv.map(([id, nm]) => `<button type="button" data-st="${st.id}" data-lv="${id}" aria-pressed="${(pick ? s.lv : st.lv[0][0]) === id}" ${on ? '' : 'disabled'}>${nm}</button>`).join('')}</div>
       ${pick && on && s.lv !== st.lv[0][0] ? `<p class="lvnote">一進來就能玩「${st.lv.find(l => l[0] === s.lv)[1]}」；比它低的也打開，比它高的過關再打開。</p>` : ''}` : ''}</div>`; }).join('');
   const s = value();
@@ -112,6 +142,13 @@ const offDef = K.stages.filter(st => st.def === false).map(st => st.name);
 if (offDef.length) $('#defNote').textContent = `從第一關開始，過關才打開下一關。「${offDef.join('、')}」預設不開，要選「只開放勾選的關卡」再勾選。`;
 document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', draw));
 $('#stages').addEventListener('click', e => {
+  const v = e.target.closest('[data-pv]');
+  if (v){   /* 點遊戲畫面：播放／停止玩法影片（同時只播一段） */
+    const play = !v.classList.contains('on');
+    document.querySelectorAll('.pv.on').forEach(x => { x.classList.remove('on'); x.querySelector('video').outerHTML = pvImg(x.dataset.pv); });
+    if (play){ v.classList.add('on'); v.querySelector('img').outerHTML = `<video src="../assets/previews/${v.dataset.pv}.mp4" autoplay muted loop playsinline></video>`; }
+    return;
+  }
   const c = e.target.closest('[data-on]'), t = e.target.closest('[data-tg]'), b = e.target.closest('[data-lv]');
   if (c){ sel[c.dataset.on].on = c.checked; draw(); }
   else if (t){ sel[t.dataset.tg].on = !sel[t.dataset.tg].on; draw(); }
