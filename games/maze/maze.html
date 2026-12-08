@@ -70,6 +70,9 @@ kbd{font:600 20px 'Fredoka',sans-serif;border:2.5px solid var(--ink);border-bott
 .mapb:not(:disabled):hover{background:var(--hl)}
 .card .go{justify-self:start;margin-top:6px}
 .note{font-size:14px;font-weight:700;color:var(--soft)}
+.tpanel{margin-top:16px;padding:12px 16px;border:3px dashed var(--ink);border-radius:14px;background:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tpanel[hidden]{display:none}
+.tpanel .note{flex-basis:100%;margin:0}
 #demoBar{background:#FEF3C7;border:2.5px solid #B45309;border-radius:10px;padding:4px 12px;font-weight:900;color:#7C2D12;justify-self:start}
 
 /* 倒數、暫停、結果 */
@@ -123,6 +126,7 @@ kbd{font:600 20px 'Fredoka',sans-serif;border:2.5px solid var(--ink);border-bott
     <span id="demoBar" hidden>老師示範：每張地圖都打開，成績不保存</span>
     <div class="cards" id="cards"></div>
     <p class="note">每一級是幾張短短的地圖，一張大約 30～60 秒，走完一張就有星星，可以隨時停下來。星星：走到出口 1 顆、寶石全拿 1 顆、在目標時間內走完 1 顆。記得切換成英文輸入法。</p>
+    <div class="tpanel" id="tpanel" hidden><b>老師設定</b><button class="btn" type="button" id="tReset">清除這台電腦的紀錄</button><button class="btn" type="button" id="tClose">關閉</button><p class="note">只清除字母探險迷宮的紀錄（星星、最快時間）。要連英文打字一起清，到「英文打字」選單連點標題 5 下。</p></div>
   </div>
 </div>
 
@@ -528,6 +532,23 @@ $('#quitBtn').addEventListener('click', () => {
 /* 給自動測試用（不影響遊戲） */
 if (FROM){ const q = new URLSearchParams(Q); q.delete('from'); $('#backBtn').href = '../ninja/typing-ninja.html#' + q.toString(); $('#backBtn').textContent = '← 回到關卡選單'; }
 window.MAZE_TEST = {gen, mapOf, parOf, walkPath, isStop, LEVELS, get G(){ return G; }, typeChar, showMenu, startMap};
+/* ---------- 老師隱藏設定：選單畫面連點標題 5 下（老師 2026-12-08：從捷徑直接打開這頁，也要能清除紀錄） ---------- */
+(function(){
+  let clicks = 0, t = 0, arm = false, armT = 0;
+  const h = document.querySelector('h1'), btn = $('#tReset');
+  h.addEventListener('click', () => {
+    clicks++; clearTimeout(t); t = setTimeout(() => clicks = 0, 2000);
+    if (clicks >= 5 && screen === 'menu'){ clicks = 0; $('#tpanel').hidden = false; $('#tpanel').scrollIntoView({behavior:'smooth', block:'center'}); }
+  });
+  btn.addEventListener('click', () => {
+    if (!arm){ arm = true; btn.textContent = '再按一次確認（清除字母探險迷宮的紀錄）'; armT = setTimeout(() => { arm = false; btn.textContent = '清除這台電腦的紀錄'; }, 4000); return; }
+    clearTimeout(armT);
+    try{ localStorage.removeItem(STORE); }catch(e){}
+    location.reload();   /* 重新打開這頁，畫面回到沒有紀錄的樣子 */
+  });
+  $('#tClose').addEventListener('click', () => { $('#tpanel').hidden = true; });
+})();
+
 showMenu();
 })();
 </script>
