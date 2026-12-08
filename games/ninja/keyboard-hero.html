@@ -3612,8 +3612,10 @@ $('#certPrint').onclick = () => window.print();
     $('#tUnlock').onclick = () => { P.unlock = true; save(); renderHome(); };
     let arm = false;
     $('#tReset').onclick = () => {
-      if (!arm){ arm = true; $('#tReset').textContent = '再按一次確認（清除所有範圍）'; setTimeout(() => { arm = false; const b = $('#tReset'); if (b) b.textContent = '清除這台電腦的紀錄'; }, 3000); return; }
+      if (!arm){ arm = true; $('#tReset').textContent = KIND === 'en' ? '再按一次確認（所有範圍，含打字運動會、迷宮）' : '再按一次確認（清除所有範圍）'; setTimeout(() => { arm = false; const b = $('#tReset'); if (b) b.textContent = '清除這台電腦的紀錄'; }, 3000); return; }
       try{ Object.keys(localStorage).filter(k => k.indexOf(PK.store)===0).forEach(k => localStorage.removeItem(k)); }catch(e){}
+      /* 英文：打字運動會、字母探險迷宮的紀錄另外存，也一起清掉（老師 2026-12-08：清除後解鎖的選手、造型、最快紀錄不應該留著） */
+      if (KIND === 'en') try{ ['syups.race.v1', 'syups.maze.v1'].forEach(k => localStorage.removeItem(k)); }catch(e){}
       loadSet(SET); $('#tReset').textContent = '已清除'; renderHome();
     };
     $('#tClose').onclick = () => $('#tpanel').hidden = true;
