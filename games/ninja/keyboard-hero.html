@@ -1204,7 +1204,7 @@ const NMON = () => NM.filter(has);
 const recOf = md => P[MODES[md].rec];
 /* 稱號、獎狀等第看「最後一個」打敵人的關卡（流星雨和忍者都開時看忍者；流星雨要先過才打得到忍者） */
 const nTop = () => NMON()[NMON().length - 1];
-const nCleared = lvl => !!nTop() && recOf(nTop())[lvl].cleared;
+const nCleared = lvl => NMON().some(md => recOf(md)[lvl].cleared);   /* 自由選遊戲（2026-12-08）：任一個遊戲通關都算 */
 const ninjaFull = () => NMON().every(md => NINJA_ORDER.slice(startIdx(md)).every(id => recOf(md)[id].cleared));
 const isPerfect = () => NMON().length > 0 && ninjaFull() && starsFull();
 const bossOpen = () => KIND === 'punc' && !!P && has('boss') && (P.unlock || prevDone('boss'));
@@ -1216,12 +1216,17 @@ const legendOK = () => !!FOURTH && has(FOURTH) && fourthDone() && NMON().every(m
 /* 全部通關（老師 2026-11-08）：每個有開的關卡都達到「打開下一關」的標準，打敵人的關卡要打通最高一級、第四關要全部過關
    星星拿滿、全程制霸是隱藏成就，不算在全部通關的條件裡 */
 const allClear = () => !!P && STAGES.filter(st => has(st) && st !== 'hurdle').every(st => st === FOURTH ? fourthDone() : stageDone(st));
+/* 沒有 end 時什麼時候能領獎狀（老師 2026-12-08 選甲）：英文＝練習關完成，再任選一個遊戲打到「勇者」以上通關；
+   標點、重要按鍵（只有一個遊戲）照舊＝全部通關 */
+const gameBrave = st => { const R = st === 'race' ? P.race : recOf(st); return !!R && ['brave','master'].some(id => R[id] && R[id].cleared); };
+const awardReady = () => { if (!P) return false; const g = GAMES.filter(has); if (!g.length) return allClear();
+  return ['l1','l2'].filter(has).every(stageDone) && g.some(gameBrave); };
 const gradeIndex = () => legendOK() ? (starsFull() && ninjaFull() ? 6 : 5) : titleIndex() < 0 ? -1 : isPerfect() ? 4 : titleIndex();
 const gradeTitle = gi => gi === 6 ? PK.supreme : gi === 5 ? PK.legend : gi === 4 ? PK.perfect : TITLES[Math.max(0, Math.min(gi, 3))];
 let TITLE_RULE = [];   /* 關卡安排之後才知道開了哪幾個關卡 */
 /* 獎狀上的一句話：第 gi 級（1 新手～3 大師）在哪一個關卡通關（兩個都通關時寫忍者） */
 const AWARD_LINE = gi => { if (gi < 1) return '認真完成第一關 3 次'; const id = NINJA_ORDER[gi-1];
-  const md = nTop() || 'n', M = MODES[md];
+  const md = NMON().find(m => recOf(m)[id].cleared) || nTop() || 'n', M = MODES[md];
   const C = nConf(md, id); return C.secs ? `${C.secs} 秒內${M.hit}${M.name}「${C.name}」的 ${C.pass} ${M.cnt}${M.foe}` : `${M.hit}${M.name}「${NINJA[id].name}」的 ${C.goal} ${M.cnt}${M.foe}`; };
 const WEIGHT = {base:1, bad:2, slow:1, recover:0.5, slowRatio:1.5, minSamples:5, max:6};
 const HISTORY_MAX = 10;
@@ -1238,7 +1243,11 @@ const has = st => LV ? !!LV[st] : DEF.includes(st);
 /* 關卡編號自動排（老師 2026-11-05）：依有開的關卡順序算第幾關 */
 const numOf = st => STAGES.filter(x => has(x)).indexOf(st) + 1;
 const NO = st => '第' + CN[numOf(st)] + '關';
-const prevStage = st => { for (let j = STAGES.indexOf(st) - 1; j >= 0; j--) if (has(STAGES[j])) return STAGES[j]; return null; };
+/* 自由選遊戲（老師 2026-12-08）：英文的遊戲（打地鼠、流星雨、打字忍者、影子賽車）都接在練習關（第一、二關）後面，
+   練習關完成就一起打開，學生挑自己喜歡的玩；每個遊戲裡面照舊逐級解鎖。以前是一個遊戲的大師通關，下一個遊戲才打開，程度弱的學生會卡住 */
+const GAMES = KIND === 'en' ? ['w','m','n','race'] : [];
+const skipPrev = (st, p) => GAMES.includes(st) && GAMES.includes(p);   /* 遊戲的「前一關」不看其他遊戲 */
+const prevStage = st => { for (let j = STAGES.indexOf(st) - 1; j >= 0; j--) if (has(STAGES[j]) && !skipPrev(st, STAGES[j])) return STAGES[j]; return null; };
 /* 稱號：有開忍者用忍者的稱號，只開流星雨用流星雨的稱號（畫面不出現忍者） */
 if (KIND === 'en' && !has('n')) Object.assign(PK, {titles:['見習觀星員','銅星守護者','銀星守護者','金星守護者'], perfect:'完美金星守護者', legend:'傳說星空守護者', supreme:'完美傳說星空守護者'});
 if (KIND === 'en' && !has('n') && !has('m') && has('w')) Object.assign(PK, {titles:['見習小園丁','銅鎚園丁','銀鎚園丁','金鎚園丁'], perfect:'完美金鎚園丁', legend:'傳說菜園守護者', supreme:'完美傳說菜園守護者'});   /* 只開打地鼠 */
@@ -1248,8 +1257,8 @@ useMode(NM.find(has) || 'n');
 const startIdx = st => LV && typeof LV[st] === 'string' ? NINJA_ORDER.indexOf(LV[st]) : 0;
 /* 前面最近一個有開的關卡完成了沒（沒有＝直接打開） */
 function stageDone(st){ return st === 'l1' ? P.l1.plays >= L1.plays : st === 'l2' ? (SUB2 ? l2AllPlayed() : P.l2.stars >= NINJA.novice.open) : MODES[st] ? recOf(st).master.cleared : false; }
-function prevDone(st){ for (let j = STAGES.indexOf(st) - 1; j >= 0; j--) if (has(STAGES[j])) return stageDone(STAGES[j]); return true; }
-function entryLock(st){ for (let j = STAGES.indexOf(st) - 1; j >= 0; j--){ const p = STAGES[j]; if (!has(p)) continue;
+function prevDone(st){ for (let j = STAGES.indexOf(st) - 1; j >= 0; j--) if (has(STAGES[j]) && !skipPrev(st, STAGES[j])) return stageDone(STAGES[j]); return true; }
+function entryLock(st){ for (let j = STAGES.indexOf(st) - 1; j >= 0; j--){ const p = STAGES[j]; if (!has(p) || skipPrev(st, p)) continue;
   return p === 'l1' ? `第一關完成 ${L1.plays} 次就打開` : p === 'l2' ? (SUB2 ? '第二關三個小關都玩過一次就打開' : `第二關拿到 ${NINJA.novice.open} 顆星就打開`) : MODES[p] ? `${MODES[p].name}「${NINJA.master.name}」通關就打開` : ''; } return ''; }
 /* end＝領取獎狀的時間（老師 2026-11-02）：到了這個時間，關卡選單出現「領取獎狀」按鈕
    沒有 end（或格式不對）＝每個有開的關卡都過關才出現（老師 2026-11-08；以前是 11:50） */
@@ -1972,7 +1981,7 @@ function drillEnd(){
   syncL2();
   const crownNow = EN2 ? R.crown : P.l2.crown;
   save(); stars ? Sound.win() : Sound.soft();
-  if (gradeIndex() >= 4 || (!CFG.end && allClear())) markAward();   /* 星星拿滿而升到最高等第（全程達成）也算破關；沒有 end 時，第一、二關是最後過的關卡也要跳出 */
+  if (gradeIndex() >= 4 || (!CFG.end && awardReady())) markAward();   /* 星星拿滿而升到最高等第（全程達成）也算破關；沒有 end 時，第一、二關是最後過的關卡也要跳出 */
   const trend = trendOf(score, prev, bestBefore, 5);
   const notes = [];
   if (d.lv===1 && !l2Was && l2Open()) notes.push(note(`「${L2.name}」打開了！`));
@@ -2014,7 +2023,7 @@ function trendOf(v, prev, bestBefore, flat){
 /* 自動跳出獎狀（老師 2026-11-02）：破完最高一級（或第四關），拿到比上次跳出時更高的獎狀，
    在結算畫面按「回關卡選單」時跳出；選「再玩一次」就不跳 */
 let PENDING_AWARD = false;
-function markAward(){ if (!DEMO && (CFG.end ? gradeIndex() >= 3 : allClear()) && gradeIndex() > (P.awardSeen == null ? -1 : P.awardSeen)) PENDING_AWARD = true; }
+function markAward(){ if (!DEMO && (CFG.end ? gradeIndex() >= 3 : awardReady()) && gradeIndex() > (P.awardSeen == null ? -1 : P.awardSeen)) PENDING_AWARD = true; }
 function goHome(){ show('home'); if (PENDING_AWARD){ PENDING_AWARD = false; showAward(false); } }
 function showResult(title, trend, mid, stats, fc, notes, weak, heavy, hist, histR, max, again, nextBtn, nextFn){
   show('result');
@@ -2702,7 +2711,7 @@ function ninjaEnd(win, fin){
   if (n.score > R.best) R.best = n.score;
   if (win) R.cleared = true;
   save(); Sound[win ? 'win' : 'soft']();
-  if (win && n.id === 'master') markAward();
+  if (win && (n.id === 'master' || GAMES.length)) markAward();   /* 英文：任一個遊戲勇者通關就可能可以領（2026-12-08） */
   const trend = win ? {cls:'best', text:n.C.secs ? '🏆 過關！' : '🏆 通關！'} : trendOf(n.score, prev, bestBefore, 100);
   const notes = [];
   if (!win && n.C.secs) notes.push(note(`再多${MODES[md].hit} ${n.C.pass - n.kills} 隻就過關（過關要 ${n.C.secs} 秒內${MODES[md].hit} ${n.C.pass} 隻）`, true));
@@ -3472,7 +3481,7 @@ function showAward(preview){
 }
 /* 領取獎狀的按鈕：到了老師設定的時間（學生電腦的時鐘）才出現；沒有設定時間＝全部通關才出現；老師示範時一直出現 */
 function endTimeToday(){ const [h,m] = CFG.end.split(':').map(Number); const d = new Date(); d.setHours(h, m, 0, 0); return d.getTime(); }
-const awardOpen = () => DEMO || (CFG.end ? Date.now() >= endTimeToday() : allClear());
+const awardOpen = () => DEMO || (CFG.end ? Date.now() >= endTimeToday() : awardReady());
 let awardWas = null;
 setInterval(() => { const o = awardOpen(); if (awardWas !== null && o !== awardWas && screen === 'home' && SET) renderHome(); awardWas = o; }, 10000);
 $('#certClose').onclick = () => { $('#certWrap').hidden = true; if (screen !== 'home'){ stopAll(); show('home'); } else renderHome(); };
@@ -3492,7 +3501,7 @@ $('#certPrint').onclick = () => window.print();
       <button class="btn sm" type="button" id="tUnlock">解鎖全部</button>
       <button class="btn sm" type="button" id="tReset">清除這台電腦的紀錄</button>
       <button class="btn sm" type="button" id="tClose">關閉</button></div>
-      <p class="tnote">${CFG.end ? `領取獎狀的時間：${H(CFG.end)}（到了這個時間，關卡選單出現「領取獎狀」按鈕；教師設定頁可以改）` : '領取獎狀：每個關卡都過關後，關卡選單出現「領取獎狀」按鈕（教師設定頁可以改成指定時間）'}。老師示範：網址後面加 #demo。要指定${PK.unit}，請到「中英文打字修練 → ${PK.setupName}」（${PK.setup}）。</p>`;
+      <p class="tnote">${CFG.end ? `領取獎狀的時間：${H(CFG.end)}（到了這個時間，關卡選單出現「領取獎狀」按鈕；教師設定頁可以改）` : (GAMES.some(has) ? '領取獎狀：練習關完成，再任選一個遊戲打到「勇者」以上通關後，關卡' : '領取獎狀：每個關卡都過關後，關卡')+'選單出現「領取獎狀」按鈕（教師設定頁可以改成指定時間）'}。老師示範：網址後面加 #demo。要指定${PK.unit}，請到「中英文打字修練 → ${PK.setupName}」（${PK.setup}）。</p>`;
     $('#tAward').onclick = () => showAward(true);
     $('#tUnlock').onclick = () => { P.unlock = true; save(); renderHome(); };
     let arm = false;
