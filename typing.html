@@ -8,87 +8,110 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;700;900&display=swap">
 <link rel="stylesheet" href="site.css">
+<style>
+/* 這頁自己的樣式：四個科目排兩欄、卡片下方的玩法標籤、學生自選區、右上角更新紀錄 */
+.top{display:flex;align-items:flex-start;gap:12px}
+.top>div{flex:1;min-width:0;display:grid;gap:4px}
+.info{flex:none;width:44px;height:44px;border-radius:50%;border:3px solid var(--ink);background:var(--card);font:900 18px 'Noto Sans TC',sans-serif;color:var(--ink);cursor:pointer}
+.info:focus-visible,.free a:focus-visible,.x:focus-visible{outline:3px solid var(--c1);outline-offset:3px}
+@media(min-width:700px){.tiles{grid-template-columns:1fr 1fr}}
+.tile .body{flex:1;grid-template-rows:auto auto auto 1fr}
+.tile .go{align-self:end}
+.tile .one{font-size:16px;font-weight:700;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:13px;font-weight:700;border:2px solid var(--ink);border-radius:999px;padding:0 10px;background:var(--wash)}
+.free{border:3px dashed var(--edge);border-radius:18px;padding:14px 18px;display:grid;gap:8px}
+.free h2{font-size:20px}
+.free p{font-size:14px;color:var(--soft);font-weight:700}
+.free .row{display:flex;flex-wrap:wrap;gap:10px}
+.free .row a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border:2px solid var(--ink);border-radius:12px;background:var(--card);font-weight:900;text-decoration:none}
+.free .row a:hover{background:var(--wash)}
+dialog{border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:0;max-width:min(560px,92vw);color:var(--ink)}
+dialog .in{padding:18px 20px}
+dialog::backdrop{background:rgba(27,40,54,.45)}
+dialog .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+dialog h2{font-size:22px}
+dialog ul{margin:0;padding-left:1.2em;display:grid;gap:6px;font-size:15px}
+dialog b{color:var(--soft)}
+.x{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--card);font-size:22px;cursor:pointer;color:var(--ink)}
+</style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <p class="crumb"><a href="index.html">資訊課練習遊戲</a> ／ 中英文打字修練</p>
-    <div class="brand"><span class="tag">ㄅA</span><h1>中英文打字修練</h1></div>
-    <p class="sub">選擇英文、標點符號或重要語詞，進入「教師設定」設定練習內容，再把連結或捷徑檔發給學生。</p>
+  <header class="top">
+    <div>
+      <p class="crumb"><a href="index.html">資訊課練習遊戲</a> ／ 中英文打字修練</p>
+      <div class="brand"><span class="tag">ㄅA</span><h1>中英文打字修練</h1></div>
+      <p class="sub">選一個科目進入教師設定，勾好內容後把連結發給學生。</p>
+    </div>
+    <button class="info" id="infoBtn" type="button" aria-label="更新紀錄" title="更新紀錄">ⓘ</button>
   </header>
 
   <div class="tiles">
     <a class="tile" href="teacher/typing-setup.html"><span class="band" style="background:var(--c4)"></span>
       <span class="body">
-        <h2>🔤 英文打字</h2>
-        <ul>
-          <li>字母：中排、上排、下排，或老師自選字母</li>
-          <li>單一字母 → 字母組合（2 個 → 3 個 → 4～5 個字母）→ 字母流星雨 → 影子賽車；四年級以上可以在「指定關卡」加開打字忍者（關卡編號自動排）</li>
-          <li>學生要自己切換成英文輸入法</li>
-        </ul>
+        <h2>英文打字</h2>
+        <p class="one">練習關完成後，勾選的遊戲一起打開</p>
+        <span class="chips"><span>流星雨</span><span>打字忍者</span><span>打地鼠</span><span>打字運動會</span><span>字母探險迷宮</span></span>
         <span class="go">進入教師設定 →</span>
-      </span></a>
-
-    <a class="tile" href="games/race/race.html"><span class="band" style="background:var(--c1)"></span>
-      <span class="body">
-        <h2>打字運動會・跨欄賽跑</h2>
-        <ul>
-          <li>題目和題數固定，比誰最快跑完；沒有生命，不會卡關</li>
-          <li>「最快的你」陪跑，每次的成績都會留下來</li>
-          <li>跑進規定的秒數，打開隱藏選手（共 8 位）</li>
-          <li>也可以在「英文打字」的關卡安排勾選，題目照老師選的字母產生</li>
-        </ul>
-        <span class="go">直接開始（學生用）→</span>
-      </span></a>
-
-    <a class="tile" href="games/maze/maze.html"><span class="band" style="background:var(--c5)"></span>
-      <span class="body">
-        <h2>字母探險迷宮</h2>
-        <ul>
-          <li>打出路牌上的字母，帶探險家撿寶石、走到出口</li>
-          <li>每張地圖 30～60 秒，走完一張就有星星；沒有生命，不會卡關</li>
-          <li>目前開放：新手・草原（3 張地圖）；勇者、大師、單字關製作中</li>
-        </ul>
-        <span class="go">開始探險 →</span>
       </span></a>
 
     <a class="tile" href="teacher/punct-setup.html"><span class="band" style="background:var(--c2)"></span>
       <span class="body">
-        <h2>，。 標點符號</h2>
-        <ul>
-          <li>全形標點：基本 ，。？！、進階 、；：，或老師自選</li>
-          <li>第一關單一符號 → 第二關譜面分歧（連對升階） → 第三關標點忍者 → 第四關魔王戰</li>
-          <li>按住 Ctrl 再按符號鍵（微軟注音）</li>
-        </ul>
+        <h2>標點符號</h2>
+        <p class="one">全形標點，按住 Ctrl 再按符號鍵</p>
+        <span class="chips"><span>單一符號</span><span>譜面分歧</span><span>標點忍者</span><span>魔王戰</span></span>
         <span class="go">進入教師設定 →</span>
       </span></a>
 
     <a class="tile" href="teacher/words-setup.html"><span class="band" style="background:var(--c3)"></span>
       <span class="body">
-        <h2>📝 重要語詞訓練</h2>
-        <ul>
-          <li>老師選題庫：國字數字（小寫、大寫）、學校地址、台灣縣市</li>
-          <li>第一關看字打字（可以看注音）→ 第二關限時挑戰</li>
-          <li>注音輸入法，選完字按 Enter 送出</li>
-        </ul>
+        <h2>重要語詞</h2>
+        <p class="one">國字數字、學校地址、台灣縣市</p>
+        <span class="chips"><span>看字打字</span><span>限時挑戰</span></span>
         <span class="go">進入教師設定 →</span>
       </span></a>
 
     <div class="tile off" aria-disabled="true"><span class="band" style="background:var(--c5)"></span>
       <span class="body">
-        <h2>🀄 中文打字</h2>
-        <ul>
-          <li>老師出題：語詞、句子、標點符號</li>
-          <li>選完字按 Enter 送出</li>
-          <li>由「Word 打字大挑戰」改版</li>
-        </ul>
+        <h2>中文打字</h2>
+        <p class="one">老師出題：語詞、句子、標點符號</p>
+        <span class="chips"><span>Word 打字大挑戰改版</span></span>
         <span class="go">準備中</span>
       </span></div>
   </div>
 
-  <p class="note">不需要指定內容時，學生可以直接打開 <a href="games/ninja/typing-ninja.html">英文打字（自選中排、上排、下排）</a>、<a href="games/ninja/punctuation.html">標點符號大挑戰（自選基本、進階、全部）</a> 、<a href="games/race/race.html">打字運動會</a> 或 <a href="games/maze/maze.html">字母探險迷宮</a>。老師示範：<a href="games/race/race.html#demo">race.html#demo</a>（8 位選手全開、成績不保存）。</p>
+  <section class="free">
+    <h2>學生自己選內容（不用老師設定）</h2>
+    <p>學生自己挑中排、上排、下排，紀錄存在學生自己的電腦。</p>
+    <div class="row">
+      <a href="games/ninja/typing-ninja.html">英文打字</a>
+      <a href="games/ninja/punctuation.html">標點符號大挑戰</a>
+      <a href="games/race/race.html">打字運動會</a>
+      <a href="games/maze/maze.html">字母探險迷宮</a>
+      <a href="games/race/race.html#demo">老師示範（運動會全開）</a>
+    </div>
+  </section>
 
   <nav class="footnav"><a class="btn" href="index.html">⬅ 回目錄</a></nav>
 </div>
+
+<dialog id="log" aria-labelledby="logT"><div class="in">
+  <div class="hd"><h2 id="logT">更新紀錄</h2><button class="x" id="logX" type="button" aria-label="關閉">×</button></div>
+  <ul>
+    <li><b>12/08</b> 英文：練習關完成後，勾選的遊戲一起打開；獎狀改成「練習關＋任選一個遊戲勇者過關」</li>
+    <li><b>12/08</b> 新遊戲「字母探險迷宮」（新手・草原），也能在英文的關卡安排勾選</li>
+    <li><b>12/08</b> 地鼠大暴動：超級木槌敲的地鼠不再讓下一波提早來</li>
+    <li><b>12/01</b> 打字運動會：獎牌、隱藏選手、招牌特效</li>
+  </ul>
+</div></dialog>
+<script>
+(function(){
+  var d=document.getElementById('log');
+  document.getElementById('infoBtn').onclick=function(){d.showModal();};
+  document.getElementById('logX').onclick=function(){d.close();};
+  d.addEventListener('click',function(e){ if(e.target===d) d.close(); });
+})();
+</script>
 </body>
 </html>
