@@ -27,6 +27,9 @@ p{margin:0}
 .btn.primary{background:var(--hl)}
 .btn.big{font-size:22px;min-height:60px;padding:8px 34px}
 .note{font-size:14px;color:var(--soft)}
+.tpanel{margin-top:16px;padding:12px 16px;border:3px dashed var(--ink);border-radius:14px;background:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tpanel[hidden]{display:none}
+.tpanel .note{flex-basis:100%;margin:0}
 .num{font-family:var(--f-key);font-variant-numeric:tabular-nums}
 .demo-bar{background:#7C3AED;color:#fff;font-weight:900;border:3px solid var(--ink);border-radius:12px;padding:6px 14px}
 [hidden]{display:none!important}
@@ -200,6 +203,7 @@ p{margin:0}
       <p class="note">每一次的成績都會留下來（最近 30 次）；黃色＝最快的一次。長條越短跑得越快。紀錄只存在這台電腦。</p>
       <div class="hist" id="hist"></div>
     </div>
+    <div class="tpanel" id="tpanel" hidden><b>老師設定</b><button class="btn" type="button" id="tReset">清除這台電腦的紀錄</button><button class="btn" type="button" id="tClose">關閉</button><p class="note">只清除打字運動會的紀錄（最快秒數、獎牌、解鎖）。要連英文打字一起清，到「英文打字」選單連點標題 5 下。</p></div>
   </section>
 
   <!-- 比賽 -->
@@ -759,6 +763,23 @@ $('#backBtn').addEventListener('click', e => {
 /* 從英文打字的關卡選單來：回到關卡選單（網址帶回原本的參數） */
 if (FROM){ const q = new URLSearchParams(Q); q.delete('t'); q.delete('from'); if (!q.get('keys')) q.delete('keys');
   $('#backBtn').href = '../ninja/typing-ninja.html#' + q.toString(); $('#backBtn').textContent = '← 回到關卡選單'; }
+/* ---------- 老師隱藏設定：選單畫面連點標題 5 下（老師 2026-12-08：從捷徑直接打開這頁，也要能清除紀錄） ---------- */
+(function(){
+  let clicks = 0, t = 0, arm = false, armT = 0;
+  const h = document.querySelector('h1'), btn = $('#tReset');
+  h.addEventListener('click', () => {
+    clicks++; clearTimeout(t); t = setTimeout(() => clicks = 0, 2000);
+    if (clicks >= 5 && screen === 'menu'){ clicks = 0; $('#tpanel').hidden = false; $('#tpanel').scrollIntoView({behavior:'smooth', block:'center'}); }
+  });
+  btn.addEventListener('click', () => {
+    if (!arm){ arm = true; btn.textContent = '再按一次確認（清除打字運動會的紀錄）'; armT = setTimeout(() => { arm = false; btn.textContent = '清除這台電腦的紀錄'; }, 4000); return; }
+    clearTimeout(armT);
+    try{ localStorage.removeItem(STORE); }catch(e){}
+    location.reload();   /* 重新打開這頁，畫面回到沒有紀錄的樣子 */
+  });
+  $('#tClose').addEventListener('click', () => { $('#tpanel').hidden = true; });
+})();
+
 show('menu');
 })();
 </script>
