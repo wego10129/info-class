@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>字母探險迷宮</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<style>
+:root{--ink:#1B2836;--soft:#4C5D6E;--hl:#FFE066;--good:#16A34A;--bad:#E5484D}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font:16px/1.5 'Noto Sans TC','Microsoft JhengHei',sans-serif;color:var(--ink);background:#1B2836;-webkit-user-select:none;user-select:none}
+h1,h2{font-family:'LXGW WenKai TC','Noto Sans TC',sans-serif;margin:0;line-height:1.2}
+p{margin:0}
+[hidden]{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:700 16px 'Noto Sans TC',sans-serif;padding:8px 18px;min-height:44px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);box-shadow:3px 3px 0 var(--ink);cursor:pointer;text-decoration:none}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.pri{background:var(--hl)}
+.btn:focus-visible{outline:3px solid #3A9FEF;outline-offset:3px}
+kbd{font:600 20px 'Fredoka',sans-serif;border:2.5px solid var(--ink);border-bottom-width:5px;border-radius:8px;padding:0 9px;background:#fff;min-width:34px;text-align:center;display:inline-block}
+
+/* 全螢幕地圖 */
+#world{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hero-body{transform-box:fill-box}
+#heroG.walk .hero-body{animation:bob .32s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-4px)}}
+.sign .sign-in{transform-box:fill-box;transform-origin:center}
+.sign.nope .sign-in{animation:nope .35s}
+@keyframes nope{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.gemg.pop{animation:pop .45s forwards;transform-box:fill-box;transform-origin:center}
+@keyframes pop{to{transform:scale(1.8);opacity:0}}
+
+/* 上方資訊列、下方提示（浮在地圖上） */
+.hud{position:fixed;z-index:5;left:16px;right:16px;top:10px;min-height:60px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:rgba(255,255,255,.94);border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:6px 12px}
+.hud .lv{font:700 20px 'LXGW WenKai TC','Noto Sans TC',sans-serif;white-space:nowrap}
+.hud .mp{font-weight:700;font-size:16px;white-space:nowrap}
+.dots{display:flex;gap:6px}.dots i{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--ink);background:#fff}.dots i.on{background:var(--hl)}.dots i.done{background:#1FA963}
+.chip{display:flex;align-items:center;gap:6px;font:600 18px 'Fredoka','Noto Sans TC',sans-serif;background:#F3F7FA;border:2.5px solid var(--ink);border-radius:999px;padding:2px 12px 2px 6px;white-space:nowrap}
+.chip small{font:700 13px 'Noto Sans TC',sans-serif;color:var(--soft)}
+.hud .sp{flex:1}
+.tip{position:fixed;z-index:5;left:12px;right:12px;margin:0 auto;width:fit-content;bottom:16px;background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:8px 20px;font-weight:900;font-size:20px;display:flex;align-items:center;gap:10px;flex-wrap:nowrap;white-space:nowrap;justify-content:center}
+.tip.warn{background:#FEE2E2;border-color:var(--bad)}
+#tin{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;border:0;padding:0;font-size:16px}
+
+/* 選單 */
+#menu{position:fixed;inset:0;z-index:6;overflow:auto;padding:22px 32px 30px}
+#menuBg{position:fixed;inset:0;z-index:0}
+#menuBg::after{content:'';position:absolute;inset:0;background:rgba(240,248,255,.74)}
+.mwrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;display:grid;gap:18px}
+.mhead{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.mhead h1{font-size:42px}
+.mhead .sub{font-weight:700;color:var(--soft);font-size:17px}
+.mhead .keys{font:600 20px 'Fredoka',sans-serif;color:var(--ink);letter-spacing:.12em}
+.grp{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-weight:700}
+.grp .btn[aria-pressed="true"]{background:var(--hl)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.card{background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);overflow:hidden;display:flex;flex-direction:column}
+.card .thumb{border-bottom:3px solid var(--ink);aspect-ratio:16/10;position:relative;background:#ddd}
+.card .thumb > svg{width:100%;height:100%;display:block}
+.card.off .thumb > svg{filter:grayscale(1) brightness(.6)}
+.card .lock{position:absolute;inset:0;display:grid;place-items:center}
+.card .bd{padding:12px 14px 14px;display:grid;gap:6px;flex:1;align-content:start}
+.card h2{font-size:25px}
+.card .ln{font-weight:700;color:var(--soft);font-size:15px}
+.maps{display:flex;gap:6px;flex-wrap:wrap}
+.mapb{display:inline-flex;flex-direction:column;align-items:center;gap:0;font:700 13px 'Noto Sans TC',sans-serif;border:2.5px solid var(--ink);border-radius:10px;background:#F3F7FA;padding:3px 8px;min-height:44px;cursor:pointer;color:var(--ink)}
+.mapb:disabled{cursor:default;opacity:.55}
+.mapb:not(:disabled):hover{background:var(--hl)}
+.card .go{justify-self:start;margin-top:6px}
+.note{font-size:14px;font-weight:700;color:var(--soft)}
+#demoBar{background:#FEF3C7;border:2.5px solid #B45309;border-radius:10px;padding:4px 12px;font-weight:900;color:#7C2D12;justify-self:start}
+
+/* 倒數、暫停、結果 */
+.cover{position:fixed;inset:0;z-index:20;background:rgba(27,40,54,.6);display:grid;place-items:center;text-align:center;color:#fff;font-weight:900;font-size:24px}
+.cover .num{font:600 150px 'Fredoka',sans-serif;line-height:1;text-shadow:5px 5px 0 var(--ink);color:var(--hl)}
+#pauseCover{background:#1B2836;cursor:pointer;gap:10px;align-content:center}
+#pauseCover h2{font-size:40px}
+#resWrap{position:fixed;inset:0;z-index:15;background:rgba(27,40,54,.55);display:grid;place-items:center;padding:16px}
+.modal{position:relative;width:min(720px,100%);max-height:calc(100% - 8px);overflow:auto;background:#fff;border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);padding:20px 28px 24px;display:grid;gap:12px;justify-items:center;text-align:center}
+.modal .x{position:absolute;right:12px;top:10px;width:46px;height:46px;border:3px solid var(--ink);border-radius:50%;display:grid;place-items:center;font:600 24px 'Fredoka',sans-serif;background:#fff;cursor:pointer;color:var(--ink)}
+.modal h2{font-size:34px;padding:0 40px}
+.stats{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.stat{border:2.5px solid var(--ink);border-radius:14px;padding:6px 16px;background:#F3F7FA;min-width:96px}
+.stat b{display:block;font:600 30px 'Fredoka',sans-serif}
+.stat span{font-size:14px;font-weight:700;color:var(--soft)}
+.rmsg{font-weight:700;color:var(--soft)}
+.rmsg b{color:var(--ink)}
+.rmaps{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.rmaps .m{display:grid;gap:4px;justify-items:center;font-weight:900;font-size:14px}
+.rmaps .m > svg{border:3px solid var(--ink);border-radius:10px;width:150px;height:94px;display:block}
+.rmaps .m.now > svg{outline:4px solid #F59E0B;outline-offset:2px}
+.rbtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+#errBox{position:fixed;left:8px;bottom:8px;z-index:60;max-width:min(560px,calc(100% - 16px));background:#fff;border:3px solid var(--bad);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--bad);font-weight:700}
+@media (max-width:900px){.hud .lv{font-size:17px}.tip{font-size:17px}.mhead h1{font-size:34px}}
+@media (prefers-reduced-motion:reduce){#heroG.walk .hero-body,.sign.nope .sign-in,.gemg.pop{animation:none!important}}
+</style>
+</head>
+<body>
+<svg id="world" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <g id="staticL"></g><g id="trailL"></g><g id="gemL"></g><g id="signL"></g><g id="heroG"><g id="heroFlip"></g></g>
+</svg>
+
+<div id="hud" class="hud" hidden>
+  <span class="lv" id="hLv"></span><span class="mp" id="hMap"></span><span class="dots" id="hDots"></span>
+  <span class="chip" id="hGem"></span><span class="chip" id="hTime"></span>
+  <span class="sp"></span><button class="btn" type="button" id="quitBtn">← 回到關卡選單</button>
+</div>
+<div id="tip" class="tip" hidden></div>
+<input id="tin" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="打字欄">
+
+<div id="menu">
+  <div id="menuBg"></div>
+  <div class="mwrap">
+    <div class="mhead">
+      <svg width="86" height="86" viewBox="-34 -40 68 70" aria-hidden="true" id="mHero"></svg>
+      <div style="flex:1;min-width:280px"><h1>字母探險迷宮</h1>
+        <p class="sub">打出路牌上的字母，帶探險家撿寶石、走到出口！　練習字母：<span class="keys" id="mKeys"></span></p></div>
+      <a class="btn" id="backBtn" href="../../typing.html">← 回到上一頁</a>
+    </div>
+    <div class="grp" id="grp" hidden>選字母：</div>
+    <span id="demoBar" hidden>老師示範：每張地圖都打開，成績不保存</span>
+    <div class="cards" id="cards"></div>
+    <p class="note">每一級是幾張短短的地圖，一張大約 30～60 秒，走完一張就有星星，可以隨時停下來。星星：走到出口 1 顆、寶石全拿 1 顆、在目標時間內走完 1 顆。記得切換成英文輸入法。</p>
+  </div>
+</div>
+
+<div id="cd" class="cover" hidden></div>
+<div id="pauseCover" class="cover" hidden></div>
+<div id="resWrap" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="rTitle" id="resModal"></div></div>
+<div id="errBox" hidden></div>
+
+<script>
+/* 程式出錯時，左下角用中文寫出原因（不要白畫面） */
+window.addEventListener('error', e => { const b = document.getElementById('errBox'); if (!b) return; b.hidden = false; b.textContent = '程式出錯了，請告訴老師：' + (e.message || '不明的錯誤'); });
+</script>
+<script src="art.js"></script>
+<script>
+(function(){
+/* =====================================================================
+   字母探險迷宮（2026-12-08 老師同意設計與預覽圖）
+   - 打出路牌上的字母，探險家沿著路走到下一個岔路口（或死路、出口）才停下來。
+   - 每一級是幾張短短的地圖（白天 → 黃昏 → 夜晚）；星星＝走到出口 1 顆、寶石全拿 1 顆、在目標時間內 1 顆。打錯不扣星。
+   - 地圖用固定種子產生：同一張地圖每次都一樣，學生之間、自己前後才能比。
+   網址參數（# 後面）：keys＝練習的字母（至少 2 個 a～z）；demo＝老師示範（每張地圖都打開、成績不保存）
+   紀錄：localStorage「syups.maze.v1」（老師 2026-12-08 同意新增），只存在這台電腦
+   ===================================================================== */
+const A = window.MAZE_ART, INK = A.INK;
+const C = 80;                 /* 一格在 SVG 裡的大小 */
+const GW = 16, GH = 10;       /* 地圖 16×10 格（電腦教室 16:10 螢幕剛好鋪滿；其他比例用同一種風景補滿） */
+const WALK = 6;               /* 探險家每秒走幾格 */
+
+/* 等級：改地圖、改目標時間只要改這裡。open:false＝還在做（第一版只有新手） */
+const LEVELS = [
+  {id:'grass', theme:'grass', name:'新手・草原', l1:'單一字母・2～3 條岔路', l2:'沒有幽靈・3 張地圖・約 2 分鐘', open:true,
+    seeds:[11, 27, 45], loops:2, gems:3, secPerKey:3},
+  {id:'forest', theme:'forest', name:'勇者・森林', l1:'單一字母・3～4 條岔路', l2:'1 隻幽靈・4 張地圖', open:false, seeds:[101, 117, 133, 149], loops:3, gems:4, secPerKey:2.5},
+  {id:'desert', theme:'desert', name:'大師・沙漠', l1:'2～3 個字母・3～4 條岔路', l2:'2 隻幽靈・5 張地圖', open:false, seeds:[201, 219, 237, 255, 273], loops:3, gems:4, secPerKey:3},
+  {id:'ice', theme:'ice', name:'單字關・冰雪城堡', l1:'三年級英文單字', l2:'cat、dog、sun…・3 張地圖', open:false, seeds:[301, 323, 345], loops:2, gems:3, secPerKey:4}];
+/* 目標時間＝最短路線（撿完全部寶石再到出口）要打幾次字 × secPerKey ＋ 走路的時間 ＋ 5 秒，再進位到 5 秒。
+   secPerKey：新手 3 秒（兩班 15 人打一個字母的中位數約 1.1 秒，見 docs/decisions.md 12-01；迷宮還要看路、想方向，所以給比較多） */
+
+const GROUPS = [{id:'mid', name:'中排', keys:'asdfghjkl'}, {id:'top', name:'上排', keys:'qwertyuiop'}, {id:'bot', name:'下排', keys:'zxcvbnm'}];
+const Q = new URLSearchParams(location.hash.replace(/^#/, ''));
+const DEMO = Q.has('demo');
+const QKEYS = (() => { const k = [...new Set([...(Q.get('keys') || '').toLowerCase()].filter(c => c >= 'a' && c <= 'z'))].join(''); return k.length >= 2 ? k : ''; })();
+
+const $ = s => document.querySelector(s);
+const fmt = ms => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const rngOf = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const DIRS = [[-1, 0], [0, 1], [1, 0], [0, -1]];   /* 上、右、下、左 */
+
+/* ---------- 聲音 ---------- */
+const Sound = {
+  ac:null,
+  init(){ if (!this.ac){ try{ this.ac = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} } try{ if (this.ac && this.ac.state === 'suspended') this.ac.resume(); }catch(e){} },
+  tone(f, d, type, when, vol){ const ac = this.ac; if (!ac) return; try{
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + (when || 0);
+    o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(vol || .12, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + .03); }catch(e){} },
+  go(){ this.tone(660, .08, 'triangle'); this.tone(880, .1, 'triangle', .05); },
+  bad(){ this.tone(170, .22, 'square', 0, .06); },
+  gem(){ [988, 1319, 1568].forEach((f, i) => this.tone(f, .14, 'triangle', i * .06, .1)); },
+  tick(){ this.tone(660, .1, 'sine', 0, .08); },
+  start(){ this.tone(990, .25, 'triangle', 0, .12); },
+  win(){ [523, 659, 784, 1047].forEach((f, i) => this.tone(f, .22, 'triangle', i * .11)); },
+};
+
+/* ---------- 產生迷宮（固定種子） ----------
+   7×4 個房間的迷宮（15×9 格），再打通 loops 道牆做出岔路（每個路口最多 3 條路，三年級比較好選）；
+   出口開在右邊離起點最遠的地方；寶石放在離起點遠、彼此分散的死路。最後補一行一列牆變成 16×10 */
+function gen(seed, loops, nGems){
+  const rnd = rngOf(seed), CW = 7, CH = 4, W = 15, H = 9;
+  const g = Array.from({length:H}, () => Array(W).fill('#'));
+  const seen = new Set(['0,0']), stack = [[0, 0]]; g[1][1] = '.';
+  while (stack.length){
+    const [cx, cy] = stack[stack.length - 1];
+    const nb = [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([dx, dy]) => [cx + dx, cy + dy, dx, dy]).filter(([x, y]) => x >= 0 && x < CW && y >= 0 && y < CH && !seen.has(x + ',' + y));
+    if (!nb.length){ stack.pop(); continue; }
+    const [x, y, dx, dy] = nb[Math.floor(rnd() * nb.length)];
+    g[2 * cy + 1 + dy][2 * cx + 1 + dx] = '.'; g[2 * y + 1][2 * x + 1] = '.'; seen.add(x + ',' + y); stack.push([x, y]);
+  }
+  const deg = (r, c) => DIRS.filter(([dr, dc]) => g[r + dr] && g[r + dr][c + dc] && g[r + dr][c + dc] !== '#').length;
+  const walls = [];
+  for (let r = 1; r < H - 1; r++) for (let c = 1; c < W - 1; c++) if (g[r][c] === '#' && ((r % 2 === 1 && c % 2 === 0) || (r % 2 === 0 && c % 2 === 1))) walls.push([r, c]);
+  for (let i = walls.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [walls[i], walls[j]] = [walls[j], walls[i]]; }
+  let made = 0;
+  for (const [r, c] of walls){ if (made >= loops) break;
+    const [a, b] = r % 2 === 1 ? [[r, c - 1], [r, c + 1]] : [[r - 1, c], [r + 1, c]];
+    if (deg(a[0], a[1]) <= 2 && deg(b[0], b[1]) <= 2){ g[r][c] = '.'; made++; } }
+  const dist = bfs(g, [1, 1]);
+  let er = 1, best = -1;
+  for (let r = 1; r < H; r += 2){ const d = dist[r][13]; if (deg(r, 13) <= 2 && d > best){ best = d; er = r; } }
+  g[er][14] = 'E';
+  const ends = [];
+  for (let r = 1; r < H; r += 2) for (let c = 1; c < W; c += 2) if (!(r === 1 && c === 1) && deg(r, c) === 1) ends.push([r, c]);
+  ends.sort((p, q) => dist[q[0]][q[1]] - dist[p[0]][p[1]]);
+  const gems = [];
+  while (gems.length < nGems && ends.length){
+    let bi = 0, bs = -1;
+    ends.forEach((p, i) => { const sp = gems.length ? Math.min(...gems.map(q => Math.abs(q[0] - p[0]) + Math.abs(q[1] - p[1]))) : 0; const s = sp * 3 + dist[p[0]][p[1]]; if (s > bs){ bs = s; bi = i; } });
+    gems.push(ends.splice(bi, 1)[0]); }
+  /* 死路不夠放寶石時，放在離起點遠、彼此分散的路上 */
+  if (gems.length < nGems){
+    const more = [];
+    for (let r = 1; r < H; r += 2) for (let c = 1; c < W; c += 2) if (!(r === 1 && c === 1) && !gems.some(q => q[0] === r && q[1] === c) && !(r === er && c === 13)) more.push([r, c]);
+    while (gems.length < nGems && more.length){
+      let bi = 0, bs = -1;
+      more.forEach((p, i) => { const sp = Math.min(...gems.map(q => Math.abs(q[0] - p[0]) + Math.abs(q[1] - p[1])).concat([99])); const s = Math.min(sp, 8) * 3 + dist[p[0]][p[1]] / 4; if (s > bs){ bs = s; bi = i; } });
+      gems.push(more.splice(bi, 1)[0]); } }
+  /* 補一列（右邊）一行（上面，給資訊列壓著）牆變成 16×10，座標往下移一格 */
+  const m = ['#'.repeat(GW)].concat(g.map(row => row.join('') + '#'));
+  return {m, S:[2, 1], E:[er + 1, 14], gems:gems.map(([r, c]) => [r + 1, c])};
+}
+function bfs(g, s){
+  const H = g.length, W = g[0].length, d = Array.from({length:H}, () => Array(W).fill(Infinity)), q = [s]; d[s[0]][s[1]] = 0;
+  while (q.length){ const [r, c] = q.shift(); DIRS.forEach(([dr, dc]) => { const a = r + dr, b = c + dc; if (g[a] && g[a][b] && g[a][b] !== '#' && d[a][b] === Infinity){ d[a][b] = d[r][c] + 1; q.push([a, b]); } }); }
+  return d;
+}
+const open = (m, r, c) => r >= 0 && r < m.length && c >= 0 && c < m[0].length && m[r][c] !== '#';
+const degOf = (m, r, c) => DIRS.filter(([dr, dc]) => open(m, r + dr, c + dc)).length;
+const isStop = (mp, r, c) => (r === mp.S[0] && c === mp.S[1]) || mp.m[r][c] === 'E' || degOf(mp.m, r, c) !== 2;
+/* 從 (r,c) 往 dir 走：一直走到岔路口、死路或出口才停（轉彎的路自動跟著走） */
+function walkPath(mp, r, c, dir){
+  const path = []; let pr = r, pc = c, cr = r + DIRS[dir][0], cc = c + DIRS[dir][1];
+  for (let n = 0; n < 400; n++){
+    path.push([cr, cc]);
+    if (mp.m[cr][cc] === 'E' || degOf(mp.m, cr, cc) !== 2) break;
+    const nx = DIRS.map(([dr, dc]) => [cr + dr, cc + dc]).find(([a, b]) => open(mp.m, a, b) && !(a === pr && b === pc));
+    if (!nx) break; pr = cr; pc = cc; [cr, cc] = nx; }
+  return path;
+}
+/* 目標時間：最短路線（從起點撿完全部寶石再到出口，試過每一種順序）要打幾次字、走幾格 */
+function parOf(mp, lv){
+  const pts = [mp.S].concat(mp.gems), shortest = (a, b) => { const d = bfs(mp.m, b), path = [a]; let [r, c] = a;
+    while (!(r === b[0] && c === b[1])){ const nx = DIRS.map(([dr, dc]) => [r + dr, c + dc]).find(([x, y]) => open(mp.m, x, y) && d[x][y] === d[r][c] - 1); [r, c] = nx; path.push([r, c]); } return path; };
+  const perms = a => a.length <= 1 ? [a] : a.flatMap((x, i) => perms(a.slice(0, i).concat(a.slice(i + 1))).map(p => [x].concat(p)));
+  let best = null;
+  perms(mp.gems.map((_, i) => i + 1)).forEach(order => {
+    let path = [mp.S], at = mp.S;
+    order.concat([-1]).forEach(i => { const to = i < 0 ? mp.E : pts[i]; path = path.concat(shortest(at, to).slice(1)); at = to; });
+    if (!best || path.length < best.length) best = path; });
+  const keys = best.slice(0, -1).filter(([r, c]) => isStop(mp, r, c)).length;
+  return Math.ceil(((best.length - 1) / WALK + keys * lv.secPerKey + 5) / 5) * 5 * 1000;
+}
+const MAPS = {};
+const mapOf = (lv, i) => { const k = lv.id + i; if (!MAPS[k]){ const mp = gen(lv.seeds[i], lv.loops, lv.gems); mp.par = parOf(mp, lv); MAPS[k] = mp; } return MAPS[k]; };
+
+/* ---------- 畫地圖 ----------
+   cells：要畫的範圍（全螢幕時比地圖大，多出來的地方畫成牆的風景） */
+function drawMap(mp, theme, o){
+  const th = A.THEMES[theme], m = mp.m, [r0, r1, c0, c1] = o.range || [0, GH - 1, 0, GW - 1];
+  let s = `<rect x="${c0 * C}" y="${r0 * C}" width="${(c1 - c0 + 1) * C}" height="${(r1 - r0 + 1) * C}" fill="${th.ground}"/>`;
+  m.forEach((row, r) => [...row].forEach((ch, c) => { if (ch !== '#') s += `<rect x="${c * C}" y="${r * C}" width="${C}" height="${C}" fill="${th.path}"/>`; }));
+  m.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === '#') return; const x = c * C, y = r * C;
+    if (!open(m, r - 1, c)) s += `<line x1="${x}" y1="${y}" x2="${x + C}" y2="${y}" stroke="${th.edge}" stroke-width="5"/>`;
+    if (!open(m, r + 1, c)) s += `<line x1="${x}" y1="${y + C}" x2="${x + C}" y2="${y + C}" stroke="${th.edge}" stroke-width="5"/>`;
+    if (!open(m, r, c - 1)) s += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + C}" stroke="${th.edge}" stroke-width="5"/>`;
+    if (!open(m, r, c + 1) && ch !== 'E') s += `<line x1="${x + C}" y1="${y}" x2="${x + C}" y2="${y + C}" stroke="${th.edge}" stroke-width="5"/>`; }));
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++){
+    if (open(m, r, c)) continue;
+    const rnd = rngOf(((r + 50) * 977 + (c + 50) * 131 + (o.seed || 0) * 7919) >>> 0);
+    s += A.deco(theme, c * C + C / 2, r * C + C / 2, rnd); }
+  if (o.gems) mp.gems.forEach(([r, c]) => { s += A.gem(c * C + C / 2, r * C + C / 2, th.gem); });
+  s += A.door(mp.E[1] * C + C / 2, mp.E[0] * C + C / 2, theme === 'ice');
+  if (o.tint) s += `<rect x="${c0 * C}" y="${r0 * C}" width="${(c1 - c0 + 1) * C}" height="${(r1 - r0 + 1) * C}" fill="${o.tint}"/>`;
+  return s;
+}
+const thumbSvg = (lv, i, cls = '') => `<svg class="${cls}" viewBox="0 0 ${GW * C} ${GH * C}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${drawMap(mapOf(lv, i), lv.theme, {gems:true, tint:A.TINTS[i % 3], seed:lv.seeds[i]})}</svg>`;
+
+/* 全螢幕：一格多大＝讓 16×10 的地圖整個放得下；多出來的邊用同一種風景補滿 */
+const world = $('#world');
+let VIEW = null;
+function fitWorld(mp, theme, tint, seed){
+  const vw = innerWidth, vh = innerHeight, cs = Math.min(vw / GW, vh / GH), cols = vw / cs, rows = vh / cs;
+  const x0 = -(cols - GW) / 2 * C, y0 = -(rows - GH) / 2 * C;
+  world.setAttribute('viewBox', `${x0} ${y0} ${cols * C} ${rows * C}`);
+  const range = [Math.floor(y0 / C), Math.ceil((y0 + rows * C) / C), Math.floor(x0 / C), Math.ceil((x0 + cols * C) / C)];
+  $('#staticL').innerHTML = drawMap(mp, theme, {range, tint, seed});
+  VIEW = {mp, theme, tint, seed};
+}
+let rzT = 0;
+window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if (VIEW) fitWorld(VIEW.mp, VIEW.theme, VIEW.tint, VIEW.seed); }, 120); });
+
+/* ---------- 紀錄（只存在這台電腦；老師示範不保存） ----------
+   {sets:{<字母>:{<等級 id>:[{stars, best（毫秒）, gems, plays}, …每張地圖]}}, grp:<上次選的字母組>} */
+const STORE = 'syups.maze.v1';
+let P = (() => { let d = null; try{ d = JSON.parse(localStorage.getItem(STORE) || 'null'); }catch(e){} d = d && typeof d === 'object' ? d : {}; if (!d.sets || typeof d.sets !== 'object') d.sets = {}; return d; })();
+const save = () => { if (DEMO) return; try{ localStorage.setItem(STORE, JSON.stringify(P)); }catch(e){} };
+let KEYS = QKEYS || (GROUPS.find(g => g.id === P.grp) || GROUPS[0]).keys;
+const recOf = lv => { const s = P.sets[KEYS] || (P.sets[KEYS] = {}); const a = s[lv.id] || (s[lv.id] = []); lv.seeds.forEach((_, i) => { if (!a[i]) a[i] = {stars:0, best:null, gems:0, plays:0}; }); return a; };
+const lvOpen = lv => lv.open;   /* 還在製作中的等級，老師示範也不打開（還沒有幽靈、單字） */
+
+/* ---------- 選單 ---------- */
+let screen = 'menu';
+function showMenu(){
+  screen = 'menu'; G = null; disarmQuit();
+  $('#hud').hidden = $('#tip').hidden = true; $('#resWrap').hidden = true; $('#cd').hidden = true;
+  $('#signL').innerHTML = $('#gemL').innerHTML = $('#trailL').innerHTML = $('#heroFlip').innerHTML = ''; $('#staticL').innerHTML = ''; VIEW = null;
+  $('#menu').hidden = false;
+  const lv0 = LEVELS[0];
+  $('#menuBg').innerHTML = `<svg viewBox="0 0 ${GW * C} ${GH * C}" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block" aria-hidden="true">${drawMap(mapOf(lv0, 0), lv0.theme, {seed:lv0.seeds[0]})}</svg>`;
+  $('#mHero').innerHTML = A.hero();
+  $('#mKeys').textContent = KEYS;
+  if (!QKEYS){ $('#grp').hidden = false; $('#grp').innerHTML = '選字母：' + GROUPS.map(g => `<button class="btn" type="button" data-g="${g.id}" aria-pressed="${g.keys === KEYS}">${g.name} <span style="font-family:Fredoka;letter-spacing:.08em">${g.keys}</span></button>`).join(''); }
+  $('#cards').innerHTML = LEVELS.map(lv => {
+    const on = lvOpen(lv), n = Math.max(lv.seeds.length, 3), rec = on ? recOf(lv) : [];
+    const maps = on ? lv.seeds.map((_, i) => `<button class="mapb" type="button" data-lv="${lv.id}" data-i="${i}" ${i > 0 && !rec[i - 1].plays && !rec[i].plays && !DEMO ? 'disabled title="先走完前一張地圖"' : ''}>地圖 ${i + 1}<svg width="60" height="18" viewBox="0 0 60 18" aria-label="${rec[i].stars} 顆星">${[0, 1, 2].map(k => A.star(10 + k * 20, 9, 8, k < rec[i].stars)).join('')}</svg></button>`).join('') : '';
+    return `<div class="card${on ? '' : ' off'}"><div class="thumb">${thumbSvg(lv, 0)}${on ? '' : `<div class="lock"><svg width="76" height="76" viewBox="-30 -34 60 64" aria-hidden="true">${A.lockIc()}</svg></div>`}</div>
+      <div class="bd"><h2>${lv.name}</h2><div class="ln">${lv.l1}</div><div class="ln">${lv.l2}</div>
+      ${on ? `<div class="maps">${maps}</div><button class="btn pri go" type="button" data-start="${lv.id}">開始探險</button>` : '<span class="btn go" style="cursor:default;box-shadow:none">還在製作中</span>'}</div></div>`; }).join('');
+  if (DEMO) $('#demoBar').hidden = false;
+}
+$('#grp').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; const g = GROUPS.find(x => x.id === b.dataset.g); KEYS = g.keys; P.grp = g.id; save(); showMenu(); });
+$('#cards').addEventListener('click', e => {
+  const m = e.target.closest('.mapb'); if (m && !m.disabled){ Sound.init(); return startMap(LEVELS.find(l => l.id === m.dataset.lv), +m.dataset.i); }
+  const s = e.target.closest('[data-start]'); if (!s) return; Sound.init();
+  const lv = LEVELS.find(l => l.id === s.dataset.start), rec = recOf(lv);
+  let i = rec.findIndex(r => r.stars < 3); if (i < 0) i = 0;
+  if (i > 0 && !rec[i - 1].plays && !DEMO) i = 0;
+  startMap(lv, i);
+});
+
+/* ---------- 遊戲 ---------- */
+let G = null, paused = null;
+const used = {};   /* 每個字母出現幾次：選路牌時先用出現比較少的，每個字母都練得到 */
+function startMap(lv, i){
+  const mp = mapOf(lv, i), th = A.THEMES[lv.theme];
+  screen = 'game'; $('#menu').hidden = true; $('#resWrap').hidden = true;
+  G = {lv, i, mp, th, pos:mp.S.slice(), gems:mp.gems.map(g => g.slice()), got:0, miss:0, keys:0, labels:[], typed:'', walking:false, locked:true, done:false, t0:0, pauseMs:0, face:1};
+  fitWorld(mp, lv.theme, A.TINTS[i % 3], lv.seeds[i]);
+  $('#trailL').innerHTML = ''; $('#signL').innerHTML = '';
+  $('#gemL').innerHTML = mp.gems.map(([r, c]) => `<g class="gemg" id="gem${r}_${c}">${A.gem(c * C + C / 2, r * C + C / 2, th.gem)}</g>`).join('');
+  $('#heroFlip').innerHTML = A.hero(); placeHero(mp.S[0], mp.S[1]);
+  $('#hud').hidden = false; $('#tip').hidden = false;
+  $('#hLv').textContent = lv.name; $('#hMap').textContent = `地圖 ${i + 1}・${A.TIME_NAMES[i % 3]}`;
+  $('#hDots').innerHTML = lv.seeds.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'on' : ''}"></i>`).join('');
+  hud(); setLabels(); tip();
+  countdown(() => { G.locked = false; G.t0 = performance.now(); focusTin(); });
+}
+function placeHero(r, c, fx, fy){
+  const x = fx != null ? fx : c * C + C / 2, y = fy != null ? fy : r * C + C / 2 - 4;
+  $('#heroG').setAttribute('transform', `translate(${x} ${y}) scale(1.15)`);
+  $('#heroFlip').setAttribute('transform', `scale(${G && G.face < 0 ? -1 : 1} 1)`);
+}
+const elapsed = () => !G || !G.t0 ? 0 : (G.doneAt || (paused != null ? paused : performance.now())) - G.t0 - G.pauseMs;
+function hud(){
+  if (!G) return;
+  $('#hGem').innerHTML = `<svg width="28" height="28" viewBox="-16 -16 32 32" aria-hidden="true">${A.gem(0, 0, G.th.gem, .95)}</svg>寶石 ${G.got}／${G.mp.gems.length}`;
+  $('#hTime').innerHTML = `<svg width="26" height="26" viewBox="-15 -15 30 30" aria-hidden="true"><circle r="12" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M0 -7 V0 L5 4" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/></svg>${fmt(elapsed())} <small>目標 ${fmt(G.mp.par)}</small>`;
+}
+setInterval(() => { if (screen === 'game' && G && !G.done) hud(); }, 250);
+
+/* 路牌：每一條能走的路放一個不同的字母（出現比較少的先用） */
+function setLabels(){
+  const [r, c] = G.pos, dirs = [0, 1, 2, 3].filter(d => open(G.mp.m, r + DIRS[d][0], c + DIRS[d][1]));
+  const pool = [...KEYS].sort((a, b) => ((used[a] || 0) - (used[b] || 0)) || (Math.random() - .5));
+  const labels = dirs.map((d, k) => ({dir:d, txt:pool[k] || (pool[k % pool.length] + pool[(k + 1) % pool.length])}));
+  labels.forEach(l => { used[l.txt] = (used[l.txt] || 0) + 1; });
+  G.labels = labels; G.typed = ''; drawSigns();
+}
+function drawSigns(cls){
+  const [r, c] = G.pos;
+  $('#signL').innerHTML = G.labels.map(l => A.sign((c + DIRS[l.dir][1]) * C + C / 2, (r + DIRS[l.dir][0]) * C + C / 2, l.txt, l.dir, l.txt.startsWith(G.typed) ? G.typed.length : 0)).join('');
+  if (cls) $('#signL').querySelectorAll('.sign').forEach(s => s.classList.add(cls));
+  tip();
+}
+let tipMsg = '', tipT = 0;
+function tip(msg){
+  if (msg){ tipMsg = msg; clearTimeout(tipT); tipT = setTimeout(() => { tipMsg = ''; tip(); }, 2200); }
+  const t = $('#tip'); t.classList.toggle('warn', !!tipMsg);
+  if (tipMsg){ t.textContent = tipMsg; return; }
+  t.innerHTML = G && G.labels.length ? `打出路牌上的字母，探險家就往那裡走 ${G.labels.map(l => `<kbd>${l.txt}</kbd>`).join('')}` : '';
+}
+
+/* ---------- 打字 ---------- */
+const tin = $('#tin');
+const focusTin = () => { if (screen === 'game') try{ tin.focus({preventScroll:true}); }catch(e){ tin.focus(); } };
+function typeChar(ch){
+  if (!G || G.locked || G.walking || G.done || paused != null) return;
+  ch = ch.toLowerCase();
+  if (!/^[a-z]$/.test(ch)) return;
+  const next = G.typed + ch, hit = G.labels.filter(l => l.txt.startsWith(next));
+  if (!hit.length){ G.miss++; Sound.bad(); drawSigns('nope'); tip(`這裡沒有「${ch}」的路牌，看看路牌上的字母`); return; }
+  G.typed = next;
+  const full = hit.find(l => l.txt === next);
+  if (full){ G.keys++; go(full.dir); } else drawSigns();
+}
+tin.addEventListener('input', () => {
+  const v = tin.value; tin.value = '';
+  if (/[^\x00-\x7f]/.test(v)){ tip('請切換成英文輸入法'); return; }
+  [...v].forEach(typeChar);
+});
+tin.addEventListener('compositionstart', () => { if (screen === 'game') tip('請切換成英文輸入法'); });
+tin.addEventListener('compositionend', () => { tin.value = ''; });
+/* 打字欄沒有選到時（例如點了畫面），直接收鍵盤的字，並把打字欄選回來 */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Tab' && screen === 'game'){ e.preventDefault(); focusTin(); return; }
+  if (!$('#resWrap').hidden){
+    if (e.key === 'Escape'){ e.preventDefault(); showMenu(); }
+    else if ((e.key === ' ' || e.key === 'Enter') && $('#rNext')){ e.preventDefault(); $('#rNext').click(); }
+    return; }
+  if (screen !== 'game' || document.activeElement === tin || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key && e.key.length === 1){ e.preventDefault(); if (e.key === 'Process' || e.isComposing) tip('請切換成英文輸入法'); else typeChar(e.key); }
+  focusTin();
+}, true);
+world.addEventListener('pointerdown', () => { Sound.init(); focusTin(); });
+
+/* ---------- 走路 ---------- */
+function go(dir){
+  const [r, c] = G.pos, path = walkPath(G.mp, r, c, dir);
+  if (DIRS[dir][1]) G.face = DIRS[dir][1];
+  G.walking = true; G.labels = []; $('#signL').innerHTML = ''; tip(); Sound.go();
+  $('#heroG').classList.add('walk');
+  const pts = [[r, c]].concat(path); let k = 0, lastIdx = 0, prev = null;
+  const step = now => {
+    if (!G || screen !== 'game' || G.done) return;
+    const dt = prev == null ? 0 : Math.min(100, now - prev); prev = now;
+    if (paused == null) k = Math.min(path.length, k + dt / 1000 * WALK);   /* 暫停時不前進 */
+    const i = Math.floor(k), f = k - i;
+    for (let j = lastIdx + 1; j <= i; j++) enter(pts[j][0], pts[j][1]);
+    lastIdx = i;
+    const a = pts[Math.min(i, pts.length - 1)], b = pts[Math.min(i + 1, pts.length - 1)];
+    if (b[1] !== a[1]) G.face = b[1] > a[1] ? 1 : -1;
+    placeHero(0, 0, (a[1] + (b[1] - a[1]) * f) * C + C / 2, (a[0] + (b[0] - a[0]) * f) * C + C / 2 - 4);
+    if (k < path.length){ requestAnimationFrame(step); return; }
+    $('#heroG').classList.remove('walk');
+    const [er, ec] = path[path.length - 1]; G.pos = [er, ec]; G.walking = false;
+    if (G.mp.m[er][ec] === 'E') return finish();
+    setLabels(); focusTin();
+  };
+  requestAnimationFrame(step);
+}
+/* 走進一格：留下腳印、撿寶石 */
+function enter(r, c){
+  if (G.mp.m[r][c] !== 'E') $('#trailL').insertAdjacentHTML('beforeend', A.footprints(c * C + C / 2, r * C + C / 2, G.th.edge));
+  const k = G.gems.findIndex(g => g[0] === r && g[1] === c);
+  if (k >= 0){ G.gems.splice(k, 1); G.got++; Sound.gem(); hud();
+    const el = document.getElementById(`gem${r}_${c}`); if (el){ el.classList.add('pop'); setTimeout(() => el.remove(), 460); } }
+}
+
+/* ---------- 倒數 3 秒（真正的 3 秒） ---------- */
+let cdT = 0;
+function countdown(done){
+  const el = $('#cd'); let n = 3; clearInterval(cdT);
+  const draw = () => { el.innerHTML = `<div><p>${G.lv.name}・地圖 ${G.i + 1}</p><div class="num">${n}</div><p>打出路牌上的字母，撿寶石、走到出口！</p></div>`; };
+  el.hidden = false; draw(); Sound.tick();
+  cdT = setInterval(() => { if (paused != null) return; n--; if (n > 0){ draw(); Sound.tick(); return; } clearInterval(cdT); cdT = 0; el.hidden = true; Sound.start(); done(); }, 1000);
+}
+
+/* ---------- 走到出口 ---------- */
+function finish(){
+  G.done = true; G.doneAt = performance.now(); $('#signL').innerHTML = ''; $('#tip').hidden = true; Sound.win();
+  const ms = elapsed(), allGems = G.got === G.mp.gems.length, inTime = ms <= G.mp.par;
+  const stars = 1 + (allGems ? 1 : 0) + (inTime ? 1 : 0);
+  const rec = recOf(G.lv), R = rec[G.i];
+  R.plays++; R.stars = Math.max(R.stars, stars); R.gems = Math.max(R.gems, G.got); if (R.best == null || ms < R.best) R.best = Math.round(ms); save();
+  const last = G.i >= G.lv.seeds.length - 1;
+  const msg = stars === 3 ? '太厲害了，3 顆星！' : [!allGems ? `再拿到 <b>${G.mp.gems.length - G.got} 顆寶石</b>` : '', !inTime ? `在 <b>${fmt(G.mp.par)}</b> 內走到出口` : ''].filter(Boolean).join('、') + '，就能多拿星星！';
+  $('#resModal').innerHTML = `<button class="x" type="button" id="rX" aria-label="關閉，回到關卡選單">×</button>
+    <h2 id="rTitle">${A.THEMES[G.lv.theme].name}地圖 ${G.i + 1} 完成！</h2>
+    <svg width="250" height="88" viewBox="0 0 250 88" aria-label="${stars} 顆星">${A.star(48, 50, 32, stars >= 1)}${A.star(125, 42, 38, stars >= 2)}${A.star(202, 50, 32, stars >= 3)}</svg>
+    <div class="stats"><div class="stat"><b>${fmt(ms)}</b><span>時間（目標 ${fmt(G.mp.par)}）</span></div><div class="stat"><b>${G.got}／${G.mp.gems.length}</b><span>寶石</span></div><div class="stat"><b>${G.miss}</b><span>打錯</span></div></div>
+    <p class="rmsg">${msg}${DEMO ? '<br>老師示範：成績沒有保存' : ''}</p>
+    <div class="rmaps">${G.lv.seeds.map((_, k) => `<div class="m${k === G.i ? ' now' : ''}">${thumbSvg(G.lv, k)}<span>${rec[k].plays ? '✓ ' : ''}地圖 ${k + 1}・${A.TIME_NAMES[k % 3]}</span></div>`).join('')}</div>
+    <div class="rbtns">${last ? `<button class="btn pri" type="button" id="rNext">${G.lv.name} 全部走完了！回到關卡選單</button>` : '<button class="btn pri" type="button" id="rNext">下一張地圖（按空白鍵）</button>'}
+      <button class="btn" type="button" id="rAgain">再走一次</button>${last ? '' : '<button class="btn" type="button" id="rMenu">回到關卡選單</button>'}</div>`;
+  setTimeout(() => {
+    if (!G || !G.done) return;
+    $('#resWrap').hidden = false;
+    const lv = G.lv, i = G.i;
+    $('#rNext').onclick = () => last ? showMenu() : startMap(lv, i + 1);
+    $('#rAgain').onclick = () => startMap(lv, i);
+    $('#rX').onclick = showMenu; if ($('#rMenu')) $('#rMenu').onclick = showMenu;
+    $('#rNext').focus();
+  }, 700);
+}
+$('#resWrap').addEventListener('click', e => { if (e.target === e.currentTarget) showMenu(); });
+
+/* ---------- 遊戲中離開：連按兩下（第一下變色，3 秒沒按就恢復） ---------- */
+let quitArm = 0;
+function disarmQuit(){ clearTimeout(quitArm); quitArm = 0; const b = $('#quitBtn'); b.classList.remove('pri'); b.textContent = '← 回到關卡選單'; }
+$('#quitBtn').addEventListener('click', () => {
+  if (quitArm || !G || G.done){ disarmQuit(); showMenu(); return; }
+  const b = $('#quitBtn'); b.textContent = '再按一次離開（這一張不算）'; b.classList.add('pri');
+  quitArm = setTimeout(disarmQuit, 3000); focusTin();
+});
+
+/* ---------- 暫停：視窗失去焦點時停住時間、蓋住整個畫面，點回來先倒數 3 秒（比照其他遊戲 2026-11-24） ---------- */
+(function(){
+  const cover = $('#pauseCover'); let t = 0;
+  const inGame = () => screen === 'game' && G && !G.done && G.t0;
+  const off = () => { if (!inGame() || paused != null) return; paused = performance.now(); clearInterval(t); t = 0;
+    cover.innerHTML = '<h2>遊戲暫停中</h2><p>時間已經停住了。<br>點一下這裡繼續（會先倒數 3 秒）</p>'; cover.hidden = false; };
+  const resume = () => { cover.hidden = true; if (paused != null && G){ G.pauseMs += performance.now() - paused; } paused = null; focusTin(); };
+  const on = () => { if (cover.hidden || t) return;
+    let n = 3; const draw = () => { cover.innerHTML = `<div><p>準備好，要繼續囉！</p><div class="num">${n}</div></div>`; };
+    draw(); Sound.tick();
+    t = setInterval(() => { n--; if (n > 0){ draw(); Sound.tick(); return; } clearInterval(t); t = 0; Sound.start(); resume(); }, 1000); };
+  window.addEventListener('blur', off);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) off(); });
+  window.addEventListener('focus', on);
+  cover.addEventListener('click', () => { window.focus(); on(); });
+})();
+
+/* 給自動測試用（不影響遊戲） */
+window.MAZE_TEST = {gen, mapOf, parOf, walkPath, isStop, LEVELS, get G(){ return G; }, typeChar, showMenu, startMap};
+showMenu();
+})();
+</script>
+</body>
+</html>
