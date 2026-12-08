@@ -90,6 +90,23 @@ p{margin:0}
 @keyframes flick{0%,100%{opacity:0}20%,60%{opacity:1}}
 .fxl .blink{animation:flick .8s steps(1) infinite}
 .fxl .copy{position:absolute;inset:0}
+/* 銀牌、金牌造型的速度線 */
+.lk-spd{position:absolute;right:96%;top:30%;width:60%;height:46%;display:grid;align-content:space-between;justify-items:end}
+.lk-spd i{display:block;height:9%;min-height:3px;border-radius:9px;background:#3A9FEF;animation:lkspd .5s linear infinite}
+.lk-spd i:nth-child(1){width:70%}.lk-spd i:nth-child(2){width:100%;animation-delay:-.2s}.lk-spd i:nth-child(3){width:55%;animation-delay:-.35s}
+.lk-spd.gold i{background:#FACC15;box-shadow:0 0 0 2px #1B2836}
+@keyframes lkspd{0%{transform:translateX(30%);opacity:0}30%{opacity:1}100%{transform:translateX(-40%);opacity:0}}
+/* 選單：造型 */
+.mon .lkdots{display:flex;gap:3px}.mon .lkdots i{width:10px;height:10px;border-radius:50%;border:2px solid var(--ink);background:#fff}
+.looks{margin-top:12px;border:3px dashed var(--soft);border-radius:14px;padding:8px 10px;display:grid;gap:6px}
+.looks h3{margin:0;font-size:16px}
+.looks .row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.look{font:inherit;color:inherit;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:4px 4px 6px;cursor:pointer;display:grid;justify-items:center;gap:0;min-height:44px}
+.look svg{width:100%;max-width:70px;height:auto;aspect-ratio:1}
+.look b{font-size:14px}.look small{font-size:11px;color:var(--soft);line-height:1.3;text-align:center}
+.look.on{background:var(--hl);box-shadow:3px 3px 0 var(--ink)}
+.look:disabled{cursor:not-allowed;background:var(--wash)}.look:disabled svg{filter:grayscale(1) brightness(.35);opacity:.5}
+.look:focus-visible{outline:3px solid var(--c1, #3A9FEF);outline-offset:2px}
 .fxl .copy svg{display:block;width:100%;height:auto}
 .burst{position:absolute;left:40%;top:40%;width:22%;aspect-ratio:1;opacity:0;pointer-events:none;z-index:4}
 .runner.win .burst{animation:boom 1.4s ease-out forwards}
@@ -148,7 +165,7 @@ p{margin:0}
 #errBox{position:fixed;left:8px;bottom:8px;z-index:60;max-width:min(560px,calc(100% - 16px));background:#fff;border:3px solid var(--bad);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--bad)}
 @media(max-width:820px){.menu,.res,.under{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.stage{aspect-ratio:4/3}.roster{gap:6px}.mon small{display:none}}
-@media(prefers-reduced-motion:reduce){.runner .bob,.mon.new,.award,.award .medal{animation:none!important}.fxl,.burst,.rainbow{display:none!important}}
+@media(prefers-reduced-motion:reduce){.lk-spd i{animation:none}.runner .bob,.mon.new,.award,.award .medal{animation:none!important}.fxl,.burst,.rainbow{display:none!important}}
 </style>
 </head>
 <body>
@@ -169,8 +186,9 @@ p{margin:0}
       </div>
       <div class="card">
         <h2>2. 選一位選手</h2>
-        <p class="note">選手只有樣子不一樣，跑步速度全部一樣。黑影是隱藏選手：每條跑道拿到銀牌就打開一位，三條都拿到金牌，還有一位最厲害的。</p>
+        <p class="note">選手只有樣子不一樣，跑步速度全部一樣。黑影是隱藏選手：每條跑道拿到銀牌就打開一位，三條都拿到金牌，還有一位最厲害的。用哪位選手跑出獎牌的秒數，那位選手就換上銅、銀、金牌造型。</p>
         <div class="roster" id="roster"></div>
+        <div class="looks" id="looks"></div>
       </div>
     </div>
     <div class="card" style="margin-top:16px">
@@ -356,7 +374,39 @@ function spikes(fill, n, r1, r2, cy){
     s += `<path d="M${p(r1, a - w)} L${p(r2, a)} L${p(r1, a + w)} Z" fill="${fill}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`; }
   return s;
 }
-const monSVG = m => `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="96" rx="30" ry="4" fill="rgba(0,0,0,.22)"/>${m.svg(m.c)}</svg>`;
+/* ---------- 獎牌造型（老師 2026-12-08）：用哪隻選手跑出獎牌的秒數，就打開那隻選手那一級的造型
+   lv 0＝原本、1＝銅（銅色＋運動頭帶＋腳邊煙塵）、2＝銀（銀色＋再加球鞋＋速度線）、3＝金（金色＋自己的球具＋星星尾巴）
+   每一級都留著前一級的東西；造型只改樣子，跑步速度全部一樣 */
+const LOOK_C = ['#CD7F32', '#C7CED8', '#FACC15'];
+const LOOK_FIX = {cloud:{2:'#B6C2D1'}, robot:{2:'#E2E8F0'}, king:{3:'#FFE14D'}};   /* 原本就很白、很灰、很金的選手，換一點顏色才看得出差別 */
+const ITEM_NAME = {soccer:'足球', basket:'籃球', mitt:'棒球手套', racket:'網球拍', badminton:'羽毛球拍', glove:'拳擊手套', hockey:'冰球桿', trophy:'小獎盃'};
+/* band＝頭帶 [y, 左 x, 右 x]（影丸本來就綁頭巾，改成胸前號碼布）；feet＝球鞋的 x；item＝金牌的球具 */
+const GEAR = {
+  goo:{band:[50, 25, 75], feet:[36, 64], item:'soccer'},   horn:{band:[40, 25, 75], feet:[36, 64], item:'basket'},
+  shadow:{bib:true, feet:[28, 72], item:'mitt'},            spike:{band:[46, 24, 76], feet:[38, 62], item:'racket'},
+  cloud:{band:[44, 20, 84], feet:[34, 66], item:'badminton'}, robot:{band:[26, 22, 78], feet:[39, 61], item:'glove'},
+  ice:{band:[30, 30, 70], feet:[42, 58], item:'hockey'},     king:{band:[44, 26, 74], feet:[36, 64], item:'trophy'}};
+const LOOK_NAME = ['原本', '銅牌造型', '銀牌造型', '金牌造型'];
+const lookTxt = (m, lv) => ['原本的樣子', '銅色＋運動頭帶，跑步揚起煙塵', '銀色＋再加球鞋，多了速度線', `金色＋${ITEM_NAME[GEAR[m.id].item]}，拖著星星尾巴`][lv];
+const GBAND = ([y, a, b]) => `<path d="M${a} ${y} Q50 ${y - 6} ${b} ${y} L${b} ${y + 8} Q50 ${y + 2} ${a} ${y + 8} Z" fill="#E5484D" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M${a + 2} ${y + 4} Q50 ${y - 2} ${b - 2} ${y + 4}" stroke="#fff" stroke-width="2" fill="none"/>
+  <path d="M${b - 2} ${y + 2} l12 -6 l-2 8 Z M${b - 2} ${y + 5} l10 6 l-9 2 Z" fill="#E5484D" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`;
+const GBIB = `<rect x="40" y="83" width="20" height="12" rx="2" fill="#fff" stroke="${INK}" stroke-width="2.5"/><text x="50" y="93" text-anchor="middle" font-size="10" font-weight="900" font-family="sans-serif" fill="#E5484D">1</text>`;
+const GSHOE = x => `<g transform="translate(${x} 93)"><path d="M-11 0 Q-11 -8 -3 -8 L3 -8 Q6 -4 12 -2 Q14 0 12 3 L-11 3 Z" fill="#fff" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M-11 3 L12 3" stroke="#3A9FEF" stroke-width="3"/><path d="M-4 -7 L-1 -3 M0 -7 L3 -3" stroke="#3A9FEF" stroke-width="2"/></g>`;
+const GITEM = {
+  soccer:`<g transform="translate(86 80)"><circle r="11" fill="#fff" stroke="${INK}" stroke-width="2.5"/><path d="M0 -4 L4 -1 L2.5 4 L-2.5 4 L-4 -1 Z" fill="${INK}"/><path d="M0 -4 L0 -11 M4 -1 L10 -3 M2.5 4 L6 9 M-2.5 4 L-6 9 M-4 -1 L-10 -3" stroke="${INK}" stroke-width="1.5"/></g>`,
+  basket:`<g transform="translate(87 76)"><circle r="11" fill="#F97316" stroke="${INK}" stroke-width="2.5"/><path d="M-11 0 H11 M0 -11 V11 M-8 -8 Q-2 0 -8 8 M8 -8 Q2 0 8 8" stroke="${INK}" stroke-width="1.6" fill="none"/></g>`,
+  mitt:`<g transform="translate(86 72)"><path d="M-10 -8 Q-12 -18 -4 -18 Q1 -22 6 -16 Q14 -16 12 -5 Q12 8 0 10 Q-12 8 -10 -8Z" fill="#B45309" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M-4 -16 L-3 -4 M2 -17 L2 -4 M7 -14 L6 -3" stroke="#FDE68A" stroke-width="1.5"/><circle cx="-1" cy="2" r="5.5" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M-4 -1 Q-2 2 -4 5 M2 -1 Q0 2 2 5" stroke="#E5484D" stroke-width="1.2" fill="none"/></g>`,
+  racket:`<g transform="translate(86 70) rotate(25)"><ellipse cx="0" cy="-8" rx="9" ry="11" fill="#FEF9C3" stroke="${INK}" stroke-width="2.5"/><path d="M-6 -14 L6 -2 M-8 -6 L4 4 M-3 -18 L8 -8 M-7 -2 L7 -14 M-4 2 L8 -10 M-8 -10 L2 -19" stroke="#94A3B8" stroke-width="1"/><rect x="-2" y="3" width="4" height="13" rx="2" fill="#E5484D" stroke="${INK}" stroke-width="2"/></g><circle cx="74" cy="44" r="4.5" fill="#D9F99D" stroke="${INK}" stroke-width="2"/>`,
+  badminton:`<g transform="translate(88 66) rotate(20)"><ellipse cx="0" cy="-9" rx="7" ry="9" fill="#E0F2FE" stroke="${INK}" stroke-width="2.2"/><path d="M-5 -13 L5 -5 M-6 -7 L4 1 M-4 -16 L6 -9 M5 -13 L-5 -5 M6 -7 L-4 1" stroke="#94A3B8" stroke-width=".9"/><rect x="-1.5" y="0" width="3" height="16" rx="1.5" fill="#3A9FEF" stroke="${INK}" stroke-width="1.8"/></g><g transform="translate(78 40) rotate(-30)"><path d="M-5 -10 L5 -10 L3 0 L-3 0 Z" fill="#fff" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="0" cy="3" r="3.5" fill="#E5484D" stroke="${INK}" stroke-width="1.8"/></g>`,
+  glove:`<g transform="translate(86 64)"><path d="M-9 -8 Q-10 -16 0 -16 Q11 -16 11 -4 Q11 6 2 8 L-6 8 Q-11 4 -9 -8Z" fill="#E5484D" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M-9 -4 Q-16 -6 -14 2 Q-12 6 -7 4" fill="#E5484D" stroke="${INK}" stroke-width="2.5"/><rect x="-7" y="8" width="12" height="7" rx="2" fill="#fff" stroke="${INK}" stroke-width="2.5"/></g>`,
+  hockey:`<g transform="translate(80 62)"><path d="M-2 -22 L3 -22 L5 12 L16 12 Q18 17 13 18 L-1 17 Z" fill="#92400E" stroke="${INK}" stroke-width="2.3" stroke-linejoin="round"/><path d="M-1 -12 L4 -12" stroke="#fff" stroke-width="2"/><ellipse cx="-8" cy="20" rx="6" ry="2.5" fill="${INK}"/></g>`,
+  trophy:`<g transform="translate(86 72)"><path d="M-8 -14 H8 Q8 0 0 3 Q-8 0 -8 -14Z" fill="#F59E0B" stroke="${INK}" stroke-width="2.3" stroke-linejoin="round"/><path d="M-8 -11 Q-14 -11 -12 -5 Q-10 -2 -6 -3 M8 -11 Q14 -11 12 -5 Q10 -2 6 -3" stroke="${INK}" stroke-width="2.3" fill="none"/><rect x="-2" y="3" width="4" height="6" fill="#F59E0B" stroke="${INK}" stroke-width="2"/><rect x="-7" y="9" width="14" height="5" rx="1.5" fill="#92400E" stroke="${INK}" stroke-width="2"/></g>`};
+const GSHINE = `<g fill="#fff" stroke="${INK}" stroke-width="1.5"><path d="M14 22 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/><path d="M84 12 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/></g>`;
+const lookColor = (m, lv) => !lv ? m.c : (LOOK_FIX[m.id] && LOOK_FIX[m.id][lv]) || LOOK_C[lv - 1];
+const lookParts = (m, lv) => { const g = GEAR[m.id]; if (!g || !lv) return '';
+  return (g.bib ? GBIB : GBAND(g.band)) + (lv >= 2 ? g.feet.map(GSHOE).join('') : '') + (lv >= 3 ? GITEM[g.item] + GSHINE : ''); };
+const monSVG = (m, lv = 0) => `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="96" rx="30" ry="4" fill="rgba(0,0,0,.22)"/>${m.svg(lookColor(m, lv))}${lookParts(m, lv)}</svg>`;
 /* 招牌特效的小圖案 */
 const PS = {
   drop:c => `<svg viewBox="0 0 20 20"><path d="M10 2 Q16 10 16 13 A6 6 0 0 1 4 13 Q4 10 10 2Z" fill="${c}" stroke="${INK}" stroke-width="2"/></svg>`,
@@ -364,6 +414,7 @@ const PS = {
   spark:c => `<svg viewBox="0 0 20 20"><path d="M10 1 L12.5 7.5 L19 10 L12.5 12.5 L10 19 L7.5 12.5 L1 10 L7.5 7.5Z" fill="${c}" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
   rain:() => `<svg viewBox="0 0 20 20"><path d="M10 3 Q14 10 14 13 A4 4 0 0 1 6 13 Q6 10 10 3Z" fill="#7DD3FC" stroke="${INK}" stroke-width="1.5"/></svg>`,
   puff:() => `<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#CBD5E1" stroke="${INK}" stroke-width="2"/></svg>`,
+  dust:() => `<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="#E7D9C4" stroke="#B89C74" stroke-width="2"/></svg>`,
   flake:() => `<svg viewBox="0 0 20 20"><g stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"><path d="M10 1v18M2 5.5l16 9M2 14.5l16-9"/></g></svg>`,
   coin:() => `<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#FACC15" stroke="${INK}" stroke-width="2"/><path d="M10 5v10" stroke="#B45309" stroke-width="2.5" stroke-linecap="round"/></svg>`,
   star:() => `<svg viewBox="0 0 20 20"><path d="M10 1l2.6 6 6.4.6-4.9 4.2 1.5 6.3L10 14.8 4.4 18.1l1.5-6.3L1 7.6l6.4-.6z" fill="#FFE066" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
@@ -381,10 +432,14 @@ const FX = {
   ice:   {run:'雪花一路飄在後面', fin:'一大圈雪花散開', parts:i => ({s:PS.flake(), x:4, y:20 + (i % 3) * 20, a:'trailx', d:1.1, dy:(i % 2 ? 40 : -40) + '%'}), n:6, burst:() => PS.flake()},
   king:  {run:'一路掉金幣', fin:'金幣像噴泉一樣噴出來', parts:() => ({s:PS.coin(), x:8, y:50, a:'fall', d:.8}), n:6, burst:() => PS.coin()},
 };
-function fxLayer(m){
+function fxLayer(m, lv = 0){
   const f = FX[m.id]; if (!f) return '';
   let h = '';
-  if (f.copies) h += [1, 2].map(k => `<div class="copy" style="left:${-k * 34}%;opacity:${k === 1 ? .32 : .16}"><div class="bob" style="animation-delay:-${k * .08}s">${monSVG(m)}</div></div>`).join('');
+  /* 造型的跑步特效：銅＝腳邊煙塵、銀＝再加速度線、金＝速度線變金色＋星星尾巴 */
+  if (lv >= 1) for (let i = 0; i < 4; i++) h += `<span class="p" style="left:10%;top:82%;width:14%;--a:trailx;--d:.8s;--dl:${(-.2 * i).toFixed(2)}s;--dy:${i % 2 ? -40 : 20}%">${PS.dust()}</span>`;
+  if (lv >= 2) h += `<span class="lk-spd${lv >= 3 ? ' gold' : ''}"><i></i><i></i><i></i></span>`;
+  if (lv >= 3) for (let i = 0; i < 4; i++) h += `<span class="p" style="left:0%;top:${18 + i * 16}%;width:16%;--a:trailx;--d:1s;--dl:${(-.25 * i).toFixed(2)}s;--dy:${i % 2 ? 50 : -50}%">${PS.star()}</span>`;
+  if (f.copies) h += [1, 2].map(k => `<div class="copy" style="left:${-k * 34}%;opacity:${k === 1 ? .32 : .16}"><div class="bob" style="animation-delay:-${k * .08}s">${monSVG(m, lv)}</div></div>`).join('');
   for (let i = 0; i < (f.n || 0); i++){ const o = f.parts(i), d = o.d;
     h += `<span class="p" style="left:${o.x}%;top:${o.y}%;--a:${o.a};--d:${d}s;--dl:${(-d * i / f.n).toFixed(2)}s;--dy:${o.dy || '0%'}">${o.s}</span>`; }
   if (f.blink) h += `<span class="p blink" style="left:40%;top:-8%;width:20%">${PS.spark('#E5484D')}</span>`;
@@ -421,9 +476,11 @@ const Sound = {
 };
 
 /* ---------- 紀錄（只存在這台電腦；老師示範不保存） ----------
-   {sets:{<跑道>:{plays, runs:[{ms, err, at}], best:{ms, err, at, splits:[每題完成時的毫秒]}}}, unlocked:[隱藏選手 id], pick:<選手 id>, set:<跑道 id>} */
+   {sets:{<跑道>:{plays, runs:[{ms, err, at, mon}], best:{ms, err, at, mon, splits:[每題完成時的毫秒]}}}, unlocked:[隱藏選手 id], pick:<選手 id>, set:<跑道 id>,
+    gear:{<選手 id>:打開到第幾級造型 1 銅／2 銀／3 金}, look:{<選手 id>:正在用第幾級 0～3}}（gear、look 是 2026-12-08 老師同意新增的） */
 function load(){ let d = null; try{ d = JSON.parse(localStorage.getItem(STORE) || 'null'); }catch(e){} d = d && typeof d === 'object' ? d : {};
   d.sets = d.sets && typeof d.sets === 'object' ? d.sets : {}; d.unlocked = Array.isArray(d.unlocked) ? d.unlocked : [];
+  d.gear = d.gear && typeof d.gear === 'object' ? d.gear : {}; d.look = d.look && typeof d.look === 'object' ? d.look : {};
   DATA.sets.forEach(s => { const r = d.sets[s.id] = d.sets[s.id] || {}; r.plays = +r.plays || 0; r.runs = Array.isArray(r.runs) ? r.runs : []; if (!(r.best && r.best.ms > 0 && Array.isArray(r.best.splits) && r.best.splits.length === s.qs.length)) r.best = null; });
   return d; }
 function save(){ if (DEMO) return; try{ localStorage.setItem(STORE, JSON.stringify(P)); }catch(e){} }
@@ -442,6 +499,16 @@ const medalSec = (t, k) => Math.round(DATA.medals[t][k] * LETTERS(t));
 const MEDAL_SVG = (k, size = 28) => `<svg class="medal" viewBox="0 0 40 48" width="${size}" height="${size * 1.2}" aria-hidden="true"><path d="M12 0 L20 16 L28 0 Z" fill="${k < 0 ? '#E2E8F0' : '#3A9FEF'}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="20" cy="30" r="15" fill="${k < 0 ? '#F1F5F9' : MEDAL_C[k]}" stroke="${INK}" stroke-width="3" ${k < 0 ? 'stroke-dasharray="4 3"' : ''}/>${k < 0 ? '' : '<path d="M20 21 l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="#fff" opacity=".85"/>'}</svg>`;
 const doneNeed = x => Object.keys(P.sets).some(id => typeOf(id) === x.t && P.sets[id] && P.sets[id].best && P.sets[id].best.ms <= x.sec * LETTERS(x.t) * 1000);
 const meets = m => { const n = hiddenNeed(m); return n.length > 0 && n.every(doneNeed); };   /* 列出的條件全部做到才打開 */
+/* 造型：打開到第幾級、正在用第幾級（沒選過＝用最高的一級）；老師示範全部打開 */
+const gearOf = m => DEMO ? 3 : Math.max(0, Math.min(3, +P.gear[m.id] || 0));
+const lookOf = m => { const g = gearOf(m), v = P.look[m.id]; return v == null ? g : Math.max(0, Math.min(g, +v || 0)); };
+/* 以前的成績換算造型（紀錄有記選手的那幾次；每條跑道只留最近 30 次，再早的算不到） */
+function syncGear(){ let ch = false;
+  Object.keys(P.sets).forEach(id => { const t = typeOf(id), r = P.sets[id]; if (!DATA.medals[t] || !r) return;
+    (r.runs || []).concat(r.best ? [r.best] : []).forEach(x => { if (!x || !x.mon || !(x.ms > 0) || !MON.some(m => m.id === x.mon)) return;
+      const lv = medalOf(x.ms, t) + 1; if (lv > (+P.gear[x.mon] || 0)){ P.gear[x.mon] = lv; ch = true; } }); });
+  if (ch) save(); }
+if (!DEMO) syncGear();
 
 let curSet = (DATA.sets.find(s => s.type === Q.get('t')) || setOf(P.set)).id, pick = (MON.find(m => m.id === P.pick && isOpen(m)) || MON[0]).id, fresh = [];
 
@@ -459,12 +526,18 @@ function drawMenu(){
     const nd = m.hidden ? hiddenNeed(m) : [], secOf = x => medalSec(x.t, x.k);
     const cond = !o && nd.length ? (nd.length === 1 ? `「${TRACK_NAME[nd[0].t]}」拿到${MEDAL[nd[0].k]}（${secOf(nd[0])} 秒內）`
       : `三條跑道都拿到${MEDAL[nd[0].k]}：` + nd.map(x => `${doneNeed(x) ? '✓' : ''}${x.t} 個字母 ${secOf(x)} 秒`).join('、')) : m.d;
-    return `<button class="mon${m.id === pick ? ' on' : ''}${o ? '' : ' lock'}${fresh.includes(m.id) ? ' new' : ''}" type="button" data-mon="${m.id}" ${o ? '' : 'aria-disabled="true"'}>${monSVG(m)}<b>${o ? m.name : '？？？'}</b><small>${o ? esc(FX[m.id] ? FX[m.id].run : m.d) : '隱藏選手：' + esc(cond)}</small></button>`; }).join('');
+    return `<button class="mon${m.id === pick ? ' on' : ''}${o ? '' : ' lock'}${fresh.includes(m.id) ? ' new' : ''}" type="button" data-mon="${m.id}" ${o ? '' : 'aria-disabled="true"'}>${monSVG(m, o ? lookOf(m) : 0)}<b>${o ? m.name : '？？？'}</b>${o ? `<span class="lkdots" title="造型：${LOOK_NAME[gearOf(m)]}">${[1, 2, 3].map(k => `<i style="${k <= gearOf(m) ? `background:${LOOK_C[k - 1]}` : ''}"></i>`).join('')}</span>` : ''}<small>${o ? esc(FX[m.id] ? FX[m.id].run : m.d) : '隱藏選手：' + esc(cond)}</small></button>`; }).join('');
+  drawLooks();
   const s = setOf(curSet);
   $('#histTitle').textContent = `我的歷史紀錄（${s.name}）`;
   drawHist($('#hist'), curSet);
   fresh = [];
 }
+/* 選手下面：這位選手的四種造型，打開的可以換 */
+function drawLooks(){ const m = MON.find(x => x.id === pick) || MON[0], g = gearOf(m), now = lookOf(m);
+  $('#looks').innerHTML = `<h3>「${esc(m.name)}」的造型</h3><div class="row4">${[0, 1, 2, 3].map(lv => { const ok = lv <= g;
+    return `<button class="look${lv === now ? ' on' : ''}" type="button" data-look="${lv}" ${ok ? '' : 'disabled'} aria-pressed="${lv === now}">${monSVG(m, ok ? lv : 0)}<b>${LOOK_NAME[lv]}</b><small>${ok ? esc(lookTxt(m, lv)) : `用${esc(m.name)}跑出${MEDAL[lv - 1]}就打開`}</small></button>`; }).join('')}</div>`; }
+$('#looks').addEventListener('click', e => { const b = e.target.closest('[data-look]'); if (!b || b.disabled) return; const m = MON.find(x => x.id === pick); P.look[m.id] = +b.dataset.look; save(); drawMenu(); });
 const perLetter = (ms, s) => (ms / 1000 / s.letters).toFixed(2);   /* 平均每個字母幾秒（老師 2026-12-01） */
 function drawHist(el, setId){
   const r = P.sets[setId], runs = r.runs, s = setOf(setId);
@@ -512,8 +585,8 @@ function startRace(){
   show('game');
   /* 影子＝跑出最快紀錄時用的選手（老師 2026-12-01）；舊紀錄沒有記選手的，用這次的選手 */
   const gm = R.best && MON.find(x => x.id === R.best.mon) || m;
-  $('#me > div > .bob').innerHTML = monSVG(m); $('#ghost .bob').innerHTML = monSVG(gm);
-  $('#fxl').innerHTML = fxLayer(m); $('#burst').innerHTML = ''; $('#me').classList.remove('win'); $('#rainbow').classList.remove('on'); $('#rainbow').innerHTML = '';
+  $('#me > div > .bob').innerHTML = monSVG(m, lookOf(m)); $('#ghost .bob').innerHTML = monSVG(gm, lookOf(gm));
+  $('#fxl').innerHTML = fxLayer(m, lookOf(m)); $('#burst').innerHTML = ''; $('#me').classList.remove('win'); $('#rainbow').classList.remove('on'); $('#rainbow').innerHTML = '';
   $('#ghost').hidden = !R.best; $('#gLabel').textContent = R.best ? `最快的你（${gm.name}）・${fmt(R.best.ms)} 秒` : '最快的你：跑完一次就會出現';
   $('#hurdles').innerHTML = s.qs.map((q, i) => `<div class="hurdle" data-i="${i}">${HURDLE_SVG}<span class="tag2"></span></div>`).join('');
   $('#hudBest').hidden = !R.best; if (R.best) $('#hudBest').textContent = `最快 ${fmt(R.best.ms)} 秒`;
@@ -614,6 +687,8 @@ function finish(ms){
     rec.plays++; rec.runs.push({ms:Math.round(ms), err:r.err, at:today(), mon:pick}); if (rec.runs.length > KEEP) rec.runs = rec.runs.slice(-KEEP);
     if (isRec) rec.best = {ms:Math.round(ms), err:r.err, at:today(), mon:pick, splits:r.splits.map(Math.round)};
     MON.filter(m => m.hidden && !P.unlocked.includes(m.id) && meets(m)).forEach(m => { P.unlocked.push(m.id); fresh.push(m.id); });
+    /* 這次跑出的獎牌秒數 → 這位選手的造型（拿到新的一級就直接換上） */
+    const lv = medalOf(ms, s.type) + 1; if (lv > (+P.gear[pick] || 0)){ P.gear[pick] = lv; P.look[pick] = lv; r.newLook = lv; }
     save();
   }
   isRec ? Sound.win() : Sound.hop();
@@ -641,6 +716,7 @@ function result(ms, prev, isRec){
     <p>平均每個字母 <b class="num">${perLetter(ms, s)}</b> 秒${prev && !isRec ? `（最快那次 <b class="num">${perLetter(prev.ms, s)}</b> 秒）` : ''}</p>
     <p class="note">${esc(s.name)}・${s.letters} 個字母・打錯 ${R.err} 次・最多連續答對 ${R.maxCombo} 題</p>
     ${award}${nextTxt}
+    ${R.newLook ? (m => `<div class="unlock">${monSVG(m, R.newLook)}<div><b>「${esc(m.name)}」換上${LOOK_NAME[R.newLook]}！</b><br><span class="note" style="color:var(--ink)">${esc(lookTxt(m, R.newLook))}。選單裡可以換回其他造型。</span></div></div>`)(MON.find(x => x.id === pick) || MON[0]) : ''}
     ${newMons.map(m => `<div class="unlock">${monSVG(m)}<div><b>打開隱藏選手「${m.name}」！</b><br><span class="note" style="color:var(--ink)">回到選單就能選牠。</span></div></div>`).join('')}
     ${DEMO ? '<p class="note">老師示範：成績沒有保存</p>' : ''}`;
   $('#resHistTitle').textContent = `我的歷史紀錄（${s.name}）`;
