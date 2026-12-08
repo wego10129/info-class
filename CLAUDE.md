@@ -21,38 +21,46 @@
 
 ## 資料夾
 
-### 目前結構
-所有檔案都放在根目錄，沒有子資料夾。
+### 目前結構（2026-12-08 分類）
+```
+info-class/
+├ index.html、typing.html   入口頁（首頁、中英文打字修練分類頁）
+├ site.css                  共用樣式
+├ teacher/                  教師設定頁
+├ games/                    學生遊戲頁
+├ data/                     題庫與關卡清單
+├ assets/                   圖片、音效
+├ docs/                     規格與紀錄，開工前先讀 docs/handoff.md
+└ 舊網址的轉頁小檔          typing-ninja.html 等 13 個，見下面
+```
 
 - 入口頁
   - index.html：網站首頁，連到「重要按鍵練習」和「中英文打字修練」
-  - typing.html：中英文打字修練的分類頁，連到英文打字、標點符號、重要語詞
-- 教師設定頁（老師勾選內容，產生給學生的網址）
-  - keyboard.html：重要按鍵練習 → 學生頁 keyboard-w1/w2/w3.html、keyboard-hero.html
-  - typing-setup.html：英文打字 → 學生頁 typing-ninja.html
-  - punct-setup.html：標點符號 → 學生頁 punctuation.html
-  - words-setup.html：重要語詞訓練 → 學生頁 words.html
+  - typing.html：中英文打字修練的分類頁，連到英文打字、標點符號、重要語詞、打字運動會
+- teacher/ 教師設定頁（老師勾選內容，產生給學生的網址）
+  - keyboard.html：重要按鍵練習 → 學生頁 games/weekly-keys/keyboard-w1～w3.html、games/ninja/keyboard-hero.html
+  - typing-setup.html：英文打字 → 學生頁 games/ninja/typing-ninja.html
+  - punct-setup.html：標點符號 → 學生頁 games/ninja/punctuation.html
+  - words-setup.html：重要語詞訓練 → 學生頁 games/words/words.html
   - levels.html：關卡安排（英文、標點、按鍵三種共用），設定學生網址的 lv 參數
-- 學生遊戲頁
-  - keyboard-w1.html、keyboard-w2.html、keyboard-w3.html：鍵盤小勇士第 1～3 週
-  - keyboard-hero.html：重要按鍵練習
-  - typing-ninja.html：英文打字練習
-  - punctuation.html：標點符號大挑戰
-  - words.html：重要語詞訓練
-- 資料檔與共用樣式
-  - levels-data.js：關卡清單（window.LEVELS），教師設定頁與 levels.html 共用
+- games/ 學生遊戲頁
+  - ninja/：typing-ninja.html（英文打字練習）、punctuation.html（標點符號大挑戰）、keyboard-hero.html（重要按鍵練習）。三檔只差第 2、6 行，改一檔要同步另外兩檔
+  - weekly-keys/：keyboard-w1～w3.html，鍵盤小勇士第 1～3 週
+  - race/：race.html，打字運動會
+  - words/：words.html，重要語詞訓練
+- data/ 資料檔
+  - levels-data.js：關卡清單（window.LEVELS），教師設定頁與 levels.html 共用。裡面的 `setup` 路徑是從 teacher/ 看的
   - words-data.js：重要語詞題庫（window.WBANK），words-setup.html 與 words.html 共用
-  - site.css：共用樣式，入口頁、教師設定頁和 words.html 有用；其他學生遊戲頁的樣式寫在各自的 HTML 裡
+- site.css：共用樣式，入口頁、教師設定頁和 words.html 有用；其他學生遊戲頁的樣式寫在各自的 HTML 裡
+- **根目錄的轉頁小檔**：舊網址（學生桌面的捷徑檔、以前發的連結）打開後，自動轉到新位置，`#` 後面的參數一起帶過去。不要刪；新功能不要寫在這些檔案裡。
+- 新的學生遊戲放 `games/<名稱>/`，新的設定頁放 `teacher/`；路徑一律用相對路徑（例如 `../../assets/`）。
 
-### 目標結構（搬遷中）
+### 還沒做的搬遷
 依 docs/decisions.md 分階段搬遷，尚未建立的資料夾不要自行建立。
 
-- games/<名稱>/：學生頁，只放設定；獨特功能放同資料夾的 game.js
-- engines/<玩法>/：共用玩法（arcade、weekly-keys）
+- engines/<玩法>/：共用玩法（arcade、weekly-keys），把 games/ninja 三檔、weekly-keys 三檔的重複程式抽出來
 - shared/：全站工具（params、storage、ui）
-- data/：題庫與關卡清單
-- teacher/：教師設定頁
-- docs/：規格與紀錄，開工前先讀 docs/handoff.md
+- games/<名稱>/ 拆好引擎後只放設定；獨特功能放同資料夾的 game.js
 
 ## 遊戲設計原則（老師 2026-11-12）
 新增或修改打字遊戲（流星雨、忍者、打地鼠，以及以後的遊戲）都要符合：

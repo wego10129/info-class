@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;700;900&display=swap">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="../site.css">
 <style>
 /* 流程圖 */
 .flow{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap}
@@ -74,7 +74,7 @@ details summary{cursor:pointer;font-weight:900;color:var(--soft)}
 <body>
 <div class="wrap">
   <header>
-    <p class="crumb"><a href="index.html">資訊課練習遊戲</a> ／ 重要按鍵練習・教師設定</p>
+    <p class="crumb"><a href="../index.html">資訊課練習遊戲</a> ／ 重要按鍵練習・教師設定</p>
     <div class="brand"><span class="tag">Esc</span><h1>重要按鍵練習・教師設定</h1></div>
     <p class="sub">照下面的步驟設定，最後把連結或捷徑檔發給學生。設定裡只有按鍵和練習目標，沒有任何學生資料。<br>學生的練習：第一關單一按鍵（看電腦畫面的情境按鍵，正數計時，完成 3 次）→ 第二關鍵盤偵探（比一比「之前」「之後」兩個畫面，推出按了哪個鍵）→ 第三關病毒來襲（小兵 → 勇士 → 傳奇勇者）。</p>
   </header>
@@ -170,14 +170,14 @@ details summary{cursor:pointer;font-weight:900;color:var(--soft)}
 
   <details class="card"><summary><b>舊版：第 1～3 週網頁</b>（2026-10-30 以前的玩法：電腦救援隊、病毒挑戰）</summary>
     <p class="note">已經發給學生的舊連結還可以用；新的練習請用上面的設定。</p>
-    <div class="sublinks"><a class="btn" href="keyboard-w1.html">第 1 週・左側鍵</a><a class="btn" href="keyboard-w2.html">第 2 週・右側鍵</a><a class="btn" href="keyboard-w3.html">第 3 週・混合練習</a></div>
+    <div class="sublinks"><a class="btn" href="../games/weekly-keys/keyboard-w1.html">第 1 週・左側鍵</a><a class="btn" href="../games/weekly-keys/keyboard-w2.html">第 2 週・右側鍵</a><a class="btn" href="../games/weekly-keys/keyboard-w3.html">第 3 週・混合練習</a></div>
   </details>
 
   <nav class="footnav">
-    <a class="btn" href="index.html">🏠 回目錄</a>
+    <a class="btn" href="../index.html">🏠 回目錄</a>
   </nav>
 </div>
-<script src="levels-data.js"></script>
+<script src="../data/levels-data.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 /* 關卡安排（老師 2026-11-02）：在「關卡安排」頁（levels.html）選好，存在這個分頁的 sessionStorage，回到這裡加進學生連結的 lv */
@@ -190,7 +190,7 @@ const picked = new Set([...'⎋⇥⇪⇧␣']);
 const GROUPS = [['左側鍵','⎋⇥⇪⇧␣'],['右側鍵','⌫⌦⏎↑↓←→']], ORDER = GROUPS.map(g => g[1]).join('');
 $('#kb').innerHTML = GROUPS.map(([g,ks]) => `<div class="kr"><span class="grp">${g}</span>${[...ks].map(c => `<button class="k" type="button" data-k="${c}" aria-pressed="false" aria-label="${nameOf(c)}">${nameOf(c)}</button>`).join('')}</div>`).join('');
 const keysNow = () => [...ORDER].filter(c => picked.has(c));
-function base(){ return new URL('keyboard-hero.html', location.href).href.split('#')[0]; }
+function base(){ return new URL('../games/ninja/keyboard-hero.html', location.href).href.split('#')[0]; }
 /* 時間：接受 1159、11:59、9:5 等寫法 */
 function normTime(v){
   v = String(v).trim().replace(/[：.]/g, ':');

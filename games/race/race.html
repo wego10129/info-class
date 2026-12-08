@@ -155,7 +155,7 @@ p{margin:0}
 <div class="wrap">
   <div class="top" id="topBar">
     <h1><span class="tag">GO</span>打字運動會・跨欄賽跑</h1>
-    <a class="btn" id="backBtn" href="typing.html">← 回到上一頁</a>
+    <a class="btn" id="backBtn" href="../../typing.html">← 回到上一頁</a>
   </div>
   <div class="demo-bar" id="demoBar" hidden>老師示範：8 隻選手全部打開，這次的成績不會保存</div>
 
@@ -682,7 +682,7 @@ $('#backBtn').addEventListener('click', e => {
 });
 /* 從英文打字的關卡選單來：回到關卡選單（網址帶回原本的參數） */
 if (FROM){ const q = new URLSearchParams(Q); q.delete('t'); q.delete('from'); if (!q.get('keys')) q.delete('keys');
-  $('#backBtn').href = 'typing-ninja.html#' + q.toString(); $('#backBtn').textContent = '← 回到關卡選單'; }
+  $('#backBtn').href = '../ninja/typing-ninja.html#' + q.toString(); $('#backBtn').textContent = '← 回到關卡選單'; }
 show('menu');
 })();
 </script>

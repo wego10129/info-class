@@ -774,7 +774,7 @@ html[data-kind=key] .word.txt span{display:block;margin:2px 0}
       <div class="intro"><h2>選擇要練習的字母</h2><p>先選一排，三個關卡都會用這一排的字母出題。每一排的紀錄分開算。</p></div>
       <div id="demoBar1"></div>
       <div class="sets" id="sets"></div>
-      <nav class="footnav"><a class="btn sm navout" href="typing.html">⬅ 回上頁</a><a class="btn sm navout" href="index.html">🏠 回目錄</a></nav>
+      <nav class="footnav"><a class="btn sm navout" href="../../typing.html">⬅ 回上頁</a><a class="btn sm navout" href="../../index.html">🏠 回目錄</a></nav>
     </section>
     <section data-screen="check" hidden>
       <div class="card check">
@@ -785,13 +785,13 @@ html[data-kind=key] .word.txt span{display:block;margin:2px 0}
         <p class="thint" id="chkMsg"></p>
         <div class="r-btns"><button class="btn primary" type="button" id="chkGo" disabled>開始練習！</button><button class="btn" type="button" id="chkFix">✏️ 修正班級姓名</button><button class="btn" type="button" id="chkSkip" hidden>跳過（老師示範）</button></div>
       </div>
-      <nav class="footnav"><a class="btn sm navout" href="typing.html">⬅ 回上頁</a><a class="btn sm navout" href="index.html">🏠 回目錄</a></nav>
+      <nav class="footnav"><a class="btn sm navout" href="../../typing.html">⬅ 回上頁</a><a class="btn sm navout" href="../../index.html">🏠 回目錄</a></nav>
     </section>
     <section data-screen="home" hidden>
       <div id="demoBar2"></div>
       <div id="entries" class="entries"></div>
       <div id="tpanel" class="card tpanel" hidden></div>
-      <nav class="footnav"><button class="btn sm" type="button" id="homeFix">✏️ 修正班級姓名</button><button class="btn sm navout" type="button" id="backSets">⬅ 換練習範圍</button><button class="btn sm" type="button" id="reCheck" hidden>🔍 再檢查一次輸入法</button><a class="btn sm navout" href="index.html">🏠 回目錄</a></nav>
+      <nav class="footnav"><button class="btn sm" type="button" id="homeFix">✏️ 修正班級姓名</button><button class="btn sm navout" type="button" id="backSets">⬅ 換練習範圍</button><button class="btn sm" type="button" id="reCheck" hidden>🔍 再檢查一次輸入法</button><a class="btn sm navout" href="../../index.html">🏠 回目錄</a></nav>
     </section>
     <section data-screen="drill" hidden>
       <div class="stage"><div class="monitor kmon" id="kMon1" hidden><div class="kscene" id="kScene1"></div><div class="ask" id="kAsk1" hidden></div></div><div class="kdet" id="kDet" hidden><div class="kdet-col"><b class="kdet-h">之前</b><div class="monitor kdet-mon"><div class="kscene" id="kSceneA"></div></div></div><div class="kdet-mid"><span>➜</span><b>按了哪一個鍵？</b></div><div class="kdet-col"><b class="kdet-h after">之後</b><div class="monitor kdet-mon"><div class="kscene" id="kSceneB"></div></div></div></div><div class="dojo" id="dojo" data-tier="1"><div class="scroll"><div class="tierbar" id="tier" hidden></div><p class="lbl" id="dLbl"></p><div class="target" id="target"></div><p class="how" id="dHow"></p></div></div>
@@ -805,7 +805,7 @@ html[data-kind=key] .word.txt span{display:block;margin:2px 0}
         <div class="scene" id="scene" data-th="1"><div class="moon"></div><div class="far"></div><div class="near"></div><div class="ground"></div><div class="rain"></div></div>
         <div class="player" id="player"></div>
         <div id="holeLayer"></div>
-        <img id="hammer" src="assets/hammer.png" alt=""><img id="bigHammer" src="assets/hammer.png" alt="">
+        <img id="hammer" src="../../assets/hammer.png" alt=""><img id="bigHammer" src="../../assets/hammer.png" alt="">
         <div id="enemyLayer"></div>
         <div class="monitor kmon" id="kMon2" hidden><div class="kscene" id="kScene2"></div><div class="vlayer" id="vLayer"></div></div>
         <div id="stageBig" class="stagebig"></div><div id="nStock" class="stock" hidden></div>
@@ -1087,7 +1087,7 @@ const MOLE_TUNE = {
 /* 快縮回洞裡的提醒（老師 2026-11-18：拿掉地鼠底下的進度條）：剩 EBB_SEC 秒時，地鼠輕輕往下沉一點（不變紅、不閃） */
 const EBB_SEC = 1;
 /* 放大丸先存起來（老師 2026-11-18，比照流星雨、忍者的大絕招）：換小關時從字卡選，先存（最多 PILL_MAX 個，左上角顯示），地鼠 2 隻以上時按 Enter 發動超級木槌 */
-const PILL_MAX = 1, PILL_IC = '<span class="pic"><img src="assets/pill.png" alt=""><b>大</b></span>';
+const PILL_MAX = 1, PILL_IC = '<span class="pic"><img src="../../assets/pill.png" alt=""><b>大</b></span>';
 /* 草地上的洞：後排 3 個、前排 4 個，前後排錯開（字卡才不會疊在一起）；x＝左右（%）、b＝離地面（%） */
 const HOLES = [{x:36,b:30},{x:56,b:30},{x:76,b:30},{x:26,b:4},{x:46,b:4},{x:66,b:4},{x:86,b:4}];
 /* 某個關卡（流星雨 m／忍者 n／打地鼠 w）某一級實際用的設定 */
@@ -1332,7 +1332,7 @@ $('#chkFix').onclick = () => openSignin();
    已經簽到過（從「修正班級姓名」或標題列打開）＝關掉、回到剛才的畫面，班級座號不變；
    第一次簽到＝回到上一個網頁（從網站打開才有；發給學生的單頁練習沒有上一頁） */
 $('#homeFix').onclick = () => openSignin();
-$('#sBack').onclick = () => { if (WHO){ $('#signWrap').hidden = true; if (screen === 'check') chkStart(); } else location.href = KIND === 'key' ? 'keyboard.html' : 'typing.html'; };
+$('#sBack').onclick = () => { if (WHO){ $('#signWrap').hidden = true; if (screen === 'check') chkStart(); } else location.href = KIND === 'key' ? '../../teacher/keyboard.html' : '../../typing.html'; };
 
 /* ---------- 簽到、輸入法檢測、正在練的範圍（老師 2026-10-30）：關掉再打開時接著練，不用重新簽到、重新檢查
    存在這台電腦的瀏覽器（和練習紀錄一起），老師按「清除這台電腦的紀錄」一起清掉；示範模式不存 ---------- */
@@ -1739,7 +1739,7 @@ function hurdleCard(){
 function goHurdle(t){
   const q = new URLSearchParams(location.hash.replace(/^#/, ''));
   q.set('keys', SETS[SET].keys); q.set('t', t); q.set('from', 'en');
-  location.href = 'race.html#' + q.toString();
+  location.href = '../race/race.html#' + q.toString();
 }
 
 function countdown(el, title, sub, done){
@@ -1790,7 +1790,7 @@ function guideDemo(kind){
   if (kind === 'pill'){ const xs = [20, 50, 80];
     return `<div class="gdemo w pill" aria-hidden="true"><div class="d-top"><span class="d-sic">${PILL_IC}</span><span class="d-num"><span class="h0">×1</span><span class="h1">×0</span></span></div>${xs.map(x => `<div class="d-hole" style="--x:${x}%"></div>`).join('')}
     <div class="d-shake">${[20, 80].map(x => `<div class="d-foe" style="left:${x}%">${foe}</div>`).join('')}</div>
-    <img class="d-ham" src="assets/hammer.png" alt=""><div class="d-flash"></div><div class="d-keys"><kbd class="ks">Enter</kbd></div></div>`; }
+    <img class="d-ham" src="../../assets/hammer.png" alt=""><div class="d-flash"></div><div class="d-keys"><kbd class="ks">Enter</kbd></div></div>`; }
   if (kind === 'pick'){ let w4 = 'abcd'; try { w4 = makeWord(BOMB_LEN) || w4; } catch (_){}
     return `<div class="gdemo ${md} pick" aria-hidden="true"><div class="d-top"><span class="d-sic">${itemSVG('freeze')}</span><span class="d-num"><span class="h0">×${ITEM_START}</span><span class="h1">×${ITEM_START + 1}</span></span></div>
     <div class="d-item a">${word}${itemSVG('freeze')}</div><div class="d-item b"><div class="d-word">${H([...w4].map(SHOW).join(''))}</div>${itemSVG('bomb')}</div>${keys}</div>`; }
