@@ -75,6 +75,7 @@ details summary{cursor:pointer;font-weight:900;color:var(--soft)}
 .bank > label.head{display:flex;gap:12px;align-items:center;padding:10px 14px;cursor:pointer;font-weight:900;font-size:19px}
 .bank > label.head input{width:26px;height:26px;accent-color:#1FA963;flex:none}
 .bank > label.head .ic{font:900 20px 'LXGW WenKai TC',sans-serif;width:36px;height:36px;border:3px solid var(--ink);border-radius:10px;display:grid;place-items:center;background:var(--hl);flex:none}
+.bank > label.head .ic .svgi{width:26px;height:26px}
 .bank > label.head small{display:block;font-size:14px;color:var(--soft);font-weight:400}
 .bank.on{box-shadow:inset 0 0 0 3px var(--good)}
 .bank .more{border-top:2px dashed var(--edge);padding:10px 14px;display:grid;gap:10px;background:var(--wash)}
@@ -104,7 +105,7 @@ dialog ul{margin:0;padding-left:1.2em;display:grid;gap:8px;font-size:16px}
 <div class="wrap">
   <header>
     <p class="crumb"><a href="../index.html">資訊課練習遊戲</a> ／ <a href="../typing.html">中英文打字修練</a> ／ 重要語詞訓練・教師設定</p>
-    <div class="brand"><span class="tag">⚙</span><h1>重要語詞訓練・教師設定</h1></div>
+    <div class="brand"><span class="tag"><img class="svgi" src="../assets/icons/gear.svg" alt=""></span><h1>重要語詞訓練・教師設定</h1></div>
     <p class="sub">學生用注音輸入法打出生活中常寫的語詞。照下面的步驟設定，最後把連結或捷徑檔發給學生。設定裡沒有任何學生資料。</p>
   </header>
 
@@ -133,7 +134,7 @@ dialog ul{margin:0;padding-left:1.2em;display:grid;gap:8px;font-size:16px}
       </div>
 
       <div class="bank" id="bAddr">
-        <label class="head"><input type="checkbox" id="useAddr"><span class="ic">🏫</span><span>學校地址<small>老師輸入學校的地址，網頁自動拆成由短到長的練習題</small></span></label>
+        <label class="head"><input type="checkbox" id="useAddr"><span class="ic"><img class="svgi" src="../assets/icons/school.svg" alt=""></span><span>學校地址<small>老師輸入學校的地址，網頁自動拆成由短到長的練習題</small></span></label>
         <div class="more">
           <label class="field">學校名稱（可以不填）
             <span class="typein wide"><input type="text" id="school" maxlength="20" placeholder="例：○○國民小學"></span></label>
@@ -143,8 +144,8 @@ dialog ul{margin:0;padding-left:1.2em;display:grid;gap:8px;font-size:16px}
           <label class="field">練習題（一行一題，可以直接修改）
             <textarea class="items" id="addrItems" spellcheck="false"></textarea>
             <small>最多 12 題，每題最多 30 個字。拆得不理想就直接改；按「重新拆題」會依上面的地址重拆。</small></label>
-          <div class="row"><button class="btn" type="button" id="resplit">🔄 重新拆題</button></div>
-          <aside class="tip-block"><b>🔒 個資提醒（給老師）</b><ul><li>只放學校的公開地址。學生家裡的地址不要當題目，題目會寫在連結裡。</li></ul></aside>
+          <div class="row"><button class="btn" type="button" id="resplit"><img class="svgi" src="../assets/icons/refresh.svg" alt="">重新拆題</button></div>
+          <aside class="tip-block"><b><img class="svgi" src="../assets/icons/lock.svg" alt=""> 個資提醒（給老師）</b><ul><li>只放學校的公開地址。學生家裡的地址不要當題目，題目會寫在連結裡。</li></ul></aside>
         </div>
       </div>
 
@@ -198,8 +199,8 @@ dialog ul{margin:0;padding-left:1.2em;display:grid;gap:8px;font-size:16px}
       <dt>學生姓名</dt><dd id="sumName">—</dd>
     </dl>
     <div class="sublinks">
-      <button class="btn" type="button" id="open">👀 預覽學生畫面</button>
-      <button class="btn" type="button" id="demo">🔓 老師示範（全部打開、不存紀錄）</button>
+      <button class="btn" type="button" id="open"><img class="svgi" src="../assets/icons/eye.svg" alt="">預覽學生畫面</button>
+      <button class="btn" type="button" id="demo"><img class="svgi" src="../assets/icons/unlock.svg" alt="">老師示範（全部打開、不存紀錄）</button>
     </div>
   </section>
 
@@ -207,12 +208,12 @@ dialog ul{margin:0;padding-left:1.2em;display:grid;gap:8px;font-size:16px}
     <h2><span class="n">5</span>發給學生（選一種）</h2>
     <div class="outs">
       <div class="out">
-        <h3>🔗 複製連結</h3>
+        <h3><img class="svgi" src="../assets/icons/link.svg" alt=""> 複製連結</h3>
         <p>貼到班級網頁、投影、或傳到學生電腦的瀏覽器。</p>
         <button class="btn primary" type="button" id="copy">複製連結</button>
       </div>
       <div class="out">
-        <h3>🖱️ 下載捷徑檔</h3>
+        <h3><img class="svgi" src="../assets/icons/download.svg" alt=""> 下載捷徑檔</h3>
         <p>下載一個小網頁檔（.html），用派送軟體放到學生桌面，學生點兩下就會用瀏覽器打開練習。</p>
         <button class="btn primary" type="button" id="shortcut">下載捷徑檔</button>
       </div>
@@ -222,8 +223,8 @@ dialog ul{margin:0;padding-left:1.2em;display:grid;gap:8px;font-size:16px}
   </section>
 
   <nav class="footnav">
-    <a class="btn" href="../typing.html">⬅ 回上頁</a>
-    <a class="btn" href="../index.html">🏠 回目錄</a>
+    <a class="btn" href="../typing.html"><img class="svgi" src="../assets/icons/back.svg" alt="">回上頁</a>
+    <a class="btn" href="../index.html"><img class="svgi" src="../assets/icons/home.svg" alt="">回目錄</a>
   </nav>
 </div>
 <dialog id="awdDlg" aria-labelledby="awdT"><div class="in">

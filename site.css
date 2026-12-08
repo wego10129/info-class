@@ -48,3 +48,8 @@ div.tile.off .go{background:var(--wash);box-shadow:none}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .footnav{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding-top:8px;border-top:3px dashed var(--edge);margin-top:4px}
+
+/* 自繪圖示（assets/icons/*.svg，取代 emoji；2026-12-08）：跟著文字大小，首頁卡片標題放大 */
+.svgi{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.28em;flex:none}
+.tile h2 .svgi{width:44px;height:44px}
+.tag .svgi{width:24px;height:24px;vertical-align:-.25em}
