@@ -96,6 +96,22 @@ main>[data-screen=home],main>[data-screen=sets],main>[data-screen=result]{overfl
 .zone .diff small{display:none}
 .zone .lv-r{justify-items:center}
 .zone .diff.crisis{grid-column:1/-1}
+/* 看玩法：▶ 圓鈕＋浮動影片視窗 */
+.pv-btn{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:#fff;cursor:pointer;position:relative;padding:0}
+.pv-btn::before{content:"";position:absolute;left:15px;top:11px;border-left:13px solid var(--ink);border-top:8px solid transparent;border-bottom:8px solid transparent}
+.pv-btn:hover{background:var(--hl)}
+.pv-btn:focus-visible{outline:3px solid var(--c-mid);outline-offset:2px}
+.entry.pv-on{outline:4px solid var(--c-mid);outline-offset:3px}
+#pvPop{position:fixed;z-index:60;background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink);padding:8px;pointer-events:none;animation:pvIn .18s ease-out}
+#pvPop[hidden]{display:none}
+@media (max-width:1180px){.z-gm .entry-band .deco{display:none}}   /* 窄畫面（iPad）遊戲卡比較窄：裝飾圖示收起來，標題才不會擠成兩行 */
+#pvPop video,#pvPop img{display:block;width:100%;aspect-ratio:8/5;object-fit:cover;border-radius:10px;border:2px solid var(--ink);background:var(--wash)}
+#pvPop .pv-cap{margin:6px 2px 0;font-size:14px;font-weight:900;color:var(--ink);line-height:1.35}
+#pvPop::before{content:"";position:absolute;top:var(--ay,24px);border:12px solid transparent}
+#pvPop[data-side=r]::before{left:-15px;border-right-color:var(--ink);border-left:0}
+#pvPop[data-side=l]::before{right:-15px;border-left-color:var(--ink);border-right:0}
+@keyframes pvIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){#pvPop{animation:none}}
 .lockmsg{font-size:14px;font-weight:900;background:var(--wash);border:2px dashed var(--ink-soft);border-radius:10px;padding:4px 10px}
 .diffs{display:grid;gap:8px}
 .diff{display:flex;justify-content:space-between;align-items:center;gap:10px;font:900 18px var(--f-body);border:3px solid var(--ink);border-radius:12px;background:var(--wash);padding:6px 12px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);color:var(--ink);width:100%;text-align:left}
@@ -1617,11 +1633,61 @@ function renderSets(){
 }
 $('#sets').addEventListener('click', e => { const b = e.target.closest('[data-set]'); if (!b) return; Sound.init(); loadSet(b.dataset.set); saveSess(); show('home'); });
 
+/* ---------- 看玩法（老師 2026-12-08）：滑鼠停在關卡卡片上 0.3 秒，旁邊浮出玩法影片；iPad 點標題列的 ▶
+   影片在 assets/previews/，用 tools/record-previews.js 錄（遊戲畫面改版後要重錄）；減少動態效果時只顯示靜止畫面 */
+const PV = {
+  'en.l1':['en-l1','看字母 → 按同一個鍵'], 'en.l2':['en-l2','看字母組合 → 一個一個按'],
+  'en.w':['en-mole','地鼠頭上的字母 → 按同一個鍵 → 敲下去'], 'en.m':['en-meteor','流星上的字母 → 按同一個鍵 → 流星碎掉'],
+  'en.n':['en-ninja','敵人頭上的字母 → 按同一個鍵 → 擊退'], 'en.race':['en-race','照順序打字母 → 車子往前衝'],
+  'en.hurdle':['en-hurdle','打出欄架上的字母 → 跳過去'], 'en.maze':['en-maze','打出路牌上的字母 → 往那裡走'],
+  'punc.l1':['punc-l1','看符號 → 按住 Ctrl 再按符號鍵'], 'punc.l2':['punc-l2','看符號 → 一個一個打出來'],
+  'punc.n':['punc-ninja','敵人頭上的符號 → 打出來 → 擊退'], 'punc.boss':['punc-boss','句子少了符號 → 打對就攻擊魔王'],
+  'key.l1':['key-l1','看電腦畫面的狀況 → 按對的鍵'], 'key.l2':['key-l2','比一比之前、之後 → 按了哪個鍵'],
+  'key.n':['key-virus','病毒衝過來 → 按對的鍵 → 擊退']};
+const PV_CAP = {}; Object.values(PV).forEach(([id, cap]) => PV_CAP[id] = cap);
+const pvEl = document.createElement('div'); pvEl.id = 'pvPop'; pvEl.hidden = true; pvEl.setAttribute('role', 'tooltip'); document.body.appendChild(pvEl);
+let pvFor = null, pvTimer = 0;
+const PV_STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pvMark = en => document.querySelectorAll('.entry.pv-on').forEach(e => { if (e !== en) e.classList.remove('pv-on'); });
+function pvShow(entry){
+  clearTimeout(pvTimer); if (!entry || !entry.isConnected) return;
+  const id = entry.dataset.pv, src = '../../assets/previews/' + id;
+  if (pvFor !== entry){
+    pvEl.innerHTML = (PV_STILL ? `<img src="${src}.jpg" alt="">` : `<video src="${src}.mp4" poster="${src}.jpg" muted loop playsinline autoplay preload="auto"></video>`)
+      + `<p class="pv-cap">${H(PV_CAP[id] || '')}</p>`;
+    const v = pvEl.querySelector('video'); if (v){ v.muted = true; const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
+  }
+  pvFor = entry; pvEl.hidden = false;
+  /* 右邊放得下放右邊，不然放左邊，都放不下放中間；上下不超出畫面 */
+  const r = entry.getBoundingClientRect(), W = Math.min(420, innerWidth - 24), gap = 16;
+  pvEl.style.width = W + 'px';
+  const h = pvEl.offsetHeight, side = r.right + gap + W <= innerWidth - 8 ? 'r' : r.left - gap - W >= 8 ? 'l' : 'c';
+  const left = side === 'r' ? r.right + gap : side === 'l' ? r.left - gap - W : Math.max(8, (innerWidth - W) / 2);
+  const top = side === 'c' ? Math.max(8, Math.min(innerHeight - h - 8, r.bottom + 8)) : Math.max(8, Math.min(innerHeight - h - 8, r.top));
+  pvEl.style.left = left + 'px'; pvEl.style.top = top + 'px'; pvEl.dataset.side = side;
+  pvEl.style.setProperty('--ay', Math.max(18, Math.min(h - 30, r.top + 22 - top)) + 'px');
+  pvMark(entry); entry.classList.add('pv-on');
+}
+function pvHide(){ clearTimeout(pvTimer); if (pvEl.hidden) return; pvEl.hidden = true; pvEl.innerHTML = ''; pvFor = null; pvMark(null); }
+const PV_HOVER = matchMedia('(hover: hover) and (pointer: fine)');
+$('#entries').addEventListener('mouseover', e => { if (!PV_HOVER.matches) return; const en = e.target.closest('.entry[data-pv]');
+  if (!en || en === pvFor || (e.relatedTarget && en.contains(e.relatedTarget))) return;
+  clearTimeout(pvTimer); pvTimer = setTimeout(() => pvShow(en), 300); });
+$('#entries').addEventListener('mouseout', e => { if (!PV_HOVER.matches) return; const en = e.target.closest('.entry[data-pv]');
+  if (!en || (e.relatedTarget && en.contains(e.relatedTarget))) return; pvHide(); });
+$('#entries').addEventListener('click', e => { const b = e.target.closest('.pv-btn');
+  if (b){ e.stopPropagation(); const en = b.closest('.entry'); if (pvFor === en && !pvEl.hidden) pvHide(); else pvShow(en); return; }
+  if (e.target.closest('button')) pvHide(); }, true);
+document.addEventListener('pointerdown', e => { if (!pvEl.hidden && !e.target.closest('.pv-btn') && !e.target.closest('#pvPop')) pvHide(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') pvHide(); });
+addEventListener('scroll', pvHide, true); addEventListener('resize', pvHide);
+
 /* num＝關卡代號（l1、l2、m、n、race、boss）：編號依有開的關卡自動排（老師 2026-11-05） */
 function card(num, color, deco, title, inner, lock){
+  const pv = typeof num === 'string' ? PV[KIND + '.' + num] : null;
   if (typeof num === 'string') num = numOf(num);
   title = String(title).replace(/^(第[^・]*關|§[wmn]§)・/, '');   /* 關卡選單分成練習區、遊戲區（老師 2026-12-08）：標題不再寫「第幾關」，編號看左邊的數字 */
-  return `<div class="entry ${lock?'locked':''}"><div class="entry-band" style="background:${color}"><span class="num">${num}</span><h2>${H(title)}</h2><span class="deco">${deco.map(d=>`<span>${H(d)}</span>`).join('')}</span></div>
+  return `<div class="entry ${lock?'locked':''}"${pv ? ` data-pv="${pv[0]}"` : ''}><div class="entry-band" style="background:${color}"><span class="num">${num}</span><h2>${H(title)}</h2>${pv ? `<button class="pv-btn" type="button" aria-label="看玩法" title="看玩法"></button>` : ''}<span class="deco">${deco.map(d=>`<span>${H(d)}</span>`).join('')}</span></div>
     <div class="entry-body">${lock?`<p class="lockmsg">🔒 ${H(lock)}</p>`:''}<div class="diffs">${inner}</div></div></div>`;
 }
 function renderHome(){
@@ -1783,7 +1849,7 @@ function mazeCard(){
   const g = Array.isArray(rec.grass) ? rec.grass : [], got = g.reduce((t, r) => t + ((r && r.stars) || 0), 0), o = mazeOpen();
   const btn = `<button class="diff" type="button" data-maze="1" ${o ? '' : 'disabled'}><span>新手・草原<small>3 張地圖・打出路牌上的字母走迷宮、撿寶石・沒有生命，走完一張就有星星（勇者、大師、單字關製作中）</small></span>
     <span class="lv-r">${o ? `<span class="lv-best">${g.some(r => r && r.plays) ? `★ ${got}／9` : '還沒挑戰'}</span>` : '🔒'}</span></button>`;
-  return card('maze', '#1FA963', ['MAZE'], '字母探險迷宮', btn, o ? '' : entryLock('maze'));
+  return card('maze', '#1FA963', ['M'], '字母探險迷宮', btn, o ? '' : entryLock('maze'));
 }
 function goMaze(){
   const q = new URLSearchParams(location.hash.replace(/^#/, ''));
