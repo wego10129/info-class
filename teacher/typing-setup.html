@@ -252,7 +252,7 @@ function render(){
   $('#sumGoal').textContent = st.goal || '老師指定（沒有填目標）';
   $('#sumKeys').textContent = k.length ? k.join(' ').toUpperCase() : '還沒選';
   $('#sumName').textContent = st.nm ? '學生自己輸入，獎狀印「三年一班 王小明」' : '不輸入，獎狀印「三年一班 1 號」';
-  $('#sumAward').textContent = st.clr ? '全部通關後，學生的畫面出現「領取獎狀」按鈕' : st.awd ? `${st.awd} 起，學生的關卡選單出現「領取獎狀」按鈕` : '時間格式不對';
+  $('#sumAward').textContent = st.clr ? '過關後，學生的畫面出現「領取獎狀」按鈕' : st.awd ? `${st.awd} 起，學生的關卡選單出現「領取獎狀」按鈕` : '時間格式不對';
   $('#sumCls').textContent = st.c && st.s ? `1～${st.c} 班、1～${st.s} 號` : '數字不對';
   ['open','demo','copy','shortcut'].forEach(id => $('#'+id).disabled = !st.ok);
   $('#link').textContent = st.ok ? linkOf(st) : '設定完成後才會出現連結';

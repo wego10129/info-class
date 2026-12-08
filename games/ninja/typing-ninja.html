@@ -1216,10 +1216,10 @@ const legendOK = () => !!FOURTH && has(FOURTH) && fourthDone() && NMON().every(m
 /* 全部通關（老師 2026-11-08）：每個有開的關卡都達到「打開下一關」的標準，打敵人的關卡要打通最高一級、第四關要全部過關
    星星拿滿、全程制霸是隱藏成就，不算在全部通關的條件裡 */
 const allClear = () => !!P && STAGES.filter(st => has(st) && st !== 'hurdle' && st !== 'maze').every(st => st === FOURTH ? fourthDone() : stageDone(st));
-/* 沒有 end 時什麼時候能領獎狀（老師 2026-12-08 選甲）：英文＝練習關完成，再任選一個遊戲打到「勇者」以上通關；
-   標點、重要按鍵（只有一個遊戲）照舊＝全部通關 */
+/* 沒有 end 時什麼時候能領獎狀（老師 2026-12-08 選甲）：練習關完成，再任選一個遊戲打到「勇者」以上通關；
+   英文的遊戲＝打地鼠、流星雨、忍者、影子賽車；標點＝標點忍者；重要按鍵＝病毒來襲（同一天也改成這樣） */
 const gameBrave = st => { const R = st === 'race' ? P.race : recOf(st); return !!R && ['brave','master'].some(id => R[id] && R[id].cleared); };
-const awardReady = () => { if (!P) return false; const g = GAMES.filter(has); if (!g.length) return allClear();
+const awardReady = () => { if (!P) return false; const g = AWARD_G.filter(has); if (!g.length) return allClear();
   return ['l1','l2'].filter(has).every(stageDone) && g.some(gameBrave); };
 const gradeIndex = () => legendOK() ? (starsFull() && ninjaFull() ? 6 : 5) : titleIndex() < 0 ? -1 : isPerfect() ? 4 : titleIndex();
 const gradeTitle = gi => gi === 6 ? PK.supreme : gi === 5 ? PK.legend : gi === 4 ? PK.perfect : TITLES[Math.max(0, Math.min(gi, 3))];
@@ -1246,6 +1246,7 @@ const NO = st => '第' + CN[numOf(st)] + '關';
 /* 自由選遊戲（老師 2026-12-08）：英文的遊戲（打地鼠、流星雨、打字忍者、影子賽車）都接在練習關（第一、二關）後面，
    練習關完成就一起打開，學生挑自己喜歡的玩；每個遊戲裡面照舊逐級解鎖。以前是一個遊戲的大師通關，下一個遊戲才打開，程度弱的學生會卡住 */
 const GAMES = KIND === 'en' ? ['w','m','n','race'] : [];
+const AWARD_G = KIND === 'en' ? GAMES : ['n'];   /* 算獎狀的遊戲 */
 const GATED = GAMES.concat(KIND === 'en' ? ['maze'] : []);   /* 練習關完成就打開的遊戲（字母探險迷宮 2026-12-08 也是，但不算獎狀條件） */
 const skipPrev = (st, p) => GATED.includes(st) && (GATED.includes(p) || p === 'hurdle');   /* 遊戲的「前一關」不看其他遊戲 */
 const prevStage = st => { for (let j = STAGES.indexOf(st) - 1; j >= 0; j--) if (has(STAGES[j]) && !skipPrev(st, STAGES[j])) return STAGES[j]; return null; };
@@ -2731,7 +2732,7 @@ function ninjaEnd(win, fin){
   if (n.score > R.best) R.best = n.score;
   if (win) R.cleared = true;
   save(); Sound[win ? 'win' : 'soft']();
-  if (win && (n.id === 'master' || GAMES.length)) markAward();   /* 英文：任一個遊戲勇者通關就可能可以領（2026-12-08） */
+  if (win && (n.id === 'master' || AWARD_G.length)) markAward();   /* 任一個遊戲勇者通關就可能可以領（2026-12-08） */
   const trend = win ? {cls:'best', text:n.C.secs ? '🏆 過關！' : '🏆 通關！'} : trendOf(n.score, prev, bestBefore, 100);
   const notes = [];
   if (!win && n.C.secs) notes.push(note(`再多${MODES[md].hit} ${n.C.pass - n.kills} 隻就過關（過關要 ${n.C.secs} 秒內${MODES[md].hit} ${n.C.pass} 隻）`, true));
@@ -3521,7 +3522,7 @@ $('#certPrint').onclick = () => window.print();
       <button class="btn sm" type="button" id="tUnlock">解鎖全部</button>
       <button class="btn sm" type="button" id="tReset">清除這台電腦的紀錄</button>
       <button class="btn sm" type="button" id="tClose">關閉</button></div>
-      <p class="tnote">${CFG.end ? `領取獎狀的時間：${H(CFG.end)}（到了這個時間，關卡選單出現「領取獎狀」按鈕；教師設定頁可以改）` : (GAMES.some(has) ? '領取獎狀：練習關完成，再任選一個遊戲打到「勇者」以上通關後，關卡' : '領取獎狀：每個關卡都過關後，關卡')+'選單出現「領取獎狀」按鈕（教師設定頁可以改成指定時間）'}。老師示範：網址後面加 #demo。要指定${PK.unit}，請到「中英文打字修練 → ${PK.setupName}」（${PK.setup}）。</p>`;
+      <p class="tnote">${CFG.end ? `領取獎狀的時間：${H(CFG.end)}（到了這個時間，關卡選單出現「領取獎狀」按鈕；教師設定頁可以改）` : (AWARD_G.some(has) ? '領取獎狀：練習關完成，再任選一個遊戲打到「勇者」以上通關後，關卡' : '領取獎狀：每個關卡都過關後，關卡')+'選單出現「領取獎狀」按鈕（教師設定頁可以改成指定時間）'}。老師示範：網址後面加 #demo。要指定${PK.unit}，請到「中英文打字修練 → ${PK.setupName}」（${PK.setup}）。</p>`;
     $('#tAward').onclick = () => showAward(true);
     $('#tUnlock').onclick = () => { P.unlock = true; save(); renderHome(); };
     let arm = false;
