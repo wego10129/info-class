@@ -14,22 +14,22 @@
 .mode label:has(input:checked){background:var(--hl)}
 .mode input{width:22px;height:22px;margin-top:4px;accent-color:var(--ink);flex:none}
 .mode b{font-size:18px}
-.mode small{display:block;font-weight:700;color:var(--soft)}
+.mode small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
 .stages{display:grid;gap:12px}
 .stages.off{opacity:.45;pointer-events:none}
 .st{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;border:3px solid var(--ink);border-radius:14px;padding:12px 14px;background:#fff}
 .st.on{background:#EAF8F0;border-color:var(--good)}
 .st input[type=checkbox]{width:26px;height:26px;accent-color:var(--good);margin-top:2px;grid-row:span 2;cursor:pointer}
 .st h3{font-size:20px;cursor:pointer}
-.st p{font-size:14px;font-weight:700;color:var(--soft)}
+.st p{font-size:15px;font-weight:400;color:var(--soft)}
 .lvpick{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px;font-weight:900;font-size:15px}
 .lvpick button{font:700 15px 'Noto Sans TC',sans-serif;border:3px solid var(--ink);border-radius:999px;padding:2px 14px;background:#fff;cursor:pointer}
 .lvpick button[aria-pressed=true]{background:var(--ink);color:#fff}
 .lvpick button:disabled{opacity:.4;cursor:not-allowed}
-.lvnote{grid-column:2;font-size:13px;font-weight:700;color:var(--good)}
-.tip-block{border:3px dashed #F28C38;border-radius:12px;padding:8px 14px;background:#FFF4E5;font-size:15px}
-.tip-block ul{margin:4px 0 0;padding-left:1.2em;font-weight:700}
-.result{background:var(--wash);border:2px solid var(--ink);border-radius:12px;padding:10px 14px;font-weight:900}
+.lvnote{grid-column:2;font-size:14px;font-weight:700;color:var(--good)}
+.tip-block{border-left:5px solid #F28C38;border-radius:8px;padding:8px 14px;background:#FFF4E5;font-size:15px}
+.tip-block ul{margin:4px 0 0;padding-left:1.2em;font-weight:400}
+.result{background:var(--wash);border:2px solid var(--dim);border-radius:12px;padding:10px 14px;font-weight:700}
 .msg{font-weight:900;color:var(--bad)}
 .msg:empty{display:none}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
