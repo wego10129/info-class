@@ -43,13 +43,6 @@
 .check-opt input{width:24px;height:24px;margin-top:3px;accent-color:#1FA963;flex:none}
 .tip-block{margin-top:8px;border-left:5px solid #F28C38;border-radius:8px;padding:8px 14px;background:#FFF4E5;font-size:15px}
 .tip-block ul{margin:4px 0 0;padding-left:1.2em;font-weight:400}
-.gamepick{border:2px solid var(--dim);border-radius:12px;padding:8px 14px 10px;background:var(--wash);margin-top:12px}
-.gamepick legend{font-weight:900;padding:0 6px}
-.gamepick .opts{display:flex;flex-wrap:wrap;gap:8px}
-.gamepick label{display:flex;gap:8px;align-items:flex-start;flex:1 1 200px;border:2px solid var(--edge);border-radius:10px;padding:8px 10px;background:#fff;cursor:pointer}
-.gamepick label:has(input:checked){border-color:var(--good);background:#EAF7F0}
-.gamepick input{width:22px;height:22px;margin-top:2px;accent-color:#1FA963;flex:none}
-.gamepick small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
 .check-opt small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
 #awardAt:disabled{opacity:.35;cursor:not-allowed}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
@@ -145,17 +138,8 @@ dialog ul{margin:0;padding-left:1.2em;display:grid;gap:8px;font-size:16px}
     <label class="check-opt"><input type="checkbox" id="awdClear"><span><b>過關才能領獎狀（不看時間）</b><small>練習關完成，再任選一個遊戲打到「勇者」以上通關，才出現「領取獎狀」按鈕。</small></span></label>
     <label class="check-opt"><input type="checkbox" id="nameOn"><span><b>學生可以輸入自己的名字</b><small>簽到時多一格「你的名字」，獎狀印成「三年一班 王小明」。名字只存在這台電腦，不會上傳。</small></span></label>
     <aside class="tip-block" id="nameTip" hidden><b><img class="svgi" src="../assets/icons/megaphone.svg" alt=""> 給老師（學生畫面不會出現這段）</b><ul><li>中文或英文名字都可以，不限定輸入法。</li><li>名字可以空白：不會打的學生，口頭提醒他直接按 Enter 就能進入，獎狀會改印座號。</li></ul></aside>
-    <fieldset class="gamepick" id="gamePick"><legend><img class="svgi" src="../assets/icons/gamepad.svg" alt=""> 打字遊戲：學生玩哪幾種？（可以複選）</legend>
-      <div class="opts">
-        <label><input type="checkbox" name="game" value="w"><span><b><img class="svgi" src="../assets/icons/mole.svg" alt=""> 字母打地鼠</b><small>三年級；地鼠從洞裡探出頭，練眼睛找字母</small></span></label>
-        <label><input type="checkbox" name="game" value="m"><span><b><img class="svgi" src="../assets/icons/meteor.svg" alt=""> 字母流星雨</b><small>三年級建議；字母寫在流星上</small></span></label>
-        <label><input type="checkbox" name="game" value="n"><span><b><img class="svgi" src="../assets/icons/ninja.svg" alt=""> 打字忍者</b><small>四年級以上；字母寫在敵人頭上</small></span></label>
-      </div>
-      <p class="note">勾好幾個時，依「打地鼠 → 流星雨 → 忍者」排在第二關後面，前一個大師通關才打開下一個，關卡編號自動排。</p>
-      <p class="note" id="gameNote" hidden>目前一個都沒有勾，學生不會有打字遊戲。</p>
-    </fieldset>
     <div class="lvrow"><span class="lvl"><img class="svgi" src="../assets/icons/target.svg" alt=""> 關卡安排：</span><span id="lvNow"></span><a class="btn" id="lvGo" href="levels.html#kind=en">指定關卡（另開一頁）</a></div>
-    <p class="note">打字遊戲直接在上面選（預設是字母流星雨）。想讓學生只練某一關（例：只練第三關），或從某一級開始，再按「指定關卡」。</p>
+    <p class="note">要換打字遊戲（打地鼠、流星雨、忍者……）、只練某一關，或從某一級開始，按「指定關卡」；那裡可以先看每個遊戲的玩法影片。</p>
     <p class="msg err" id="msg3"></p>
   </section>
 
@@ -246,23 +230,9 @@ function params(st, demo){
   return p.toString();
 }
 const linkOf = (st, demo) => base() + '#' + params(st, demo);
-/* 打字遊戲（老師 2026-11-10）：直接勾打地鼠／流星雨／忍者，改的是和「關卡安排」同一份 lv（其他關卡、起始級都不動） */
-const GAMES = ['w', 'm', 'n'];
-const lvObj = () => lvParse(KIND_, LVS) || lvDefault(KIND_);
-const gameNow = () => { const o = lvObj(); return GAMES.filter(g => o[g]); };
-function setGame(id, on){
-  const o = lvObj();
-  if (on) o[id] = o[id] || true; else delete o[id];
-  const s = lvString(KIND_, o);
-  LVS = s === lvString(KIND_, lvDefault(KIND_)) ? '' : s;   /* 和預設一樣就不放 lv */
-  try{ sessionStorage.setItem('lvsel_' + KIND_, LVS); }catch(e){}
-  render();
-}
-document.querySelectorAll('input[name=game]').forEach(r => r.addEventListener('change', () => setGame(r.value, r.checked)));
 function render(){
   document.querySelectorAll('.k').forEach(b => b.setAttribute('aria-pressed', picked.has(b.dataset.k))); syncPresets();
   const st = state(), k = st.keys;
-  const g = gameNow(); document.querySelectorAll('input[name=game]').forEach(r => r.checked = g.includes(r.value)); $('#gameNote').hidden = g.length > 0;
   $('#lvNow').textContent = lvText(KIND_, LVS); $('#sumLv').textContent = lvText(KIND_, LVS); saveForm();
   $('#picked').textContent = k.length ? k.join(' ').toUpperCase() + `（${k.length} 個）` : '—';
   $('#ok1').hidden = k.length < 2;
