@@ -5,6 +5,24 @@
 
 整理日期：2026-11-08（依 main 分支 commit 10abc9b 的程式碼逐頁讀出）
 
+## 檔案位置（2026-12-08 資料夾分類）
+
+下面各節的檔名是**舊網址**（根目錄），現在都是轉頁小檔，打開後自動轉到新位置，`?` 和 `#` 後面的內容一起帶過去。
+localStorage、sessionStorage 是依網站（`wego10129.github.io`）分開存的，跟檔案在哪個資料夾無關，所以搬家後學生紀錄、老師暫存的表單都還在。
+
+| 舊網址（轉頁小檔） | 新位置 |
+|---|---|
+| keyboard.html、typing-setup.html、punct-setup.html、words-setup.html、levels.html | `teacher/` 同檔名 |
+| typing-ninja.html、punctuation.html、keyboard-hero.html | `games/ninja/` 同檔名 |
+| keyboard-w1.html、keyboard-w2.html、keyboard-w3.html | `games/weekly-keys/` 同檔名 |
+| race.html | `games/race/race.html` |
+| words.html | `games/words/words.html` |
+| levels-data.js、words-data.js（不是網頁，沒有轉頁檔） | `data/` 同檔名 |
+
+- 教師設定頁新產生的學生網址、捷徑檔，直接指向新位置。
+- 舊的捷徑檔、舊連結經過轉頁小檔，一樣能用。**轉頁小檔不可以刪。**
+- index.html、typing.html、site.css 留在根目錄。
+
 ## 通則
 
 - **參數都放在 `#` 後面，不是 `?` 後面。** 例：`typing-ninja.html#keys=asdf&end=11:50`。
