@@ -92,7 +92,7 @@ dialog ul{margin:0;padding-left:1.2em;display:grid;gap:8px;font-size:16px}
 <div class="wrap">
   <header>
     <p class="crumb"><a href="../index.html">資訊課練習遊戲</a> ／ <a href="../typing.html">中英文打字修練</a> ／ 英文打字・教師設定</p>
-    <div class="brand"><span class="tag">⚙</span><h1>英文打字・教師設定</h1></div>
+    <div class="brand"><span class="tag"><img class="svgi" src="../assets/icons/gear.svg" alt=""></span><h1>英文打字・教師設定</h1></div>
     <p class="sub">照下面的步驟設定，最後把連結或捷徑檔發給學生。設定裡只有字母、練習目標和時間，沒有任何學生資料。</p>
   </header>
 
@@ -144,17 +144,17 @@ dialog ul{margin:0;padding-left:1.2em;display:grid;gap:8px;font-size:16px}
     <p class="note">班級、座號只用來檢查學生輸入的班級座號碼（例：30101）。</p>
     <label class="check-opt"><input type="checkbox" id="awdClear"><span><b>過關才能領獎狀（不看時間）</b><small>練習關完成，再任選一個遊戲打到「勇者」以上通關，才出現「領取獎狀」按鈕。</small></span></label>
     <label class="check-opt"><input type="checkbox" id="nameOn"><span><b>學生可以輸入自己的名字</b><small>簽到時多一格「你的名字」，獎狀印成「三年一班 王小明」。名字只存在這台電腦，不會上傳。</small></span></label>
-    <aside class="tip-block" id="nameTip" hidden><b>📣 給老師（學生畫面不會出現這段）</b><ul><li>中文或英文名字都可以，不限定輸入法。</li><li>名字可以空白：不會打的學生，口頭提醒他直接按 Enter 就能進入，獎狀會改印座號。</li></ul></aside>
-    <fieldset class="gamepick" id="gamePick"><legend>🎮 打字遊戲：學生玩哪幾種？（可以複選）</legend>
+    <aside class="tip-block" id="nameTip" hidden><b><img class="svgi" src="../assets/icons/megaphone.svg" alt=""> 給老師（學生畫面不會出現這段）</b><ul><li>中文或英文名字都可以，不限定輸入法。</li><li>名字可以空白：不會打的學生，口頭提醒他直接按 Enter 就能進入，獎狀會改印座號。</li></ul></aside>
+    <fieldset class="gamepick" id="gamePick"><legend><img class="svgi" src="../assets/icons/gamepad.svg" alt=""> 打字遊戲：學生玩哪幾種？（可以複選）</legend>
       <div class="opts">
-        <label><input type="checkbox" name="game" value="w"><span><b>🐹 字母打地鼠</b><small>三年級；地鼠從洞裡探出頭，練眼睛找字母</small></span></label>
-        <label><input type="checkbox" name="game" value="m"><span><b>☄ 字母流星雨</b><small>三年級建議；字母寫在流星上</small></span></label>
-        <label><input type="checkbox" name="game" value="n"><span><b>🥷 打字忍者</b><small>四年級以上；字母寫在敵人頭上</small></span></label>
+        <label><input type="checkbox" name="game" value="w"><span><b><img class="svgi" src="../assets/icons/mole.svg" alt=""> 字母打地鼠</b><small>三年級；地鼠從洞裡探出頭，練眼睛找字母</small></span></label>
+        <label><input type="checkbox" name="game" value="m"><span><b><img class="svgi" src="../assets/icons/meteor.svg" alt=""> 字母流星雨</b><small>三年級建議；字母寫在流星上</small></span></label>
+        <label><input type="checkbox" name="game" value="n"><span><b><img class="svgi" src="../assets/icons/ninja.svg" alt=""> 打字忍者</b><small>四年級以上；字母寫在敵人頭上</small></span></label>
       </div>
       <p class="note">勾好幾個時，依「打地鼠 → 流星雨 → 忍者」排在第二關後面，前一個大師通關才打開下一個，關卡編號自動排。</p>
       <p class="note" id="gameNote" hidden>目前一個都沒有勾，學生不會有打字遊戲。</p>
     </fieldset>
-    <div class="lvrow"><span class="lvl">🎯 關卡安排：</span><span id="lvNow"></span><a class="btn" id="lvGo" href="levels.html#kind=en">指定關卡（另開一頁）</a></div>
+    <div class="lvrow"><span class="lvl"><img class="svgi" src="../assets/icons/target.svg" alt=""> 關卡安排：</span><span id="lvNow"></span><a class="btn" id="lvGo" href="levels.html#kind=en">指定關卡（另開一頁）</a></div>
     <p class="note">打字遊戲直接在上面選（預設是字母流星雨）。想讓學生只練某一關（例：只練第三關），或從某一級開始，再按「指定關卡」。</p>
     <p class="msg err" id="msg3"></p>
   </section>
@@ -170,8 +170,8 @@ dialog ul{margin:0;padding-left:1.2em;display:grid;gap:8px;font-size:16px}
       <dt>學生姓名</dt><dd id="sumName">—</dd>
     </dl>
     <div class="sublinks">
-      <button class="btn" type="button" id="open">👀 預覽學生畫面</button>
-      <button class="btn" type="button" id="demo">🔓 老師示範（全部打開、不存紀錄）</button>
+      <button class="btn" type="button" id="open"><img class="svgi" src="../assets/icons/eye.svg" alt="">預覽學生畫面</button>
+      <button class="btn" type="button" id="demo"><img class="svgi" src="../assets/icons/unlock.svg" alt="">老師示範（全部打開、不存紀錄）</button>
     </div>
   </section>
 
@@ -179,12 +179,12 @@ dialog ul{margin:0;padding-left:1.2em;display:grid;gap:8px;font-size:16px}
     <h2><span class="n">5</span>發給學生（選一種）</h2>
     <div class="outs">
       <div class="out">
-        <h3>🔗 複製連結</h3>
+        <h3><img class="svgi" src="../assets/icons/link.svg" alt=""> 複製連結</h3>
         <p>貼到班級網頁、投影、或傳到學生電腦的瀏覽器。</p>
         <button class="btn primary" type="button" id="copy">複製連結</button>
       </div>
       <div class="out">
-        <h3>🖱️ 下載捷徑檔</h3>
+        <h3><img class="svgi" src="../assets/icons/download.svg" alt=""> 下載捷徑檔</h3>
         <p>下載一個小網頁檔（.html），用派送軟體放到學生桌面，學生點兩下就會用瀏覽器打開練習。</p>
         <button class="btn primary" type="button" id="shortcut">下載捷徑檔</button>
       </div>
@@ -194,8 +194,8 @@ dialog ul{margin:0;padding-left:1.2em;display:grid;gap:8px;font-size:16px}
   </section>
 
   <nav class="footnav">
-    <a class="btn" href="../typing.html">⬅ 回上頁</a>
-    <a class="btn" href="../index.html">🏠 回目錄</a>
+    <a class="btn" href="../typing.html"><img class="svgi" src="../assets/icons/back.svg" alt="">回上頁</a>
+    <a class="btn" href="../index.html"><img class="svgi" src="../assets/icons/home.svg" alt="">回目錄</a>
   </nav>
 </div>
 <dialog id="awdDlg" aria-labelledby="awdT"><div class="in">
