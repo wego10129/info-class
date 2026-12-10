@@ -155,6 +155,31 @@ p{margin:0}
 .gameTop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 /* 結果 */
 .res{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px}
+/* 結算畫面：角色鼓勵語＋想想看（老師 2026-12-10） */
+.coach{grid-column:1/-1;display:flex;gap:14px;align-items:center}
+.coach .av{width:92px;height:92px;flex:none;background:#fff;border:3px solid var(--ink);border-radius:50%;box-shadow:4px 4px 0 var(--ink);display:grid;place-items:center;overflow:hidden}
+.coach .av svg{width:84px;height:84px;overflow:visible}
+.coach .say{position:relative;background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:12px 18px;font:700 19px/1.55 var(--f-body)}
+.coach .say::before{content:"";position:absolute;left:-14px;top:50%;margin-top:-10px;border:10px solid transparent;border-right:14px solid var(--ink);border-left:0}
+.coach .say::after{content:"";position:absolute;left:-9px;top:50%;margin-top:-7px;border:7px solid transparent;border-right:10px solid #fff;border-left:0}
+.think{grid-column:1/-1;border:3px dashed var(--ink);border-radius:18px;background:#fff;padding:14px 18px;display:grid;gap:10px}
+.think h3{font-size:20px}
+.think .ask{font:700 17px var(--f-body)}
+.seg{display:grid;grid-template-columns:150px 1fr 100px;align-items:center;gap:10px;font:700 15px var(--f-body)}
+.seg .bar{height:20px;border:3px solid var(--ink);border-radius:10px;background:#C9D6E2}
+.seg.hot .bar{background:var(--hl)}
+.seg .v{font-family:var(--f-key)}
+.seg small{display:block;font:400 12px var(--f-body);color:var(--soft)}
+.kb{display:grid;gap:5px;justify-content:center;margin:4px 0}
+.kb .r{display:flex;gap:5px;justify-content:center}
+.kb .r.r2{margin-left:18px}.kb .r.r3{margin-left:46px}
+.kb i{font:700 15px var(--f-key);font-style:normal;width:34px;height:34px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:8px;background:#fff}
+.kb i.off{opacity:.3;border-style:dashed}
+.kb i.on{background:var(--hl);box-shadow:0 0 0 3px var(--ink)}
+.tip{background:var(--wash);border:2px solid var(--ink);border-radius:12px;padding:10px 14px;font:700 17px/1.6 var(--f-body)}
+.tip em{font-style:normal;background:var(--hl);padding:0 4px;border-radius:4px}
+.linkbtn{background:none;border:0;padding:6px 0;font:400 14px var(--f-body);color:var(--soft);text-decoration:underline;cursor:pointer;justify-self:start;min-height:44px}
+@media(max-width:700px){.seg{grid-template-columns:110px 1fr 80px}.kb i{width:26px;height:30px;font-size:13px}.kb .r.r3{margin-left:34px}.coach .say{font-size:17px}}
 .resBig{text-align:center;display:grid;gap:8px;align-content:center;background:linear-gradient(#fff,#FFF7CC)}
 .resBig .t{font:700 clamp(56px,9vw,88px)/1 var(--f-key)}
 .resBig .t small{font-size:.4em}
@@ -237,6 +262,8 @@ p{margin:0}
   <!-- 結果 -->
   <section id="scRes" hidden>
     <div class="res">
+      <div class="coach" id="resCoach" hidden></div>
+      <div class="think" id="resThink" hidden></div>
       <div class="card resBig" id="resBig"></div>
       <div class="card"><h2 id="resHistTitle">我的歷史紀錄</h2><div class="hist" id="resHist"></div><p id="resGain" style="margin-top:10px"></p></div>
     </div>
@@ -702,6 +729,83 @@ function finish(ms){
     if (FX[m.id] && FX[m.id].rainbow){ $('#rainbow').innerHTML = RAINBOW; $('#rainbow').classList.add('on'); } }, 650);
   setTimeout(() => { if (R === r) result(ms, prev, isRec); }, 2300);
 }
+/* ---------- 結算畫面：角色鼓勵語＋「想想看」（老師 2026-12-10） ----------
+   只用這一堂課查得到的事（紀錄每週還原、不跨週比較）：今天這條跑道的第幾局、上一局、第 1 局、這局三段的速度。
+   「想想看」今天這條跑道的第 3、6、9…局出現：先問、不給答案，按「我想看提示」才展開。不存任何新資料。 */
+const FINGER = {q:'左手小指', a:'左手小指', z:'左手小指', w:'左手無名指', s:'左手無名指', x:'左手無名指', e:'左手中指', d:'左手中指', c:'左手中指',
+  r:'左手食指', f:'左手食指', v:'左手食指', t:'左手食指', g:'左手食指', b:'左手食指', y:'右手食指', h:'右手食指', n:'右手食指', u:'右手食指', j:'右手食指', m:'右手食指',
+  i:'右手中指', k:'右手中指', o:'右手無名指', l:'右手無名指', p:'右手小指'};
+const rowOf = c => EN_ROWS.findIndex(r => r.includes(c));
+const COACH = {
+  brave:['你敢挑戰{trk}，真勇敢！', '新跑道一開始會慢，很正常，你已經出發了！', '這次是你的起點，之後只要和自己比就好。'],
+  invite:['一個字母你已經很熟了，我們一起去跑兩個字母吧！', '想不想看看兩個字母的跑道？我陪你一起去。'],
+  hidden:['對了，選單裡的「？？？」要去別的跑道才打得開喔。'],
+  many:['你今天已經挑戰 {n} 次了！看看下面的長條，是不是越來越短了呢？', '第 1 次 {a} 秒，現在 {b} 秒，這就是你練出來的！'],
+  faster:['比上一次快了 {x} 秒，越跑越順了！', '進步了！比上一次快了 {x} 秒，真了不起！', '又快了 {x} 秒，手指越來越聽話了！'],
+  slower:['這次沒有比較快，沒關係，你的最快紀錄還在喔！', '每個人都會手滑，再跑一次看看。'],
+  errs:['慢慢打，打對比打快更重要。'],
+  near:['只差 {x} 秒就拿到{m}了，再一次！'],
+  praise:['你今天又多練了一次，手指記得住的！', '跑完了！每一次都會變得更熟練。']};
+const coachSeen = [];   /* 最近說過的話（只放在記憶體，不重複） */
+function say(key, vars){ const all = COACH[key], fresh = all.filter(t => !coachSeen.includes(t)), t = (fresh.length ? fresh : all)[Math.floor(Math.random() * (fresh.length || all.length))];
+  coachSeen.push(t); if (coachSeen.length > 4) coachSeen.shift();
+  return t.replace(/\{(\w+)\}/g, (_, k) => vars[k] != null ? vars[k] : ''); }
+const ranToday = id => (P.sets[id] && P.sets[id].runs || []).filter(x => x.at === today());
+function coachText(s, ms, kBest){
+  const mine = ranToday(s.id), n = mine.length, prevMs = n >= 2 ? mine[n - 2].ms : 0, v = {trk:TRACK_NAME[s.type], n, a:n ? fmt(mine[0].ms) : '', b:fmt(ms)};
+  const played23 = DATA.sets.some(x => x.type !== '1' && ranToday(x.id).length), lockedHid = ['robot', 'ice', 'king'].some(id => !P.unlocked.includes(id));
+  const nextGap = kBest < 2 ? (ms - medalSec(s.type, kBest + 1) * 1000) / 1000 : 99;
+  let main;
+  if (n === 1 && s.type !== '1') main = say('brave', v);
+  else if (s.type === '1' && n >= 4 && !played23 && n % 2 === 0) main = say('invite', v);
+  else if (n >= 5 && n % 5 === 0 && ms < mine[0].ms) main = say('many', v);   /* 真的比今天第 1 次快才這樣說 */
+  else if (R.err >= 5) main = say('errs', v);
+  else if (nextGap > 0 && nextGap <= 1.5) main = say('near', Object.assign(v, {x:nextGap.toFixed(1), m:MEDAL[kBest + 1]}));
+  else if (prevMs && ms < prevMs) main = say('faster', Object.assign(v, {x:gap(prevMs, ms)}));
+  else if (prevMs) main = say('slower', v);
+  else main = say('praise', v);
+  if (s.type === '1' && n >= 3 && n % 2 === 1 && lockedHid && !/？？？/.test(main) && ms < (prevMs || 1e9)) main += '<br>' + say('hidden', v);
+  return main;
+}
+/* 這一局的題目分成幾段（同一種題型連在一起），每段平均每個字母幾秒 */
+function segsOf(r){ const segs = [];
+  r.s.pats.forEach((pt, i) => { const g = segs[segs.length - 1]; if (g && g.p === pt) g.e = i; else segs.push({p:pt, s:i, e:i}); });
+  segs.forEach(g => { const t0 = g.s ? r.splits[g.s - 1] : 0; let L = 0; for (let i = g.s; i <= g.e; i++) L += r.s.qs[i].length; g.n = g.e - g.s + 1; g.per = (r.splits[g.e] - t0) / 1000 / L; });
+  return segs; }
+function pairOf(seg, qs){   /* 這一段裡挑兩個鍵當例子 */
+  const ok = (a, b) => a !== b && (seg.p === 'vert' ? FINGER[a] === FINGER[b] && rowOf(a) !== rowOf(b) : seg.p === 'cross' ? EN_MIRROR[a] === b : seg.p === 'near' ? rowOf(a) === rowOf(b) : true);
+  for (let i = seg.s; i <= seg.e; i++){ const q = qs[i];
+    for (let k = 0; k + 1 < q.length; k++) if (ok(q[k], q[k + 1])) return [q[k], q[k + 1]];
+    if (i < seg.e && ok(q[q.length - 1], qs[i + 1][0])) return [q[q.length - 1], qs[i + 1][0]]; }
+  return null; }
+function tipHTML(seg, pr){
+  if (!pr) return '題目跳來跳去：先看下一個字在哪一排、哪一邊，再讓手指出發。';
+  const [a, b] = pr, A = a.toUpperCase(), B = b.toUpperCase();
+  if (seg.p === 'vert'){ const d = Math.abs(rowOf(a) - rowOf(b));
+    return `${A} 和 ${B} 都是<em>${FINGER[a]}</em>。` + (d > 1 ? '它們中間隔著一排（虛線的鍵這次沒有出現），手指要「跳過去再跳回來」。' : '它們在相鄰的兩排，手指往上或往下移一排，打完再回到原來的位置。') + '<br>試試看：打完一個字，眼睛先看下一個字在哪一排，再讓同一根手指滑過去。'; }
+  if (seg.p === 'cross') return `${A} 在左右手的對稱位置：${FINGER[a]}、${FINGER[b]}。<br>試試看：兩隻手輪流打，左手打完換右手，不要讓同一隻手一直趕。`;
+  if (seg.p === 'near') return `${A}、${B} 在同一排緊緊相鄰。<br>試試看：手指一根接一根輪流點，手掌不用整個移動。`;
+  return `${A}、${B} 這樣跳來跳去，手指要移動比較遠。<br>試試看：先看下一個字在哪一排、哪一邊，再讓手指出發。`; }
+const kbHTML = (pr) => EN_ROWS.map((row, i) => `<div class="r r${i + 1}">${[...row].map(c => `<i class="${KEYS.includes(c) ? (pr && (c === pr[0] || c === pr[1]) ? 'on' : '') : 'off'}">${c.toUpperCase()}</i>`).join('')}</div>`).join('');
+function drawThink(r){
+  const el = $('#resThink'), segs = segsOf(r);
+  if (segs.length < 2){ el.hidden = true; return; }
+  const mx = Math.max(...segs.map(g => g.per)), mn = Math.min(...segs.map(g => g.per)), hot = mx / mn >= 1.1 ? segs.reduce((a, b) => b.per > a.per ? b : a) : null;
+  const num = ['前', '中', '後'];
+  el._seg = {segs, hot, r};
+  el.innerHTML = `<h3>想想看：這 ${r.N} 題分成${segs.length === 3 ? '三' : '兩'}段</h3>` + segs.map((g, k) => `<div class="seg${g === hot ? ' hot' : ''}"><span>${num[k] || ''} ${g.n} 題<small>${esc(PAT_TXT[g.p] || '')}</small></span><div><div class="bar" style="width:${Math.max(6, g.per / mx * 100).toFixed(0)}%"></div></div><span class="v">每字 ${g.per.toFixed(2)} 秒${g === hot ? '<small>花最多時間</small>' : ''}</span></div>`).join('')
+    + `<p class="ask">${hot ? '哪一段花的時間最多？' : '哪一段你覺得最難？'}你的手指在那一段是怎麼動的？</p><div><button class="btn primary" type="button" data-think="open">我想看提示</button></div>`;
+  el.hidden = false; }
+$('#resThink').addEventListener('click', e => { const b = e.target.closest('[data-think]'), el = $('#resThink'); if (!b || !el._seg) return;
+  const {segs, hot, r} = el._seg;
+  if (b.dataset.think === 'open'){ const seg = hot || segs[0], pr = pairOf(seg, r.s.qs);
+    const row = b.parentNode; row.outerHTML = `<div id="thinkTip">${pr ? `<div class="kb">${kbHTML(pr)}</div>` : ''}<div class="tip">${tipHTML(seg, pr)}</div><p class="note" style="font-weight:700;margin-top:8px">跑完下一次，看看這一段有沒有變快！</p><button class="linkbtn" type="button" data-think="close">收起提示</button></div>`; }
+  else { const t = $('#thinkTip'); if (t) t.outerHTML = '<div><button class="btn primary" type="button" data-think="open">我想看提示</button></div>'; } });
+function drawCoach(s, ms, kBest){
+  const el = $('#resCoach'), th = $('#resThink'), m = MON.find(x => x.id === pick) || MON[0];
+  if (DEMO){ el.hidden = true; th.hidden = true; return; }
+  el.innerHTML = `<div class="av">${monSVG(m, lookOf(m))}</div><div class="say">${coachText(s, ms, kBest)}</div>`; el.hidden = false;
+  if (ranToday(s.id).length % 3 === 0) drawThink(R); else th.hidden = true; }
 function result(ms, prev, isRec){
   const s = R.s, rec = P.sets[s.id];
   const newMons = fresh.map(id => MON.find(m => m.id === id));
@@ -712,6 +816,7 @@ function result(ms, prev, isRec){
   if (R.slow){   /* 太慢：不記入紀錄，影子也不改 */
     $('#resBig').innerHTML = `<span class="rec" style="background:var(--soft)">這次比較慢，不算紀錄</span><div class="t num">${fmt(ms)}<small> 秒</small></div>
       <p>平均每個字母 <b class="num">${perLetter(ms, s)}</b> 秒，超過 ${SLOW} 秒就不算紀錄。</p><p>認真跑一次，看看自己可以多快！</p>`;
+    $('#resCoach').hidden = true; $('#resThink').hidden = true;
     $('#resHistTitle').textContent = `我的歷史紀錄（${s.name}）`; drawHist($('#resHist'), s.id); $('#resGain').innerHTML = ''; show('res'); return;
   }
   $('#resBig').innerHTML = `${isRec && prev ? '<span class="rec">新紀錄！</span>' : !prev ? '<span class="rec" style="background:var(--good)">第一次的紀錄</span>' : ''}
@@ -725,6 +830,7 @@ function result(ms, prev, isRec){
     ${DEMO ? '<p class="note">老師示範：成績沒有保存</p>' : ''}`;
   $('#resHistTitle').textContent = `我的歷史紀錄（${s.name}）`;
   drawHist($('#resHist'), s.id);
+  drawCoach(s, ms, kBest);
   const runs = rec.runs; $('#resGain').innerHTML = runs.length > 1 && !DEMO ? `第 ${rec.plays - runs.length + 1} 次 <b class="num">${fmt(runs[0].ms)}</b> 秒 → 這次 <b class="num">${fmt(ms)}</b> 秒${runs[0].ms > ms ? `，進步 <b class="num">${gap(runs[0].ms, ms)}</b> 秒` : ''}` : '';
   show('res');
 }
