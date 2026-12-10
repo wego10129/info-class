@@ -178,6 +178,20 @@ p{margin:0}
 .kb i.on{background:var(--hl);box-shadow:0 0 0 3px var(--ink)}
 .tip{background:var(--wash);border:2px solid var(--ink);border-radius:12px;padding:10px 14px;font:700 17px/1.6 var(--f-body)}
 .tip em{font-style:normal;background:var(--hl);padding:0 4px;border-radius:4px}
+.mon .ttl{display:block;font:700 12px var(--f-body);background:var(--hl);border:2px solid var(--ink);border-radius:999px;padding:0 8px;margin:2px auto 0;width:max-content;max-width:100%}
+.eggov{position:fixed;inset:0;background:rgba(27,40,54,.78);z-index:5000;display:grid;place-items:center;padding:16px}
+.eggcard{position:relative;width:min(520px,100%);background:#fff;border:4px solid var(--ink);border-radius:24px;box-shadow:8px 8px 0 var(--hl);padding:26px 24px;text-align:center;overflow:hidden;animation:eggIn .5s cubic-bezier(.2,1.5,.4,1) both}
+.eggcard .dots i{position:absolute;opacity:.9;animation:eggDot 2.4s ease-in-out infinite}
+.eggin{position:relative;display:grid;gap:8px;justify-items:center}
+.egg-h{font:700 30px var(--f-display)}
+.egg-row{display:flex;align-items:center;justify-content:center;gap:18px;margin:6px 0}
+.egg-old{width:100px;opacity:.5}.egg-new{width:150px;filter:drop-shadow(0 0 14px #FFE066)}
+.egg-old svg,.egg-new svg{width:100%;display:block}
+.egg-arrow{font:700 32px sans-serif}
+.egg-t{font:700 24px var(--f-display)}.egg-s{font:700 17px var(--f-body);color:var(--soft)}
+@keyframes eggIn{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+@keyframes eggDot{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.eggcard,.eggcard .dots i{animation:none}}
 .linkbtn{background:none;border:0;padding:6px 0;font:400 14px var(--f-body);color:var(--soft);text-decoration:underline;cursor:pointer;justify-self:start;min-height:44px}
 @media(max-width:700px){.seg{grid-template-columns:110px 1fr 80px}.kb i{width:26px;height:30px;font-size:13px}.kb .r.r3{margin-left:34px}.coach .say{font-size:17px}}
 .resBig{text-align:center;display:grid;gap:8px;align-content:center;background:linear-gradient(#fff,#FFF7CC)}
@@ -239,7 +253,7 @@ p{margin:0}
       <div class="lane"></div>
       <div class="finish" id="finish"></div>
       <span class="lanelabel" style="top:43%" id="gLabel">最快的你</span>
-      <span class="lanelabel" style="top:71%">你</span>
+      <span class="lanelabel" style="top:71%" id="meLabel">你</span>
       <div id="hurdles"></div>
       <div class="runner ghost idle" id="ghost"><div class="bob"></div></div>
       <span class="edge" id="ghostEdge" hidden></span>
@@ -437,7 +451,16 @@ const GSHINE = `<g fill="#fff" stroke="${INK}" stroke-width="1.5"><path d="M14 2
 const lookColor = (m, lv) => !lv ? m.c : (LOOK_FIX[m.id] && LOOK_FIX[m.id][lv]) || LOOK_C[lv - 1];
 const lookParts = (m, lv) => { const g = GEAR[m.id]; if (!g || !lv) return '';
   return (g.bib ? GBIB : GBAND(g.band)) + (lv >= 2 ? g.feet.map(GSHOE).join('') : '') + (lv >= 3 ? GITEM[g.item] + GSHINE : ''); };
-const monSVG = (m, lv = 0) => `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="96" rx="30" ry="4" fill="rgba(0,0,0,.22)"/>${m.svg(lookColor(m, lv))}${lookParts(m, lv)}</svg>`;
+/* ---------- 彩蛋造型＋稱號（老師 2026-12-10）：不用看秒數，跑完一次就有
+   用哪位選手第一次跑完「兩個字母」就拿到那位的披風、跑完「三個字母」就拿到披風＋星環，各自有稱號；選單裡拿到才會出現，沒拿到什麼都看不到
+   披風、星環是共用配件（每位選手換自己的顏色），可以疊在銅銀金造型上 */
+const COS_NAME = {2:'披風', 3:'披風＋星環'};
+const TITLES = {goo:['水滴連擊', '浪花神指'], horn:['閃電連擊', '雷霆神指'], shadow:['殘影連擊', '疾風神指'], spike:['火花連擊', '烈焰神指'],
+  cloud:['小雨連擊', '彩虹神指'], robot:['電流連擊', '機械神指'], ice:['雪花連擊', '冰霜神指'], king:['金幣連擊', '黃金神指']};
+const CAPE_C = {goo:'#E5484D', horn:'#FACC15', shadow:'#3A9FEF', spike:'#1FA963', cloud:'#E5484D', robot:'#1FA963', ice:'#E5484D', king:'#7C3AED'};
+const CAPE = c => `<path d="M30 50 Q-10 38 -16 72 Q-6 66 -2 82 Q8 70 14 88 L46 74 Z" fill="${c}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M6 66 l2.4 5 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z" fill="#FFE066" stroke="${INK}" stroke-width="1.2"/>`;
+const HALO = `<ellipse cx="50" cy="6" rx="18" ry="4.5" fill="none" stroke="${INK}" stroke-width="7"/><ellipse cx="50" cy="6" rx="18" ry="4.5" fill="none" stroke="#FACC15" stroke-width="3.5"/><path d="M90 18 l2 4.5 4.5 1-4.5 1-2 4.5-2-4.5-4.5-1 4.5-1z" fill="#FFE066" stroke="${INK}" stroke-width="1.2"/>`;
+const monSVG = (m, lv = 0, cos = 0) => `<svg viewBox="0 0 100 100" aria-hidden="true"${cos ? ' style="overflow:visible"' : ''}>${cos ? CAPE(CAPE_C[m.id] || '#E5484D') : ''}<ellipse cx="50" cy="96" rx="30" ry="4" fill="rgba(0,0,0,.22)"/>${m.svg(lookColor(m, lv))}${lookParts(m, lv)}${cos >= 3 ? HALO : ''}</svg>`;
 /* 招牌特效的小圖案 */
 const PS = {
   drop:c => `<svg viewBox="0 0 20 20"><path d="M10 2 Q16 10 16 13 A6 6 0 0 1 4 13 Q4 10 10 2Z" fill="${c}" stroke="${INK}" stroke-width="2"/></svg>`,
@@ -463,14 +486,14 @@ const FX = {
   ice:   {run:'雪花一路飄在後面', fin:'一大圈雪花散開', parts:i => ({s:PS.flake(), x:4, y:20 + (i % 3) * 20, a:'trailx', d:1.1, dy:(i % 2 ? 40 : -40) + '%'}), n:6, burst:() => PS.flake()},
   king:  {run:'一路掉金幣', fin:'金幣像噴泉一樣噴出來', parts:() => ({s:PS.coin(), x:8, y:50, a:'fall', d:.8}), n:6, burst:() => PS.coin()},
 };
-function fxLayer(m, lv = 0){
+function fxLayer(m, lv = 0, cos = 0){
   const f = FX[m.id]; if (!f) return '';
   let h = '';
   /* 造型的跑步特效：銅＝腳邊煙塵、銀＝再加速度線、金＝速度線變金色＋星星尾巴 */
   if (lv >= 1) for (let i = 0; i < 4; i++) h += `<span class="p" style="left:10%;top:82%;width:14%;--a:trailx;--d:.8s;--dl:${(-.2 * i).toFixed(2)}s;--dy:${i % 2 ? -40 : 20}%">${PS.dust()}</span>`;
   if (lv >= 2) h += `<span class="lk-spd${lv >= 3 ? ' gold' : ''}"><i></i><i></i><i></i></span>`;
   if (lv >= 3) for (let i = 0; i < 4; i++) h += `<span class="p" style="left:0%;top:${18 + i * 16}%;width:16%;--a:trailx;--d:1s;--dl:${(-.25 * i).toFixed(2)}s;--dy:${i % 2 ? 50 : -50}%">${PS.star()}</span>`;
-  if (f.copies) h += [1, 2].map(k => `<div class="copy" style="left:${-k * 34}%;opacity:${k === 1 ? .32 : .16}"><div class="bob" style="animation-delay:-${k * .08}s">${monSVG(m, lv)}</div></div>`).join('');
+  if (f.copies) h += [1, 2].map(k => `<div class="copy" style="left:${-k * 34}%;opacity:${k === 1 ? .32 : .16}"><div class="bob" style="animation-delay:-${k * .08}s">${monSVG(m, lv, cos)}</div></div>`).join('');
   for (let i = 0; i < (f.n || 0); i++){ const o = f.parts(i), d = o.d;
     h += `<span class="p" style="left:${o.x}%;top:${o.y}%;--a:${o.a};--d:${d}s;--dl:${(-d * i / f.n).toFixed(2)}s;--dy:${o.dy || '0%'}">${o.s}</span>`; }
   if (f.blink) h += `<span class="p blink" style="left:40%;top:-8%;width:20%">${PS.spark('#E5484D')}</span>`;
@@ -508,10 +531,12 @@ const Sound = {
 
 /* ---------- 紀錄（只存在這台電腦；老師示範不保存） ----------
    {sets:{<跑道>:{plays, runs:[{ms, err, at, mon}], best:{ms, err, at, mon, splits:[每題完成時的毫秒]}}}, unlocked:[隱藏選手 id], pick:<選手 id>, set:<跑道 id>,
-    gear:{<選手 id>:打開到第幾級造型 1 銅／2 銀／3 金}, look:{<選手 id>:正在用第幾級 0～3}}（gear、look 是 2026-12-08 老師同意新增的） */
+    gear:{<選手 id>:打開到第幾級造型 1 銅／2 銀／3 金}, look:{<選手 id>:正在用第幾級 0～3},
+    egg:{<選手 id>:{2:1, 3:1}}（跑完兩個、三個字母各給一級彩蛋）, cos:{<選手 id>:正在穿 0 沒穿／2 披風／3 披風＋星環}}（gear、look 是 2026-12-08 老師同意新增的；egg、cos 是 2026-12-10 新增） */
 function load(){ let d = null; try{ d = JSON.parse(localStorage.getItem(STORE) || 'null'); }catch(e){} d = d && typeof d === 'object' ? d : {};
   d.sets = d.sets && typeof d.sets === 'object' ? d.sets : {}; d.unlocked = Array.isArray(d.unlocked) ? d.unlocked : [];
   d.gear = d.gear && typeof d.gear === 'object' ? d.gear : {}; d.look = d.look && typeof d.look === 'object' ? d.look : {};
+  d.egg = d.egg && typeof d.egg === 'object' ? d.egg : {}; d.cos = d.cos && typeof d.cos === 'object' ? d.cos : {};   /* 彩蛋造型（2026-12-10 新增）：egg＝這位選手拿到哪幾級、cos＝正在穿哪一級 */
   DATA.sets.forEach(s => { const r = d.sets[s.id] = d.sets[s.id] || {}; r.plays = +r.plays || 0; r.runs = Array.isArray(r.runs) ? r.runs : []; if (!(r.best && r.best.ms > 0 && Array.isArray(r.best.splits) && r.best.splits.length === s.qs.length)) r.best = null; });
   return d; }
 function save(){ if (DEMO) return; try{ localStorage.setItem(STORE, JSON.stringify(P)); }catch(e){} }
@@ -532,6 +557,9 @@ const doneNeed = x => Object.keys(P.sets).some(id => typeOf(id) === x.t && P.set
 const meets = m => { const n = hiddenNeed(m); return n.length > 0 && n.every(doneNeed); };   /* 列出的條件全部做到才打開 */
 /* 造型：打開到第幾級、正在用第幾級（沒選過＝用最高的一級）；老師示範全部打開 */
 const gearOf = m => DEMO ? 3 : Math.max(0, Math.min(3, +P.gear[m.id] || 0));
+const eggHas = (m, lv) => DEMO || !!(P.egg[m.id] && P.egg[m.id][lv]);
+const cosOf = m => { const v = +P.cos[m.id] || 0; return (v === 2 || v === 3) && eggHas(m, v) ? v : 0; };
+const titleOf = m => { const v = cosOf(m); return v ? TITLES[m.id][v - 2] : ''; };
 const lookOf = m => { const g = gearOf(m), v = P.look[m.id]; return v == null ? g : Math.max(0, Math.min(g, +v || 0)); };
 /* 以前的成績換算造型（紀錄有記選手的那幾次；每條跑道只留最近 30 次，再早的算不到） */
 function syncGear(){ let ch = false;
@@ -557,7 +585,7 @@ function drawMenu(){
     const nd = m.hidden ? hiddenNeed(m) : [], secOf = x => medalSec(x.t, x.k);
     const cond = !o && nd.length ? (nd.length === 1 ? `「${TRACK_NAME[nd[0].t]}」拿到${MEDAL[nd[0].k]}（${secOf(nd[0])} 秒內）`
       : `三條跑道都拿到${MEDAL[nd[0].k]}：` + nd.map(x => `${doneNeed(x) ? '✓' : ''}${x.t} 個字母 ${secOf(x)} 秒`).join('、')) : m.d;
-    return `<button class="mon${m.id === pick ? ' on' : ''}${o ? '' : ' lock'}${fresh.includes(m.id) ? ' new' : ''}" type="button" data-mon="${m.id}" ${o ? '' : 'aria-disabled="true"'}>${monSVG(m, o ? lookOf(m) : 0)}<b>${o ? m.name : '？？？'}</b>${o ? `<span class="lkdots" title="造型：${LOOK_NAME[gearOf(m)]}">${[1, 2, 3].map(k => `<i style="${k <= gearOf(m) ? `background:${LOOK_C[k - 1]}` : ''}"></i>`).join('')}</span>` : ''}<small>${o ? esc(FX[m.id] ? FX[m.id].run : m.d) : '隱藏選手：' + esc(cond)}</small></button>`; }).join('');
+    return `<button class="mon${m.id === pick ? ' on' : ''}${o ? '' : ' lock'}${fresh.includes(m.id) ? ' new' : ''}" type="button" data-mon="${m.id}" ${o ? '' : 'aria-disabled="true"'}>${monSVG(m, o ? lookOf(m) : 0, o ? cosOf(m) : 0)}<b>${o ? m.name : '？？？'}</b>${o && titleOf(m) ? `<span class="ttl">${esc(titleOf(m))}</span>` : ''}${o ? `<span class="lkdots" title="造型：${LOOK_NAME[gearOf(m)]}">${[1, 2, 3].map(k => `<i style="${k <= gearOf(m) ? `background:${LOOK_C[k - 1]}` : ''}"></i>`).join('')}</span>` : ''}<small>${o ? esc(FX[m.id] ? FX[m.id].run : m.d) : '隱藏選手：' + esc(cond)}</small></button>`; }).join('');
   drawLooks();
   const s = setOf(curSet);
   $('#histTitle').textContent = `我的歷史紀錄（${s.name}）`;
@@ -567,7 +595,13 @@ function drawMenu(){
 /* 選手下面：這位選手的四種造型，打開的可以換 */
 function drawLooks(){ const m = MON.find(x => x.id === pick) || MON[0], g = gearOf(m), now = lookOf(m);
   $('#looks').innerHTML = `<h3>「${esc(m.name)}」的造型</h3><div class="row4">${[0, 1, 2, 3].map(lv => { const ok = lv <= g;
-    return `<button class="look${lv === now ? ' on' : ''}" type="button" data-look="${lv}" ${ok ? '' : 'disabled'} aria-pressed="${lv === now}">${monSVG(m, ok ? lv : 0)}<b>${LOOK_NAME[lv]}</b><small>${ok ? esc(lookTxt(m, lv)) : `用${esc(m.name)}跑出${MEDAL[lv - 1]}就打開`}</small></button>`; }).join('')}</div>`; }
+    return `<button class="look${lv === now ? ' on' : ''}" type="button" data-look="${lv}" ${ok ? '' : 'disabled'} aria-pressed="${lv === now}">${monSVG(m, ok ? lv : 0)}<b>${LOOK_NAME[lv]}</b><small>${ok ? esc(lookTxt(m, lv)) : `用${esc(m.name)}跑出${MEDAL[lv - 1]}就打開`}</small></button>`; }).join('')}</div>` + drawEggs(m); }
+function drawEggs(m){
+  const have = [2, 3].filter(lv => eggHas(m, lv)); if (!have.length) return '';
+  const now = cosOf(m);
+  return `<h3 style="margin-top:14px">「${esc(m.name)}」的彩蛋造型</h3><div class="row4">${[0].concat(have).map(lv =>
+    `<button class="look${lv === now ? ' on' : ''}" type="button" data-cos="${lv}" aria-pressed="${lv === now}">${monSVG(m, lookOf(m), lv)}<b>${lv ? COS_NAME[lv] : '不穿'}</b><small>${lv ? esc(TITLES[m.id][lv - 2]) : '原本的樣子'}</small></button>`).join('')}</div>`; }
+$('#looks').addEventListener('click', e => { const c = e.target.closest('[data-cos]'); if (!c) return; const m = MON.find(x => x.id === pick); P.cos[m.id] = +c.dataset.cos; save(); drawMenu(); });
 $('#looks').addEventListener('click', e => { const b = e.target.closest('[data-look]'); if (!b || b.disabled) return; const m = MON.find(x => x.id === pick); P.look[m.id] = +b.dataset.look; save(); drawMenu(); });
 const perLetter = (ms, s) => (ms / 1000 / s.letters).toFixed(2);   /* 平均每個字母幾秒（老師 2026-12-01） */
 function drawHist(el, setId){
@@ -583,11 +617,26 @@ $('#againBtn').addEventListener('click', () => startRace());
 $('#menuBtn').addEventListener('click', () => show('menu'));
 
 let screen = 'menu';
+const pendingEgg = [];   /* 剛拿到、還沒播過場的彩蛋（只放記憶體） */
+function showEgg(){
+  const it = pendingEgg.shift(); if (!it) return;
+  const m = MON.find(x => x.id === it.mon), o = document.createElement('div');
+  o.className = 'eggov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', '獲得新造型');
+  const dots = Array.from({length:26}, (_, i) => `<i style="left:${(i * 37) % 100}%;top:${(i * 53) % 100}%;width:${8 + i % 4 * 4}px;height:${8 + i % 4 * 4}px;border-radius:${i % 2 ? '50%' : '3px'};background:${['#FFE066', '#3A9FEF', '#E5484D', '#1FA963'][i % 4]};transform:rotate(${i * 25}deg)"></i>`).join('');
+  o.innerHTML = `<div class="eggcard"><div class="dots" aria-hidden="true">${dots}</div><div class="eggin"><div class="egg-h">恭喜！</div>
+    <div class="egg-row"><div class="egg-old">${monSVG(m, lookOf(m))}</div><div class="egg-arrow" aria-hidden="true">→</div><div class="egg-new">${monSVG(m, lookOf(m), it.lv)}</div></div>
+    <div class="egg-t">${esc(m.name)}獲得新造型：${COS_NAME[it.lv]}</div><div class="egg-s">稱號「${esc(TITLES[m.id][it.lv - 2])}」</div>
+    <button class="btn primary big" type="button">好耶！</button></div></div>`;
+  const close = () => { document.removeEventListener('keydown', onKey, true); o.remove(); showEgg(); };
+  const onKey = e => { if (e.key === 'Escape' || e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); close(); } };
+  o.addEventListener('click', e => { if (e.target === o || e.target.closest('button')) close(); });
+  document.addEventListener('keydown', onKey, true); document.body.appendChild(o); Sound.win(); const b = o.querySelector('button'); if (b) b.focus();
+}
 function show(name){ screen = name;
   $('#scMenu').hidden = name !== 'menu'; $('#scGame').hidden = name !== 'game'; $('#scRes').hidden = name !== 'res';
   /* 比賽中也看得到「回到關卡選單」（比照其他遊戲的「回關卡選單」，老師 2026-12-01）；比賽中要連按兩下才離開，避免誤按 */
   disarmBack();
-  if (name === 'menu') drawMenu();
+  if (name === 'menu'){ drawMenu(); showEgg(); }
   window.scrollTo(0, 0);
 }
 
@@ -616,8 +665,9 @@ function startRace(){
   show('game');
   /* 影子＝跑出最快紀錄時用的選手（老師 2026-12-01）；舊紀錄沒有記選手的，用這次的選手 */
   const gm = R.best && MON.find(x => x.id === R.best.mon) || m;
-  $('#me > div > .bob').innerHTML = monSVG(m, lookOf(m)); $('#ghost .bob').innerHTML = monSVG(gm, lookOf(gm));
-  $('#fxl').innerHTML = fxLayer(m, lookOf(m)); $('#burst').innerHTML = ''; $('#me').classList.remove('win'); $('#rainbow').classList.remove('on'); $('#rainbow').innerHTML = '';
+  $('#me > div > .bob').innerHTML = monSVG(m, lookOf(m), cosOf(m)); $('#ghost .bob').innerHTML = monSVG(gm, lookOf(gm), cosOf(gm));
+  $('#meLabel').textContent = titleOf(m) ? `你・${titleOf(m)}` : '你';
+  $('#fxl').innerHTML = fxLayer(m, lookOf(m), cosOf(m)); $('#burst').innerHTML = ''; $('#me').classList.remove('win'); $('#rainbow').classList.remove('on'); $('#rainbow').innerHTML = '';
   $('#ghost').hidden = !R.best; $('#gLabel').textContent = R.best ? `最快的你（${gm.name}）・${fmt(R.best.ms)} 秒` : '最快的你：跑完一次就會出現';
   $('#hurdles').innerHTML = s.qs.map((q, i) => `<div class="hurdle" data-i="${i}">${HURDLE_SVG}<span class="tag2"></span></div>`).join('');
   $('#hudBest').hidden = !R.best; if (R.best) $('#hudBest').textContent = `最快 ${fmt(R.best.ms)} 秒`;
@@ -720,6 +770,8 @@ function finish(ms){
     MON.filter(m => m.hidden && !P.unlocked.includes(m.id) && meets(m)).forEach(m => { P.unlocked.push(m.id); fresh.push(m.id); });
     /* 這次跑出的獎牌秒數 → 這位選手的造型（拿到新的一級就直接換上） */
     const lv = medalOf(ms, s.type) + 1; if (lv > (+P.gear[pick] || 0)){ P.gear[pick] = lv; P.look[pick] = lv; r.newLook = lv; }
+    if (s.type === '2' || s.type === '3'){ const e = P.egg[pick] = P.egg[pick] || {};   /* 彩蛋：跑完一次就有，不看秒數；回到選單時才播過場，先不劇透 */
+      if (!e[s.type]){ e[s.type] = 1; P.cos[pick] = +s.type; pendingEgg.push({mon:pick, lv:+s.type}); } }
     save();
   }
   isRec ? Sound.win() : Sound.hop();
@@ -804,7 +856,7 @@ $('#resThink').addEventListener('click', e => { const b = e.target.closest('[dat
 function drawCoach(s, ms, kBest){
   const el = $('#resCoach'), th = $('#resThink'), m = MON.find(x => x.id === pick) || MON[0];
   if (DEMO){ el.hidden = true; th.hidden = true; return; }
-  el.innerHTML = `<div class="av">${monSVG(m, lookOf(m))}</div><div class="say">${coachText(s, ms, kBest)}</div>`; el.hidden = false;
+  el.innerHTML = `<div class="av">${monSVG(m, lookOf(m), cosOf(m))}</div><div class="say">${coachText(s, ms, kBest)}</div>`; el.hidden = false;
   if (ranToday(s.id).length % 3 === 0) drawThink(R); else th.hidden = true; }
 function result(ms, prev, isRec){
   const s = R.s, rec = P.sets[s.id];
