@@ -225,6 +225,7 @@ p{margin:0}
         <h2>1. 選一條跑道</h2>
         <p class="note">題目和順序每次都一樣。每條跑道有銅、銀、金三面獎牌，跑進規定的秒數就拿得到！題目由簡單到難：相鄰的字母 → 左右手同一根手指 → 跳來跳去。</p>
         <div class="sets" id="sets"></div>
+        <p id="packSw" style="margin-top:8px;font-size:14px;color:var(--soft);text-align:right"></p>
       </div>
       <div class="card">
         <h2>2. 選一位選手</h2>
@@ -334,8 +335,8 @@ function patWord(pat, keys, len, rnd){
   if (!rows.length) rows = [[...keys]];
   return walk(pick(rows), len, rnd);
 }
-function makeQs(keys, len){
-  const rnd = seeded(keys + '|' + len), out = [], pats = [];
+function makeQs(keys, len, pack){
+  const rnd = seeded(keys + '|' + len + (pack && pack !== 'a' ? '|' + pack : '')), out = [], pats = [];
   PART.forEach(([pt, n]) => { const pat = patOf(pt, keys);
     if (len === 1){   /* 一個字母：整段連成一串再拆開（例 a s d f d s a），前後兩題不一樣 */
       let w = patWord(pat, keys, n + 6, rnd).split('').filter((c, i, a) => i === 0 || c !== a[i - 1]);
@@ -349,9 +350,11 @@ function makeQs(keys, len){
 const SHOW = KEYS.toUpperCase().split('').join(' ');
 const TRACKS = [['1', '一個字母'], ['2', '兩個字母'], ['3', '三個字母']];   /* 老師 2026-12-01：1、2、3 個字母三種難度 */
 /* 跑道代號：p_＋字母組＋題型（例 p_asdfghjkl2）。2026-12-01 第一版的 home1、home3、k_… 是舊題目，紀錄留著但不再顯示 */
+const PACKS = ['a', 'b', 'c'];
 const DATA = {
-  sets: TRACKS.map(([t, nm]) => { const g = makeQs(KEYS, +t);
-    return {id:'p_' + KEYS + t, type:t, name:nm, sub:`${SHOW}，一題 ${t} 個字母`, qs:g.qs, pats:g.pats, letters:g.qs.join('').length}; }),
+  /* 題目組（2026-12-10）：A 組＝原本的題目（代號不變）；B、C 組代號在題型前加 -b、-c（typeOf 取最後一碼，所以題型要放最後） */
+  sets: PACKS.flatMap(pk => TRACKS.map(([t, nm]) => { const g = makeQs(KEYS, +t, pk);
+    return {id:'p_' + KEYS + (pk === 'a' ? '' : '-' + pk) + t, type:t, pack:pk, name:nm, sub:`${SHOW}，一題 ${t} 個字母`, qs:g.qs, pats:g.pats, letters:g.qs.join('').length}; })),
   /* 獎牌（2026-12-01 第五版，老師同意）：每條跑道銅、銀、金三面，看「平均每個字母幾秒以內」（固定秒數，故意打慢拿不到，破紀錄才有意義）
      依據：兩班 15 人一個字母的最快紀錄（每字 0.76～2.10 秒，中位數約 1.1 秒）→ 銅 13 人、銀 9 人、金 4 人做得到。
      兩個字母只有 4 筆、三個字母沒有資料，秒數是推估的，試玩後再調 */
@@ -536,6 +539,7 @@ const Sound = {
 function load(){ let d = null; try{ d = JSON.parse(localStorage.getItem(STORE) || 'null'); }catch(e){} d = d && typeof d === 'object' ? d : {};
   d.sets = d.sets && typeof d.sets === 'object' ? d.sets : {}; d.unlocked = Array.isArray(d.unlocked) ? d.unlocked : [];
   d.gear = d.gear && typeof d.gear === 'object' ? d.gear : {}; d.look = d.look && typeof d.look === 'object' ? d.look : {};
+  d.pack = PACKS.includes(d.pack) ? d.pack : 'a';
   d.egg = d.egg && typeof d.egg === 'object' ? d.egg : {}; d.cos = d.cos && typeof d.cos === 'object' ? d.cos : {};   /* 彩蛋造型（2026-12-10 新增）：egg＝這位選手拿到哪幾級、cos＝正在穿哪一級 */
   DATA.sets.forEach(s => { const r = d.sets[s.id] = d.sets[s.id] || {}; r.plays = +r.plays || 0; r.runs = Array.isArray(r.runs) ? r.runs : []; if (!(r.best && r.best.ms > 0 && Array.isArray(r.best.splits) && r.best.splits.length === s.qs.length)) r.best = null; });
   return d; }
@@ -569,7 +573,8 @@ function syncGear(){ let ch = false;
   if (ch) save(); }
 if (!DEMO) syncGear();
 
-let curSet = (DATA.sets.find(s => s.type === Q.get('t')) || setOf(P.set)).id, pick = (MON.find(m => m.id === P.pick && isOpen(m)) || MON[0]).id, fresh = [];
+const packSets = () => DATA.sets.filter(s => s.pack === P.pack);
+let curSet = (packSets().find(s => s.type === Q.get('t')) || packSets().find(s => s.id === P.set) || packSets()[1] || packSets()[0]).id, pick = (MON.find(m => m.id === P.pick && isOpen(m)) || MON[0]).id, fresh = [];
 
 /* =====================================================================
    選單
@@ -577,7 +582,8 @@ let curSet = (DATA.sets.find(s => s.type === Q.get('t')) || setOf(P.set)).id, pi
 function drawMenu(){
   /* 以前的成績已經做到條件的（例如規則改過以後），回到選單時直接打開 */
   if (!DEMO){ const add = MON.filter(m => m.hidden && !P.unlocked.includes(m.id) && meets(m)); if (add.length){ add.forEach(m => { P.unlocked.push(m.id); fresh.push(m.id); }); save(); } }
-  $('#sets').innerHTML = DATA.sets.map(s => { const r = P.sets[s.id], k = medalOf(r.best ? r.best.ms : 0, s.type);
+  drawPack();
+  $('#sets').innerHTML = packSets().map(s => { const r = P.sets[s.id], k = medalOf(r.best ? r.best.ms : 0, s.type);
     const next = k < 2 ? `下一面：${MEDAL[k + 1]} ${medalSec(s.type, k + 1)} 秒內` : '三面獎牌都拿到了！';
     return `<button class="set${s.id === curSet ? ' on' : ''}" type="button" data-set="${s.id}"><span><b>${esc(s.name)}</b><small>${esc(s.sub)}・${s.qs.length} 題・跑過 ${r.plays} 次</small>
       <span class="medals">${[0, 1, 2].map(i => MEDAL_SVG(i <= k ? i : -1)).join('')}<small>${next}</small></span></span><span class="best">${r.best ? `最快 ${fmt(r.best.ms)} 秒` : '還沒跑過'}</span></button>`; }).join('');
@@ -610,6 +616,9 @@ function drawHist(el, setId){
   const max = Math.max(...runs.map(x => x.ms)), best = Math.min(...runs.map(x => x.ms)), first = r.plays - runs.length + 1;
   el.innerHTML = runs.map((x, i) => `<div class="row${x.ms === best ? ' best' : ''}${i === runs.length - 1 ? ' last' : ''}"><span>第 ${first + i} 次</span><div class="bar" style="width:${Math.max(4, x.ms / max * 100).toFixed(1)}%"></div><span class="t num">${fmt(x.ms)} 秒</span><span class="per num">每字 ${perLetter(x.ms, s)} 秒</span></div>`).join('');
 }
+function drawPack(){ $('#packSw').innerHTML = '題目組　' + PACKS.map(k => `<button class="linkbtn" type="button" data-pack="${k}" aria-pressed="${k === P.pack}"${k === P.pack ? ' style="font-weight:900;text-decoration:none"' : ''}>${k.toUpperCase()}</button>`).join(' ｜ '); }
+$('#packSw').addEventListener('click', e => { const b = e.target.closest('[data-pack]'); if (!b || b.dataset.pack === P.pack) return;
+  const t = setOf(curSet).type; P.pack = b.dataset.pack; curSet = packSets().find(x => x.type === t).id; P.set = curSet; save(); drawMenu(); });
 $('#sets').addEventListener('click', e => { const b = e.target.closest('[data-set]'); if (!b) return; curSet = b.dataset.set; P.set = curSet; save(); drawMenu(); });
 $('#roster').addEventListener('click', e => { const b = e.target.closest('[data-mon]'); if (!b) return; const m = MON.find(x => x.id === b.dataset.mon); if (!isOpen(m)) return; pick = m.id; P.pick = pick; save(); drawMenu(); });
 $('#goBtn').addEventListener('click', () => startRace());
@@ -772,6 +781,10 @@ function finish(ms){
     const lv = medalOf(ms, s.type) + 1; if (lv > (+P.gear[pick] || 0)){ P.gear[pick] = lv; P.look[pick] = lv; r.newLook = lv; }
     if (s.type === '2' || s.type === '3'){ const e = P.egg[pick] = P.egg[pick] || {};   /* 彩蛋：跑完一次就有，不看秒數；回到選單時才播過場，先不劇透 */
       if (!e[s.type]){ e[s.type] = 1; P.cos[pick] = +s.type; pendingEgg.push({mon:pick, lv:+s.type}); } }
+    /* 這一組題目，每位已打開的選手都拿過金牌＝沒東西可刷了 → 自動換下一組題目（結算畫面預告，下一次開始才換） */
+    const pi = PACKS.indexOf(s.pack);
+    if (pi < PACKS.length - 1 && MON.filter(isOpen).every(m => DATA.sets.some(x => x.pack === s.pack && (P.sets[x.id].runs || []).some(q => q.mon === m.id && medalOf(q.ms, x.type) === 2)))){
+      P.pack = PACKS[pi + 1]; curSet = P.set = DATA.sets.find(x => x.pack === P.pack && x.type === s.type).id; r.packNew = true; }
     save();
   }
   isRec ? Sound.win() : Sound.hop();
@@ -879,6 +892,7 @@ function result(ms, prev, isRec){
     ${award}${nextTxt}
     ${R.newLook ? (m => `<div class="unlock">${monSVG(m, R.newLook)}<div><b>「${esc(m.name)}」換上${LOOK_NAME[R.newLook]}！</b><br><span class="note" style="color:var(--ink)">${esc(lookTxt(m, R.newLook))}。選單裡可以換回其他造型。</span></div></div>`)(MON.find(x => x.id === pick) || MON[0]) : ''}
     ${newMons.map(m => `<div class="unlock">${monSVG(m)}<div><b>打開隱藏選手「${m.name}」！</b><br><span class="note" style="color:var(--ink)">回到選單就能選牠。</span></div></div>`).join('')}
+    ${R.packNew ? '<div class="unlock"><div><b>下一次開始，會換一組新的題目。</b><br><span class="note" style="color:var(--ink)">你的成績和造型都還在。</span></div></div>' : ''}
     ${DEMO ? '<p class="note">老師示範：成績沒有保存</p>' : ''}`;
   $('#resHistTitle').textContent = `我的歷史紀錄（${s.name}）`;
   drawHist($('#resHist'), s.id);
