@@ -155,6 +155,45 @@ p{margin:0}
 .gameTop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 /* 結果 */
 .res{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px}
+/* 結算畫面：角色鼓勵語＋想想看（老師 2026-12-10） */
+.coach{grid-column:1/-1;display:flex;gap:14px;align-items:center}
+.coach .av{width:92px;height:92px;flex:none;background:#fff;border:3px solid var(--ink);border-radius:50%;box-shadow:4px 4px 0 var(--ink);display:grid;place-items:center;overflow:hidden}
+.coach .av svg{width:84px;height:84px;overflow:visible}
+.coach .say{position:relative;background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:12px 18px;font:700 19px/1.55 var(--f-body)}
+.coach .say::before{content:"";position:absolute;left:-14px;top:50%;margin-top:-10px;border:10px solid transparent;border-right:14px solid var(--ink);border-left:0}
+.coach .say::after{content:"";position:absolute;left:-9px;top:50%;margin-top:-7px;border:7px solid transparent;border-right:10px solid #fff;border-left:0}
+.think{grid-column:1/-1;border:3px dashed var(--ink);border-radius:18px;background:#fff;padding:14px 18px;display:grid;gap:10px}
+.think h3{font-size:20px}
+.think .ask{font:700 17px var(--f-body)}
+.seg{display:grid;grid-template-columns:150px 1fr 100px;align-items:center;gap:10px;font:700 15px var(--f-body)}
+.seg .bar{height:20px;border:3px solid var(--ink);border-radius:10px;background:#C9D6E2}
+.seg.hot .bar{background:var(--hl)}
+.seg .v{font-family:var(--f-key)}
+.seg small{display:block;font:400 12px var(--f-body);color:var(--soft)}
+.kb{display:grid;gap:5px;justify-content:center;margin:4px 0}
+.kb .r{display:flex;gap:5px;justify-content:center}
+.kb .r.r2{margin-left:18px}.kb .r.r3{margin-left:46px}
+.kb i{font:700 15px var(--f-key);font-style:normal;width:34px;height:34px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:8px;background:#fff}
+.kb i.off{opacity:.3;border-style:dashed}
+.kb i.on{background:var(--hl);box-shadow:0 0 0 3px var(--ink)}
+.tip{background:var(--wash);border:2px solid var(--ink);border-radius:12px;padding:10px 14px;font:700 17px/1.6 var(--f-body)}
+.tip em{font-style:normal;background:var(--hl);padding:0 4px;border-radius:4px}
+.mon .ttl{display:block;font:700 12px var(--f-body);background:var(--hl);border:2px solid var(--ink);border-radius:999px;padding:0 8px;margin:2px auto 0;width:max-content;max-width:100%}
+.eggov{position:fixed;inset:0;background:rgba(27,40,54,.78);z-index:5000;display:grid;place-items:center;padding:16px}
+.eggcard{position:relative;width:min(520px,100%);background:#fff;border:4px solid var(--ink);border-radius:24px;box-shadow:8px 8px 0 var(--hl);padding:26px 24px;text-align:center;overflow:hidden;animation:eggIn .5s cubic-bezier(.2,1.5,.4,1) both}
+.eggcard .dots i{position:absolute;opacity:.9;animation:eggDot 2.4s ease-in-out infinite}
+.eggin{position:relative;display:grid;gap:8px;justify-items:center}
+.egg-h{font:700 30px var(--f-display)}
+.egg-row{display:flex;align-items:center;justify-content:center;gap:18px;margin:6px 0}
+.egg-old{width:100px;opacity:.5}.egg-new{width:150px;filter:drop-shadow(0 0 14px #FFE066)}
+.egg-old svg,.egg-new svg{width:100%;display:block}
+.egg-arrow{font:700 32px sans-serif}
+.egg-t{font:700 24px var(--f-display)}.egg-s{font:700 17px var(--f-body);color:var(--soft)}
+@keyframes eggIn{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+@keyframes eggDot{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.eggcard,.eggcard .dots i{animation:none}}
+.linkbtn{background:none;border:0;padding:6px 0;font:400 14px var(--f-body);color:var(--soft);text-decoration:underline;cursor:pointer;justify-self:start;min-height:44px}
+@media(max-width:700px){.seg{grid-template-columns:110px 1fr 80px}.kb i{width:26px;height:30px;font-size:13px}.kb .r.r3{margin-left:34px}.coach .say{font-size:17px}}
 .resBig{text-align:center;display:grid;gap:8px;align-content:center;background:linear-gradient(#fff,#FFF7CC)}
 .resBig .t{font:700 clamp(56px,9vw,88px)/1 var(--f-key)}
 .resBig .t small{font-size:.4em}
@@ -186,6 +225,7 @@ p{margin:0}
         <h2>1. 選一條跑道</h2>
         <p class="note">題目和順序每次都一樣。每條跑道有銅、銀、金三面獎牌，跑進規定的秒數就拿得到！題目由簡單到難：相鄰的字母 → 左右手同一根手指 → 跳來跳去。</p>
         <div class="sets" id="sets"></div>
+        <p id="packSw" style="margin-top:8px;font-size:14px;color:var(--soft);text-align:right"></p>
       </div>
       <div class="card">
         <h2>2. 選一位選手</h2>
@@ -214,7 +254,7 @@ p{margin:0}
       <div class="lane"></div>
       <div class="finish" id="finish"></div>
       <span class="lanelabel" style="top:43%" id="gLabel">最快的你</span>
-      <span class="lanelabel" style="top:71%">你</span>
+      <span class="lanelabel" style="top:71%" id="meLabel">你</span>
       <div id="hurdles"></div>
       <div class="runner ghost idle" id="ghost"><div class="bob"></div></div>
       <span class="edge" id="ghostEdge" hidden></span>
@@ -237,6 +277,8 @@ p{margin:0}
   <!-- 結果 -->
   <section id="scRes" hidden>
     <div class="res">
+      <div class="coach" id="resCoach" hidden></div>
+      <div class="think" id="resThink" hidden></div>
       <div class="card resBig" id="resBig"></div>
       <div class="card"><h2 id="resHistTitle">我的歷史紀錄</h2><div class="hist" id="resHist"></div><p id="resGain" style="margin-top:10px"></p></div>
     </div>
@@ -293,8 +335,8 @@ function patWord(pat, keys, len, rnd){
   if (!rows.length) rows = [[...keys]];
   return walk(pick(rows), len, rnd);
 }
-function makeQs(keys, len){
-  const rnd = seeded(keys + '|' + len), out = [], pats = [];
+function makeQs(keys, len, pack){
+  const rnd = seeded(keys + '|' + len + (pack && pack !== 'a' ? '|' + pack : '')), out = [], pats = [];
   PART.forEach(([pt, n]) => { const pat = patOf(pt, keys);
     if (len === 1){   /* 一個字母：整段連成一串再拆開（例 a s d f d s a），前後兩題不一樣 */
       let w = patWord(pat, keys, n + 6, rnd).split('').filter((c, i, a) => i === 0 || c !== a[i - 1]);
@@ -308,9 +350,11 @@ function makeQs(keys, len){
 const SHOW = KEYS.toUpperCase().split('').join(' ');
 const TRACKS = [['1', '一個字母'], ['2', '兩個字母'], ['3', '三個字母']];   /* 老師 2026-12-01：1、2、3 個字母三種難度 */
 /* 跑道代號：p_＋字母組＋題型（例 p_asdfghjkl2）。2026-12-01 第一版的 home1、home3、k_… 是舊題目，紀錄留著但不再顯示 */
+const PACKS = ['a', 'b', 'c'];
 const DATA = {
-  sets: TRACKS.map(([t, nm]) => { const g = makeQs(KEYS, +t);
-    return {id:'p_' + KEYS + t, type:t, name:nm, sub:`${SHOW}，一題 ${t} 個字母`, qs:g.qs, pats:g.pats, letters:g.qs.join('').length}; }),
+  /* 題目組（2026-12-10）：A 組＝原本的題目（代號不變）；B、C 組代號在題型前加 -b、-c（typeOf 取最後一碼，所以題型要放最後） */
+  sets: PACKS.flatMap(pk => TRACKS.map(([t, nm]) => { const g = makeQs(KEYS, +t, pk);
+    return {id:'p_' + KEYS + (pk === 'a' ? '' : '-' + pk) + t, type:t, pack:pk, name:nm, sub:`${SHOW}，一題 ${t} 個字母`, qs:g.qs, pats:g.pats, letters:g.qs.join('').length}; })),
   /* 獎牌（2026-12-01 第五版，老師同意）：每條跑道銅、銀、金三面，看「平均每個字母幾秒以內」（固定秒數，故意打慢拿不到，破紀錄才有意義）
      依據：兩班 15 人一個字母的最快紀錄（每字 0.76～2.10 秒，中位數約 1.1 秒）→ 銅 13 人、銀 9 人、金 4 人做得到。
      兩個字母只有 4 筆、三個字母沒有資料，秒數是推估的，試玩後再調 */
@@ -410,7 +454,16 @@ const GSHINE = `<g fill="#fff" stroke="${INK}" stroke-width="1.5"><path d="M14 2
 const lookColor = (m, lv) => !lv ? m.c : (LOOK_FIX[m.id] && LOOK_FIX[m.id][lv]) || LOOK_C[lv - 1];
 const lookParts = (m, lv) => { const g = GEAR[m.id]; if (!g || !lv) return '';
   return (g.bib ? GBIB : GBAND(g.band)) + (lv >= 2 ? g.feet.map(GSHOE).join('') : '') + (lv >= 3 ? GITEM[g.item] + GSHINE : ''); };
-const monSVG = (m, lv = 0) => `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="96" rx="30" ry="4" fill="rgba(0,0,0,.22)"/>${m.svg(lookColor(m, lv))}${lookParts(m, lv)}</svg>`;
+/* ---------- 彩蛋造型＋稱號（老師 2026-12-10）：不用看秒數，跑完一次就有
+   用哪位選手第一次跑完「兩個字母」就拿到那位的披風、跑完「三個字母」就拿到披風＋星環，各自有稱號；選單裡拿到才會出現，沒拿到什麼都看不到
+   披風、星環是共用配件（每位選手換自己的顏色），可以疊在銅銀金造型上 */
+const COS_NAME = {2:'披風', 3:'披風＋星環'};
+const TITLES = {goo:['水滴連擊', '浪花神指'], horn:['閃電連擊', '雷霆神指'], shadow:['殘影連擊', '疾風神指'], spike:['火花連擊', '烈焰神指'],
+  cloud:['小雨連擊', '彩虹神指'], robot:['電流連擊', '機械神指'], ice:['雪花連擊', '冰霜神指'], king:['金幣連擊', '黃金神指']};
+const CAPE_C = {goo:'#E5484D', horn:'#FACC15', shadow:'#3A9FEF', spike:'#1FA963', cloud:'#E5484D', robot:'#1FA963', ice:'#E5484D', king:'#7C3AED'};
+const CAPE = c => `<path d="M30 50 Q-10 38 -16 72 Q-6 66 -2 82 Q8 70 14 88 L46 74 Z" fill="${c}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M6 66 l2.4 5 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z" fill="#FFE066" stroke="${INK}" stroke-width="1.2"/>`;
+const HALO = `<ellipse cx="50" cy="6" rx="18" ry="4.5" fill="none" stroke="${INK}" stroke-width="7"/><ellipse cx="50" cy="6" rx="18" ry="4.5" fill="none" stroke="#FACC15" stroke-width="3.5"/><path d="M90 18 l2 4.5 4.5 1-4.5 1-2 4.5-2-4.5-4.5-1 4.5-1z" fill="#FFE066" stroke="${INK}" stroke-width="1.2"/>`;
+const monSVG = (m, lv = 0, cos = 0) => `<svg viewBox="0 0 100 100" aria-hidden="true"${cos ? ' style="overflow:visible"' : ''}>${cos ? CAPE(CAPE_C[m.id] || '#E5484D') : ''}<ellipse cx="50" cy="96" rx="30" ry="4" fill="rgba(0,0,0,.22)"/>${m.svg(lookColor(m, lv))}${lookParts(m, lv)}${cos >= 3 ? HALO : ''}</svg>`;
 /* 招牌特效的小圖案 */
 const PS = {
   drop:c => `<svg viewBox="0 0 20 20"><path d="M10 2 Q16 10 16 13 A6 6 0 0 1 4 13 Q4 10 10 2Z" fill="${c}" stroke="${INK}" stroke-width="2"/></svg>`,
@@ -436,14 +489,14 @@ const FX = {
   ice:   {run:'雪花一路飄在後面', fin:'一大圈雪花散開', parts:i => ({s:PS.flake(), x:4, y:20 + (i % 3) * 20, a:'trailx', d:1.1, dy:(i % 2 ? 40 : -40) + '%'}), n:6, burst:() => PS.flake()},
   king:  {run:'一路掉金幣', fin:'金幣像噴泉一樣噴出來', parts:() => ({s:PS.coin(), x:8, y:50, a:'fall', d:.8}), n:6, burst:() => PS.coin()},
 };
-function fxLayer(m, lv = 0){
+function fxLayer(m, lv = 0, cos = 0){
   const f = FX[m.id]; if (!f) return '';
   let h = '';
   /* 造型的跑步特效：銅＝腳邊煙塵、銀＝再加速度線、金＝速度線變金色＋星星尾巴 */
   if (lv >= 1) for (let i = 0; i < 4; i++) h += `<span class="p" style="left:10%;top:82%;width:14%;--a:trailx;--d:.8s;--dl:${(-.2 * i).toFixed(2)}s;--dy:${i % 2 ? -40 : 20}%">${PS.dust()}</span>`;
   if (lv >= 2) h += `<span class="lk-spd${lv >= 3 ? ' gold' : ''}"><i></i><i></i><i></i></span>`;
   if (lv >= 3) for (let i = 0; i < 4; i++) h += `<span class="p" style="left:0%;top:${18 + i * 16}%;width:16%;--a:trailx;--d:1s;--dl:${(-.25 * i).toFixed(2)}s;--dy:${i % 2 ? 50 : -50}%">${PS.star()}</span>`;
-  if (f.copies) h += [1, 2].map(k => `<div class="copy" style="left:${-k * 34}%;opacity:${k === 1 ? .32 : .16}"><div class="bob" style="animation-delay:-${k * .08}s">${monSVG(m, lv)}</div></div>`).join('');
+  if (f.copies) h += [1, 2].map(k => `<div class="copy" style="left:${-k * 34}%;opacity:${k === 1 ? .32 : .16}"><div class="bob" style="animation-delay:-${k * .08}s">${monSVG(m, lv, cos)}</div></div>`).join('');
   for (let i = 0; i < (f.n || 0); i++){ const o = f.parts(i), d = o.d;
     h += `<span class="p" style="left:${o.x}%;top:${o.y}%;--a:${o.a};--d:${d}s;--dl:${(-d * i / f.n).toFixed(2)}s;--dy:${o.dy || '0%'}">${o.s}</span>`; }
   if (f.blink) h += `<span class="p blink" style="left:40%;top:-8%;width:20%">${PS.spark('#E5484D')}</span>`;
@@ -481,10 +534,13 @@ const Sound = {
 
 /* ---------- 紀錄（只存在這台電腦；老師示範不保存） ----------
    {sets:{<跑道>:{plays, runs:[{ms, err, at, mon}], best:{ms, err, at, mon, splits:[每題完成時的毫秒]}}}, unlocked:[隱藏選手 id], pick:<選手 id>, set:<跑道 id>,
-    gear:{<選手 id>:打開到第幾級造型 1 銅／2 銀／3 金}, look:{<選手 id>:正在用第幾級 0～3}}（gear、look 是 2026-12-08 老師同意新增的） */
+    gear:{<選手 id>:打開到第幾級造型 1 銅／2 銀／3 金}, look:{<選手 id>:正在用第幾級 0～3},
+    egg:{<選手 id>:{2:1, 3:1}}（跑完兩個、三個字母各給一級彩蛋）, cos:{<選手 id>:正在穿 0 沒穿／2 披風／3 披風＋星環}}（gear、look 是 2026-12-08 老師同意新增的；egg、cos 是 2026-12-10 新增） */
 function load(){ let d = null; try{ d = JSON.parse(localStorage.getItem(STORE) || 'null'); }catch(e){} d = d && typeof d === 'object' ? d : {};
   d.sets = d.sets && typeof d.sets === 'object' ? d.sets : {}; d.unlocked = Array.isArray(d.unlocked) ? d.unlocked : [];
   d.gear = d.gear && typeof d.gear === 'object' ? d.gear : {}; d.look = d.look && typeof d.look === 'object' ? d.look : {};
+  d.pack = PACKS.includes(d.pack) ? d.pack : 'a';
+  d.egg = d.egg && typeof d.egg === 'object' ? d.egg : {}; d.cos = d.cos && typeof d.cos === 'object' ? d.cos : {};   /* 彩蛋造型（2026-12-10 新增）：egg＝這位選手拿到哪幾級、cos＝正在穿哪一級 */
   DATA.sets.forEach(s => { const r = d.sets[s.id] = d.sets[s.id] || {}; r.plays = +r.plays || 0; r.runs = Array.isArray(r.runs) ? r.runs : []; if (!(r.best && r.best.ms > 0 && Array.isArray(r.best.splits) && r.best.splits.length === s.qs.length)) r.best = null; });
   return d; }
 function save(){ if (DEMO) return; try{ localStorage.setItem(STORE, JSON.stringify(P)); }catch(e){} }
@@ -505,6 +561,9 @@ const doneNeed = x => Object.keys(P.sets).some(id => typeOf(id) === x.t && P.set
 const meets = m => { const n = hiddenNeed(m); return n.length > 0 && n.every(doneNeed); };   /* 列出的條件全部做到才打開 */
 /* 造型：打開到第幾級、正在用第幾級（沒選過＝用最高的一級）；老師示範全部打開 */
 const gearOf = m => DEMO ? 3 : Math.max(0, Math.min(3, +P.gear[m.id] || 0));
+const eggHas = (m, lv) => DEMO || !!(P.egg[m.id] && P.egg[m.id][lv]);
+const cosOf = m => { const v = +P.cos[m.id] || 0; return (v === 2 || v === 3) && eggHas(m, v) ? v : 0; };
+const titleOf = m => { const v = cosOf(m); return v ? TITLES[m.id][v - 2] : ''; };
 const lookOf = m => { const g = gearOf(m), v = P.look[m.id]; return v == null ? g : Math.max(0, Math.min(g, +v || 0)); };
 /* 以前的成績換算造型（紀錄有記選手的那幾次；每條跑道只留最近 30 次，再早的算不到） */
 function syncGear(){ let ch = false;
@@ -514,7 +573,8 @@ function syncGear(){ let ch = false;
   if (ch) save(); }
 if (!DEMO) syncGear();
 
-let curSet = (DATA.sets.find(s => s.type === Q.get('t')) || setOf(P.set)).id, pick = (MON.find(m => m.id === P.pick && isOpen(m)) || MON[0]).id, fresh = [];
+const packSets = () => DATA.sets.filter(s => s.pack === P.pack);
+let curSet = (packSets().find(s => s.type === Q.get('t')) || packSets().find(s => s.id === P.set) || packSets()[1] || packSets()[0]).id, pick = (MON.find(m => m.id === P.pick && isOpen(m)) || MON[0]).id, fresh = [];
 
 /* =====================================================================
    選單
@@ -522,7 +582,8 @@ let curSet = (DATA.sets.find(s => s.type === Q.get('t')) || setOf(P.set)).id, pi
 function drawMenu(){
   /* 以前的成績已經做到條件的（例如規則改過以後），回到選單時直接打開 */
   if (!DEMO){ const add = MON.filter(m => m.hidden && !P.unlocked.includes(m.id) && meets(m)); if (add.length){ add.forEach(m => { P.unlocked.push(m.id); fresh.push(m.id); }); save(); } }
-  $('#sets').innerHTML = DATA.sets.map(s => { const r = P.sets[s.id], k = medalOf(r.best ? r.best.ms : 0, s.type);
+  drawPack();
+  $('#sets').innerHTML = packSets().map(s => { const r = P.sets[s.id], k = medalOf(r.best ? r.best.ms : 0, s.type);
     const next = k < 2 ? `下一面：${MEDAL[k + 1]} ${medalSec(s.type, k + 1)} 秒內` : '三面獎牌都拿到了！';
     return `<button class="set${s.id === curSet ? ' on' : ''}" type="button" data-set="${s.id}"><span><b>${esc(s.name)}</b><small>${esc(s.sub)}・${s.qs.length} 題・跑過 ${r.plays} 次</small>
       <span class="medals">${[0, 1, 2].map(i => MEDAL_SVG(i <= k ? i : -1)).join('')}<small>${next}</small></span></span><span class="best">${r.best ? `最快 ${fmt(r.best.ms)} 秒` : '還沒跑過'}</span></button>`; }).join('');
@@ -530,7 +591,7 @@ function drawMenu(){
     const nd = m.hidden ? hiddenNeed(m) : [], secOf = x => medalSec(x.t, x.k);
     const cond = !o && nd.length ? (nd.length === 1 ? `「${TRACK_NAME[nd[0].t]}」拿到${MEDAL[nd[0].k]}（${secOf(nd[0])} 秒內）`
       : `三條跑道都拿到${MEDAL[nd[0].k]}：` + nd.map(x => `${doneNeed(x) ? '✓' : ''}${x.t} 個字母 ${secOf(x)} 秒`).join('、')) : m.d;
-    return `<button class="mon${m.id === pick ? ' on' : ''}${o ? '' : ' lock'}${fresh.includes(m.id) ? ' new' : ''}" type="button" data-mon="${m.id}" ${o ? '' : 'aria-disabled="true"'}>${monSVG(m, o ? lookOf(m) : 0)}<b>${o ? m.name : '？？？'}</b>${o ? `<span class="lkdots" title="造型：${LOOK_NAME[gearOf(m)]}">${[1, 2, 3].map(k => `<i style="${k <= gearOf(m) ? `background:${LOOK_C[k - 1]}` : ''}"></i>`).join('')}</span>` : ''}<small>${o ? esc(FX[m.id] ? FX[m.id].run : m.d) : '隱藏選手：' + esc(cond)}</small></button>`; }).join('');
+    return `<button class="mon${m.id === pick ? ' on' : ''}${o ? '' : ' lock'}${fresh.includes(m.id) ? ' new' : ''}" type="button" data-mon="${m.id}" ${o ? '' : 'aria-disabled="true"'}>${monSVG(m, o ? lookOf(m) : 0, o ? cosOf(m) : 0)}<b>${o ? m.name : '？？？'}</b>${o && titleOf(m) ? `<span class="ttl">${esc(titleOf(m))}</span>` : ''}${o ? `<span class="lkdots" title="造型：${LOOK_NAME[gearOf(m)]}">${[1, 2, 3].map(k => `<i style="${k <= gearOf(m) ? `background:${LOOK_C[k - 1]}` : ''}"></i>`).join('')}</span>` : ''}<small>${o ? esc(FX[m.id] ? FX[m.id].run : m.d) : '隱藏選手：' + esc(cond)}</small></button>`; }).join('');
   drawLooks();
   const s = setOf(curSet);
   $('#histTitle').textContent = `我的歷史紀錄（${s.name}）`;
@@ -540,7 +601,13 @@ function drawMenu(){
 /* 選手下面：這位選手的四種造型，打開的可以換 */
 function drawLooks(){ const m = MON.find(x => x.id === pick) || MON[0], g = gearOf(m), now = lookOf(m);
   $('#looks').innerHTML = `<h3>「${esc(m.name)}」的造型</h3><div class="row4">${[0, 1, 2, 3].map(lv => { const ok = lv <= g;
-    return `<button class="look${lv === now ? ' on' : ''}" type="button" data-look="${lv}" ${ok ? '' : 'disabled'} aria-pressed="${lv === now}">${monSVG(m, ok ? lv : 0)}<b>${LOOK_NAME[lv]}</b><small>${ok ? esc(lookTxt(m, lv)) : `用${esc(m.name)}跑出${MEDAL[lv - 1]}就打開`}</small></button>`; }).join('')}</div>`; }
+    return `<button class="look${lv === now ? ' on' : ''}" type="button" data-look="${lv}" ${ok ? '' : 'disabled'} aria-pressed="${lv === now}">${monSVG(m, ok ? lv : 0)}<b>${LOOK_NAME[lv]}</b><small>${ok ? esc(lookTxt(m, lv)) : `用${esc(m.name)}跑出${MEDAL[lv - 1]}就打開`}</small></button>`; }).join('')}</div>` + drawEggs(m); }
+function drawEggs(m){
+  const have = [2, 3].filter(lv => eggHas(m, lv)); if (!have.length) return '';
+  const now = cosOf(m);
+  return `<h3 style="margin-top:14px">「${esc(m.name)}」的彩蛋造型</h3><div class="row4">${[0].concat(have).map(lv =>
+    `<button class="look${lv === now ? ' on' : ''}" type="button" data-cos="${lv}" aria-pressed="${lv === now}">${monSVG(m, lookOf(m), lv)}<b>${lv ? COS_NAME[lv] : '不穿'}</b><small>${lv ? esc(TITLES[m.id][lv - 2]) : '原本的樣子'}</small></button>`).join('')}</div>`; }
+$('#looks').addEventListener('click', e => { const c = e.target.closest('[data-cos]'); if (!c) return; const m = MON.find(x => x.id === pick); P.cos[m.id] = +c.dataset.cos; save(); drawMenu(); });
 $('#looks').addEventListener('click', e => { const b = e.target.closest('[data-look]'); if (!b || b.disabled) return; const m = MON.find(x => x.id === pick); P.look[m.id] = +b.dataset.look; save(); drawMenu(); });
 const perLetter = (ms, s) => (ms / 1000 / s.letters).toFixed(2);   /* 平均每個字母幾秒（老師 2026-12-01） */
 function drawHist(el, setId){
@@ -549,6 +616,9 @@ function drawHist(el, setId){
   const max = Math.max(...runs.map(x => x.ms)), best = Math.min(...runs.map(x => x.ms)), first = r.plays - runs.length + 1;
   el.innerHTML = runs.map((x, i) => `<div class="row${x.ms === best ? ' best' : ''}${i === runs.length - 1 ? ' last' : ''}"><span>第 ${first + i} 次</span><div class="bar" style="width:${Math.max(4, x.ms / max * 100).toFixed(1)}%"></div><span class="t num">${fmt(x.ms)} 秒</span><span class="per num">每字 ${perLetter(x.ms, s)} 秒</span></div>`).join('');
 }
+function drawPack(){ $('#packSw').innerHTML = '題目組　' + PACKS.map(k => `<button class="linkbtn" type="button" data-pack="${k}" aria-pressed="${k === P.pack}"${k === P.pack ? ' style="font-weight:900;text-decoration:none"' : ''}>${k.toUpperCase()}</button>`).join(' ｜ '); }
+$('#packSw').addEventListener('click', e => { const b = e.target.closest('[data-pack]'); if (!b || b.dataset.pack === P.pack) return;
+  const t = setOf(curSet).type; P.pack = b.dataset.pack; curSet = packSets().find(x => x.type === t).id; P.set = curSet; save(); drawMenu(); });
 $('#sets').addEventListener('click', e => { const b = e.target.closest('[data-set]'); if (!b) return; curSet = b.dataset.set; P.set = curSet; save(); drawMenu(); });
 $('#roster').addEventListener('click', e => { const b = e.target.closest('[data-mon]'); if (!b) return; const m = MON.find(x => x.id === b.dataset.mon); if (!isOpen(m)) return; pick = m.id; P.pick = pick; save(); drawMenu(); });
 $('#goBtn').addEventListener('click', () => startRace());
@@ -556,11 +626,26 @@ $('#againBtn').addEventListener('click', () => startRace());
 $('#menuBtn').addEventListener('click', () => show('menu'));
 
 let screen = 'menu';
+const pendingEgg = [];   /* 剛拿到、還沒播過場的彩蛋（只放記憶體） */
+function showEgg(){
+  const it = pendingEgg.shift(); if (!it) return;
+  const m = MON.find(x => x.id === it.mon), o = document.createElement('div');
+  o.className = 'eggov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', '獲得新造型');
+  const dots = Array.from({length:26}, (_, i) => `<i style="left:${(i * 37) % 100}%;top:${(i * 53) % 100}%;width:${8 + i % 4 * 4}px;height:${8 + i % 4 * 4}px;border-radius:${i % 2 ? '50%' : '3px'};background:${['#FFE066', '#3A9FEF', '#E5484D', '#1FA963'][i % 4]};transform:rotate(${i * 25}deg)"></i>`).join('');
+  o.innerHTML = `<div class="eggcard"><div class="dots" aria-hidden="true">${dots}</div><div class="eggin"><div class="egg-h">恭喜！</div>
+    <div class="egg-row"><div class="egg-old">${monSVG(m, lookOf(m))}</div><div class="egg-arrow" aria-hidden="true">→</div><div class="egg-new">${monSVG(m, lookOf(m), it.lv)}</div></div>
+    <div class="egg-t">${esc(m.name)}獲得新造型：${COS_NAME[it.lv]}</div><div class="egg-s">稱號「${esc(TITLES[m.id][it.lv - 2])}」</div>
+    <button class="btn primary big" type="button">好耶！</button></div></div>`;
+  const close = () => { document.removeEventListener('keydown', onKey, true); o.remove(); showEgg(); };
+  const onKey = e => { if (e.key === 'Escape' || e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); close(); } };
+  o.addEventListener('click', e => { if (e.target === o || e.target.closest('button')) close(); });
+  document.addEventListener('keydown', onKey, true); document.body.appendChild(o); Sound.win(); const b = o.querySelector('button'); if (b) b.focus();
+}
 function show(name){ screen = name;
   $('#scMenu').hidden = name !== 'menu'; $('#scGame').hidden = name !== 'game'; $('#scRes').hidden = name !== 'res';
   /* 比賽中也看得到「回到關卡選單」（比照其他遊戲的「回關卡選單」，老師 2026-12-01）；比賽中要連按兩下才離開，避免誤按 */
   disarmBack();
-  if (name === 'menu') drawMenu();
+  if (name === 'menu'){ drawMenu(); showEgg(); }
   window.scrollTo(0, 0);
 }
 
@@ -589,8 +674,9 @@ function startRace(){
   show('game');
   /* 影子＝跑出最快紀錄時用的選手（老師 2026-12-01）；舊紀錄沒有記選手的，用這次的選手 */
   const gm = R.best && MON.find(x => x.id === R.best.mon) || m;
-  $('#me > div > .bob').innerHTML = monSVG(m, lookOf(m)); $('#ghost .bob').innerHTML = monSVG(gm, lookOf(gm));
-  $('#fxl').innerHTML = fxLayer(m, lookOf(m)); $('#burst').innerHTML = ''; $('#me').classList.remove('win'); $('#rainbow').classList.remove('on'); $('#rainbow').innerHTML = '';
+  $('#me > div > .bob').innerHTML = monSVG(m, lookOf(m), cosOf(m)); $('#ghost .bob').innerHTML = monSVG(gm, lookOf(gm), cosOf(gm));
+  $('#meLabel').textContent = titleOf(m) ? `你・${titleOf(m)}` : '你';
+  $('#fxl').innerHTML = fxLayer(m, lookOf(m), cosOf(m)); $('#burst').innerHTML = ''; $('#me').classList.remove('win'); $('#rainbow').classList.remove('on'); $('#rainbow').innerHTML = '';
   $('#ghost').hidden = !R.best; $('#gLabel').textContent = R.best ? `最快的你（${gm.name}）・${fmt(R.best.ms)} 秒` : '最快的你：跑完一次就會出現';
   $('#hurdles').innerHTML = s.qs.map((q, i) => `<div class="hurdle" data-i="${i}">${HURDLE_SVG}<span class="tag2"></span></div>`).join('');
   $('#hudBest').hidden = !R.best; if (R.best) $('#hudBest').textContent = `最快 ${fmt(R.best.ms)} 秒`;
@@ -693,6 +779,12 @@ function finish(ms){
     MON.filter(m => m.hidden && !P.unlocked.includes(m.id) && meets(m)).forEach(m => { P.unlocked.push(m.id); fresh.push(m.id); });
     /* 這次跑出的獎牌秒數 → 這位選手的造型（拿到新的一級就直接換上） */
     const lv = medalOf(ms, s.type) + 1; if (lv > (+P.gear[pick] || 0)){ P.gear[pick] = lv; P.look[pick] = lv; r.newLook = lv; }
+    if (s.type === '2' || s.type === '3'){ const e = P.egg[pick] = P.egg[pick] || {};   /* 彩蛋：跑完一次就有，不看秒數；回到選單時才播過場，先不劇透 */
+      if (!e[s.type]){ e[s.type] = 1; P.cos[pick] = +s.type; pendingEgg.push({mon:pick, lv:+s.type}); } }
+    /* 這一組題目，每位已打開的選手都拿過金牌＝沒東西可刷了 → 自動換下一組題目（結算畫面預告，下一次開始才換） */
+    const pi = PACKS.indexOf(s.pack);
+    if (pi < PACKS.length - 1 && MON.filter(isOpen).every(m => DATA.sets.some(x => x.pack === s.pack && (P.sets[x.id].runs || []).some(q => q.mon === m.id && medalOf(q.ms, x.type) === 2)))){
+      P.pack = PACKS[pi + 1]; curSet = P.set = DATA.sets.find(x => x.pack === P.pack && x.type === s.type).id; r.packNew = true; }
     save();
   }
   isRec ? Sound.win() : Sound.hop();
@@ -702,6 +794,83 @@ function finish(ms){
     if (FX[m.id] && FX[m.id].rainbow){ $('#rainbow').innerHTML = RAINBOW; $('#rainbow').classList.add('on'); } }, 650);
   setTimeout(() => { if (R === r) result(ms, prev, isRec); }, 2300);
 }
+/* ---------- 結算畫面：角色鼓勵語＋「想想看」（老師 2026-12-10） ----------
+   只用這一堂課查得到的事（紀錄每週還原、不跨週比較）：今天這條跑道的第幾局、上一局、第 1 局、這局三段的速度。
+   「想想看」今天這條跑道的第 3、6、9…局出現：先問、不給答案，按「我想看提示」才展開。不存任何新資料。 */
+const FINGER = {q:'左手小指', a:'左手小指', z:'左手小指', w:'左手無名指', s:'左手無名指', x:'左手無名指', e:'左手中指', d:'左手中指', c:'左手中指',
+  r:'左手食指', f:'左手食指', v:'左手食指', t:'左手食指', g:'左手食指', b:'左手食指', y:'右手食指', h:'右手食指', n:'右手食指', u:'右手食指', j:'右手食指', m:'右手食指',
+  i:'右手中指', k:'右手中指', o:'右手無名指', l:'右手無名指', p:'右手小指'};
+const rowOf = c => EN_ROWS.findIndex(r => r.includes(c));
+const COACH = {
+  brave:['你敢挑戰{trk}，真勇敢！', '新跑道一開始會慢，很正常，你已經出發了！', '這次是你的起點，之後只要和自己比就好。'],
+  invite:['一個字母你已經很熟了，我們一起去跑兩個字母吧！', '想不想看看兩個字母的跑道？我陪你一起去。'],
+  hidden:['對了，選單裡的「？？？」要去別的跑道才打得開喔。'],
+  many:['你今天已經挑戰 {n} 次了！看看下面的長條，是不是越來越短了呢？', '第 1 次 {a} 秒，現在 {b} 秒，這就是你練出來的！'],
+  faster:['比上一次快了 {x} 秒，越跑越順了！', '進步了！比上一次快了 {x} 秒，真了不起！', '又快了 {x} 秒，手指越來越聽話了！'],
+  slower:['這次沒有比較快，沒關係，你的最快紀錄還在喔！', '每個人都會手滑，再跑一次看看。'],
+  errs:['慢慢打，打對比打快更重要。'],
+  near:['只差 {x} 秒就拿到{m}了，再一次！'],
+  praise:['你今天又多練了一次，手指記得住的！', '跑完了！每一次都會變得更熟練。']};
+const coachSeen = [];   /* 最近說過的話（只放在記憶體，不重複） */
+function say(key, vars){ const all = COACH[key], fresh = all.filter(t => !coachSeen.includes(t)), t = (fresh.length ? fresh : all)[Math.floor(Math.random() * (fresh.length || all.length))];
+  coachSeen.push(t); if (coachSeen.length > 4) coachSeen.shift();
+  return t.replace(/\{(\w+)\}/g, (_, k) => vars[k] != null ? vars[k] : ''); }
+const ranToday = id => (P.sets[id] && P.sets[id].runs || []).filter(x => x.at === today());
+function coachText(s, ms, kBest){
+  const mine = ranToday(s.id), n = mine.length, prevMs = n >= 2 ? mine[n - 2].ms : 0, v = {trk:TRACK_NAME[s.type], n, a:n ? fmt(mine[0].ms) : '', b:fmt(ms)};
+  const played23 = DATA.sets.some(x => x.type !== '1' && ranToday(x.id).length), lockedHid = ['robot', 'ice', 'king'].some(id => !P.unlocked.includes(id));
+  const nextGap = kBest < 2 ? (ms - medalSec(s.type, kBest + 1) * 1000) / 1000 : 99;
+  let main;
+  if (n === 1 && s.type !== '1') main = say('brave', v);
+  else if (s.type === '1' && n >= 4 && !played23 && n % 2 === 0) main = say('invite', v);
+  else if (n >= 5 && n % 5 === 0 && ms < mine[0].ms) main = say('many', v);   /* 真的比今天第 1 次快才這樣說 */
+  else if (R.err >= 5) main = say('errs', v);
+  else if (nextGap > 0 && nextGap <= 1.5) main = say('near', Object.assign(v, {x:nextGap.toFixed(1), m:MEDAL[kBest + 1]}));
+  else if (prevMs && ms < prevMs) main = say('faster', Object.assign(v, {x:gap(prevMs, ms)}));
+  else if (prevMs) main = say('slower', v);
+  else main = say('praise', v);
+  if (s.type === '1' && n >= 3 && n % 2 === 1 && lockedHid && !/？？？/.test(main) && ms < (prevMs || 1e9)) main += '<br>' + say('hidden', v);
+  return main;
+}
+/* 這一局的題目分成幾段（同一種題型連在一起），每段平均每個字母幾秒 */
+function segsOf(r){ const segs = [];
+  r.s.pats.forEach((pt, i) => { const g = segs[segs.length - 1]; if (g && g.p === pt) g.e = i; else segs.push({p:pt, s:i, e:i}); });
+  segs.forEach(g => { const t0 = g.s ? r.splits[g.s - 1] : 0; let L = 0; for (let i = g.s; i <= g.e; i++) L += r.s.qs[i].length; g.n = g.e - g.s + 1; g.per = (r.splits[g.e] - t0) / 1000 / L; });
+  return segs; }
+function pairOf(seg, qs){   /* 這一段裡挑兩個鍵當例子 */
+  const ok = (a, b) => a !== b && (seg.p === 'vert' ? FINGER[a] === FINGER[b] && rowOf(a) !== rowOf(b) : seg.p === 'cross' ? EN_MIRROR[a] === b : seg.p === 'near' ? rowOf(a) === rowOf(b) : true);
+  for (let i = seg.s; i <= seg.e; i++){ const q = qs[i];
+    for (let k = 0; k + 1 < q.length; k++) if (ok(q[k], q[k + 1])) return [q[k], q[k + 1]];
+    if (i < seg.e && ok(q[q.length - 1], qs[i + 1][0])) return [q[q.length - 1], qs[i + 1][0]]; }
+  return null; }
+function tipHTML(seg, pr){
+  if (!pr) return '題目跳來跳去：先看下一個字在哪一排、哪一邊，再讓手指出發。';
+  const [a, b] = pr, A = a.toUpperCase(), B = b.toUpperCase();
+  if (seg.p === 'vert'){ const d = Math.abs(rowOf(a) - rowOf(b));
+    return `${A} 和 ${B} 都是<em>${FINGER[a]}</em>。` + (d > 1 ? '它們中間隔著一排（虛線的鍵這次沒有出現），手指要「跳過去再跳回來」。' : '它們在相鄰的兩排，手指往上或往下移一排，打完再回到原來的位置。') + '<br>試試看：打完一個字，眼睛先看下一個字在哪一排，再讓同一根手指滑過去。'; }
+  if (seg.p === 'cross') return `${A} 在左右手的對稱位置：${FINGER[a]}、${FINGER[b]}。<br>試試看：兩隻手輪流打，左手打完換右手，不要讓同一隻手一直趕。`;
+  if (seg.p === 'near') return `${A}、${B} 在同一排緊緊相鄰。<br>試試看：手指一根接一根輪流點，手掌不用整個移動。`;
+  return `${A}、${B} 這樣跳來跳去，手指要移動比較遠。<br>試試看：先看下一個字在哪一排、哪一邊，再讓手指出發。`; }
+const kbHTML = (pr) => EN_ROWS.map((row, i) => `<div class="r r${i + 1}">${[...row].map(c => `<i class="${KEYS.includes(c) ? (pr && (c === pr[0] || c === pr[1]) ? 'on' : '') : 'off'}">${c.toUpperCase()}</i>`).join('')}</div>`).join('');
+function drawThink(r){
+  const el = $('#resThink'), segs = segsOf(r);
+  if (segs.length < 2){ el.hidden = true; return; }
+  const mx = Math.max(...segs.map(g => g.per)), mn = Math.min(...segs.map(g => g.per)), hot = mx / mn >= 1.1 ? segs.reduce((a, b) => b.per > a.per ? b : a) : null;
+  const num = ['前', '中', '後'];
+  el._seg = {segs, hot, r};
+  el.innerHTML = `<h3>想想看：這 ${r.N} 題分成${segs.length === 3 ? '三' : '兩'}段</h3>` + segs.map((g, k) => `<div class="seg${g === hot ? ' hot' : ''}"><span>${num[k] || ''} ${g.n} 題<small>${esc(PAT_TXT[g.p] || '')}</small></span><div><div class="bar" style="width:${Math.max(6, g.per / mx * 100).toFixed(0)}%"></div></div><span class="v">每字 ${g.per.toFixed(2)} 秒${g === hot ? '<small>花最多時間</small>' : ''}</span></div>`).join('')
+    + `<p class="ask">${hot ? '哪一段花的時間最多？' : '哪一段你覺得最難？'}你的手指在那一段是怎麼動的？</p><div><button class="btn primary" type="button" data-think="open">我想看提示</button></div>`;
+  el.hidden = false; }
+$('#resThink').addEventListener('click', e => { const b = e.target.closest('[data-think]'), el = $('#resThink'); if (!b || !el._seg) return;
+  const {segs, hot, r} = el._seg;
+  if (b.dataset.think === 'open'){ const seg = hot || segs[0], pr = pairOf(seg, r.s.qs);
+    const row = b.parentNode; row.outerHTML = `<div id="thinkTip">${pr ? `<div class="kb">${kbHTML(pr)}</div>` : ''}<div class="tip">${tipHTML(seg, pr)}</div><p class="note" style="font-weight:700;margin-top:8px">跑完下一次，看看這一段有沒有變快！</p><button class="linkbtn" type="button" data-think="close">收起提示</button></div>`; }
+  else { const t = $('#thinkTip'); if (t) t.outerHTML = '<div><button class="btn primary" type="button" data-think="open">我想看提示</button></div>'; } });
+function drawCoach(s, ms, kBest){
+  const el = $('#resCoach'), th = $('#resThink'), m = MON.find(x => x.id === pick) || MON[0];
+  if (DEMO){ el.hidden = true; th.hidden = true; return; }
+  el.innerHTML = `<div class="av">${monSVG(m, lookOf(m), cosOf(m))}</div><div class="say">${coachText(s, ms, kBest)}</div>`; el.hidden = false;
+  if (ranToday(s.id).length % 3 === 0) drawThink(R); else th.hidden = true; }
 function result(ms, prev, isRec){
   const s = R.s, rec = P.sets[s.id];
   const newMons = fresh.map(id => MON.find(m => m.id === id));
@@ -712,6 +881,7 @@ function result(ms, prev, isRec){
   if (R.slow){   /* 太慢：不記入紀錄，影子也不改 */
     $('#resBig').innerHTML = `<span class="rec" style="background:var(--soft)">這次比較慢，不算紀錄</span><div class="t num">${fmt(ms)}<small> 秒</small></div>
       <p>平均每個字母 <b class="num">${perLetter(ms, s)}</b> 秒，超過 ${SLOW} 秒就不算紀錄。</p><p>認真跑一次，看看自己可以多快！</p>`;
+    $('#resCoach').hidden = true; $('#resThink').hidden = true;
     $('#resHistTitle').textContent = `我的歷史紀錄（${s.name}）`; drawHist($('#resHist'), s.id); $('#resGain').innerHTML = ''; show('res'); return;
   }
   $('#resBig').innerHTML = `${isRec && prev ? '<span class="rec">新紀錄！</span>' : !prev ? '<span class="rec" style="background:var(--good)">第一次的紀錄</span>' : ''}
@@ -722,9 +892,11 @@ function result(ms, prev, isRec){
     ${award}${nextTxt}
     ${R.newLook ? (m => `<div class="unlock">${monSVG(m, R.newLook)}<div><b>「${esc(m.name)}」換上${LOOK_NAME[R.newLook]}！</b><br><span class="note" style="color:var(--ink)">${esc(lookTxt(m, R.newLook))}。選單裡可以換回其他造型。</span></div></div>`)(MON.find(x => x.id === pick) || MON[0]) : ''}
     ${newMons.map(m => `<div class="unlock">${monSVG(m)}<div><b>打開隱藏選手「${m.name}」！</b><br><span class="note" style="color:var(--ink)">回到選單就能選牠。</span></div></div>`).join('')}
+    ${R.packNew ? '<div class="unlock"><div><b>下一次開始，會換一組新的題目。</b><br><span class="note" style="color:var(--ink)">你的成績和造型都還在。</span></div></div>' : ''}
     ${DEMO ? '<p class="note">老師示範：成績沒有保存</p>' : ''}`;
   $('#resHistTitle').textContent = `我的歷史紀錄（${s.name}）`;
   drawHist($('#resHist'), s.id);
+  drawCoach(s, ms, kBest);
   const runs = rec.runs; $('#resGain').innerHTML = runs.length > 1 && !DEMO ? `第 ${rec.plays - runs.length + 1} 次 <b class="num">${fmt(runs[0].ms)}</b> 秒 → 這次 <b class="num">${fmt(ms)}</b> 秒${runs[0].ms > ms ? `，進步 <b class="num">${gap(runs[0].ms, ms)}</b> 秒` : ''}` : '';
   show('res');
 }
