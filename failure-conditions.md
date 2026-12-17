@@ -11,6 +11,6 @@
 
 - [專案] **FC-I1** 舊網址不能失效：根目錄 13 個轉頁小檔都要在，用 `location.replace(目標 + location.search + location.hash)` 帶著參數轉頁，目標檔案要存在｜`checks/FC-I1-old-url-stubs.js`｜2026-12-17｜資料夾分類（PR #78）後，學生桌面的捷徑檔改不了；`docs/url-contract.md` 規定舊網址、`#` 參數不可失效
 - [專案] **FC-I2** 網頁不能用 ES modules（`type="module"`、`import`／`export`）和 `fetch()`｜`checks/FC-I2-no-modules-no-fetch.js`｜2026-12-17｜教師下載版要能從檔案（file://）直接打開，這兩者在 file:// 會被瀏覽器擋掉（CLAUDE.md「絕對規則」）
-- [專案] **FC-I3** 打字忍者三檔（`typing-ninja`、`punctuation`、`keyboard-hero`）除了第 2、6 行外要完全一致｜`checks/FC-I3-ninja-three-files-in-sync.js`｜2026-12-17｜CLAUDE.md 記載「三檔只差第 2、6 行，改一檔要同步另外兩檔」；改一檔漏了另外兩檔，學生看到的玩法會不一致（例：PR #73 的暫停跳關、Tab 問題要三檔一起修）
-- [通用] **FC-I4** 桌機 1366×768、1280×720、1920×1080 每個頁面都不能出現橫向捲動｜`checks/FC-I4-desktop-no-hscroll.js`｜2026-12-17｜資訊教室以桌機為主，橫向捲軸代表有東西被擠出畫面（例：PR #96 關卡選單版型、PR #91 教師設定頁排版）
+- [專案] **FC-I3** 打字忍者三檔（`typing-ninja`、`punctuation`、`keyboard-hero`）除了第 2、6 行外要完全一致｜`checks/FC-I3-ninja-three-files-in-sync.js`｜2026-12-17｜CLAUDE.md 記載「三檔只差第 2、6 行，改一檔要同步另外兩檔」；改一檔漏了另外兩檔，三種練習的行為就會不一致
+- [通用] **FC-I4** 桌機 1366×768、1280×720、1920×1080 每個頁面都不能出現橫向捲動｜`checks/FC-I4-desktop-no-hscroll.js`｜2026-12-17｜資訊教室以桌機為主，橫向捲軸代表有東西被擠出畫面；先前版面已多次調整（排版類 PR 如 #90、#91、#96），這條防止之後改版又溢出
 - [通用] **FC-I5** 每個 `<dialog>`（小問號說明視窗）都要有看得到、至少 32px 的關閉鈕（`.x`／`aria-label="關閉"`），按下去要真的關掉，視窗不能超出螢幕｜`checks/FC-I5-dialog-has-close.js`｜2026-12-17｜共用手冊要求彈跳視窗要有 ×；沒有關閉鈕學生和老師會卡在視窗裡
