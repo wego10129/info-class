@@ -68,7 +68,10 @@ p{margin:0}
 .hud{position:absolute;left:14px;right:14px;top:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;z-index:3}
 .boom{transform-origin:var(--o);animation:boom 1.5s ease-out forwards}
 @keyframes boom{0%{transform:scale(.1);opacity:1}45%{transform:scale(1);opacity:1}100%{transform:scale(1.08) translateY(18px);opacity:0}}
-#rocket{position:absolute;width:26px;left:0;top:0;transition:top .25s ease-out,left .25s ease-out;z-index:1}
+#rocket,#repRocket{position:absolute;width:26px;left:0;top:0;transition:top .25s ease-out,left .35s ease-out;z-index:1}
+.repBar{position:absolute;left:14px;right:14px;top:12px;display:grid;gap:8px;z-index:3}
+.repBar .line{justify-content:center}
+.more{grid-column:1/-1;border:3px dashed #fff;border-radius:16px;padding:14px;text-align:center;font-weight:900;font-size:18px}
 .typeBox{position:absolute;left:50%;top:56%;transform:translateX(-50%);display:grid;gap:8px;justify-items:center;z-index:2;width:max-content;max-width:94vw}
 .word{background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:18px;padding:0 30px;font:700 clamp(44px,9vh,72px)/1.35 var(--f-key);letter-spacing:.14em;box-shadow:6px 6px 0 var(--ink)}
 .word .ok{color:var(--good)}
@@ -77,9 +80,9 @@ p{margin:0}
 #tin{width:230px;font:700 22px var(--f-key);text-align:center;text-transform:uppercase;border:3px solid var(--ink);border-radius:12px;padding:2px 8px;min-height:44px}
 #hint{background:rgba(7,10,35,.7);border-radius:10px;padding:0 12px;font-weight:700}
 #hint.warn{background:var(--bad)}
-.hero{position:absolute;left:3%;bottom:10px;width:clamp(90px,22vh,190px);z-index:1}
+.hero{position:absolute;left:0;bottom:10px;width:clamp(80px,19vh,170px);z-index:1;transition:left .35s ease-out}
 .hero svg{display:block;width:100%;height:auto}
-.dots{position:absolute;right:16px;bottom:18px;display:flex;gap:6px;z-index:1}
+.dots{position:absolute;left:50%;top:74px;transform:translateX(-50%);display:flex;gap:6px;z-index:1}
 .dots i{width:clamp(14px,2.4vh,20px);aspect-ratio:1;border-radius:50%;border:3px solid #fff}
 .dots i.on{background:var(--hl)}
 .cover{position:fixed;inset:0;z-index:40;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:16px}
@@ -104,7 +107,7 @@ p{margin:0}
 #errBox{position:fixed;left:8px;bottom:8px;z-index:70;max-width:min(560px,calc(100% - 16px));background:#fff;border:3px solid var(--bad);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--bad)}
 @media(max-width:820px){.stations{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-height:820px) and (min-width:821px){.st .pic{height:120px}}
-@media(prefers-reduced-motion:reduce){.boom{animation:fade 1.2s forwards}.word.no{animation:none}#rocket{transition:none}@keyframes fade{70%{opacity:1}100%{opacity:0}}}
+@media(prefers-reduced-motion:reduce){.boom{animation:fade 1.2s forwards}.word.no{animation:none}#rocket,#repRocket,.hero{transition:none}@keyframes fade{70%{opacity:1}100%{opacity:0}}}
 </style>
 </head>
 <body>
@@ -115,12 +118,13 @@ p{margin:0}
     <h1 id="title">世界煙火大會 <span class="k">2027</span></h1>
     <a class="btn" id="backBtn" href="../../typing.html">← 回上一頁</a>
   </div>
-  <div class="demo-bar" id="demoBar" hidden>老師示範：6 站和衣裝全部打開，成績不會保存</div>
+  <div class="demo-bar" id="demoBar" hidden>老師示範：9 站和衣裝全部打開，成績不會保存</div>
   <p class="say" id="say"></p>
   <div class="panel">
     <div class="line"><b>打幾個字母</b><span class="line" id="lens"></span><span class="note" id="target"></span></div>
     <div class="line"><b>煙火手</b><span class="line" id="roster"></span></div>
     <div class="line" id="cosRow" hidden></div>
+    <div class="line"><button type="button" class="btn" id="repBtn">▶ 我的煙火回放</button><span class="note">看自己放過的煙火</span></div>
   </div>
   <div class="stations" id="stations"></div>
   <p>打出畫面上的字母，煙火就會升空！打錯沒關係，打對就能繼續。記得切換成英文輸入法。</p>
@@ -150,6 +154,16 @@ p{margin:0}
   <div class="resWrap"><div class="res" id="res"></div></div>
 </section>
 
+<!-- 回放 -->
+<section class="full" id="scRep" hidden>
+  <div class="bg" id="repBg"></div>
+  <svg class="sky" id="repSky" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <svg id="repRocket" viewBox="-15 -26 30 56" aria-hidden="true" hidden><path d="M0-24L13 4V26H-13V4Z" fill="#E5484D" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>
+  <div class="repBar"><div class="line" id="repTabs"></div><div class="line" id="repList"></div></div>
+  <button type="button" class="btn" id="repBack" style="position:absolute;right:14px;bottom:14px;z-index:3">← 回到關卡選單</button>
+  <div class="hero" id="repHero"></div>
+</section>
+
 <div class="cover" id="pauseCover" role="button" tabindex="-1" hidden></div>
 <div id="errBox" hidden></div>
 
@@ -174,10 +188,16 @@ const ROUTE = [
   {id:'lon', pal:'guard', gold:'皇冠煙火', c:'#FFD43B', shape:'M-75 45L-85-45L-38-5L0-70L38-5L85-45L75 45ZM-75 68H75'},
   {id:'nyc', pal:'apple', gold:'蘋果煙火', c:'#FF6B6B', shape:'M0-42Q-40-70-68-35Q-92 10-52 55Q-28 82 0 62Q28 82 52 55Q92 10 68-35Q40-70 0-42ZM0-42Q0-70 14-80M10-58Q40-88 62-68Q40-46 10-58'},
   {id:'akl', pal:'kiwi',  gold:'銀蕨煙火', c:'#E2E8F0', shape:'M-70 75Q-10 30 70-80M-45 55Q-75 35-78 5M-45 55Q-15 65 12 55M-12 28Q-45 8-48-22M-12 28Q20 38 46 26M18-6Q-8-24-10-52M18-6Q45 2 68-10'},
-  {id:'syd', pal:'koala', gold:'袋鼠煙火', c:'#FB923C', shape:'M-95 75H-30L-8 45L12 75H42L22 30Q40 10 40-12L62 8L72-2L52-30Q62-34 68-48L90-52L68-66L66-90L52-70L44-90L38-62Q4-40-18-2Q-40 40-95 75Z'}
+  {id:'syd', pal:'koala', gold:'袋鼠煙火', c:'#FB923C', shape:'M-95 75H-30L-8 45L12 75H42L22 30Q40 10 40-12L62 8L72-2L52-30Q62-34 68-48L90-52L68-66L66-90L52-70L44-90L38-62Q4-40-18-2Q-40 40-95 75Z'},
+  /* 第二圈（老師 2026-12-22）：前 6 站全部點亮後才出現 */
+  {id:'tyo', pal:'neko',    gold:'櫻花煙火',   c:'#FBCFE8', shape:'M0-20C-40-90-90-40-40-10C-110 0-70 80-20 30C-30 100 30 100 20 30C70 80 110 0 40-10C90-40 40-90 0-20Z'},
+  {id:'cai', pal:'pharaoh', gold:'金字塔煙火', c:'#FFD43B', shape:'M-90 60L0-80L90 60ZM0-80L25 60M-55 6H55'},
+  {id:'rio', pal:'toucan',  gold:'足球煙火',   c:'#A3E635', shape:'M0-75A75 75 0 1 1-1-75ZM0-28L27-8L17 24H-17L-27-8ZM0-28V-75M27-8L70-22M17 24L43 60M-17 24L-43 60M-27-8L-70-22'}
 ];
+const LAP = 6;   /* 第一圈幾站 */
 const WHO = {goo:[38,62,62,62], horn:[42,54,58,54], shadow:[42,65,60,65], spike:[40,58,60,58], cloud:[40,64,62,64], robot:[41,45,59,45], ice:[41,54,59,54], king:[38,66,62,66],
-  bao:[38,62,62,62], camel:[42,36,58,36], guard:[40,48,60,48], apple:[38,58,62,58], kiwi:[40,50,60,50], koala:[37,44,63,44]};   /* 每位角色兩隻眼睛的位置（生氣臉用） */
+  bao:[38,62,62,62], camel:[42,36,58,36], guard:[40,48,60,48], apple:[38,58,62,58], kiwi:[40,50,60,50], koala:[37,44,63,44],
+  neko:[39,40,61,40], pharaoh:[41,40,59,40], toucan:[34,36,50,36]};   /* 每位角色兩隻眼睛的位置（生氣臉用） */
 const COLORS = ['#F472B6', '#FFE066', '#7DD3FC', '#A3E635', '#FB923C', '#C084FC'];
 
 /* 網址參數（#後面）：keys＝題目用的字母（沒給＝中排）；from=en＝從英文打字的關卡選單來；demo＝老師示範 */
@@ -222,19 +242,20 @@ function makeQs(city, len){
 
 /* ---------- 紀錄（只存在這台電腦；老師示範不保存）。老師 2026-12-22 同意新增 syups.fireworks.v1 ----------
    {done:{<城市>:{1:1, …, 5:1}}（用幾個字母過關過）, medal:{<城市>:0 銅／1 銀／2 金}（拿過最好的）,
-    runs:{'<字母>|<城市>|<幾個字母>':{last, best}}（毫秒）, pick:<角色 id>, cos:{<限定角色>:0／1／2}, len:'1'～'5'}（4、5 是老師 2026-12-22 加的） */
+    runs:{'<字母>|<城市>|<幾個字母>':{last, best}}（毫秒）, pick:<角色 id>, cos:{<限定角色>:0／1／2}, len:'1'～'5',
+    shows:{<城市>:[最近 3 場回放 {n:幾個字母, m:獎牌 -1～2, p:角色 id, c:衣裝, s:花費秒數, q:[[第幾毫秒, 顏色, 形狀] × 10]}]}}（4、5 與 shows 是老師 2026-12-22 加的） */
 const STORE = 'syups.fireworks.v1';
 function read(key){ try{ const d = JSON.parse(localStorage.getItem(key) || 'null'); return d && typeof d === 'object' ? d : {}; }catch(e){ return {}; } }
 const P = DEMO ? {} : read(STORE);
-['done', 'medal', 'runs', 'cos'].forEach(k => { if (!P[k] || typeof P[k] !== 'object') P[k] = {}; });
+['done', 'medal', 'runs', 'cos', 'shows'].forEach(k => { if (!P[k] || typeof P[k] !== 'object') P[k] = {}; });
 if (!PER[P.len]) P.len = '1';
 function save(){ if (DEMO) return; try{ localStorage.setItem(STORE, JSON.stringify(P)); }catch(e){} }
 const RACE = read('syups.race.v1');   /* 只讀不寫：運動會解鎖的選手、造型帶過來 */
 const isLit = i => !!P.done[ROUTE[i].id];
 const isOpen = i => DEMO || i === 0 || isLit(i - 1) || isLit(i);
 const hasCos = (i, c) => DEMO || !c || !!(P.done[ROUTE[i].id] || {})[c + 1];
-const hasSpark = i => DEMO || P.medal[ROUTE[i].id] >= 1;   /* 這一站拿過銀牌或金牌：該站角色拿仙女棒（老師 2026-12-22） */
-const pal = (i, c) => newSVG(ROUTE[i].pal, c, hasSpark(i));
+const lapLit = () => ROUTE.slice(0, LAP).every((x, i) => isLit(i));
+const pal = (i, c) => newSVG(ROUTE[i].pal, c);
 const monOpen = m => DEMO || !m.hidden || (Array.isArray(RACE.unlocked) && RACE.unlocked.includes(m.id));
 function monLook(m){ const g = Math.max(0, Math.min(3, +(RACE.gear || {})[m.id] || 0)), l = (RACE.look || {})[m.id], c = +(RACE.cos || {})[m.id] || 0;
   return monSVG(m, l == null ? g : Math.max(0, Math.min(g, +l || 0)), (c === 2 || c === 3) && ((RACE.egg || {})[m.id] || {})[c] ? c : 0); }
@@ -266,7 +287,7 @@ const Sound = {
 const $ = s => document.querySelector(s);
 let screen = 'menu', R = null, paused = null, raf = 0, armT = 0;
 const fmt = ms => (ms / 1000).toFixed(1);
-function show(s){ screen = s; $('#scMenu').hidden = s !== 'menu'; $('#scGame').hidden = s !== 'game'; $('#scRes').hidden = s !== 'res';
+function show(s){ screen = s; $('#scMenu').hidden = s !== 'menu'; $('#scGame').hidden = s !== 'game'; $('#scRes').hidden = s !== 'res'; $('#scRep').hidden = s !== 'rep';
   if (s === 'menu') renderMenu(); window.scrollTo(0, 0); }
 
 const lockIcon = `<svg width="46" height="52" viewBox="0 0 46 52" aria-hidden="true"><path d="M11 24V15a12 12 0 0 1 24 0v9" fill="none" stroke="#C9D3F5" stroke-width="6"/><rect x="4" y="22" width="38" height="28" rx="7" fill="#C9D3F5"/><circle cx="23" cy="35" r="5" fill="#2B3454"/></svg>`;
@@ -274,10 +295,10 @@ const medalIcon = (k, size) => `<svg width="${size}" height="${size}" viewBox="0
 const shapeSVG = (s, x, y) => `<g transform="translate(${x} ${y})"><g class="shape"><path d="${s.shape}" fill="none" stroke="${s.c}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.1 17"/></g></g>`;
 
 function renderMenu(){
-  const lit = ROUTE.filter((s, i) => isLit(i)).length, all = lit === ROUTE.length;
-  document.body.classList.toggle('all', all);
+  const lit = ROUTE.filter((s, i) => isLit(i)).length, all = lit === ROUTE.length, lap = lapLit(), shown = DEMO || lap ? ROUTE : ROUTE.slice(0, LAP);
+  document.body.classList.toggle('all', lap);
   const nextI = ROUTE.findIndex((s, i) => !isLit(i));
-  $('#say').textContent = all ? '世界全部點亮了！新年快樂！點任何一站可以再玩一次。' : lit === 0 ? '世界還暗著！從台北出發，打字放煙火，一站一站點亮。' : `已經點亮 ${lit} 站，下一站：${CITY[ROUTE[nextI].id].name}`;
+  $('#say').textContent = all ? '9 站全部點亮了！新年快樂！點任何一站可以再玩一次。' : lap ? `世界一圈點亮了！第二圈下一站：${CITY[ROUTE[nextI].id].name}` : lit === 0 ? '世界還暗著！從台北出發，打字放煙火，一站一站點亮。' : `已經點亮 ${lit} 站，下一站：${CITY[ROUTE[nextI].id].name}`;
   $('#lens').innerHTML = LENS.map(n => `<button type="button" class="btn${P.len === n ? ' primary' : ''}" data-len="${n}" aria-pressed="${P.len === n}">${n} 個</button>`).join('');
   $('#target').textContent = `${QN} 題：銅 ${medalSec(P.len, 0)} 秒・銀 ${medalSec(P.len, 1)} 秒・金 ${medalSec(P.len, 2)} 秒` + (P.len === '2' || P.len === '3' ? '｜過關可以拿到當地衣裝' : '');
   const pick = myPick();
@@ -288,14 +309,14 @@ function renderMenu(){
   $('#cosRow').hidden = pi < 0;
   if (pi >= 0){ const now = +P.cos[pick] || 0;
     $('#cosRow').innerHTML = `<b>${NEW[pick].name}的衣裝</b>` + [0, 1, 2].map(c => { const ok = hasCos(pi, c), name = c ? COS[pick][c - 1][0] : '原本';
-      return `<button type="button" class="pk cos${ok && now === c ? ' on' : ''}" data-cos="${c}"${ok ? ` aria-pressed="${now === c}"` : ' disabled'}>${newSVG(pick, c, ok && hasSpark(pi))}<span>${ok ? name : `打 ${c + 1} 個字母過關`}</span></button>`; }).join('') + `<span class="note">${hasSpark(pi) ? '銀牌獎勵：仙女棒' : `在${CITY[ROUTE[pi].id].name}拿到銀牌，就有仙女棒`}</span>`; }
-  $('#stations').innerHTML = ROUTE.map((s, i) => {
+      return `<button type="button" class="pk cos${ok && now === c ? ' on' : ''}" data-cos="${c}"${ok ? ` aria-pressed="${now === c}"` : ' disabled'}>${newSVG(pick, c)}<span>${ok ? name : `打 ${c + 1} 個字母過關`}</span></button>`; }).join(''); }
+  $('#stations').innerHTML = shown.map((s, i) => {
     const on = isLit(i), open = isOpen(i), next = open && !on, m = P.medal[s.id];
-    const bursts = on ? burst(170, 230, 120, COLORS[i]) + (m === 2 ? shapeSVG(s, 1080, 250) : burst(1110, 260, 100, COLORS[(i + 2) % 6], 'ring')) : '';
+    const bursts = on ? fw(170, 230, 120, i % 6, '', m) + (m === 2 ? goldShape(s, 1080, 250) : fw(1110, 260, 100, (i + 2) % 6, 'ring', m)) : '';
     const art = scene(s.id, bursts, '0 60 1280 660', 'aria-hidden="true"') +
       (on ? `<span class="pal">${figure(s.pal)}</span>` : next ? `<span class="mid"><span class="go">點亮這一站 ▶</span></span><span class="pal">${newSVG(s.pal)}</span>` : `<span class="mid">${lockIcon}</span>`);
-    const tag = on ? `★ ${NEW[s.pal].name}加入${m != null ? '・' + ['銅', '銀', '金'][m] + '牌' : ''}` : next ? '可以出發' : '前一站點亮後解鎖';
-    return `<button type="button" class="st ${on ? 'lit' : next ? 'next' : 'lock'}" data-st="${i}"${open ? '' : ' disabled'}><span class="pic">${art}</span><span class="cap"><b>第 ${i + 1} 站　${CITY[s.id].name}</b><small>${tag}</small></span></button>`; }).join('');
+    const tag = on ? `${(P.done[s.id] || {})['5'] ? '👑' : '★'} ${NEW[s.pal].name}加入${m != null ? '・' + ['銅', '銀', '金'][m] + '牌' : ''}` : next ? '可以出發' : '前一站點亮後解鎖';
+    return `<button type="button" class="st ${on ? 'lit' : next ? 'next' : 'lock'}" data-st="${i}"${open ? '' : ' disabled'}><span class="pic">${art}</span><span class="cap"><b>第 ${i + 1} 站　${CITY[s.id].name}</b><small>${tag}</small></span></button>`; }).join('') + (shown.length < ROUTE.length ? '<div class="more">前 6 站全部點亮後，開放第二圈 3 站</div>' : '');
 }
 $('#scMenu').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -311,26 +332,49 @@ function fire(box, inner, x, y){
   g.setAttribute('class', 'boom'); g.style.setProperty('--o', `${x}px ${y}px`); g.innerHTML = inner; box.appendChild(g);
   setTimeout(() => g.remove(), 1600);
 }
-const randomBurst = (x, y, r) => burst(x, y, r, COLORS[Math.floor(Math.random() * 6)], ['', '', 'ring', 'heart'][Math.floor(Math.random() * 4)]);
-/* 升空點：每一題換一個位置（用 1280×720 的座標，再換算成畫面位置） */
-const SPOT = [430, 850, 540, 740, 640];
-function toScreen(x, y){ const w = innerWidth, h = innerHeight, k = Math.max(w / 1280, h / 720); return {x:(w - 1280 * k) / 2 + x * k, y:(h - 720 * k) / 2 + y * k}; }
-function placeRocket(){
-  if (!R || R.qi >= QN) return;
-  const p = R.typed.length / R.qs[R.qi].length, s = toScreen(SPOT[R.qi % SPOT.length], 430 - p * 240);
-  const el = $('#rocket'); el.style.left = (s.x - 13) + 'px'; el.style.top = (s.y - 24) + 'px';
+const TYPES = ['', 'ring', 'heart'];
+const rnd6 = () => Math.floor(Math.random() * 6), rndT = () => [0, 0, 1, 2][Math.floor(Math.random() * 4)];
+/* 獎牌改煙火顏色（老師 2026-12-22）：沒牌單色、銅雙色、銀彩虹漸層、金漸層＋當地造型。漸層直接當顏色用（Safari 16 也能畫） */
+let gid = 0;
+function rainbow(cx, cy, r){ const id = 'rb' + (++gid);
+  return [id, `<defs><radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${r}">${['#FF5C8A', '#FFB347', '#FFE066', '#7CF29A', '#5CC8FF', '#B58CFF'].map((c, i) => `<stop offset="${i / 5}" stop-color="${c}"/>`).join('')}</radialGradient></defs>`]; }
+function fw(x, y, r, c, type, medal){
+  if (medal >= 1){ const [id, d] = rainbow(x, y, r * 1.25); return d + burst(x, y, r, `url(#${id})`, type) + burst(x, y, r * .55, `url(#${id})`, 'ring'); }
+  return burst(x, y, r, COLORS[c], type) + (medal === 0 ? burst(x, y, r * .55, COLORS[(c + 2) % 6], '') : ''); }
+function goldShape(s, x, y){ const [id, d] = rainbow(0, 0, 100); return d + shapeSVG(Object.assign({}, s, {c:`url(#${id})`}), x, y); }
+const randomBurst = (x, y, r, medal) => fw(x, y, r, rnd6(), TYPES[rndT()], medal);
+/* 4、5 個字母過關的壓軸表演（老師 2026-12-22）：4＝連發、5＝超大壓軸加 2027。回傳表演幾毫秒 */
+function finale(box, n, medal, alive){
+  const big = n === 5, N = n === 4 ? 14 : big ? 30 : 5, gap = big ? 110 : n === 4 ? 180 : 260;
+  for (let j = 0; j < N; j++) setTimeout(() => { if (!alive()) return;
+    const x = N > 5 ? 200 + Math.random() * 880 : 260 + j * 190, y = N > 5 ? 120 + Math.random() * 240 : 150 + (j % 2) * 110;
+    fire(box, randomBurst(x, y, big ? 80 + Math.random() * 90 : 110, medal), x, y); Sound.pop(); }, j * gap);
+  if (big) setTimeout(() => { if (!alive()) return; const [id, d] = rainbow(640, 230, 430);
+    fire(box, d + `<text x="640" y="330" text-anchor="middle" font-size="300" font-weight="900" fill="none" stroke="url(#${id})" stroke-width="18" stroke-linecap="round" stroke-dasharray="0.1 26">2027</text>`, 640, 250); Sound.win(); }, N * gap);
+  return big ? N * gap + 1600 : n === 4 ? N * gap + 900 : 1800;
 }
+/* 升空點：每一題換一個位置（畫面寬度的幾分之幾；避開中間的題目框）。角色跟著火箭左右移動 */
+const SPOT = [.16, .84, .25, .75, .12];
+function toScreen(x, y){ const w = innerWidth, h = innerHeight, k = Math.max(w / 1280, h / 720); return {x:(w - 1280 * k) / 2 + x * k, y:(h - 720 * k) / 2 + y * k}; }
+const skyX = q => { const w = innerWidth, k = Math.max(w / 1280, innerHeight / 720); return (SPOT[q % SPOT.length] * w - (w - 1280 * k) / 2) / k; };   /* 升空點換成煙火畫布的座標 */
+/* 角色走到第 q 題的位置，火箭在角色上方，p＝打了幾分之幾（往上飛） */
+function place(q, p, rocket, hero){
+  const x = SPOT[q % SPOT.length] * innerWidth, low = innerHeight - hero.offsetHeight - 70, high = toScreen(0, 190).y;
+  hero.style.left = (x - hero.offsetWidth / 2) + 'px';
+  rocket.style.left = (x - 13) + 'px'; rocket.style.top = (low + (high - low) * p) + 'px';
+}
+function placeRocket(){ if (R && R.qi < QN) place(R.qi, R.typed.length / R.qs[R.qi].length, $('#rocket'), $('#hero')); }
 
 /* ---------- 一站 ---------- */
 function start(i){
   Sound.init(); MashGuard.round();
   const s = ROUTE[i], len = +P.len, q = makeQs(s.id, len);
-  const r = R = {i, len, qs:q.qs, pats:q.pats, qi:0, typed:'', t0:0, pauseMs:0, locked:true, done:false, gold:P.medal[s.id] === 2};
-  paused = null; disarm(); show('game');
+  const r = R = {i, len, qs:q.qs, pats:q.pats, qi:0, typed:'', t0:0, pauseMs:0, locked:true, done:false, medal:P.medal[s.id] == null ? -1 : P.medal[s.id], log:[], who:myPick(), cos:+P.cos[myPick()] || 0};
+  paused = null; disarm(); show('game'); $('#scGame .typeBox').style.visibility = '';
   $('#gameBg').innerHTML = scene(s.id, '<rect width="1280" height="720" fill="#05081E" opacity=".18"/>', '0 0 1280 720', 'aria-hidden="true"');
   $('#sky').innerHTML = ''; $('#hero').innerHTML = figure(myPick());
   $('#hudCity').textContent = `第 ${i + 1} 站　${CITY[s.id].name}`; $('#watch').textContent = '0.0';
-  $('#tin').value = ''; drawQ(); placeRocket();
+  $('#tin').value = ''; drawQ(); placeRocket();   /* 要在 show('game') 之後，才量得到角色大小 */
   const cd = $('#cd'); let n = 3;
   const draw = () => { cd.innerHTML = `<p>${CITY[s.id].name}・${QN} 題・一題 ${len} 個字母</p><div class="n">${n}</div><p>打出字母，放煙火！</p>`; };
   cd.hidden = false; draw(); Sound.tick();
@@ -362,8 +406,9 @@ tin.addEventListener('input', e => {
 });
 tin.addEventListener('compositionend', () => { if (R && !R.locked){ tin.value = R.typed; setHint('請切換成英文輸入法'); } });
 function clearQ(){
-  const s = ROUTE[R.i], x = SPOT[R.qi % SPOT.length], y = 190;
-  fire($('#sky'), R.gold && R.qi % 3 === 2 ? shapeSVG(s, x, y + 20) : randomBurst(x, y, 95), x, y); Sound.pop();
+  const s = ROUTE[R.i], x = skyX(R.qi), y = 190, c = rnd6(), t = rndT();
+  R.log.push([Math.round(elapsed()), c, t]);
+  fire($('#sky'), R.medal === 2 && R.qi % 3 === 2 ? goldShape(s, x, y + 20) : fw(x, y, 95, c, TYPES[t], R.medal), x, y); Sound.pop();
   R.qi++; R.typed = ''; tin.value = '';
   if (R.qi >= QN) return finish();
   drawQ(); placeRocket();
@@ -379,13 +424,18 @@ function finish(){
   const key = `${KEYS}|${s.id}|${n}`, old = P.runs[key];
   P.runs[key] = {last:Math.round(ms), best:old ? Math.min(old.best, Math.round(ms)) : Math.round(ms)};
   let k = -1; [0, 1, 2].forEach(j => { if (ms <= medalSec(n, j) * 1000) k = j; });
-  const newGold = k === 2 && P.medal[s.id] !== 2, newSpark = k >= 1 && !(P.medal[s.id] >= 1);
+  const newGold = k === 2 && P.medal[s.id] !== 2;
   if (k >= 0) P.medal[s.id] = Math.max(k, P.medal[s.id] == null ? -1 : P.medal[s.id]);
+  /* 回放：只記做法，每站留最近 3 場 */
+  const list = Array.isArray(P.shows[s.id]) ? P.shows[s.id] : [];
+  list.unshift({n:+n, m:r.medal, p:r.who, c:r.cos, s:Math.round(ms / 100) / 10, q:r.log});
+  P.shows[s.id] = list.slice(0, 3);
   save();
-  const world = first && ROUTE.every((x, j) => isLit(j));
+  const world = first && i < LAP && lapLit(), world2 = first && i >= LAP && ROUTE.every((x, j) => isLit(j));
   Sound.win();
-  [0, 1, 2, 3, 4].forEach(j => setTimeout(() => { if (R !== r) return; const x = 260 + j * 190, y = 150 + (j % 2) * 110; fire($('#sky'), randomBurst(x, y, 110), x, y); Sound.pop(); }, j * 260));
-  setTimeout(() => { if (R === r) result({ms, i, n, k, old, first, newCos, newSpark, newGold, world}); }, 1800);
+  $('#scGame .typeBox').style.visibility = 'hidden';   /* 表演時把題目框收起來 */
+  const wait = finale($('#sky'), +n, r.medal, () => R === r);
+  setTimeout(() => { if (R === r) result({ms, i, n, k, old, first, newCos, newGold, world, world2}); }, wait);
 }
 /* 「2027」點陣（全部點亮時，放在結果卡片最上面，不會被卡片擋住） */
 function year(){
@@ -400,19 +450,19 @@ function result(o){
   const nextI = o.i + 1 < ROUTE.length && !isLit(o.i + 1) ? o.i + 1 : -1;
   show('res');
   const got = P.medal[s.id];
-  $('#resBg').innerHTML = scene(s.id, `<rect width="1280" height="720" fill="#070C2B" opacity=".55"/>` + burst(170, 180, 120, '#F472B6') + burst(1110, 190, 130, '#FFE066') + (got === 2 ? shapeSVG(s, 1110, 500) : ''), '0 0 1280 720', 'aria-hidden="true"');
+  $('#resBg').innerHTML = scene(s.id, `<rect width="1280" height="720" fill="#070C2B" opacity=".55"/>` + burst(170, 180, 120, '#F472B6') + burst(1110, 190, 130, '#FFE066') + (got === 2 ? goldShape(s, 1110, 500) : ''), '0 0 1280 720', 'aria-hidden="true"');
   $('#resSky').innerHTML = '';
-  const fig = o.first || o.newCos || o.newSpark ? pal(o.i, o.newCos) : figure(myPick());
-  const news = o.first ? `新夥伴「${name}」加入！` : o.newCos ? `${name}拿到「${COS[id][o.newCos - 1][0]}」！` : o.newSpark ? `${name}拿到仙女棒！` : '煙火放得真漂亮！';
-  const more = (o.first && o.newCos ? `<p class="note">還拿到衣裝「${COS[id][o.newCos - 1][0]}」！</p>` : '') +
-    (o.newSpark && (o.first || o.newCos) ? `<p class="note">銀牌獎勵：${name}拿到仙女棒！</p>` : '');
+  const fig = o.first || o.newCos ? pal(o.i, o.newCos) : figure(myPick());
+  const news = o.first ? `新夥伴「${name}」加入！` : o.newCos ? `${name}拿到「${COS[id][o.newCos - 1][0]}」！` : '煙火放得真漂亮！';
+  const more = o.first && o.newCos ? `<p class="note">還拿到衣裝「${COS[id][o.newCos - 1][0]}」！</p>` : '';
   const faster = o.old && Math.round(o.ms / 100) < Math.round(o.old.last / 100) ? `　比上次快 ${((Math.round(o.old.last / 100) - Math.round(o.ms / 100)) / 10).toFixed(1)} 秒！` : '';
   let tip;
   if (o.newGold) tip = `拿到金牌！以後在${city}可以看到「${s.gold}」！`;
   else if (o.k === 2) tip = '金牌！太快了！';
   else { const nk = o.k + 1, over = Math.max(.1, Math.ceil((o.ms - medalSec(o.n, nk) * 1000) / 100) / 10);
-    tip = `再快 ${over.toFixed(1)} 秒拿${['銅', '銀', '金'][nk]}牌。${hasSpark(o.i) ? `金牌可以看到「${s.gold}」！` : `銀牌可以讓${name}拿到仙女棒！`}`; }
-  $('#res').innerHTML = `${o.world ? year() : ''}<h1>${o.world ? '世界一圈點亮了！新年快樂！' : o.first ? city + '點亮了！' : city + '，放完了！'}</h1>
+    tip = `再快 ${over.toFixed(1)} 秒拿${['銅', '銀', '金'][nk]}牌，煙火會變${['成雙色', '成彩虹色', `出「${s.gold.replace('煙火', '')}」造型`][nk]}！`; }
+  if (o.k >= 0 && o.k < 2 && !(o.old && P.medal[s.id] > o.k)) tip = `拿到${['銅', '銀'][o.k]}牌！下次在${city}的煙火會變${['雙色', '彩虹色'][o.k]}。` + tip;
+  $('#res').innerHTML = `${o.world ? year() : ''}<h1>${o.world ? '世界一圈點亮了！第二圈開放！' : o.world2 ? '9 站全部點亮了！' : o.first ? city + '點亮了！' : city + '，放完了！'}</h1>
     <div class="new">${fig}</div><div class="big">${news}</div>${more}
     <div class="big">這次 <span class="k">${fmt(o.ms)}</span> 秒${faster}</div>
     <div class="medals">${[0, 1, 2].map(j => `<div class="${o.k >= j ? '' : 'no'}">${medalIcon(j, 52)}${['銅', '銀', '金'][j]} ${medalSec(o.n, j)} 秒</div>`).join('')}</div>
@@ -420,8 +470,37 @@ function result(o){
     <div class="btns">${nextI >= 0 ? '<button type="button" class="btn primary" data-go="next">飛往下一站 ▶</button>' : ''}<button type="button" class="btn${nextI < 0 ? ' primary' : ''}" data-go="again">再挑戰一次</button><button type="button" class="btn" data-go="menu">回到關卡選單</button></div>`;
   $('#res').onclick = e => { const b = e.target.closest('button'); if (!b || MashGuard.busy) return;
     const g = b.dataset.go; if (g === 'menu'){ R = null; show('menu'); } else start(g === 'next' ? nextI : o.i); };
-  if (o.newGold || o.world) fire($('#resSky'), shapeSVG(s, 200, 480), 200, 480);
+  if (o.newGold || o.world) fire($('#resSky'), goldShape(s, 200, 480), 200, 480);
 }
+
+/* ---------- 我的煙火回放（老師 2026-12-22）：依地點分類；只重放角色和煙火，沒有打字畫面 ---------- */
+let repCity = 0, repRun = 0, repTimers = [];
+function repStop(){ repRun++; repTimers.forEach(clearTimeout); repTimers = []; $('#repRocket').setAttribute('hidden', ''); }
+function repOpen(i){
+  repStop(); repCity = i; const s = ROUTE[i], list = Array.isArray(P.shows[s.id]) ? P.shows[s.id] : [];
+  if (screen !== 'rep') show('rep');
+  $('#repBg').innerHTML = scene(s.id, '<rect width="1280" height="720" fill="#05081E" opacity=".18"/>', '0 0 1280 720', 'aria-hidden="true"');
+  $('#repSky').innerHTML = ''; $('#repHero').innerHTML = figure(list[0] ? list[0].p : myPick()); $('#repHero').style.left = '8%';
+  $('#repTabs').innerHTML = ROUTE.map((x, j) => isLit(j) || (P.shows[x.id] || []).length ? `<button type="button" class="btn${j === i ? ' primary' : ''}" data-tab="${j}">${CITY[x.id].name}</button>` : '').join('');
+  $('#repList').innerHTML = list.length ? list.map((v, j) => `<button type="button" class="btn" data-play="${j}">▶ ${v.n} 個字母・${v.s} 秒${v.m >= 0 ? '・' + ['銅', '銀', '金'][v.m] + '牌煙火' : ''}</button>`).join('') : '<span class="chip">還沒有煙火。先去放一場吧！</span>';
+}
+function repPlay(j){
+  repStop(); const run = repRun, s = ROUTE[repCity], v = (P.shows[s.id] || [])[j]; if (!v || !Array.isArray(v.q)) return;
+  [...$('#repList').children].forEach((b, k) => b.classList.toggle('primary', k === j));
+  const i = palIndex(v.p), hero = $('#repHero'), rocket = $('#repRocket'), alive = () => run === repRun && screen === 'rep';
+  hero.innerHTML = i >= 0 ? pal(i, v.c) : figure(v.p); rocket.removeAttribute('hidden'); $('#repSky').innerHTML = '';
+  const later = (ms, f) => repTimers.push(setTimeout(() => { if (alive()) f(); }, ms));
+  let at = 0, last = 0;
+  v.q.forEach(([ms, c, t], q) => { const gap = Math.max(700, Math.min(2000, ms - last)); last = ms;   /* 間隔照當時，太久的縮成 2 秒 */
+    later(at, () => place(q, 0, rocket, hero));
+    later(at + gap * .55, () => place(q, 1, rocket, hero));
+    at += gap;
+    later(at, () => { const x = skyX(q); fire($('#repSky'), v.m === 2 && q % 3 === 2 ? goldShape(s, x, 210) : fw(x, 190, 95, c, TYPES[t] || '', v.m), x, 190); Sound.pop(); }); });
+  later(at + 400, () => { rocket.setAttribute('hidden', ''); finale($('#repSky'), v.n, v.m, alive); });
+}
+$('#repBtn').addEventListener('click', () => { Sound.init(); const i = ROUTE.findIndex(x => (P.shows[x.id] || []).length); repOpen(i < 0 ? 0 : i); });
+$('#scRep').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'repBack'){ repStop(); show('menu'); } else if (b.dataset.tab) repOpen(+b.dataset.tab); else if (b.dataset.play) repPlay(+b.dataset.play); });
 
 /* ---------- 遊戲中的按鍵、離開、暫停 ---------- */
 document.addEventListener('pointerup', () => { if (screen === 'game' && document.activeElement !== tin) focusTin(); });

@@ -1848,8 +1848,8 @@ function fireworksCard(){
   if (KIND !== 'en' || !has('fireworks')) return '';
   let done = {}; try{ done = (JSON.parse(localStorage.getItem('syups.fireworks.v1') || '{}') || {}).done || {}; }catch(e){}
   const got = Object.keys(done).length, o = fireworksOpen();
-  const btn = `<button class="diff" type="button" data-fireworks="1" ${o ? '' : 'disabled'}><span>環遊世界放煙火<small>6 座城市、每站 10 題・不限時間、沒有生命・可以選一題 1～5 個字母</small></span>
-    <span class="lv-r">${o ? `<span class="lv-best">${got ? `點亮 ${got}／6 站` : '還沒挑戰'}</span>` : '🔒'}</span></button>`;
+  const btn = `<button class="diff" type="button" data-fireworks="1" ${o ? '' : 'disabled'}><span>環遊世界放煙火<small>9 座城市（分兩圈）、每站 10 題・不限時間、沒有生命・可以選一題 1～5 個字母</small></span>
+    <span class="lv-r">${o ? `<span class="lv-best">${got ? `點亮 ${got}／9 站` : '還沒挑戰'}</span>` : '🔒'}</span></button>`;
   return card('fireworks', '#4C1D95', ['F'], `第\u200d${CN[numOf('fireworks')]}關・世界煙火大會`, btn, o ? '' : entryLock('fireworks'));
 }
 function goFireworks(){
