@@ -282,7 +282,7 @@ localStorage、sessionStorage 是依網站（`wego10129.github.io`）分開存�
 ```
 { done: {<城市 tpe／dxb／lon／nyc／akl／syd>: {<幾個字母 1～5>: 1}},   用幾個字母過關過（解鎖下一站、衣裝）
   medal: {<城市>: 0 銅／1 銀／2 金},   runs: {"<字母>|<城市>|<幾個字母>": {last, best}}（毫秒）,
-  pick: <角色 id>,   cos: {<限定角色 id>: 0／1／2}（正在穿哪套）,   len: "1"～"5", shows }（4、5 與 shows 於 2026-12-22 加入，舊紀錄照用）
+  pick: <角色 id>,   cos: {<限定角色 id>: 0／1／2}（正在穿哪套）,   len: "1"～"5", shows, mon, seen }（4、5、shows、mon、seen 於 2026-12-22 加入，舊紀錄照用）
 （城市：tpe dxb lon nyc akl syd tyo cai rio；shows＝{城市:[最近 3 場 {n, m, p, c, s, q}]}，回放用）
 ```
 - 只讀 `syups.race.v1` 的 `unlocked`、`gear`、`look`、`egg`、`cos`（把運動會解鎖的選手和造型帶過來），不寫入。
