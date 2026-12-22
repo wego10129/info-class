@@ -113,7 +113,7 @@ p{margin:0}
 <main class="wrap" id="scMenu">
   <div class="top">
     <h1 id="title">世界煙火大會 <span class="k">2027</span></h1>
-    <a class="btn" href="../../typing.html">← 回上一頁</a>
+    <a class="btn" id="backBtn" href="../../typing.html">← 回上一頁</a>
   </div>
   <div class="demo-bar" id="demoBar" hidden>老師示範：6 站和衣裝全部打開，成績不會保存</div>
   <p class="say" id="say"></p>
@@ -179,7 +179,7 @@ const WHO = {goo:[38,62,62,62], horn:[42,54,58,54], shadow:[42,65,60,65], spike:
   bao:[38,62,62,62], camel:[42,36,58,36], guard:[40,48,60,48], apple:[38,58,62,58], kiwi:[40,50,60,50], koala:[37,44,63,44]};   /* 每位角色兩隻眼睛的位置（生氣臉用） */
 const COLORS = ['#F472B6', '#FFE066', '#7DD3FC', '#A3E635', '#FB923C', '#C084FC'];
 
-/* 網址參數（#後面）：keys＝題目用的字母（沒給＝中排）；demo＝老師示範 */
+/* 網址參數（#後面）：keys＝題目用的字母（沒給＝中排）；from=en＝從英文打字的關卡選單來；demo＝老師示範 */
 const Q = new URLSearchParams(location.hash.replace(/^#/, ''));
 const DEMO = Q.has('demo');
 const KEYS = (() => { const k = [...new Set([...(Q.get('keys') || '').toLowerCase()].filter(c => c >= 'a' && c <= 'z'))].join(''); return k.length >= 2 ? k : 'asdfghjkl'; })();
@@ -472,6 +472,8 @@ MashGuard.init({
 })();
 
 if (DEMO) $('#demoBar').hidden = false;
+/* 從英文打字的關卡選單來：右上角回到那邊（網址帶回原本的參數） */
+if (Q.get('from') === 'en'){ const q = new URLSearchParams(Q); q.delete('from'); $('#backBtn').href = '../ninja/typing-ninja.html#' + q.toString(); $('#backBtn').textContent = '← 回到打字關卡'; }
 renderMenu();
 })();
 </script>
