@@ -132,17 +132,23 @@ p{margin:0}
 @keyframes trick{40%{transform:translateY(-35%) rotate(180deg)}100%{transform:rotate(360deg)}}
 .sparkle{filter:drop-shadow(0 14px 4px #FFE066) drop-shadow(0 30px 6px #F472B6)}
 .pop{position:fixed;inset:0;z-index:20;background:rgba(7,10,35,.7);display:flex;padding:16px}
-.pop>div{position:relative;margin:auto;width:min(520px,100%);background:#FFF9E0;color:var(--ink);border:4px solid var(--ink);border-radius:22px;padding:18px;text-align:center;display:grid;gap:8px;justify-items:center}
+.pop>div{position:relative;margin:auto;width:min(680px,100%);background:#FFF9E0;color:var(--ink);border:4px solid var(--ink);border-radius:22px;padding:18px;text-align:center;display:grid;gap:8px;justify-items:center}
 .pop h2{font-size:clamp(28px,6vh,40px)}
-.pop ul{list-style:none;margin:0;padding:0;font-weight:900;font-size:19px}
+.pop ul{list-style:none;margin:0;padding:0;font-weight:900;font-size:17px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%}
+.pop li{width:calc(50% - 5px);display:grid;gap:2px;justify-items:center;align-content:start}
+.pop ul.n3 li{width:calc(33.3% - 7px)}
+.pop .art{display:flex;justify-content:center;align-items:center;width:100%;height:clamp(96px,22vh,180px);border-radius:12px;overflow:hidden}
+.pop .art>svg,.pop .art>span{display:block;width:100%;height:100%}
+.pop .art>span>svg{width:100%;height:100%}
+.pop .art>.spin{width:55%;height:62%;align-self:flex-end}
+.pop .spin svg{animation:trick 1.2s ease-in-out infinite}
 .pop .x{position:absolute;right:8px;top:8px;padding:0 14px}
-.pop .fig{width:clamp(80px,18vh,140px)}.pop .fig svg{display:block;width:100%}
 .conf{position:fixed;top:-20px;width:10px;height:18px;z-index:21;pointer-events:none;animation:fall 2.6s linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 .words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;font-weight:700;font-size:16px;text-align:left}
 .zh{background:#fff;color:var(--ink);border-radius:10px;padding:0 14px;font-weight:900;font-size:clamp(20px,3.6vh,28px)}
 @media(max-width:900px){#scMenu{height:auto}.board{flex-wrap:wrap}.card{min-height:380px;flex-basis:60%}.side{width:100%}}
-@media(prefers-reduced-motion:reduce){.boom{animation:fade 1.2s forwards}.trick svg{animation:none}.conf{display:none}.word.no{animation:none}#rocket,#repRocket,.hero{transition:none}@keyframes fade{70%{opacity:1}100%{opacity:0}}}
+@media(prefers-reduced-motion:reduce){.boom{animation:fade 1.2s forwards}.trick svg,.pop .spin svg{animation:none}.conf{display:none}.word.no{animation:none}#rocket,#repRocket,.hero{transition:none}@keyframes fade{70%{opacity:1}100%{opacity:0}}}
 </style>
 </head>
 <body>
@@ -242,7 +248,7 @@ const medalSec = (letters, n, k) => Math.round(PER[n][k] * letters);
 const TALK = {tpe:['台北 101 有 101 層樓喔！', '小籠包要趁熱吃，小心湯汁燙口！']};
 /* 路線：台北出發往西繞一圈。pal＝限定角色、gold＝金牌造型煙火 */
 const ROUTE = [
-  {id:'tpe', pal:'bao',   gold:'天燈煙火', c:'#FFB45B', shape:'M-40-70Q0-95 40-70L28 50H-28ZM-20 50L-14 68H14L20 50'},
+  {id:'tpe', pal:'bao',   gold:'天燈煙火', c:'#FFB45B', shape:'M-30 40C-62 8-74-78 0-80C74-78 62 8 30 40ZM-30 40H30M0 50Q-20 72 0 84Q20 72 0 50'},
   {id:'dxb', pal:'camel', gold:'新月煙火', c:'#FFE066', shape:'M20-80A82 82 0 1 0 20 80A66 66 0 1 1 20-80ZM48-22l8 16l18 3l-13 12l3 18l-16-9l-16 9l3-18l-13-12l18-3z'},
   {id:'lon', pal:'guard', gold:'皇冠煙火', c:'#FFD43B', shape:'M-75 45L-85-45L-38-5L0-70L38-5L85-45L75 45ZM-75 68H75'},
   {id:'nyc', pal:'apple', gold:'蘋果煙火', c:'#FF6B6B', shape:'M0-42Q-40-70-68-35Q-92 10-52 55Q-28 82 0 62Q28 82 52 55Q92 10 68-35Q40-70 0-42ZM0-42Q0-70 14-80M10-58Q40-88 62-68Q40-46 10-58'},
@@ -378,9 +384,9 @@ const medalIcon = (k, size) => `<svg width="${size}" height="${size}" viewBox="0
 const shapeSVG = (s, x, y) => `<g transform="translate(${x} ${y})"><g class="shape"><path d="${s.shape}" fill="none" stroke="${s.c}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.1 17"/></g></g>`;
 
 /* 金牌：主畫面圖卡的變化（目前只有台北） */
-function goldArt(i){
+function goldArt(i, only){
   if (ROUTE[i].id !== FULL) return '';
-  const on = n => med(i, n) === 2, inner = (svg, x) => `<g transform="translate(${x} 0)">${svg.replace('<svg ', '<svg width="116" height="144" ')}</g>`;
+  const on = n => only ? n === only : med(i, n) === 2, inner = (svg, x) => `<g transform="translate(${x} 0)">${svg.replace('<svg ', '<svg width="116" height="144" ')}</g>`;
   let h = '';
   if (on('4')) h += `<g fill="none" stroke-linecap="round" opacity=".3"><path d="M-20 190Q200 80 420 170T860 140T1300 160" stroke="#5EF2B0" stroke-width="24"/><path d="M-20 226Q240 130 480 208T900 186T1300 208" stroke="#B58CFF" stroke-width="14"/></g><g fill="none" stroke-width="6" opacity=".6">${['#FF5C8A', '#FFB347', '#FFE066', '#7CF29A', '#5CC8FF'].map((c, k) => `<path d="M${920 + k * 7} 540A${150 - k * 7} ${150 - k * 7} 0 0 1 ${1220 - k * 7} 540" stroke="${c}"/>`).join('')}</g>`;
   if (on('1')) h += `<g stroke="#FFE066" stroke-width="6" fill="none">${[0, 1, 2, 3, 4, 5, 6, 7].map(k => `<path d="M594 ${520 - (k + 1) * 38}H686"/>`).join('')}<path d="M636 112h8M622 180h36"/><circle cx="640" cy="112" r="16" stroke-width="4" opacity=".7"/></g>`;
@@ -493,10 +499,12 @@ function fire(box, inner, x, y){
 const TYPES = ['', 'ring', 'heart', 'star'];
 const rnd6 = () => Math.floor(Math.random() * 6), rndT = shapes => { const a = shapes ? [0, 1, 2, 3] : [0, 0, 1]; return a[Math.floor(Math.random() * a.length)]; };
 /* 4 個字銀牌：地面噴泉（放在左右兩邊，不擋題目框） */
-function fountain(box, x){
-  let h = ''; for (let k = 0; k < 24; k++){ const dx = (k % 8 - 3.5) * 14, up = 90 + (k * 37 % 110); h += `<path d="M${x} 700Q${x + dx * .6} ${700 - up * 1.3} ${x + dx * 2} ${700 - up * .5}" fill="none" stroke="${COLORS[k % 6]}" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 14"/>`; }
-  fire(box, h, x, 700);
+function fountainArt(x){
+  let h = ''; for (let k = 0; k < 40; k++){ const dx = (k % 10 - 4.5) * 24, up = 190 + (k * 53 % 210), c = COLORS[k % 6];
+    h += `<path d="M${x} 705Q${x + dx * .6} ${705 - up * 1.35} ${x + dx * 1.7} ${705 - up * .55}" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-dasharray="3 19"/><circle cx="${x + dx * 1.7}" cy="${705 - up * .55}" r="7" fill="${c}"/>`; }
+  return h + `<ellipse cx="${x}" cy="704" rx="46" ry="14" fill="#FFF3B0"/>`;
 }
+function fountain(box, x){ fire(box, fountainArt(x), x, 705); }
 /* 台北單字銀牌：101 一層一層往外噴 */
 function tower(box, alive){
   for (let j = 0; j < 8; j++) setTimeout(() => { if (!alive()) return; const y = 520 - j * 48;
@@ -579,7 +587,7 @@ tin.addEventListener('compositionend', () => { if (R && !R.locked){ tin.value = 
 /* 第 q 題答對的煙火：f＝有哪些銀牌煙火 */
 function shot(box, s, q, x, c, t, medal, f){
   fire(box, f.includes('2') && q % 3 === 2 ? goldShape(s, x, 210) : fw(x, 190, 95, c, TYPES[t] || '', medal), x, 190);
-  if (f.includes('4') && q % 2 === 1) fountain(box, q % 4 === 1 ? 80 : 1200);
+  if (f.includes('4') && q % 2 === 1) fountain(box, q % 4 === 1 ? 170 : 1110);
   Sound.pop();
 }
 function hop(el){ el.classList.remove('trick'); void el.offsetWidth; el.classList.add('trick'); }
@@ -603,7 +611,7 @@ function finish(){
   const d = P.done[s.id] || {}; d[n] = 1; P.done[s.id] = d;
   const m = P.m[s.id] || {}; m[n] = Math.max(k, prev); P.m[s.id] = m;
   const news = []; for (let j = prev + 1; j <= k; j++){ const name = reward(i, n, j); if (name) news.push({k:j, name}); }
-  if (first && n !== '1') news.unshift({k:0, name:`新夥伴「${NEW[s.pal].name}」`});
+  if (first && n !== '1') news.unshift({k:0, cat:'1', name:`新夥伴「${NEW[s.pal].name}」`});
   const key = `${KEYS}|${s.id}|${n}`, old = P.runs[key];
   P.runs[key] = {last:Math.round(ms), best:old ? Math.min(old.best, Math.round(ms)) : Math.round(ms)};
   P.day = {d:today(), n:played() + 1};
@@ -629,9 +637,24 @@ function year(){
 }
 /* 恭喜解鎖：按 × 或空白處關掉（1 秒後才關得掉，免得手還在敲鍵盤就跳過） */
 let popAt = 0;
+/* 解鎖的那樣東西長什麼樣子。n＝類別、k＝0 銅／1 銀／2 金 */
+function itemArt(i, n, k){
+  const s = ROUTE[i], night = (vb, body) => `<svg viewBox="${vb}" aria-hidden="true"><rect x="-99" y="-99" width="1500" height="999" fill="#0B1030"/>${body}</svg>`;
+  if (k === 0) return `<span class="${n === 'w' ? 'spin' : ''}">${pal(i, +n >= 2 ? +n - 1 : 0)}</span>`;
+  if (k === 1){
+    if (n === '1') return night('0 0 320 200', burst(90, 100, 66, '#F472B6', 'heart') + starBurst(230, 100, 70, '#FFE066'));
+    if (n === '2') return night('0 0 320 200', `<g transform="translate(160 102) scale(.95)">${shapeSVG(s, 0, 0)}</g>`);
+    if (n === '3') return night('0 0 320 200', `<g transform="translate(200 62) rotate(35)"><path d="M0-34L18 6V38H-18V6Z" fill="#E5484D" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></g>` + Array.from({length:14}, (_, k) => `<circle cx="${180 - k * 11}" cy="${92 + k * 6 + (k % 2 ? 9 : -9)}" r="${9 - k * .45}" fill="${COLORS[k % 6]}"/>`).join(''));
+    if (n === '4') return night('-60 250 520 460', fountainArt(200));
+    return night('400 80 480 480', [0, 1, 2, 3, 4, 5].map(j => burst(540 - j * 8, 480 - j * 70, 55, COLORS[j], '') + burst(740 + j * 8, 480 - j * 70, 55, COLORS[j], '')).join('') + '<path d="M610 560L625 150H655L670 560Z" fill="#5CC8B8"/>');
+  }
+  const vb = {'1':'420 90 440 440', '2':'1010 540 230 170', '3':'550 540 340 180', '4':'200 40 1100 560', w:'240 40 800 560'}[n];
+  const extra = n === 'w' ? fw(380, 200, 110, 0, 'heart', 2) + fw(900, 190, 120, 1, '', 2) + fw(640, 130, 90, 2, 'ring', 2) + '<text x="640" y="470" text-anchor="middle" font-size="68" font-weight="900" fill="#FFE066" stroke="#1B2836" stroke-width="10" paint-order="stroke">台北煙火大師</text>' : goldArt(i, n);
+  return scene(s.id, extra, vb, 'aria-hidden="true"');
+}
 function popup(o){
-  const p = $('#pop'), s = ROUTE[o.i];
-  p.innerHTML = `<div><button type="button" class="btn x" aria-label="關閉">×</button><h2>恭喜解鎖！</h2><div class="fig">${o.news.some(x => x.k === 0 && /衣裝/.test(x.name)) ? pal(o.i, +o.n - 1) : pal(o.i)}</div><ul>${o.news.map(x => `<li>${medalIcon(x.k, 26)} ${x.name}</li>`).join('')}</ul></div>`;
+  const p = $('#pop');
+  p.innerHTML = `<div><button type="button" class="btn x" aria-label="關閉">×</button><h2>恭喜解鎖！</h2><ul class="n${o.news.length}">${o.news.map(x => `<li><span class="art">${itemArt(o.i, x.cat || o.n, x.k)}</span><span>${medalIcon(x.k, 24)} ${x.name}</span></li>`).join('')}</ul></div>`;
   p.hidden = false; popAt = performance.now();
   for (let j = 0; j < 60; j++){ const c = document.createElement('i'); c.className = 'conf';
     c.style.cssText = `left:${Math.random() * 100}vw;background:${COLORS[j % 6]};animation-delay:${Math.random() * .8}s`; document.body.appendChild(c); setTimeout(() => c.remove(), 3600); }
