@@ -58,6 +58,7 @@ info-class/
   - race/：race.html，打字運動會
   - words/：words.html，重要語詞訓練
   - maze/：maze.html（字母探險迷宮）、art.js（自繪素材）
+  - fireworks/：fireworks.html（世界煙火大會）、art.js（自繪素材；運動會 8 位選手複製自 race.html，改角色要兩邊一起改）
 - data/ 資料檔
   - levels-data.js：關卡清單（window.LEVELS），教師設定頁與 levels.html 共用。裡面的 `setup` 路徑是從 teacher/ 看的
   - words-data.js：重要語詞題庫（window.WBANK），words-setup.html 與 words.html 共用
