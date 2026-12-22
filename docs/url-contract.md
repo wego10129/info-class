@@ -85,7 +85,7 @@ localStorage、sessionStorage 是依網站（`wego10129.github.io`）分開存�
 
 | 主題 | 關卡代號 | 有起始級的關卡 |
 |---|---|---|
-| 英文 `en` | `l1` 單一字母、`l2` 字母組合、`w` 字母打地鼠（2026-11-10 新增）、`m` 字母流星雨、`n` 打字忍者、`race` 影子賽車、`hurdle` 打字運動會・跨欄賽跑（2026-12-01 新增，預設不開；卡片按下去開 race.html）、`maze` 字母探險迷宮（2026-12-08 新增，預設不開；練習關完成後打開；卡片按下去開 games/maze/maze.html，帶 keys、from=en） | `w`、`m`、`n`、`race` |
+| 英文 `en` | `l1` 單一字母、`l2` 字母組合、`w` 字母打地鼠（2026-11-10 新增）、`m` 字母流星雨、`n` 打字忍者、`race` 影子賽車、`hurdle` 打字運動會・跨欄賽跑（2026-12-01 新增，預設不開；卡片按下去開 race.html）、`maze` 字母探險迷宮（2026-12-08 新增，預設不開；練習關完成後打開；卡片按下去開 games/maze/maze.html，帶 keys、from=en）、`fireworks` 世界煙火大會（2026-12-22 新增，預設不開；練習關完成後打開；卡片按下去開 games/fireworks/fireworks.html，帶 keys、from=en） | `w`、`m`、`n`、`race` |
 | 標點 `punc` | `l1` 單一符號、`l2` 譜面分歧、`n` 標點忍者、`boss` 魔王戰 | `n` |
 | 按鍵 `key` | `l1` 單一按鍵、`l2` 鍵盤偵探、`n` 病毒來襲 | `n` |
 
@@ -275,6 +275,7 @@ localStorage、sessionStorage 是依網站（`wego10129.github.io`）分開存�
 |---|---|---|---|
 | `keys` | a～z 的字母串 | 題目用的字母（重複的只留一個，至少 2 個才算數），出題方式同打字運動會 | 中排 asdfghjkl |
 | `demo` | 任何值 | 老師示範：6 站和衣裝全部打開、成績不保存 | 一般學生模式 |
+| `from` | `en` | 從英文打字的關卡選單來：右上角變成「回到打字關卡」，帶回原本的參數 | 回到 typing.html |
 
 - localStorage 鍵名：`syups.fireworks.v1`（老師 2026-12-22 同意新增）
 

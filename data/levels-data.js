@@ -14,7 +14,8 @@ window.LEVELS = {
     {id:'n', name:'打字忍者', desc:'敵人頭上有字母，打出來就擊退（四年級以上；預設不開，勾選才出現）', def:false, lv:[['novice','新手'],['brave','勇者'],['master','大師']]},
     {id:'race', name:'影子賽車', desc:'打對字母車子往前衝，和自己的最佳紀錄（影子車）比賽', lv:[['novice','新手盃'],['brave','勇者盃'],['master','大師盃']]},
     {id:'hurdle', name:'打字運動會・跨欄賽跑', desc:'題目固定，比誰最快跑完；打錯不扣命，跑進規定秒數打開隱藏選手（預設不開，勾選才出現；不算獎狀條件）', def:false},
-    {id:'maze', name:'字母探險迷宮', desc:'打出路牌上的字母走迷宮、撿寶石；沒有生命，走完一張地圖就有星星（練習關完成後打開；預設不開，勾選才出現；不算獎狀條件）', def:false}]},
+    {id:'maze', name:'字母探險迷宮', desc:'打出路牌上的字母走迷宮、撿寶石；沒有生命，走完一張地圖就有星星（練習關完成後打開；預設不開，勾選才出現；不算獎狀條件）', def:false},
+    {id:'fireworks', name:'世界煙火大會', desc:'打字放煙火，從台北出發一站一站點亮世界；不限時間、沒有生命，秒數只拿獎牌（練習關完成後打開；預設不開，勾選才出現；不算獎狀條件）', def:false}]},
   punc: {app:'標點符號大挑戰', setup:'punct-setup.html', stages:[
     {id:'l1', name:'單一符號', desc:'一次一個標點，不限時、打對為止'},
     {id:'l2', name:'譜面分歧', desc:'三個小關：一次 1 個 → 2 個 → 3～4 個標點，連續答對升階'},
@@ -40,7 +41,7 @@ window.lvString = function(kind, o){
 /* 預設開哪些關卡（def:false 的不開） */
 window.lvDefault = function(kind){ const K = LEVELS[kind]; const o = {}; K.stages.forEach(st => { if (st.def !== false) o[st.id] = true; }); return o; };
 /* 依有開的關卡自動編號（老師 2026-11-05）：{l1:'第一關', …} */
-const CN_ = ['','一','二','三','四','五','六'];
+const CN_ = ['','一','二','三','四','五','六','七','八','九','十'];
 window.lvNumbers = function(kind, s){ const K = LEVELS[kind], o = lvParse(kind, s) || lvDefault(kind), r = {};
   K.stages.filter(st => o[st.id]).forEach((st, i) => r[st.id] = '第' + CN_[i + 1] + '關'); return r; };
 /* 給老師看的一句話：第一關 單一字母 → 第二關 字母組合 → … */
