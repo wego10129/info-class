@@ -233,6 +233,8 @@ const RACE = read('syups.race.v1');   /* 只讀不寫：運動會解鎖的選手
 const isLit = i => !!P.done[ROUTE[i].id];
 const isOpen = i => DEMO || i === 0 || isLit(i - 1) || isLit(i);
 const hasCos = (i, c) => DEMO || !c || !!(P.done[ROUTE[i].id] || {})[c + 1];
+const hasSpark = i => DEMO || P.medal[ROUTE[i].id] >= 1;   /* 這一站拿過銀牌或金牌：該站角色拿仙女棒（老師 2026-12-22） */
+const pal = (i, c) => newSVG(ROUTE[i].pal, c, hasSpark(i));
 const monOpen = m => DEMO || !m.hidden || (Array.isArray(RACE.unlocked) && RACE.unlocked.includes(m.id));
 function monLook(m){ const g = Math.max(0, Math.min(3, +(RACE.gear || {})[m.id] || 0)), l = (RACE.look || {})[m.id], c = +(RACE.cos || {})[m.id] || 0;
   return monSVG(m, l == null ? g : Math.max(0, Math.min(g, +l || 0)), (c === 2 || c === 3) && ((RACE.egg || {})[m.id] || {})[c] ? c : 0); }
@@ -242,7 +244,7 @@ function myPick(){ const id = P.pick, i = palIndex(id);
   const m = MON.find(x => x.id === id); return m && monOpen(m) ? id : 'goo'; }
 function figure(id){ const i = palIndex(id);
   if (i < 0) return monLook(MON.find(m => m.id === id));
-  const c = +P.cos[id] || 0; return newSVG(id, hasCos(i, c) ? c : 0); }
+  const c = +P.cos[id] || 0; return pal(i, hasCos(i, c) ? c : 0); }
 
 /* ---------- 聲音 ---------- */
 const Sound = {
@@ -286,7 +288,7 @@ function renderMenu(){
   $('#cosRow').hidden = pi < 0;
   if (pi >= 0){ const now = +P.cos[pick] || 0;
     $('#cosRow').innerHTML = `<b>${NEW[pick].name}的衣裝</b>` + [0, 1, 2].map(c => { const ok = hasCos(pi, c), name = c ? COS[pick][c - 1][0] : '原本';
-      return `<button type="button" class="pk cos${ok && now === c ? ' on' : ''}" data-cos="${c}"${ok ? ` aria-pressed="${now === c}"` : ' disabled'}>${newSVG(pick, c)}<span>${ok ? name : `打 ${c + 1} 個字母過關`}</span></button>`; }).join(''); }
+      return `<button type="button" class="pk cos${ok && now === c ? ' on' : ''}" data-cos="${c}"${ok ? ` aria-pressed="${now === c}"` : ' disabled'}>${newSVG(pick, c, ok && hasSpark(pi))}<span>${ok ? name : `打 ${c + 1} 個字母過關`}</span></button>`; }).join('') + `<span class="note">${hasSpark(pi) ? '銀牌獎勵：仙女棒' : `在${CITY[ROUTE[pi].id].name}拿到銀牌，就有仙女棒`}</span>`; }
   $('#stations').innerHTML = ROUTE.map((s, i) => {
     const on = isLit(i), open = isOpen(i), next = open && !on, m = P.medal[s.id];
     const bursts = on ? burst(170, 230, 120, COLORS[i]) + (m === 2 ? shapeSVG(s, 1080, 250) : burst(1110, 260, 100, COLORS[(i + 2) % 6], 'ring')) : '';
@@ -377,13 +379,13 @@ function finish(){
   const key = `${KEYS}|${s.id}|${n}`, old = P.runs[key];
   P.runs[key] = {last:Math.round(ms), best:old ? Math.min(old.best, Math.round(ms)) : Math.round(ms)};
   let k = -1; [0, 1, 2].forEach(j => { if (ms <= medalSec(n, j) * 1000) k = j; });
-  const newGold = k === 2 && P.medal[s.id] !== 2;
+  const newGold = k === 2 && P.medal[s.id] !== 2, newSpark = k >= 1 && !(P.medal[s.id] >= 1);
   if (k >= 0) P.medal[s.id] = Math.max(k, P.medal[s.id] == null ? -1 : P.medal[s.id]);
   save();
   const world = first && ROUTE.every((x, j) => isLit(j));
   Sound.win();
   [0, 1, 2, 3, 4].forEach(j => setTimeout(() => { if (R !== r) return; const x = 260 + j * 190, y = 150 + (j % 2) * 110; fire($('#sky'), randomBurst(x, y, 110), x, y); Sound.pop(); }, j * 260));
-  setTimeout(() => { if (R === r) result({ms, i, n, k, old, first, newCos, newGold, world}); }, 1800);
+  setTimeout(() => { if (R === r) result({ms, i, n, k, old, first, newCos, newSpark, newGold, world}); }, 1800);
 }
 /* 「2027」點陣（全部點亮時，放在結果卡片最上面，不會被卡片擋住） */
 function year(){
@@ -394,21 +396,22 @@ function year(){
   return `<svg class="year" viewBox="0 0 830 204" role="img" aria-label="2027">${h}</svg>`;
 }
 function result(o){
-  const s = ROUTE[o.i], pal = s.pal, name = NEW[pal].name, city = CITY[s.id].name;
+  const s = ROUTE[o.i], id = s.pal, name = NEW[id].name, city = CITY[s.id].name;
   const nextI = o.i + 1 < ROUTE.length && !isLit(o.i + 1) ? o.i + 1 : -1;
   show('res');
   const got = P.medal[s.id];
   $('#resBg').innerHTML = scene(s.id, `<rect width="1280" height="720" fill="#070C2B" opacity=".55"/>` + burst(170, 180, 120, '#F472B6') + burst(1110, 190, 130, '#FFE066') + (got === 2 ? shapeSVG(s, 1110, 500) : ''), '0 0 1280 720', 'aria-hidden="true"');
   $('#resSky').innerHTML = '';
-  const fig = o.first ? newSVG(pal) : o.newCos ? newSVG(pal, o.newCos) : figure(myPick());
-  const news = o.first ? `新夥伴「${name}」加入！` : o.newCos ? `${name}拿到「${COS[pal][o.newCos - 1][0]}」！` : '煙火放得真漂亮！';
-  const more = o.first && o.newCos ? `<p class="note">還拿到衣裝「${COS[pal][o.newCos - 1][0]}」！</p>` : '';
+  const fig = o.first || o.newCos || o.newSpark ? pal(o.i, o.newCos) : figure(myPick());
+  const news = o.first ? `新夥伴「${name}」加入！` : o.newCos ? `${name}拿到「${COS[id][o.newCos - 1][0]}」！` : o.newSpark ? `${name}拿到仙女棒！` : '煙火放得真漂亮！';
+  const more = (o.first && o.newCos ? `<p class="note">還拿到衣裝「${COS[id][o.newCos - 1][0]}」！</p>` : '') +
+    (o.newSpark && (o.first || o.newCos) ? `<p class="note">銀牌獎勵：${name}拿到仙女棒！</p>` : '');
   const faster = o.old && Math.round(o.ms / 100) < Math.round(o.old.last / 100) ? `　比上次快 ${((Math.round(o.old.last / 100) - Math.round(o.ms / 100)) / 10).toFixed(1)} 秒！` : '';
   let tip;
   if (o.newGold) tip = `拿到金牌！以後在${city}可以看到「${s.gold}」！`;
   else if (o.k === 2) tip = '金牌！太快了！';
   else { const nk = o.k + 1, over = Math.max(.1, Math.ceil((o.ms - medalSec(o.n, nk) * 1000) / 100) / 10);
-    tip = `再快 ${over.toFixed(1)} 秒拿${['銅', '銀', '金'][nk]}牌。金牌可以看到「${s.gold}」！`; }
+    tip = `再快 ${over.toFixed(1)} 秒拿${['銅', '銀', '金'][nk]}牌。${hasSpark(o.i) ? `金牌可以看到「${s.gold}」！` : `銀牌可以讓${name}拿到仙女棒！`}`; }
   $('#res').innerHTML = `${o.world ? year() : ''}<h1>${o.world ? '世界一圈點亮了！新年快樂！' : o.first ? city + '點亮了！' : city + '，放完了！'}</h1>
     <div class="new">${fig}</div><div class="big">${news}</div>${more}
     <div class="big">這次 <span class="k">${fmt(o.ms)}</span> 秒${faster}</div>

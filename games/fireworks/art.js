@@ -163,5 +163,7 @@ const COS={
   ['衝浪裝',G_('translate(92 46) rotate(12)',`<ellipse rx="13" ry="50" fill="#38BDF8" ${S(3.5)}/>`+P_('M0-46V46','none',4,'style="stroke:#FFE066"')),P_('M22 30Q50 18 78 30L76 37Q50 27 24 37Z','#0EA5E9')+R_(30,21,15,11,'#BDE7FF',5,2.5)+R_(55,21,15,11,'#BDE7FF',5,2.5)+P_('M30 74Q50 86 70 74','none',3)+[36,44,50,56,64].map((x,i)=>C_(x,[78,81,82,81,78][i],4,['#F472B6','#FFE066','#A3E635','#FB923C','#C084FC'][i],2)).join('')]]
 };
 
-/* 煙火限定角色。cos：0 原本、1 第二套（打 2 個字母過關）、2 第三套（打 3 個字母過關） */
-const newSVG=(id,cos=0)=>{const c=NEW[id],k=cos?COS[id][cos-1]:null;return `<svg viewBox="-6 -44 116 144" aria-hidden="true"><ellipse cx="50" cy="96" rx="32" ry="4" fill="rgba(0,0,0,.25)"/>${k?k[1]:''}${c.svg()}${k?k[2]:''}</svg>`};
+/* 銀牌配件：仙女棒（6 個角色共用，拿在左手邊） */
+const SPARK=`<g><path d="M22 90L5 62" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><g stroke="#FFB703" stroke-width="3.5" stroke-linecap="round"><path d="M5 60V44M5 60l-10-9M5 60h-10M5 60l13-10M5 60l15 3M5 60l-8 11"/></g><circle cx="5" cy="60" r="4.5" fill="#FFF3B0"/></g>`;
+/* 煙火限定角色。cos：0 原本、1 第二套（打 2 個字母過關）、2 第三套（打 3 個字母過關）；acc：拿不拿仙女棒 */
+const newSVG=(id,cos=0,acc=false)=>{const c=NEW[id],k=cos?COS[id][cos-1]:null;return `<svg viewBox="-6 -44 116 144" aria-hidden="true"><ellipse cx="50" cy="96" rx="32" ry="4" fill="rgba(0,0,0,.25)"/>${k?k[1]:''}${c.svg()}${k?k[2]:''}${acc?SPARK:''}</svg>`};
