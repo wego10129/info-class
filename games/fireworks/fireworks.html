@@ -60,6 +60,22 @@ p{margin:0}
 .pk.cos:disabled{cursor:default;color:var(--soft)}
 .pk.cos:disabled svg{filter:brightness(0);opacity:.55}
 .sep{width:3px;height:48px;background:#C9D3DD}
+.me{gap:10px;padding:4px 18px 4px 8px;font-size:19px;position:relative}
+.me svg{width:64px;height:64px;overflow:visible}
+.new-tag{position:absolute;top:-10px;right:-8px;background:var(--bad);color:#fff;border-radius:10px;padding:0 8px;font-size:13px;font-weight:900}
+.room{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start}
+.stagebox{background:radial-gradient(circle at 50% 70%,#4A3A8A,#171B45);border:3px solid var(--ink);border-radius:18px;text-align:center;padding:14px;position:sticky;top:10px}
+.stagebox .big{height:240px;display:flex;align-items:flex-end;justify-content:center}
+.stagebox .big svg{width:220px;height:220px;overflow:visible}
+.stagebox b{font-size:24px;display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.grid .pk{width:auto;min-height:92px;position:relative;font-weight:900;font-size:13px;line-height:1.3;border-color:#C9D3DD;justify-items:center;align-content:end}
+.grid .pk svg{width:62px;height:62px;overflow:visible}
+.grid .pk.on{border-color:var(--ink)}
+.grid .pk.lock{color:var(--soft)}
+.grid .pk.lock svg{filter:brightness(0);opacity:.4}
+.panel h3{margin:4px 0 0;font-size:17px}
+@media(max-width:700px){.room{grid-template-columns:1fr}.stagebox{position:static}.stagebox .big{height:170px}.stagebox .big svg{width:160px;height:160px}}
 .tpanel{border:3px dashed #fff;border-radius:14px;padding:12px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 /* 遊戲、結果畫面：整個視窗 */
 .full{position:fixed;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none}
@@ -122,13 +138,28 @@ p{margin:0}
   <p class="say" id="say"></p>
   <div class="panel">
     <div class="line"><b>打幾個字母</b><span class="line" id="lens"></span><span class="note" id="target"></span></div>
-    <div class="line"><b>煙火手</b><span class="line" id="roster"></span></div>
-    <div class="line" id="cosRow" hidden></div>
-    <div class="line"><button type="button" class="btn" id="repBtn">▶ 我的煙火回放</button><span class="note">看自己放過的煙火</span></div>
+    <div class="line"><button type="button" class="btn me" id="roomBtn"></button></div>
   </div>
   <div class="stations" id="stations"></div>
   <p>打出畫面上的字母，煙火就會升空！打錯沒關係，打對就能繼續。記得切換成英文輸入法。</p>
   <div class="tpanel" id="tpanel" hidden><b>老師設定</b><button class="btn" type="button" id="tReset">清除這台電腦的紀錄</button><button class="btn" type="button" id="tClose">關閉</button><span>只清除世界煙火大會的紀錄（點亮的城市、角色、衣裝、秒數）。</span></div>
+</main>
+
+<!-- 煙火師傅休息區 -->
+<main class="wrap" id="scRoom" hidden>
+  <div class="top"><h1>煙火師傅休息區</h1><button type="button" class="btn" id="roomBack">← 回到關卡選單</button></div>
+  <div class="line"><button type="button" class="btn primary" aria-current="true">換角色／造型</button><button type="button" class="btn" id="repBtn">▶ 我的煙火回放</button></div>
+  <div class="room">
+    <div class="stagebox"><div class="big" id="bigFig"></div><b id="bigName"></b><span id="bigDesc"></span></div>
+    <div class="panel">
+      <h3>運動會選手</h3><div class="grid" id="mons"></div>
+      <h3>煙火夥伴</h3><div class="grid" id="pals"></div>
+      <h3 id="h1c"></h3><div class="grid" id="c1"></div>
+      <h3 id="h2c">披風</h3><div class="grid" id="c2"></div>
+      <p class="note" id="roomTip" aria-live="polite"></p>
+    </div>
+  </div>
+  <p>運動會選手的造型：只讀得到這台電腦、這一週在打字運動會解鎖的。在這裡換，不會改到運動會裡的樣子。</p>
 </main>
 
 <!-- 放煙火 -->
@@ -160,7 +191,7 @@ p{margin:0}
   <svg class="sky" id="repSky" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
   <svg id="repRocket" viewBox="-15 -26 30 56" aria-hidden="true" hidden><path d="M0-24L13 4V26H-13V4Z" fill="#E5484D" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>
   <div class="repBar"><div class="line" id="repTabs"></div><div class="line" id="repList"></div></div>
-  <button type="button" class="btn" id="repBack" style="position:absolute;right:14px;bottom:14px;z-index:3">← 回到關卡選單</button>
+  <button type="button" class="btn" id="repBack" style="position:absolute;right:14px;bottom:14px;z-index:3">← 回到休息區</button>
   <div class="hero" id="repHero"></div>
 </section>
 
@@ -243,11 +274,13 @@ function makeQs(city, len){
 /* ---------- 紀錄（只存在這台電腦；老師示範不保存）。老師 2026-12-22 同意新增 syups.fireworks.v1 ----------
    {done:{<城市>:{1:1, …, 5:1}}（用幾個字母過關過）, medal:{<城市>:0 銅／1 銀／2 金}（拿過最好的）,
     runs:{'<字母>|<城市>|<幾個字母>':{last, best}}（毫秒）, pick:<角色 id>, cos:{<限定角色>:0／1／2}, len:'1'～'5',
-    shows:{<城市>:[最近 3 場回放 {n:幾個字母, m:獎牌 -1～2, p:角色 id, c:衣裝, s:花費秒數, q:[[第幾毫秒, 顏色, 形狀] × 10]}]}}（4、5 與 shows 是老師 2026-12-22 加的） */
+    shows:{<城市>:[最近 3 場回放 {n:幾個字母, m:獎牌 -1～2, p:角色 id, c:衣裝, k:[選手造型, 披風], s:花費秒數, q:[[第幾毫秒, 顏色, 形狀] × 10]}]}}（4、5 與 shows 是老師 2026-12-22 加的）
+    mon:{<選手>:{l:銅銀金 0～3, c:披風 0／2／3}}（在休息區選的，不改運動會的紀錄）, seen:[休息區看過的解鎖項目]} */
 const STORE = 'syups.fireworks.v1';
 function read(key){ try{ const d = JSON.parse(localStorage.getItem(key) || 'null'); return d && typeof d === 'object' ? d : {}; }catch(e){ return {}; } }
 const P = DEMO ? {} : read(STORE);
-['done', 'medal', 'runs', 'cos', 'shows'].forEach(k => { if (!P[k] || typeof P[k] !== 'object') P[k] = {}; });
+if (!Array.isArray(P.seen)) P.seen = [];
+['done', 'medal', 'runs', 'cos', 'shows', 'mon'].forEach(k => { if (!P[k] || typeof P[k] !== 'object') P[k] = {}; });
 if (!PER[P.len]) P.len = '1';
 function save(){ if (DEMO) return; try{ localStorage.setItem(STORE, JSON.stringify(P)); }catch(e){} }
 const RACE = read('syups.race.v1');   /* 只讀不寫：運動會解鎖的選手、造型帶過來 */
@@ -257,8 +290,15 @@ const hasCos = (i, c) => DEMO || !c || !!(P.done[ROUTE[i].id] || {})[c + 1];
 const lapLit = () => ROUTE.slice(0, LAP).every((x, i) => isLit(i));
 const pal = (i, c) => newSVG(ROUTE[i].pal, c);
 const monOpen = m => DEMO || !m.hidden || (Array.isArray(RACE.unlocked) && RACE.unlocked.includes(m.id));
-function monLook(m){ const g = Math.max(0, Math.min(3, +(RACE.gear || {})[m.id] || 0)), l = (RACE.look || {})[m.id], c = +(RACE.cos || {})[m.id] || 0;
-  return monSVG(m, l == null ? g : Math.max(0, Math.min(g, +l || 0)), (c === 2 || c === 3) && ((RACE.egg || {})[m.id] || {})[c] ? c : 0); }
+/* 運動會選手的造型：解鎖到哪裡看運動會的紀錄（只讀）；穿哪一件以休息區選的為準，沒選過就照運動會 */
+const gearOf = m => DEMO ? 3 : Math.max(0, Math.min(3, +(RACE.gear || {})[m.id] || 0));
+const eggHas = (m, v) => DEMO || !!((RACE.egg || {})[m.id] || {})[v];
+function monSel(m){
+  const own = P.mon[m.id] || {}, g = gearOf(m);
+  const l = own.l != null ? own.l : (RACE.look || {})[m.id], c = +(own.c != null ? own.c : (RACE.cos || {})[m.id]) || 0;
+  return [l == null ? g : Math.max(0, Math.min(g, +l || 0)), (c === 2 || c === 3) && eggHas(m, c) ? c : 0];
+}
+const monLook = m => monSVG(m, ...monSel(m));
 const palIndex = id => ROUTE.findIndex(s => s.pal === id);
 function myPick(){ const id = P.pick, i = palIndex(id);
   if (i >= 0 && (DEMO || isLit(i))) return id;
@@ -287,8 +327,8 @@ const Sound = {
 const $ = s => document.querySelector(s);
 let screen = 'menu', R = null, paused = null, raf = 0, armT = 0;
 const fmt = ms => (ms / 1000).toFixed(1);
-function show(s){ screen = s; $('#scMenu').hidden = s !== 'menu'; $('#scGame').hidden = s !== 'game'; $('#scRes').hidden = s !== 'res'; $('#scRep').hidden = s !== 'rep';
-  if (s === 'menu') renderMenu(); window.scrollTo(0, 0); }
+function show(s){ screen = s; $('#scMenu').hidden = s !== 'menu'; $('#scGame').hidden = s !== 'game'; $('#scRes').hidden = s !== 'res'; $('#scRep').hidden = s !== 'rep'; $('#scRoom').hidden = s !== 'room';
+  if (s === 'menu') renderMenu(); if (s === 'room') renderRoom(); window.scrollTo(0, 0); }
 
 const lockIcon = `<svg width="46" height="52" viewBox="0 0 46 52" aria-hidden="true"><path d="M11 24V15a12 12 0 0 1 24 0v9" fill="none" stroke="#C9D3F5" stroke-width="6"/><rect x="4" y="22" width="38" height="28" rx="7" fill="#C9D3F5"/><circle cx="23" cy="35" r="5" fill="#2B3454"/></svg>`;
 const medalIcon = (k, size) => `<svg width="${size}" height="${size}" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="25" fill="${['#C07A45', '#A9B4C2', '#F5B800'][k]}" stroke="${INK}" stroke-width="4"/><path d="M29 14l4.5 9.5l10 1.3l-7.4 7l2 10l-9.1-5l-9.1 5l2-10l-7.4-7l10-1.3Z" fill="#fff"/></svg>`;
@@ -301,15 +341,7 @@ function renderMenu(){
   $('#say').textContent = all ? '9 站全部點亮了！新年快樂！點任何一站可以再玩一次。' : lap ? `世界一圈點亮了！第二圈下一站：${CITY[ROUTE[nextI].id].name}` : lit === 0 ? '世界還暗著！從台北出發，打字放煙火，一站一站點亮。' : `已經點亮 ${lit} 站，下一站：${CITY[ROUTE[nextI].id].name}`;
   $('#lens').innerHTML = LENS.map(n => `<button type="button" class="btn${P.len === n ? ' primary' : ''}" data-len="${n}" aria-pressed="${P.len === n}">${n} 個</button>`).join('');
   $('#target').textContent = `${QN} 題：銅 ${medalSec(P.len, 0)} 秒・銀 ${medalSec(P.len, 1)} 秒・金 ${medalSec(P.len, 2)} 秒` + (P.len === '2' || P.len === '3' ? '｜過關可以拿到當地衣裝' : '');
-  const pick = myPick();
-  const pk = (id, name, html) => `<button type="button" class="pk${pick === id ? ' on' : ''}" data-pick="${id}" title="${name}" aria-label="${name}" aria-pressed="${pick === id}">${html}</button>`;
-  const pals = ROUTE.filter((s, i) => DEMO || isLit(i));
-  $('#roster').innerHTML = MON.filter(monOpen).map(m => pk(m.id, m.name, monLook(m))).join('') + (pals.length ? '<span class="sep"></span>' + pals.map(s => pk(s.pal, NEW[s.pal].name, figure(s.pal))).join('') : '');
-  const pi = palIndex(pick);
-  $('#cosRow').hidden = pi < 0;
-  if (pi >= 0){ const now = +P.cos[pick] || 0;
-    $('#cosRow').innerHTML = `<b>${NEW[pick].name}的衣裝</b>` + [0, 1, 2].map(c => { const ok = hasCos(pi, c), name = c ? COS[pick][c - 1][0] : '原本';
-      return `<button type="button" class="pk cos${ok && now === c ? ' on' : ''}" data-cos="${c}"${ok ? ` aria-pressed="${now === c}"` : ' disabled'}>${newSVG(pick, c)}<span>${ok ? name : `打 ${c + 1} 個字母過關`}</span></button>`; }).join(''); }
+  $('#roomBtn').innerHTML = figure(myPick()) + '換角色／造型' + (unlocks().some(k => !P.seen.includes(k)) ? '<span class="new-tag">新！</span>' : '');
   $('#stations').innerHTML = shown.map((s, i) => {
     const on = isLit(i), open = isOpen(i), next = open && !on, m = P.medal[s.id];
     const bursts = on ? fw(170, 230, 120, i % 6, '', m) + (m === 2 ? goldShape(s, 1080, 250) : fw(1110, 260, 100, (i + 2) % 6, 'ring', m)) : '';
@@ -321,10 +353,53 @@ function renderMenu(){
 $('#scMenu').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.len){ P.len = b.dataset.len; save(); renderMenu(); }
-  else if (b.dataset.pick){ P.pick = b.dataset.pick; save(); renderMenu(); }
-  else if (b.dataset.cos){ P.cos[myPick()] = +b.dataset.cos; save(); renderMenu(); }
+  else if (b.id === 'roomBtn'){ Sound.init(); show('room'); }
   else if (b.dataset.st) start(+b.dataset.st);
 });
+
+/* ---------- 煙火師傅休息區（老師 2026-12-22）：換角色、換造型、看回放 ---------- */
+/* 目前解鎖了哪些東西（開場就有的不算），用來亮「新！」 */
+function unlocks(){
+  const a = [];
+  MON.filter(monOpen).forEach(m => { if (m.hidden) a.push(m.id);
+    for (let l = 1; l <= gearOf(m); l++) a.push(`${m.id}:g${l}`);
+    [2, 3].forEach(v => { if (eggHas(m, v)) a.push(`${m.id}:e${v}`); }); });
+  ROUTE.forEach((s, i) => { if (!isLit(i)) return; a.push(s.pal); [1, 2].forEach(c => { if (hasCos(i, c)) a.push(`${s.pal}:c${c}`); }); });
+  return DEMO ? [] : a;
+}
+const monTip = '到打字運動會跑出規定的秒數，就能打開這位選手。';
+function renderRoom(){
+  const pick = myPick(), pi = palIndex(pick), mon = pi < 0 ? MON.find(m => m.id === pick) : null;
+  $('#bigFig').innerHTML = figure(pick);
+  $('#bigName').textContent = mon ? mon.name : NEW[pick].name; $('#bigDesc').textContent = mon ? mon.d : NEW[pick].from;
+  ['#mons', '#pals', '#c1', '#c2'].forEach(k => $(k).innerHTML = '');
+  const add = (box, svg, label, on, tip, act, key) => {   /* tip 有字＝還沒拿到 */
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pk' + (on ? ' on' : '') + (tip ? ' lock' : '');
+    b.setAttribute('aria-pressed', !!on); if (tip) b.setAttribute('aria-label', '還沒拿到');
+    b.innerHTML = svg + label + (!tip && key && !DEMO && !P.seen.includes(key) ? '<span class="new-tag">新！</span>' : '');
+    b.onclick = () => { if (tip){ $('#roomTip').textContent = tip; return; } act(); save(); const i = [...$(box).children].indexOf(b); renderRoom(); $(box).children[i].focus({preventScroll:true}); };
+    $(box).appendChild(b);
+  };
+  MON.forEach(m => { const ok = monOpen(m);
+    add('#mons', monSVG(m, ...(ok ? monSel(m) : [0, 0])), ok ? m.name : '？', pick === m.id, ok ? '' : monTip, () => { P.pick = m.id; }, m.hidden ? m.id : ''); });
+  ROUTE.forEach((s, i) => { const ok = DEMO || isLit(i), c = +P.cos[s.pal] || 0;
+    add('#pals', pal(i, ok && hasCos(i, c) ? c : 0), ok ? NEW[s.pal].name : '？', pick === s.pal, ok ? '' : `點亮第 ${i + 1} 站「${CITY[s.id].name}」，牠就加入。`, () => { P.pick = s.pal; }, s.pal); });
+  $('#h2c').hidden = $('#c2').hidden = !mon;
+  $('#h1c').textContent = mon ? `${mon.name}的運動造型` : `${NEW[pick].name}的衣裝`;
+  if (mon){
+    const [lv, cape] = monSel(mon), set = (l, c) => { P.mon[mon.id] = {l, c}; };
+    ['原本', '銅', '銀', '金'].forEach((t, l) => add('#c1', monSVG(mon, l), t, lv === l,
+      l <= gearOf(mon) ? '' : `用${mon.name}在打字運動會跑出${t}牌秒數。`, () => set(l, cape), l ? `${mon.id}:g${l}` : ''));
+    [[0, '不穿'], [2, '披風'], [3, '披風＋星環']].forEach(([v, t]) => add('#c2', monSVG(mon, lv, v), t, cape === v,
+      !v || eggHas(mon, v) ? '' : `用${mon.name}在打字運動會跑完「${v === 2 ? '兩' : '三'}個字母」。`, () => set(lv, v), v ? `${mon.id}:e${v}` : ''));
+  } else {
+    const now = +P.cos[pick] || 0;
+    [0, 1, 2].forEach(c => add('#c1', newSVG(pick, c), c ? COS[pick][c - 1][0] : '原本', (hasCos(pi, now) ? now : 0) === c,
+      hasCos(pi, c) ? '' : `在${CITY[ROUTE[pi].id].name}打 ${c + 1} 個字母過關。`, () => { P.cos[pick] = c; }, c ? `${pick}:c${c}` : ''));
+  }
+  if (!$('#roomTip').textContent) $('#roomTip').textContent = '點角色或造型就換好了。黑影＝還沒拿到，點它看怎麼拿。';
+}
+$('#roomBack').addEventListener('click', () => { P.seen = unlocks(); save(); $('#roomTip').textContent = ''; show('menu'); });
 
 /* ---------- 煙火 ---------- */
 function fire(box, inner, x, y){
@@ -369,7 +444,7 @@ function placeRocket(){ if (R && R.qi < QN) place(R.qi, R.typed.length / R.qs[R.
 function start(i){
   Sound.init(); MashGuard.round();
   const s = ROUTE[i], len = +P.len, q = makeQs(s.id, len);
-  const r = R = {i, len, qs:q.qs, pats:q.pats, qi:0, typed:'', t0:0, pauseMs:0, locked:true, done:false, medal:P.medal[s.id] == null ? -1 : P.medal[s.id], log:[], who:myPick(), cos:+P.cos[myPick()] || 0};
+  const r = R = {i, len, qs:q.qs, pats:q.pats, qi:0, typed:'', t0:0, pauseMs:0, locked:true, done:false, medal:P.medal[s.id] == null ? -1 : P.medal[s.id], log:[], who:myPick(), cos:+P.cos[myPick()] || 0, look:(m => m ? monSel(m) : null)(MON.find(x => x.id === myPick()))};
   paused = null; disarm(); show('game'); $('#scGame .typeBox').style.visibility = '';
   $('#gameBg').innerHTML = scene(s.id, '<rect width="1280" height="720" fill="#05081E" opacity=".18"/>', '0 0 1280 720', 'aria-hidden="true"');
   $('#sky').innerHTML = ''; $('#hero').innerHTML = figure(myPick());
@@ -428,7 +503,7 @@ function finish(){
   if (k >= 0) P.medal[s.id] = Math.max(k, P.medal[s.id] == null ? -1 : P.medal[s.id]);
   /* 回放：只記做法，每站留最近 3 場 */
   const list = Array.isArray(P.shows[s.id]) ? P.shows[s.id] : [];
-  list.unshift({n:+n, m:r.medal, p:r.who, c:r.cos, s:Math.round(ms / 100) / 10, q:r.log});
+  list.unshift({n:+n, m:r.medal, p:r.who, c:r.cos, k:r.look, s:Math.round(ms / 100) / 10, q:r.log});
   P.shows[s.id] = list.slice(0, 3);
   save();
   const world = first && i < LAP && lapLit(), world2 = first && i >= LAP && ROUTE.every((x, j) => isLit(j));
@@ -488,7 +563,7 @@ function repPlay(j){
   repStop(); const run = repRun, s = ROUTE[repCity], v = (P.shows[s.id] || [])[j]; if (!v || !Array.isArray(v.q)) return;
   [...$('#repList').children].forEach((b, k) => b.classList.toggle('primary', k === j));
   const i = palIndex(v.p), hero = $('#repHero'), rocket = $('#repRocket'), alive = () => run === repRun && screen === 'rep';
-  hero.innerHTML = i >= 0 ? pal(i, v.c) : figure(v.p); rocket.removeAttribute('hidden'); $('#repSky').innerHTML = '';
+  hero.innerHTML = i >= 0 ? pal(i, v.c) : v.k ? monSVG(MON.find(m => m.id === v.p), v.k[0], v.k[1]) : figure(v.p); rocket.removeAttribute('hidden'); $('#repSky').innerHTML = '';
   const later = (ms, f) => repTimers.push(setTimeout(() => { if (alive()) f(); }, ms));
   let at = 0, last = 0;
   v.q.forEach(([ms, c, t], q) => { const gap = Math.max(700, Math.min(2000, ms - last)); last = ms;   /* 間隔照當時，太久的縮成 2 秒 */
@@ -500,7 +575,7 @@ function repPlay(j){
 }
 $('#repBtn').addEventListener('click', () => { Sound.init(); const i = ROUTE.findIndex(x => (P.shows[x.id] || []).length); repOpen(i < 0 ? 0 : i); });
 $('#scRep').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
-  if (b.id === 'repBack'){ repStop(); show('menu'); } else if (b.dataset.tab) repOpen(+b.dataset.tab); else if (b.dataset.play) repPlay(+b.dataset.play); });
+  if (b.id === 'repBack'){ repStop(); show('room'); } else if (b.dataset.tab) repOpen(+b.dataset.tab); else if (b.dataset.play) repPlay(+b.dataset.play); });
 
 /* ---------- 遊戲中的按鍵、離開、暫停 ---------- */
 document.addEventListener('pointerup', () => { if (screen === 'game' && document.activeElement !== tin) focusTin(); });
