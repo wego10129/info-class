@@ -880,6 +880,7 @@ html[data-kind=key] .word.txt span{display:block;margin:2px 0}
 <button id="focusPill" class="focus-pill" type="button" hidden>點一下這裡，讓鍵盤連上遊戲</button>
 <div id="pauseCover" role="button" tabindex="-1" hidden></div>
 
+<script src="../mash-guard.js"></script>
 <script>
 /* =====================================================================
    打字忍者／標點符號大挑戰（同一份程式，<html data-kind> 決定主題）
@@ -1919,6 +1920,7 @@ function scoreOf(d){
   return Math.round((d.good + d.ok*.5)/d.n*100);
 }
 function startDrill(lv, si = 0){
+  MashGuard.round();
   stopAll();
   if (SUB2 && lv === 2){ const sb = L2_SUBS[si] || L2_SUBS[0]; L2.name = sb.name; L2.tiers = sb.tiers; }
   const isL1 = lv === 1, br = !isL1 && L2.mode === 'branch', det = !isL1 && L2.mode === 'detect';
@@ -2004,7 +2006,7 @@ function drillInput(v){
   const w = D.word;
   if (!v){ D.pos = 0; drawTarget(); tinState(''); if (D.lv===1) kb.glow(w[0]); return; }
   if (w.startsWith(v)){
-    if (v.length > D.pos) Sound.key();
+    if (v.length > D.pos){ Sound.key(); MashGuard.ok(); }
     D.pos = [...v].length; tinState('');
     if (v === w) return drillResolve(null);
     drawTarget(); if (D.lv===1) kb.glow([...w][D.pos]); return;
@@ -2220,6 +2222,7 @@ function ninjaHud(){
     [MODES[N.md].hit, N.C.endless ? `${N.kills} ${CRISIS_TXT[N.md].unit}` : `${N.kills}/${N.C.goal}`], ['分數', N.score], N.C.endless ? ['第幾波', `第 ${waveNo(N)} 波`, 't'] : ['關卡', `第 ${N.stage} 關`, 't']]);   /* 道具存量改放在遊戲畫面左上角（stockDraw） */
 }
 function startNinja(id, md){
+  MashGuard.round();
   md = MODES[md] && has(md) ? md : NMON()[0] || 'n'; useMode(md);   /* 流星雨（m）或忍者（n） */
   $('#nStock').hidden = true;
   if (KIND === 'key') return vStart(id);
@@ -2326,7 +2329,7 @@ function ninjaInput(v){
   const ms = N.es.filter(e => e.word.startsWith(v));
   if (!ms.length && N.graceUntil && performance.now() < N.graceUntil){ tinReset(); tinState('ime', GRACE_MSG); drawWords(); return; }
   if (ms.length){
-    if (v.length > N.lastLen) { Sound.key(); if (MOLE){ const t = target(v); if (t && !t.heart) hammerAim(t); } else throwStar(target(v)); }   /* 打地鼠：打道具的字母時木槌不移過去（不擋住字卡） */
+    if (v.length > N.lastLen) { Sound.key(); MashGuard.ok(); if (MOLE){ const t = target(v); if (t && !t.heart) hammerAim(t); } else throwStar(target(v)); }   /* 打地鼠：打道具的字母時木槌不移過去（不擋住字卡） */
     N.lastLen = v.length; N.badLen = 0; tinState('');
     const hit = ms.find(e => e.word === v);
     if (hit) return defeat(hit);
@@ -3043,7 +3046,7 @@ function vTick(now){
 function vPress(tok){
   if (!N || N.locked || paused != null) return;
   const t = vTarget(); if (!t) return;
-  if (tok === t.tok) return vDefeat(t);
+  if (tok === t.tok){ MashGuard.ok(); return vDefeat(t); }
   /* 按錯不扣命（和打字類一樣）：記一次錯，鍵盤閃紅 */
   N.combo = 0; if (!t.missed){ t.missed = true; learn(t.tok,'bad',null); N.weak.add(t.tok); save(); }
   kb.els(tok).forEach(x => { x.classList.add('no'); setTimeout(() => x.classList.remove('no'), 400); });
@@ -3169,6 +3172,7 @@ function bossHud(){
 }
 function bigText(id, t){ const b = $(id); b.textContent = t; b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); }
 function startBoss(){
+  MashGuard.round();
   stopAll();
   B = {hp:BOSS.hp, lives:BOSS.lives, turn:0, score:0, combo:0, maxCombo:0, okN:0, allN:0, weak:new Set(), recent:[], q:null, locked:true, over:false, phaseShown:0, t0:0, t1:0, shots:[]};
   show('boss'); bossHud(); $('#bSent').innerHTML = ''; $('#bPhase').textContent = ''; $('#bNote').textContent = ''; $('#bChargeWrap').hidden = true; $('#bPanel').className = 'b-panel';
@@ -3223,8 +3227,8 @@ function bossInput(v){
   if (!B || B.locked) return;
   const want = B.q.ans, have = want.slice(0, B.got);
   const full = v.startsWith(have) ? v : have + v;
-  if (full === want) return bossResolve(true, false, v);
-  if (want.startsWith(full) && full.length > B.got){ B.got = full.length; $('#bSent').innerHTML = sentHTML(B.q, 'blank', B.got); tinReset(); Sound.key(); $('#bNote').className = 'b-note ok'; $('#bNote').textContent = '✓ 第一個對了！再打第二個'; return; }
+  if (full === want){ MashGuard.ok(); return bossResolve(true, false, v); }
+  if (want.startsWith(full) && full.length > B.got){ B.got = full.length; MashGuard.ok(); $('#bSent').innerHTML = sentHTML(B.q, 'blank', B.got); tinReset(); Sound.key(); $('#bNote').className = 'b-note ok'; $('#bNote').textContent = '✓ 第一個對了！再打第二個'; return; }
   bossResolve(false, false, v);
 }
 function bossHit(dmg){
@@ -3319,6 +3323,7 @@ function raceChunks(C){
   return out;
 }
 function startRace(id){
+  MashGuard.round();
   stopAll();
   const C = RACE[id], R = P.race[id];
   RC = {id, C, chunks:raceChunks(C), ci:0, base:0, got:0, pos:0, typos:0, times:[], badLen:0, weak:new Set(), over:false, locked:true, t0:0, endT:0, hudAt:0,
@@ -3368,6 +3373,7 @@ function raceInput(v){
   if (!v){ RC.got = 0; RC.pos = RC.base; RC.badLen = 0; drawChunks(); tinState(''); return; }
   if (cur.startsWith(v)){
     tinState(''); RC.badLen = 0;
+    if (v.length > RC.got) MashGuard.ok();
     while (RC.times.length < RC.base + v.length){   /* 新打對的字母：記下時間（影子車用） */
       const t = raceT(performance.now()), c = cur[RC.times.length - RC.base], dt = t - (RC.times.length ? RC.times[RC.times.length-1] : 0);
       if (learn(c, dt <= RC.C.pace ? 'good' : 'ok', dt)) RC.weak.add(c);
@@ -3507,6 +3513,26 @@ document.querySelector('[data-screen=drill] .stage').addEventListener('click', f
 /* ---------- 暫停後接著玩：把暫停的時間加回去 ---------- */
 function resumeGame(){ if (paused == null) return; const d = performance.now() - paused; paused = null;
   if (D){ D.start += d; D.deadline += d; } if (N){ N.es.forEach(x => x.start += d); N.nextAt += d; N.holdUntil0 += d; if (N.rest) N.restAt += d; if (N.endAt) N.endAt += d; if (N.t0) N.t0 += d;   /* t0＝打地鼠換小關的起點，要一起往後延，否則暫停回來會跳關（老師 2026-12-01 影片） */ if (N.smashAt) N.smashAt += d; if (N.frozenUntil){ N.frozenAt += d; N.frozenUntil += d; } } if (B && B.t0) B.t0 += d; if (RC && RC.t0) RC.t0 += d; }
+/* ---------- 亂敲鍵盤（老師 2026-12-22）：偵測和警告畫面在 ../mash-guard.js ---------- */
+(function(){
+  const cur = () => D || N || B || RC;
+  MashGuard.init({
+    mode: () => KIND === 'punc' ? 'ime' : KIND === 'key' ? 'keys' : 'en',
+    active: () => !!cur() && !cur().over && ['drill','ninja','boss','race'].includes(screen) && !(N && N.rest) && $('#signWrap').hidden && $('#certWrap').hidden,
+    ready: () => paused == null && !cur().locked,
+    pause: () => { paused = performance.now(); kbEl.querySelectorAll('.down').forEach(x => x.classList.remove('down')); },
+    resume: () => { resumeGame(); tinReset();   /* 亂敲打進去的字清掉，從這一題打對的地方之前重打 */
+      if (D){ D.pos = 0; D.badShown = false; D.badLen = 0; drawTarget(); }
+      if (RC){ RC.got = 0; RC.pos = RC.base; RC.badLen = 0; drawChunks(); }
+      if (N && KIND !== 'key') drawWords();
+      focusTin(); },
+    quit: () => { paused = null; stopAll(); show('home'); },
+    face: () => KIND === 'key' ? null
+      : screen === 'ninja' && MOLE ? {svg:moleSVG(1), eyes:[39,50,61,50]}
+      : screen === 'ninja' && METEOR ? {svg:KEEPER_SVG, eyes:[42,42,58,42]}
+      : {svg:PLAYER_SVG, eyes:[42,37,58,37]}
+  });
+})();
 /* ---------- 視窗失去焦點時暫停 ---------- */
 (function(){
   const pill = $('#focusPill');
@@ -3514,12 +3540,13 @@ function resumeGame(){ if (paused == null) return; const d = performance.now() -
   const cover = $('#pauseCover'), PAUSE_CD = 3; let cdT = 0;
   const inGame = () => !!(D||N||B||RC) && ['drill','ninja','boss','race'].includes(screen);
   const coverMsg = () => { cover.innerHTML = '<h2>⏸ 遊戲暫停中</h2><p>時間已經停住了。<br>點一下這裡繼續（會先倒數 3 秒）</p>'; };
-  const off = () => { if (!$('#signWrap').hidden || !$('#certWrap').hidden) return;
+  const off = () => { if (MashGuard.busy || !$('#signWrap').hidden || !$('#certWrap').hidden) return;
     if (paused==null) paused = performance.now(); kbEl.querySelectorAll('.down').forEach(x => x.classList.remove('down'));
     if (inGame()){ clearInterval(cdT); cdT = 0; coverMsg(); cover.hidden = false; pill.hidden = true; return; }
     pill.hidden = false; pill.textContent = (D||N||B||RC) ? '遊戲暫停中：點一下這裡繼續' : '點一下這裡，讓鍵盤連上遊戲'; };
   const go = () => { cover.hidden = true; pill.hidden = true; resumeGame(); focusTin(); };
   const on = () => {
+    if (MashGuard.busy) return;
     if (cover.hidden){ pill.hidden = true; resumeGame(); focusTin(); return; }
     if (cdT) return;   /* 已經在倒數 */
     if (!inGame()){ go(); return; }
