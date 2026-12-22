@@ -469,6 +469,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
   </div>
 </div>
 
+<script src="../mash-guard.js"></script>
 <script>
 /* ===== 共用：按鍵資料、鍵盤、聲音、情境畫面 ===== */
 const $ = s => document.querySelector(s);
@@ -606,11 +607,12 @@ function listenKeys(kb, onPress){
    其他畫面照舊只出現下方的小提示 */
 function setupFocus(pill, hooks){
   const cover = $('#pauseCover'), CD = 3; let cdT = 0;
-  const off = () => { hooks.blur && hooks.blur();
+  const off = () => { if (MashGuard.busy) return; hooks.blur && hooks.blur();
     if (hooks.inGame && hooks.inGame()){ clearInterval(cdT); cdT = 0; cover.innerHTML = '<h2>⏸ 遊戲暫停中</h2><p>時間已經停住了。<br>點一下這裡繼續（會先倒數 3 秒）</p>'; cover.hidden = false; pill.hidden = true; return; }
     pill.hidden = false; pill.textContent = hooks.pausedText ? hooks.pausedText() : '點一下這裡，讓鍵盤連上畫面'; };
   const go = () => { cover.hidden = true; pill.hidden = true; hooks.focus && hooks.focus(); };
   const on = () => {
+    if (MashGuard.busy) return;
     if (cover.hidden){ go(); return; }
     if (cdT) return;   /* 已經在倒數 */
     if (!(hooks.inGame && hooks.inGame())){ go(); return; }
@@ -960,6 +962,7 @@ function countdown(el, title, sub, done){
 /* ---------- 熱身活動：上週的鍵各出 1 題，不計時、不計分 ---------- */
 const wScene = new Scene($('#wScene'));
 function startWarm(){
+  MashGuard.round();
   stopAll(); show('warm');
   const ws = SIDES[VERSION.warmup];
   W = {topics:ws.topics, q:shuffle(ws.topics.slice()), done:new Set(), again:new Set(), locked:true, over:false};
@@ -991,6 +994,7 @@ function warmPress(code){
   W.locked = true;
   const w = W;
   if (id===W.id){
+    MashGuard.ok();
     wScene.apply(id); kb.flash([code],'ok',500); Sound.good();
     fx($('#wFx'), 'good', W.again.has(W.t) ? '這次想起來了！' : '想起來了！');
     W.done.add(W.t); W.q.shift(); renderWarmChecks();
@@ -1120,7 +1124,7 @@ function learn(t, judge, rt){
 function updHud(){ $('#score').textContent = G.score; $('#combo').textContent = G.combo; }
 const scoreOf = g => Math.round((g.good + g.ok*0.5) / g.q.length * 100);
 function startGame(li){
-  stopAll();
+  stopAll(); MashGuard.round();
   const lv = LEVELS[li], topics = GAME.topics, n = nOf(lv);
   G = {li, lv, key:gk(li), topics, q:buildQueue(n, topics), i:0, score:0, good:0, ok:0, bad:0,
        combo:0, maxCombo:0, rts:[], weak:new Set(), locked:true, over:false};
@@ -1167,7 +1171,7 @@ function gamePress(code){
   if (CODE2K[code]===G.id) hit(code); else miss(code);
 }
 function hit(code){
-  G.locked = true;
+  G.locked = true; MashGuard.ok();
   const rt = (performance.now() - G.start) / 1000;
   const judge = rt <= G.lv.good ? 'good' : 'ok';
   G[judge]++; G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo); G.rts.push(rt);
@@ -1302,6 +1306,7 @@ function setStage(n, announce){
     [523,659,784].forEach((f,i)=>Sound.tone(f + n*40,.18,'square',i*.09,.06)); }
 }
 function startVirus(mode){
+  MashGuard.round();
   stopAll(); show('virus');
   const M = VIRUS_MODES[mode];
   kbFocus(GAME.topics); kb.hard(!M.hint);
@@ -1352,7 +1357,7 @@ function vPress(code){
   vMiss(code);
 }
 function vHit(code){
-  V.locked = true;
+  V.locked = true; MashGuard.ok();
   const rt = (performance.now() - V.start)/1000, t = topicOf(V.id);
   V.rts.push(rt); V.count++;
   if (learn(t, rt <= V.lim/2 ? 'good' : 'ok', rt)) V.weak.add(t);
@@ -1438,6 +1443,16 @@ listenKeys(kb, code => {
   else if (screen==='review') reviewPress(code);
   else if (screen==='game') gamePress(code);
   else if (screen==='virus') vPress(code);
+});
+/* 亂敲鍵盤（老師 2026-12-22）：偵測和警告畫面在 ../mash-guard.js。熱身、救援隊、病毒挑戰才偵測；試按是自由練習，不管 */
+const curRound = () => screen === 'warm' ? W : screen === 'game' ? G : screen === 'virus' ? V : null;
+MashGuard.init({
+  mode: 'keys',
+  active: () => { const c = curRound(); return !!c && !c.over && $('#certWrap').hidden; },
+  ready: () => paused == null && !curRound().locked,
+  pause: () => { kb.upAll(); paused = performance.now(); },
+  resume: () => { if (paused != null){ const d = performance.now()-paused; if (G){ G.deadline += d; G.start += d; } if (V){ V.deadline += d; V.start += d; } paused = null; } },
+  quit: () => { paused = null; stopAll(); show('home'); }
 });
 setupFocus($('#focusPill'), {
   inGame: () => (screen==='game' && !!G) || (screen==='virus' && !!V),

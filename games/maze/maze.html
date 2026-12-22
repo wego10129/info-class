@@ -135,6 +135,7 @@ kbd{font:600 20px 'Fredoka',sans-serif;border:2.5px solid var(--ink);border-bott
 <div id="resWrap" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="rTitle" id="resModal"></div></div>
 <div id="errBox" hidden></div>
 
+<script src="../mash-guard.js"></script>
 <script>
 /* 程式出錯時，左下角用中文寫出原因（不要白畫面） */
 window.addEventListener('error', e => { const b = document.getElementById('errBox'); if (!b) return; b.hidden = false; b.textContent = '程式出錯了，請告訴老師：' + (e.message || '不明的錯誤'); });
@@ -351,6 +352,7 @@ $('#cards').addEventListener('click', e => {
 let G = null, paused = null;
 const used = {};   /* 每個字母出現幾次：選路牌時先用出現比較少的，每個字母都練得到 */
 function startMap(lv, i){
+  MashGuard.round();
   const mp = mapOf(lv, i), th = A.THEMES[lv.theme];
   screen = 'game'; $('#menu').hidden = true; $('#resWrap').hidden = true;
   G = {lv, i, mp, th, pos:mp.S.slice(), gems:mp.gems.map(g => g.slice()), got:0, miss:0, keys:0, labels:[], typed:'', walking:false, locked:true, done:false, t0:0, pauseMs:0, face:1};
@@ -408,7 +410,7 @@ function typeChar(ch){
   if (!/^[a-z]$/.test(ch)) return;
   const next = G.typed + ch, hit = G.labels.filter(l => l.txt.startsWith(next));
   if (!hit.length){ G.miss++; Sound.bad(); drawSigns('nope'); tip(`這裡沒有「${ch}」的路牌，看看路牌上的字母`); return; }
-  G.typed = next;
+  G.typed = next; MashGuard.ok();
   const full = hit.find(l => l.txt === next);
   if (full){ G.keys++; go(full.dir); } else drawSigns();
 }
@@ -529,6 +531,15 @@ $('#quitBtn').addEventListener('click', () => {
   cover.addEventListener('click', () => { window.focus(); on(); });
 })();
 
+/* 亂敲鍵盤（老師 2026-12-22）：偵測和警告畫面在 ../mash-guard.js */
+MashGuard.init({
+  active: () => screen === 'game' && !!G && !G.done,
+  ready: () => paused == null && !G.locked,
+  pause: () => { paused = performance.now(); },
+  resume: () => { if (paused != null && G) G.pauseMs += performance.now() - paused; paused = null; focusTin(); },
+  quit: () => { paused = null; disarmQuit(); showMenu(); },
+  face: () => ({svg:`<svg viewBox="-30 -40 60 72">${A.hero()}</svg>`, eyes:[-4.5,-8,4.5,-8]})
+});
 /* 給自動測試用（不影響遊戲） */
 if (FROM){ const q = new URLSearchParams(Q); q.delete('from'); $('#backBtn').href = '../ninja/typing-ninja.html#' + q.toString(); $('#backBtn').textContent = '← 回到關卡選單'; }
 window.MAZE_TEST = {gen, mapOf, parOf, walkPath, isStop, LEVELS, get G(){ return G; }, typeChar, showMenu, startMap};
