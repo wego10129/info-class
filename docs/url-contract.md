@@ -284,6 +284,8 @@ localStorage、sessionStorage 是依網站（`wego10129.github.io`）分開存�
   medal: {<城市>: 0 銅／1 銀／2 金},   runs: {"<字母>|<城市>|<幾個字母>": {last, best}}（毫秒）,
   pick: <角色 id>,   cos: {<限定角色 id>: 0／1／2}（正在穿哪套）,   len: "1"～"5", shows, mon, seen }（4、5、shows、mon、seen 於 2026-12-22 加入，舊紀錄照用）
 （城市：tpe dxb lon nyc akl syd tyo cai rio；shows＝{城市:[最近 3 場 {n, m, p, c, s, q}]}，回放用）
+2026-12-22 改版（老師同意改紀錄格式）：len＝"1"～"4" 或 "w"（舊的 "5" 讀到時當 "1"）；done、runs 的類別多 "w"；
+新增 m: {<城市>: {<類別>: 0 銅／1 銀／2 金}}（沒有 m 但 done 有過關＝銅）、day: {d: 日期字串, n: 今天放了幾場}；shows 多 f（當場有的銀牌煙火類別字串）。舊的 medal 不再讀寫。
 ```
 - 只讀 `syups.race.v1` 的 `unlocked`、`gear`、`look`、`egg`、`cos`（把運動會解鎖的選手和造型帶過來），不寫入。
 - 英文等頁的「清除這台電腦的紀錄」會一起清掉這個鍵。

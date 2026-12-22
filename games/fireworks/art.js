@@ -180,3 +180,72 @@ Object.assign(COS,{
  neko:[['壽司裝','',P_('M18 24Q50-10 82 24Q50 12 18 24Z','#FF8A5B')+P_('M32 12L40 18M50 6L56 14M66 12L70 18','none',3,'style="stroke:#fff"')+R_(30,80,40,16,'#111827',3)],['櫻花和服裝','',P_('M26 96Q24 68 50 66Q76 68 74 96Z','#F9A8D4')+P_('M38 68L50 82L62 68','none',3)+R_(28,80,44,9,'#7C3AED',2)+C_(72,18,9,'#FBCFE8')+C_(72,18,3,'#FFD43B',1)]],
  pharaoh:[['木乃伊裝','',P_('M28 70L74 74L72 82L27 80Z','#F1EAD8',2)+P_('M26 84L76 86L74 94L26 93Z','#F1EAD8',2)+P_('M30 28L70 22L72 30L30 36Z','#F1EAD8',2)],['探險帽裝','',P_('M22 30Q24 0 50 2Q76 0 78 30Z','#C8A86B')+R_(12,28,76,9,'#B8955A',4)+P_('M24 70L50 82L76 70','none',4,'style="stroke:#2FA36B"')]],
  toucan:[['足球裝','',R_(24,62,46,28,'#FFD43B',8)+`<text x="47" y="83" text-anchor="middle" font-size="18" font-weight="900" fill="#15803D">10</text>`+C_(84,86,10,'#fff')+C_(84,86,3.5,INK,1)],['嘉年華裝','',[['#F472B6',24,12],['#FFE066',36,2],['#7DD3FC',50,6],['#A3E635',62,14]].map(([c,x,y])=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="17" fill="${c}" ${S(2.5)} transform="rotate(${x-44} ${x} ${y+14})"/>`).join('')+P_('M22 70Q48 88 72 70','none',6,'style="stroke:#F472B6"')]]});
+/* 台北的衣裝三（打 4 個字母拿到，老師 2026-12-22 改版） */
+COS.bao.push(['夜市小老闆裝','',P_('M22 32Q50 12 78 32L76 40Q50 30 24 40Z','#E5484D')+P_('M28 72H72L76 94Q50 100 24 94Z','#2563EB')+R_(40,78,20,11,'#FFF3B0',2,2)+G_('translate(90 70)',P_('M0 24V-6','none',4)+C_(0,-10,7,'#E5484D',2)+C_(0,2,7,'#E5484D',2))]);
+
+/* ---------- 另外 8 站的衣裝三（打 4 個字母拿到，老師 2026-12-22 改版） ---------- */
+const CAPE3=c=>P_('M26 66Q4 80 8 96L30 90ZM74 66Q96 80 92 96L70 90Z',c);
+COS.camel.push(['沙漠王子裝','',P_('M28 30Q30 14 50 14Q70 14 72 30L82 62L68 54V34Q50 28 32 34V54L18 62Z','#fff')+P_('M30 28Q50 18 70 28L70 34Q50 25 30 34Z','#FFC93C')+C_(50,24,4,'#E5484D',2)]);
+COS.guard.push(['國王裝',CAPE3('#7C3AED'),P_('M34-2L30-22L42-12L50-28L58-12L70-22L66-2Z','#FFD43B')+C_(50,-9,3.5,'#E5484D',2)+P_('M28 70Q50 82 72 70L70 78Q50 90 30 78Z','#fff')]);
+COS.apple.push(['熱狗小廚師裝','',P_('M30 34Q14 20 30 12Q34-4 50 2Q66-4 70 12Q86 20 70 34Z','#fff')+R_(30,30,40,9,'#fff')+G_('translate(88 74) rotate(-20)',R_(-16,-6,32,12,'#F2C9A0',6)+R_(-19,-4,38,7,'#C2410C',4,2))]);
+COS.kiwi.push(['探險家裝',R_(6,48,18,30,'#2F855A',6),P_('M26 36Q28 14 50 14Q72 14 74 36Z','#C8A86B')+R_(18,33,64,7,'#B8955A',3)+P_('M30 72L50 82L70 72','none',5,'style="stroke:#E5484D"')]);
+COS.koala.push(['花環裝','',[[28,28],[38,21],[50,18],[62,21],[72,28]].map(([x,y],i)=>C_(x,y,7,['#F472B6','#FFE066','#fff','#FFE066','#F472B6'][i],2.5)+C_(x,y,2,'#FB923C',1)).join('')+[30,40,50,60,70].map((x,i)=>C_(x,[72,77,79,77,72][i],5,['#FB923C','#F472B6','#FFE066','#F472B6','#FB923C'][i],2)).join('')]);
+COS.neko.push(['祭典鼓手裝','',P_('M24 96L28 66Q38 62 42 68L40 96ZM76 96L72 66Q62 62 58 68L60 96Z','#2563EB')+R_(24,19,52,7,'#E5484D',3)+G_('translate(50 86)',`<ellipse rx="17" ry="12" fill="#B45309" ${S(3)}/><ellipse rx="10" ry="7" fill="#FFF6E3" ${S(2)}/>`)]);
+COS.pharaoh.push(['星星魔法師裝',CAPE3('#1D4ED8'),P_('M26 26L50-30L74 26Q50 16 26 26Z','#1D4ED8')+[[50,-8],[42,10],[60,12]].map(([x,y])=>C_(x,y,4,'#FFE066',1.5)).join('')+P_('M84 92L92 50','none',5)+C_(93,45,8,'#FFE066',2.5)]);
+COS.toucan.push(['森巴鼓手裝','',P_('M16 22Q20-2 42 4Q48-8 58 8Q50 18 16 22Z','#A3E635')+P_('M20 20Q36 8 56 14','none',4,'style="stroke:#F472B6"')+G_('translate(46 82)',R_(-18,-10,36,22,'#FFD43B',5)+P_('M-18-4H18M-18 6H18','none',2.5,'style="stroke:#15803D"')+C_(0,-10,14,'#fff',2.5))]);
+
+/* ---------- 各站的新獎勵（老師 2026-12-22）：招牌動作、單字銀牌煙火、金牌圖卡、稱號、知識的話 ----------
+   light＝金 1 字：沿著地標描亮的線（座標同 CITY 的背景）；animal＝金 2 字；prop＝金 3 字玩伴中間的東西；sky＝金 4 字；mate＝一起玩的運動會角色（只用一開始就能選的 4 位，不劇透） */
+const animal=(body,face)=>`<g transform="translate(1050 545) scale(1.2)" stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${body}${face||'<circle cx="38" cy="40" r="5" fill="'+INK+'" stroke="none"/><circle cx="62" cy="40" r="5" fill="'+INK+'" stroke="none"/><path d="M42 56Q50 63 58 56" fill="none" stroke-width="3"/>'}</g>`;
+const E_=(cx,cy,rx,ry,f)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}"/>`;
+const skyBand=(c1,c2)=>`<g fill="none" stroke-linecap="round" opacity=".3"><path d="M-20 190Q200 80 420 170T860 140T1300 160" stroke="${c1}" stroke-width="24"/><path d="M-20 226Q240 130 480 208T900 186T1300 208" stroke="${c2}" stroke-width="14"/></g>`;
+const bow=`<g fill="none" stroke-width="6" opacity=".6">${['#FF5C8A','#FFB347','#FFE066','#7CF29A','#5CC8FF'].map((c,k)=>`<path d="M${920+k*7} 540A${150-k*7} ${150-k*7} 0 0 1 ${1220-k*7} 540" stroke="${c}"/>`).join('')}</g>`;
+const bits=(list,draw)=>list.map(([x,y],i)=>draw(x,y,i)).join('');
+const SPRINKLE=[[150,120],[260,230],[380,110],[470,260],[820,100],[900,240],[1010,130],[1150,200],[220,330],[1090,320]];
+const CR=['#F472B6','#FFE066','#7DD3FC','#A3E635','#FB923C','#C084FC'];
+const GOLD={
+ tpe:{mate:'goo',trick:'轉圈跳',sig:'101 層層噴射煙火',light:'101 整棟亮燈',animal:'台灣黑熊',play:'玩沙',sky:'極光和彩虹',fact:'台北 101 有 101 層樓喔！',
+  lines:[0,1,2,3,4,5,6,7].map(k=>`M594 ${520-(k+1)*38}H686`).join('')+'M636 112h8M622 180h36',
+  pet:animal(E_(20,14,16,16,'#2F3747')+E_(80,14,16,16,'#2F3747')+E_(50,90,42,34,'#2F3747')+E_(50,40,36,36,'#2F3747')+E_(50,54,18,13,'#F3D9AE')+'<path d="M26 84L50 104L74 84" fill="none" stroke="#fff" stroke-width="9"/>','<circle cx="36" cy="36" r="5" fill="#fff" stroke="none"/><circle cx="64" cy="36" r="5" fill="#fff" stroke="none"/>'+E_(50,49,7,5,INK)),
+  prop:`<path d="M58 122V88h14V74h12v14h12V74h12v14h12v34Z" fill="#D9AE68"/><path d="M90 74V48l24 8l-24 8" fill="#E5484D"/>`,skyArt:skyBand('#5EF2B0','#B58CFF')+bow},
+ dxb:{mate:'horn',trick:'點頭搖擺',sig:'噴水舞煙火',light:'哈里發塔亮燈',animal:'阿拉伯劍羚',play:'找神燈',sky:'新月和星星',fact:'哈里發塔高 828 公尺喔！',
+  lines:'M592 610L604 430L620 430L622 320L630 320L632 220L637 220L640 80L643 220L650 220L652 290L662 290L664 390L676 390L680 500L690 500L694 610',
+  pet:animal('<path d="M32 22L14-40M68 22L86-40" fill="none" stroke="#6B4423" stroke-width="7"/>'+E_(50,92,38,30,'#F5F0E6')+E_(20,34,14,8,'#F5F0E6')+E_(80,34,14,8,'#F5F0E6')+E_(50,44,26,30,'#F5F0E6')+E_(50,64,13,10,'#6B4423')),
+  prop:`<path d="M56 104Q52 80 90 80Q118 80 122 92L146 74Q144 104 120 114H76Z" fill="#FFC93C"/><path d="M76 114h28l8 10H68Z" fill="#E8A200"/><path d="M146 72Q132 52 148 40" fill="none" stroke="#C9B6FF" stroke-width="6"/>`,
+  skyArt:'<path d="M420 90A62 62 0 1 0 480 180A50 50 0 1 1 420 90Z" fill="#FFE066"/>'+bits(SPRINKLE,(x,y)=>`<path d="M${x} ${y-14}l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#FFF3B0"/>`)},
+ lon:{mate:'shadow',trick:'立正敬禮',sig:'摩天輪轉圈煙火',light:'大笨鐘和倫敦眼亮燈',animal:'紅狐狸',play:'喝下午茶',sky:'彩色探照燈',fact:'大笨鐘原本是鐘塔裡那口大鐘的暱稱喔！',
+  lines:'M330 255a165 165 0 1 0 0.1 0ZM878 200L925 100L972 200ZM880 280V600M970 280V600M870 200H980V280H870Z',
+  pet:animal('<path d="M84 108Q128 96 110 58Q100 86 74 92Z" fill="#E8701A"/>'+E_(50,90,34,30,'#E8701A')+'<path d="M18 36L16-6L44 18ZM82 36L84-6L56 18Z" fill="#E8701A"/><path d="M14 36Q50 4 86 36L50 72Z" fill="#E8701A"/><path d="M28 46L50 72L72 46Q50 58 28 46Z" fill="#fff"/>'+E_(50,68,7,5,INK)),
+  prop:`<path d="M48 98H132L122 108H58Z" fill="#fff"/><path d="M90 108V126" stroke-width="8"/><path d="M68 98Q66 70 88 70Q110 70 108 98Z" fill="#7DD3FC"/><path d="M108 80Q128 70 124 88L108 90" fill="none"/>`,
+  skyArt:bits([[120,'#FFE066'],[420,'#F472B6'],[860,'#7DD3FC'],[1150,'#A3E635']],(x,c,i)=>`<path d="M${x} 600L${x+(i%2?-150:110)} 60L${x+(i%2?-40:220)} 60Z" fill="${c}" opacity=".16"/>`)},
+ nyc:{mate:'spike',trick:'滾一圈',sig:'水晶球彩紙煙火',light:'自由女神火把和水晶球發光',animal:'中央公園松鼠',play:'吃熱狗',sky:'彩紙滿天',fact:'自由女神像是法國送給美國的禮物喔！',
+  lines:'M254 362q-14-22 0-36q14 14 0 36M640 75a30 30 0 1 0 0.1 0ZM560 640V170H720V640M165 560L180 440H215L232 560',
+  pet:animal('<path d="M74 112Q136 108 120 48Q112 20 88 34Q112 56 90 76Q78 88 70 92Z" fill="#B7791F"/>'+E_(46,90,30,32,'#C98A4B')+E_(24,14,9,14,'#C98A4B')+E_(68,14,9,14,'#C98A4B')+E_(46,42,30,28,'#C98A4B')+E_(46,100,16,18,'#F3D9AE'),'<circle cx="35" cy="38" r="5" fill="'+INK+'" stroke="none"/><circle cx="57" cy="38" r="5" fill="'+INK+'" stroke="none"/><ellipse cx="46" cy="52" rx="5" ry="4" fill="'+INK+'"/>'),
+  prop:`<rect x="50" y="90" width="80" height="24" rx="12" fill="#F2C9A0"/><rect x="42" y="86" width="96" height="13" rx="6" fill="#C2410C"/><path d="M52 92q10-10 20 0t20 0t20 0t18 0" fill="none" stroke="#FFD43B"/>`,
+  skyArt:bits(SPRINKLE.concat(SPRINKLE.map(([x,y])=>[x+55,y+75])),(x,y,i)=>`<rect x="${x}" y="${y}" width="12" height="24" fill="${CR[i%6]}" transform="rotate(${i*41} ${x+6} ${y+12})" opacity=".85"/>`)},
+ akl:{mate:'goo',trick:'快步左右跳',sig:'天空塔螺旋煙火',light:'天空塔亮燈',animal:'小藍企鵝',play:'玩橄欖球',sky:'南十字星',fact:'奧克蘭的天空塔高 328 公尺喔！',
+  lines:'M626 600L636 250M662 600L652 250M600 262a44 14 0 1 0 88 0a44 14 0 1 0 -88 0M608 226H680V258H608ZM644 224V120',
+  pet:animal(E_(50,72,34,44,'#2C5C8A')+E_(50,80,22,32,'#fff')+'<path d="M20 60Q0 84 12 96L24 84ZM80 60Q100 84 88 96L76 84Z" fill="#2C5C8A"/><path d="M40 52L60 52L50 66Z" fill="#FFB020"/><path d="M34 114h14M52 114h14" stroke="#FFB020" stroke-width="8"/>','<circle cx="39" cy="44" r="5" fill="#fff"/><circle cx="61" cy="44" r="5" fill="#fff"/><circle cx="40" cy="45" r="2" fill="'+INK+'" stroke="none"/><circle cx="60" cy="45" r="2" fill="'+INK+'" stroke="none"/>'),
+  prop:`<ellipse cx="90" cy="102" rx="30" ry="19" fill="#B45309" transform="rotate(-20 90 102)"/><path d="M76 106L104 96M86 97v9M95 94v9" fill="none" stroke="#fff"/>`,
+  skyArt:skyBand('#5EF2B0','#7DD3FC')+bits([[1060,90],[1000,200],[1130,200],[1070,310],[1105,240]],(x,y,i)=>`<path d="M${x} ${y-(i<4?22:12)}l6 16 16 6-16 6-6 16-6-16-16-6 16-6z" fill="#fff"/>`)},
+ syd:{mate:'horn',trick:'盪鞦韆',sig:'港灣大橋瀑布煙火',light:'歌劇院和大橋亮燈',animal:'袋鼠',play:'玩海灘球',sky:'流星雨',fact:'雪梨歌劇院的屋頂像一片片風帆喔！',
+  lines:'M150 575Q175 440 285 395M240 575Q285 420 405 365Q362 480 392 575M350 575Q392 465 482 432M562 575Q480 495 420 465M660 560Q920 250 1180 560',
+  pet:animal('<path d="M70 104Q116 112 122 80" fill="none" stroke="#C98A4B" stroke-width="16"/>'+E_(50,90,28,34,'#C98A4B')+E_(32,4,9,24,'#C98A4B')+E_(68,4,9,24,'#C98A4B')+E_(50,42,24,28,'#C98A4B')+E_(50,96,15,18,'#F3D9AE')+E_(32,122,18,8,'#C98A4B')+E_(68,122,18,8,'#C98A4B'),'<circle cx="41" cy="36" r="5" fill="'+INK+'" stroke="none"/><circle cx="59" cy="36" r="5" fill="'+INK+'" stroke="none"/><ellipse cx="50" cy="52" rx="6" ry="4" fill="'+INK+'"/>'),
+  prop:`<circle cx="90" cy="96" r="26" fill="#fff"/><path d="M90 70Q64 96 90 122Q116 96 90 70" fill="#E5484D"/><path d="M66 86Q90 98 114 86" fill="none" stroke="#3A9FEF" stroke-width="7"/>`,
+  skyArt:bits(SPRINKLE,(x,y)=>`<path d="M${x} ${y}l-70-40" stroke="#FFF3B0" stroke-width="5" stroke-linecap="round" opacity=".55"/><circle cx="${x}" cy="${y}" r="7" fill="#fff"/>`)},
+ tyo:{mate:'shadow',trick:'招手搖擺',sig:'千輪菊煙火',light:'鳥居和富士山亮燈',animal:'柴犬',play:'賞櫻野餐',sky:'櫻花飄飄',fact:'富士山高 3776 公尺，是日本最高的山喔！',
+  lines:'M95 350Q255 385 415 350M130 425H380M165 390V640M345 390V640M560 250Q640 215 720 250L775 312',
+  pet:animal(E_(50,92,34,28,'#E8A04B')+'<path d="M16 34L20-4L46 18ZM84 34L80-4L54 18Z" fill="#E8A04B"/>'+E_(50,44,36,32,'#E8A04B')+E_(50,56,22,17,'#FFF6E3')+E_(50,50,7,5,INK)),
+  prop:`<rect x="52" y="112" width="76" height="12" fill="#E5484D"/><circle cx="72" cy="100" r="11" fill="#FBCFE8"/><circle cx="92" cy="100" r="11" fill="#fff"/><circle cx="112" cy="100" r="11" fill="#A3E635"/><path d="M58 100H124" fill="none"/>`,
+  skyArt:bits(SPRINKLE.concat(SPRINKLE.map(([x,y])=>[x+60,y+90])),(x,y,i)=>`<path d="M${x} ${y}q12-14 20 0q-2 14-10 18q-8-4-10-18z" fill="#FBCFE8" transform="rotate(${i*53} ${x+10} ${y+8})" opacity=".85"/>`)},
+ cai:{mate:'spike',trick:'伸懶腰',sig:'金字塔光束煙火',light:'金字塔亮燈',animal:'尼羅河鱷魚',play:'堆積木金字塔',sky:'銀河',fact:'埃及的金字塔是四角錐，底面是正方形喔！',
+  lines:'M180 610L470 260L760 610M470 260L560 610M620 610L850 340L1080 610M850 340L920 610',
+  pet:animal('<path d="M70 92Q126 90 130 118H60Z" fill="#4C9A5B"/>'+E_(44,96,46,24,'#5FB47A')+E_(26,44,14,14,'#5FB47A')+E_(62,44,14,14,'#5FB47A')+E_(44,68,38,24,'#5FB47A'),'<circle cx="26" cy="42" r="5" fill="'+INK+'" stroke="none"/><circle cx="62" cy="42" r="5" fill="'+INK+'" stroke="none"/><path d="M18 76l8 8l8-8l10 8l10-8l8 8l8-8" fill="none" stroke="#fff" stroke-width="3"/>'),
+  prop:[[52,104],[78,104],[104,104],[65,84],[91,84],[78,64]].map(([x,y],i)=>`<rect x="${x}" y="${y}" width="24" height="20" fill="${CR[i]}"/>`).join(''),
+  skyArt:'<path d="M-20 300Q420 40 1300 120" fill="none" stroke="#C9B6FF" stroke-width="70" opacity=".18"/>'+bits(SPRINKLE.concat(SPRINKLE.map(([x,y])=>[x+40,y-40])),(x,y,i)=>`<circle cx="${x}" cy="${y}" r="${3+i%3*2}" fill="#fff"/>`)},
+ rio:{mate:'goo',trick:'拍翅膀',sig:'海上扇形彩虹煙火',light:'麵包山纜車亮燈',animal:'水豚',play:'踢足球',sky:'彩虹和風箏',fact:'里約的麵包山可以坐纜車上去喔！',
+  lines:'M490 455L850 262M620 580Q700 560 735 400Q790 230 880 250Q960 270 975 430Q990 560 1080 580',
+  pet:animal(E_(50,96,46,30,'#A9743F')+E_(26,26,9,11,'#A9743F')+E_(74,26,9,11,'#A9743F')+'<path d="M16 40Q18 24 50 24Q82 24 84 40L80 70Q50 88 20 70Z" fill="#B98552"/>'+E_(50,64,16,11,'#7A5230')),
+  prop:`<circle cx="90" cy="100" r="22" fill="#fff"/><path d="M90 90l10 7l-4 12h-12l-4-12z" fill="${INK}"/>`,
+  skyArt:bow+bits([[200,150],[420,230],[980,170]],(x,y,i)=>`<path d="M${x} ${y-44}L${x+32} ${y}L${x} ${y+38}L${x-32} ${y}Z" fill="${CR[i]}" stroke="#fff" stroke-width="3"/><path d="M${x} ${y+38}q-24 30 0 50t-6 46" fill="none" stroke="#fff" stroke-width="3"/>`)}
+};
