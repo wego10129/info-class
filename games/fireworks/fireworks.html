@@ -163,8 +163,9 @@ window.addEventListener('error', function(e){ var b = document.getElementById('e
 (function(){
 /* ---------- 資料：改題數、秒數、路線只要改這裡 ---------- */
 const QN = 10;   /* 每站幾題（老師 2026-12-22） */
-/* 獎牌秒數＝平均每個字母幾秒 × 字母總數；每個字母的標準和打字運動會相同：銅、銀、金 */
-const PER = {'1':[1.6, 1.2, 0.85], '2':[1.8, 1.35, 1.0], '3':[2.0, 1.5, 1.1]};
+/* 獎牌秒數＝平均每個字母幾秒 × 字母總數：銅、銀、金。1～3 個字母和打字運動會相同；4、5 個字母照同樣的遞增往上推（沒有學生數據，試玩後再調） */
+const PER = {'1':[1.6, 1.2, 0.85], '2':[1.8, 1.35, 1.0], '3':[2.0, 1.5, 1.1], '4':[2.2, 1.65, 1.2], '5':[2.4, 1.8, 1.3]};
+const LENS = Object.keys(PER);
 const medalSec = (n, k) => Math.round(PER[n][k] * QN * n);
 /* 路線：台北出發往西繞一圈。pal＝限定角色、gold＝金牌造型煙火 */
 const ROUTE = [
@@ -220,8 +221,8 @@ function makeQs(city, len){
 }
 
 /* ---------- 紀錄（只存在這台電腦；老師示範不保存）。老師 2026-12-22 同意新增 syups.fireworks.v1 ----------
-   {done:{<城市>:{1:1, 2:1, 3:1}}（用幾個字母過關過）, medal:{<城市>:0 銅／1 銀／2 金}（拿過最好的）,
-    runs:{'<字母>|<城市>|<幾個字母>':{last, best}}（毫秒）, pick:<角色 id>, cos:{<限定角色>:0／1／2}, len:'1'／'2'／'3'} */
+   {done:{<城市>:{1:1, …, 5:1}}（用幾個字母過關過）, medal:{<城市>:0 銅／1 銀／2 金}（拿過最好的）,
+    runs:{'<字母>|<城市>|<幾個字母>':{last, best}}（毫秒）, pick:<角色 id>, cos:{<限定角色>:0／1／2}, len:'1'～'5'}（4、5 是老師 2026-12-22 加的） */
 const STORE = 'syups.fireworks.v1';
 function read(key){ try{ const d = JSON.parse(localStorage.getItem(key) || 'null'); return d && typeof d === 'object' ? d : {}; }catch(e){ return {}; } }
 const P = DEMO ? {} : read(STORE);
@@ -275,8 +276,8 @@ function renderMenu(){
   document.body.classList.toggle('all', all);
   const nextI = ROUTE.findIndex((s, i) => !isLit(i));
   $('#say').textContent = all ? '世界全部點亮了！新年快樂！點任何一站可以再玩一次。' : lit === 0 ? '世界還暗著！從台北出發，打字放煙火，一站一站點亮。' : `已經點亮 ${lit} 站，下一站：${CITY[ROUTE[nextI].id].name}`;
-  $('#lens').innerHTML = ['1', '2', '3'].map(n => `<button type="button" class="btn${P.len === n ? ' primary' : ''}" data-len="${n}" aria-pressed="${P.len === n}">${n} 個</button>`).join('');
-  $('#target').textContent = `${QN} 題：銅 ${medalSec(P.len, 0)} 秒・銀 ${medalSec(P.len, 1)} 秒・金 ${medalSec(P.len, 2)} 秒` + (P.len === '1' ? '' : '｜過關可以拿到當地衣裝');
+  $('#lens').innerHTML = LENS.map(n => `<button type="button" class="btn${P.len === n ? ' primary' : ''}" data-len="${n}" aria-pressed="${P.len === n}">${n} 個</button>`).join('');
+  $('#target').textContent = `${QN} 題：銅 ${medalSec(P.len, 0)} 秒・銀 ${medalSec(P.len, 1)} 秒・金 ${medalSec(P.len, 2)} 秒` + (P.len === '2' || P.len === '3' ? '｜過關可以拿到當地衣裝' : '');
   const pick = myPick();
   const pk = (id, name, html) => `<button type="button" class="pk${pick === id ? ' on' : ''}" data-pick="${id}" title="${name}" aria-label="${name}" aria-pressed="${pick === id}">${html}</button>`;
   const pals = ROUTE.filter((s, i) => DEMO || isLit(i));
@@ -371,7 +372,7 @@ function focusTin(){ if (screen === 'game') tin.focus({preventScroll:true}); }
 function finish(){
   const r = R, ms = elapsed(), i = r.i, s = ROUTE[i], n = String(r.len);
   r.done = true; r.locked = true; cancelAnimationFrame(raf); $('#watch').textContent = fmt(ms); drawQ();
-  const first = !isLit(i), d = P.done[s.id] || {}, newCos = !d[n] && n !== '1' ? +n - 1 : 0;
+  const first = !isLit(i), d = P.done[s.id] || {}, newCos = !d[n] && (n === '2' || n === '3') ? +n - 1 : 0;   /* 衣裝只有 2、3 個字母有 */
   d[n] = 1; P.done[s.id] = d;
   const key = `${KEYS}|${s.id}|${n}`, old = P.runs[key];
   P.runs[key] = {last:Math.round(ms), best:old ? Math.min(old.best, Math.round(ms)) : Math.round(ms)};
