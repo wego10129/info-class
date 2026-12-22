@@ -110,6 +110,7 @@ p{margin:0}
 .dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);background:#E2E8F0;margin:0 2px;vertical-align:middle}
 .dot.m0{background:#C07A45}.dot.m1{background:#A9B4C2}.dot.m2{background:#F5B800}
 .board{display:flex;gap:10px;min-height:0;flex:1}
+#roomBtn{position:relative}
 .arrow{align-self:center;height:90px;font-size:28px;padding:0 12px}
 .arrow:disabled{opacity:.3;cursor:default}
 .card{flex:1;position:relative;border:3px solid #fff;border-radius:18px;overflow:hidden;cursor:pointer}
@@ -417,6 +418,7 @@ function renderMenu(){
   if (nm){ const letters = n === 'w' ? makeQs(s.id, n).qs.join('').length : QN * n;
     tip = `${CAT_NAME[n]}${nk ? `跑進 ${medalSec(letters, n, nk)} 秒` : '打完一次'}，拿${nm}！`; }
   $('#side').innerHTML = `<b>${CITY[s.id].name}收集 ${got} / ${all}</b><table><tr><th></th><th>銅<br>角色</th><th>銀<br>煙火</th><th>金<br>圖卡</th></tr>${rows}</table><p class="note">${tip}</p>${full ? '' : '<p class="note">－：這一站之後開放</p>'}<button type="button" class="btn primary go" id="goBtn"${open ? '' : ' disabled'}>開始放煙火 ▶</button>`;
+  $('#card>svg').setAttribute('preserveAspectRatio', 'xMidYMax slice');   /* 畫面矮的時候裁天空，不裁地面的角色 */
   $('#prev').disabled = cur === 0; $('#next').disabled = cur === ROUTE.length - 1;
 }
 function move(d){ const i = Math.max(0, Math.min(ROUTE.length - 1, cur + d)); if (i !== cur){ cur = i; talkN = 0; todayTalk = ''; renderMenu(); } }
