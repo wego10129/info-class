@@ -278,6 +278,7 @@ localStorage、sessionStorage 是依網站（`wego10129.github.io`）分開存�
 | `from` | `en` | 從英文打字的關卡選單來：右上角變成「回到打字關卡」，帶回原本的參數 | 回到 typing.html |
 
 - localStorage 鍵名：`syups.fireworks.v1`（老師 2026-12-22 同意新增）
+- 單字年級（2026-12-24 新增）：欄位 `grade`（'3'／'4'，沒有就當三年級）；四年級單字的 `runs` 鍵尾端是 `w4`，三年級沿用 `w`。
 
 ```
 { done: {<城市 tpe／dxb／lon／nyc／akl／syd>: {<幾個字母 1～5>: 1}},   用幾個字母過關過（解鎖下一站、衣裝）

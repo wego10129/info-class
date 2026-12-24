@@ -249,9 +249,12 @@ window.addEventListener('error', function(e){ var b = document.getElementById('e
 const QN = 10;   /* 每站幾題（老師 2026-12-22） */
 /* 類別（老師 2026-12-22 改版）：1～4 個字母、w＝英文單字。銅＝打完就給（角色），銀＝煙火、金＝主畫面圖卡（看秒數） */
 const CATS = ['1', '2', '3', '4', 'w'];
+const GRADE_NAME = {3:'三年級', 4:'四年級'};
 const CAT_NAME = {'1':'1 個字', '2':'2 個字', '3':'3 個字', '4':'4 個字', w:'單字'};
-/* 單字（暫用清單，老師之後提供範圍）：[英文, 中文]。每站每次固定 10 個 */
-const WORDS = [['cat','貓'],['dog','狗'],['pig','豬'],['cow','牛'],['bird','鳥'],['fish','魚'],['lion','獅子'],['bear','熊'],['red','紅色'],['blue','藍色'],['pink','粉紅色'],['green','綠色'],['sun','太陽'],['moon','月亮'],['star','星星'],['rain','雨'],['tree','樹'],['book','書'],['pen','原子筆'],['desk','書桌'],['cake','蛋糕'],['milk','牛奶'],['rice','米飯'],['egg','蛋'],['apple','蘋果'],['banana','香蕉'],['happy','快樂'],['jump','跳'],['run','跑'],['swim','游泳']];
+/* 單字（老師 2026-12-24 給的課本單字表，挑 6 個字母以內、單一個詞）：[英文, 中文]。3＝三年級、4＝四年級，每站每次固定 10 個 */
+const WORDS = {
+  3:[['apple','蘋果'],['banana','香蕉'],['peach','桃子'],['carrot','紅蘿蔔'],['onion','洋蔥'],['potato','馬鈴薯'],['tomato','番茄'],['egg','蛋'],['cookie','餅乾'],['bag','袋子'],['desk','書桌'],['chair','椅子'],['map','地圖'],['ruler','尺'],['pencil','鉛筆'],['eraser','橡皮擦'],['crayon','蠟筆'],['bike','腳踏車'],['doll','娃娃'],['robot','機器人'],['train','火車'],['puzzle','拼圖'],['black','黑色'],['brown','棕色'],['pink','粉紅色'],['purple','紫色'],['white','白色'],['orange','橘色'],['big','大的'],['small','小的'],['long','長的'],['short','短的'],['new','新的'],['old','舊的'],['father','爸爸'],['mother','媽媽'],['sister','姊妹'],['head','頭'],['eyes','眼睛'],['ears','耳朵'],['nose','鼻子'],['mouth','嘴巴'],['neck','脖子'],['hands','手'],['legs','腿'],['feet','腳'],['read','閱讀'],['swim','游泳'],['drive','開車'],['cook','煮飯'],['wink','眨眼']],
+  4:[['bat','球棒'],['boat','小船'],['bed','床'],['sofa','沙發'],['lamp','檯燈'],['mirror','鏡子'],['attic','閣樓'],['garage','車庫'],['juice','果汁'],['soup','湯'],['steak','牛排'],['pizza','披薩'],['fish','魚'],['duck','鴨子'],['goat','山羊'],['cow','母牛'],['horse','馬'],['rabbit','兔子'],['turkey','火雞'],['fox','狐狸'],['owl','貓頭鷹'],['skunk','臭鼬'],['snake','蛇'],['doctor','醫生'],['nurse','護理師'],['cook','廚師'],['eat','吃'],['drink','喝'],['draw','畫圖'],['write','寫字'],['study','讀書'],['talk','說話'],['walk','走路'],['run','跑步'],['jump','跳'],['dance','跳舞'],['sing','唱歌'],['laugh','大笑'],['drums','鼓'],['flute','長笛'],['cello','大提琴'],['violin','小提琴'],['guitar','吉他'],['piano','鋼琴'],['soccer','足球'],['glove','手套']]};
 /* 獎牌秒數＝平均每個字母幾秒 × 字母總數：[銀、金]要跑進秒數；第一個數字是舊的銅牌標準（現在打完就給銅牌） */
 const PER = {'1':[1.6, 1.2, 0.85], '2':[1.8, 1.35, 1.0], '3':[2.0, 1.5, 1.1], '4':[2.2, 1.65, 1.2], w:[2.0, 1.5, 1.1]};
 const medalSec = (letters, n, k) => Math.round(PER[n][k] * letters);
@@ -302,7 +305,7 @@ function patWord(pat, len, r){
   return walk(pick(rows), len, r);
 }
 function makeQs(city, len){
-  if (len === 'w'){ const r = seeded('w|' + city), pool = WORDS.slice(), list = [];
+  if (len === 'w'){ const r = seeded('w' + P.grade + '|' + city), pool = WORDS[P.grade].slice(), list = [];
     while (list.length < QN) list.push(pool.splice(Math.floor(r() * pool.length), 1)[0]);
     return {qs:list.map(x => x[0]), zh:list.map(x => x[1]), pats:list.map(() => 'word')}; }
   len = +len;
@@ -319,7 +322,7 @@ function makeQs(city, len){
 
 /* ---------- 紀錄（只存在這台電腦；老師示範不保存）。老師 2026-12-22 同意新增 syups.fireworks.v1 ----------
    {done:{<城市>:{1:1, …, 5:1}}（用幾個字母過關過）, medal:{<城市>:0 銅／1 銀／2 金}（拿過最好的）,
-    runs:{'<字母>|<城市>|<幾個字母>':{last, best}}（毫秒）, pick:<角色 id>, cos:{<限定角色>:0／1／2}, len:'1'～'5',
+    runs:{'<字母>|<城市>|<幾個字母>':{last, best}}（毫秒）, pick:<角色 id>, cos:{<限定角色>:0／1／2}, len:'1'～'5', grade:'3'／'4'（單字年級，四年級的 runs 鍵尾端是 w4）,
     shows:{<城市>:[最近 3 場回放 {n:幾個字母, m:獎牌 -1～2, p:角色 id, c:衣裝, k:[選手造型, 披風], s:花費秒數, q:[[第幾毫秒, 顏色, 形狀] × 10]}]}}（4、5 與 shows 是老師 2026-12-22 加的）
     mon:{<選手>:{l:銅銀金 0～3, c:披風 0／2／3}}（在休息區選的，不改運動會的紀錄）, seen:[休息區看過的解鎖項目]}
     2026-12-22 改版（老師同意改紀錄格式）：len 可為 'w'；done、runs 多 'w'；新增 m:{<城市>:{<類別>:0／1／2}}（分類別的獎牌）、day:{d, n}（今天放了幾場）；shows 多 f（當場有哪些銀牌煙火）。舊的 medal 不再使用 */
@@ -329,6 +332,7 @@ const P = DEMO ? {} : read(STORE);
 if (!Array.isArray(P.seen)) P.seen = [];
 ['done', 'm', 'runs', 'cos', 'shows', 'mon'].forEach(k => { if (!P[k] || typeof P[k] !== 'object') P[k] = {}; });
 if (!CATS.includes(P.len)) P.len = '1';
+if (!WORDS[P.grade]) P.grade = '3';
 function save(){ if (DEMO) return; try{ localStorage.setItem(STORE, JSON.stringify(P)); }catch(e){} }
 const RACE = read('syups.race.v1');   /* 只讀不寫：運動會解鎖的選手、造型帶過來 */
 const isLit = i => !!P.done[ROUTE[i].id];
@@ -422,6 +426,7 @@ function renderMenu(){
   const s = ROUTE[cur], on = DEMO || isLit(cur), open = isOpen(cur), n = P.len;
   document.body.classList.toggle('all', allLit());
   $('#tabs').innerHTML = CATS.map(c => `<button type="button" class="btn${n === c ? ' primary' : ''}" data-len="${c}" aria-pressed="${n === c}">${CAT_NAME[c]}<span role="img" aria-label="${['銅', '銀', '金'][med(cur, c)] || '還沒有獎'}牌">${[0, 1, 2].map(k => dot(med(cur, c) >= k ? k : -1)).join('')}</span></button>`).join('');
+  if (n === 'w') $('#tabs').insertAdjacentHTML('beforeend', '<span class="sep" style="align-self:center" aria-hidden="true"></span>' + Object.keys(WORDS).map(g => `<button type="button" class="btn${P.grade === g ? ' primary' : ''}" data-grade="${g}" aria-pressed="${P.grade === g}">${GRADE_NAME[g]}</button>`).join(''));
   $('#roomBtn').innerHTML = '煙火師傅休息區' + (unlocks().some(k => !P.seen.includes(k)) ? '<span class="new-tag">新！</span>' : '');
   const bursts = (sv(cur, '1') ? burst(190, 210, 75, '#F472B6', 'heart') : on ? fw(190, 210, 80, cur % 6, '', med(cur, '1')) : '') + (sv(cur, '2') ? goldShape(s, 1085, 310) : '');
   const card = $('#card');
@@ -455,6 +460,7 @@ $('#scMenu').addEventListener('click', e => {
   if (!b){ if (e.target.closest('#card')) say(); return; }
   if (b.id === 'me') hop(b);
   else  if (b.dataset.len){ P.len = b.dataset.len; save(); renderMenu(); }
+  else if (b.dataset.grade){ P.grade = b.dataset.grade; save(); renderMenu(); }
   else if (b.id === 'roomBtn'){ Sound.init(); show('room'); }
   else if (b.id === 'prev') move(-1);
   else if (b.id === 'next') move(1);
@@ -588,7 +594,7 @@ function start(i){
   $('#hudCity').textContent = `第 ${i + 1} 站　${CITY[s.id].name}`; $('#watch').textContent = '0.0';
   $('#tin').value = ''; $('#rocket').classList.toggle('sparkle', f.includes('3')); drawQ(); placeRocket();   /* 要在 show('game') 之後，才量得到角色大小 */
   const cd = $('#cd'); let n = 3;
-  const draw = () => { cd.innerHTML = `<p>${CITY[s.id].name}・${QN} 題・${len === 'w' ? '英文單字' : `一題 ${len} 個字母`}</p><div class="n">${n}</div><p>打出字母，放煙火！</p>`; };
+  const draw = () => { cd.innerHTML = `<p>${CITY[s.id].name}・${QN} 題・${len === 'w' ? GRADE_NAME[P.grade] + '單字' : `一題 ${len} 個字母`}</p><div class="n">${n}</div><p>打出字母，放煙火！</p>`; };
   cd.hidden = false; draw(); Sound.tick();
   const t = setInterval(() => { if (R !== r){ clearInterval(t); return; } if (paused != null) return;
     n--; if (n > 0){ draw(); Sound.tick(); return; }
@@ -645,7 +651,7 @@ function finish(){
   const m = P.m[s.id] || {}; m[n] = Math.max(k, prev); P.m[s.id] = m;
   const news = []; for (let j = prev + 1; j <= k; j++){ const name = reward(i, n, j); if (name) news.push({k:j, name}); }
   if (first && n !== '1') news.unshift({k:0, cat:'1', name:`新夥伴「${NEW[s.pal].name}」`});
-  const key = `${KEYS}|${s.id}|${n}`, old = P.runs[key];
+  const key = `${KEYS}|${s.id}|${n}${n === 'w' && P.grade === '4' ? '4' : ''}`, old = P.runs[key];   /* 四年級單字不同，時間分開比 */
   P.runs[key] = {last:Math.round(ms), best:old ? Math.min(old.best, Math.round(ms)) : Math.round(ms)};
   P.day = {d:today(), n:played() + 1};
   /* 回放：只記做法，每站留最近 3 場 */
