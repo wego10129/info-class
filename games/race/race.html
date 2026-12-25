@@ -288,6 +288,7 @@ p{margin:0}
 <div id="pauseCover" role="button" tabindex="-1" hidden></div>
 <div id="errBox" hidden></div>
 
+<script src="../mash-guard.js"></script>
 <script>
 /* 程式出錯時，左下角用中文寫出原因（不要白畫面） */
 window.addEventListener('error', e => { const b = document.getElementById('errBox'); if (!b) return; b.hidden = false; b.textContent = '程式出錯了，請告訴老師：' + (e.message || '不明的錯誤'); });
@@ -668,7 +669,7 @@ let R = null, raf = 0, paused = null;
 })();
 
 function startRace(){
-  Sound.init();
+  Sound.init(); MashGuard.round();
   const s = setOf(curSet), rec = P.sets[s.id], m = MON.find(x => x.id === pick) || MON[0];
   R = {s, N:s.qs.length, qi:0, typed:'', err:0, combo:0, maxCombo:0, splits:[], t0:0, pauseMs:0, best:rec.best, disp:0, gdisp:0, last:0, locked:true, done:false, bonkUntil:0};
   show('game');
@@ -745,7 +746,7 @@ tin.addEventListener('input', e => {
   if (!R || R.locked || R.done || paused != null || e.isComposing){ if (R && (R.locked || paused != null)) tin.value = R.typed; return; }
   const q = R.s.qs[R.qi], v = tin.value.toLowerCase();
   if (/[^\x00-\x7f]/.test(v)){ tin.value = R.typed; setHint('請切換成英文輸入法'); return; }
-  if (q.startsWith(v)){ R.typed = v; setHint(); }
+  if (q.startsWith(v)){ if (v.length > R.typed.length) MashGuard.ok(); R.typed = v; setHint(); }
   else {   /* 打錯：被欄架擋住，只留打對的部分，改對才能繼續（不扣時間） */
     tin.value = R.typed; R.err++; R.combo = 0; R.bonkUntil = performance.now() + 400; Sound.bad();
     const h = document.querySelector(`#hurdles .hurdle[data-i="${R.qi}"]`); if (h){ h.classList.add('hit'); setTimeout(() => h.classList.remove('hit'), 400); }
@@ -923,6 +924,16 @@ document.addEventListener('keydown', e => { if (e.key === 'Tab' && screen === 'g
 })();
 
 if (DEMO){ $('#demoBar').hidden = false; }
+/* ---------- 亂敲鍵盤（老師 2026-12-22）：偵測和警告畫面在 ../mash-guard.js ---------- */
+const EYES = {goo:[38,62,62,62], horn:[42,54,58,54], shadow:[42,65,60,65], spike:[40,58,60,58], cloud:[40,64,62,64], robot:[41,45,59,45], ice:[41,54,59,54], king:[38,66,62,66]};
+MashGuard.init({
+  active: () => screen === 'game' && !!R && !R.done,
+  ready: () => paused == null && !R.locked,
+  pause: () => { paused = performance.now(); },
+  resume: () => { if (paused != null && R){ R.pauseMs += performance.now() - paused; R.last = performance.now(); } paused = null; focusTin(); },
+  quit: () => { if (R) R.done = true; R = null; cancelAnimationFrame(raf); paused = null; show('menu'); },
+  face: () => { const m = MON.find(x => x.id === pick) || MON[0]; return {svg:monSVG(m, lookOf(m), cosOf(m)), eyes:EYES[m.id]}; }
+});
 let backArm = 0, backTxt = '';
 function disarmBack(){ clearTimeout(backArm); backArm = 0; const b = $('#backBtn'); b.classList.remove('primary'); if (backTxt) b.textContent = backTxt; }
 $('#backBtn').addEventListener('click', e => {

@@ -143,6 +143,7 @@
 <div id="certWrap" class="modal-wrap" hidden><div class="cert" role="dialog" aria-label="獎狀"><div class="cert-in" id="certIn"></div>
   <div class="row" style="justify-content:center;margin-top:12px"><button class="btn primary" type="button" id="certPrint">列印獎狀</button><button class="btn" type="button" id="certClose">回關卡選單</button></div></div></div>
 
+<script src="../mash-guard.js"></script>
 <script src="../../data/words-data.js"></script>
 <script>
 /* =====================================================================
@@ -251,6 +252,7 @@ const goodSec = w => 2 + 1.5 * [...w].length, limitSec = w => 6 + 3 * [...w].len
 
 let G = null, raf = 0;
 function start(k, lv){
+  MashGuard.round();
   G = {k, lv, q: makeQueue(k), i: 0, pts: 0, first: 0, miss: []};
   show('play'); next();
 }
@@ -258,7 +260,7 @@ function next(){
   stopTimer();
   if (G.i >= G.q.length) return finish();
   const w = G.q[G.i];
-  Object.assign(G, {w, tries: 0, t0: performance.now(), done: false});
+  Object.assign(G, {w, tries: 0, t0: performance.now(), done: false}); typedOk = 0;
   const B = WBANK[G.k];
   $('#hud').innerHTML = `<span>${H(B.name)}</span><span>${G.lv === 1 ? '第一關　看字打字' : '第二關　限時挑戰'}</span><span>第 ${G.i+1} / ${G.q.length} 題</span>${G.lv === 2 ? `<span>${G.pts} 分</span>` : ''}`;
   $('#target').innerHTML = [...w].map(c => `<span class="ch">${H(c)}<span class="zy">${H(ZY[c] || ZY[c === '台' ? '臺' : c] || '')}</span></span>`).join('');
@@ -287,7 +289,13 @@ tin.addEventListener('compositionstart', () => { composing = true; tin.classList
 tin.addEventListener('compositionend', () => { composing = false; tin.classList.remove('composing'); setTimeout(auto, 0); });
 tin.addEventListener('input', () => { if (!composing) auto(); });
 tin.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return; e.preventDefault(); if (G && !G.done) check(); });
-function auto(){ if (G && !G.done && tin.value && norm(tin.value) === norm(G.w)) ok(); }
+let typedOk = 0;   /* 目前打對到第幾個字（亂敲偵測用） */
+function auto(){
+  if (!G || G.done || !tin.value) return;
+  const v = norm(tin.value), w = norm(G.w);
+  if (w.startsWith(v) && v.length > typedOk){ typedOk = v.length; MashGuard.ok(); }
+  if (v === w) ok();
+}
 function check(){
   if (!tin.value.trim()){ tint('bad', '還沒打字喔！'); return; }
   if (norm(tin.value) === norm(G.w)) return ok();
@@ -332,6 +340,17 @@ function timeout(){
 }
 $('#zyBtn').onclick = () => { $('#board').classList.toggle('zyon'); tin.focus(); };
 $('#quit').onclick = () => { stopTimer(); G = null; goHome(); };
+
+/* ---------- 亂敲鍵盤（老師 2026-12-22）：偵測和警告畫面在 ../mash-guard.js ---------- */
+let mashAt = 0;
+MashGuard.init({
+  mode: 'ime',
+  active: () => !!G && !$('#play').hidden && $('#certWrap').hidden,
+  ready: () => !G.done,
+  pause: () => { stopTimer(); mashAt = performance.now(); },
+  resume: () => { if (!G) return; G.t0 += performance.now() - mashAt; tin.value = ''; composing = false; tin.classList.remove('composing'); typedOk = 0; tin.focus(); if (G.lv === 2) tick(); },
+  quit: () => { stopTimer(); G = null; goHome(); }
+});
 
 /* ---------- 結算 ---------- */
 function finish(){

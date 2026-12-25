@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>世界煙火大會</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<style>
+/* 世界煙火大會（老師 2026-12-22）：打字放煙火，一站一站點亮世界。沒有生命、不限時間；秒數只用來拿獎牌和當地造型煙火 */
+:root{--ink:#1B2836;--soft:#4C5D6E;--hl:#FFE066;--good:#1FA963;--bad:#E5484D;
+  --f-display:'LXGW WenKai TC','Noto Sans TC','Microsoft JhengHei',sans-serif;--f-body:'Noto Sans TC','Microsoft JhengHei',sans-serif;--f-key:'Fredoka','Noto Sans TC',sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:#0A0E22;color:#fff;font:16px/1.6 var(--f-body);min-height:100vh;overflow-x:hidden}
+body.all{background:linear-gradient(#2A1466,#7A2E6E) fixed}
+h1,h2{font-family:var(--f-display);margin:0;line-height:1.2}
+p{margin:0}
+[hidden]{display:none!important}
+.k{font-family:var(--f-key);font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font:900 17px var(--f-body);padding:6px 18px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);box-shadow:3px 3px 0 var(--ink);cursor:pointer;text-decoration:none}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.primary{background:var(--hl)}
+.btn:focus-visible,.st:focus-visible,.pk:focus-visible{outline:4px solid #7DD3FC;outline-offset:3px}
+.chip{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:3px 14px;font-weight:900;font-size:clamp(15px,2.4vh,20px);white-space:nowrap}
+/* 選單 */
+.wrap{max-width:1180px;margin:0 auto;padding:14px 16px 24px;display:grid;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:clamp(28px,4.4vw,42px);cursor:default;user-select:none;-webkit-user-select:none}
+.top h1 span{color:var(--hl)}
+.say{font-weight:700;font-size:18px}
+.demo-bar{background:#7C3AED;font-weight:900;border:3px solid #fff;border-radius:12px;padding:4px 14px}
+.panel{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:10px 14px;display:grid;gap:8px}
+.line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.line>b{font-size:18px}
+.pk{font:inherit;color:var(--ink);background:#fff;border:3px solid transparent;border-radius:12px;padding:2px;width:66px;min-height:66px;cursor:pointer;display:grid;place-items:end center}
+.pk svg{display:block;width:100%;height:60px}
+.pk.on{background:var(--hl);border-color:var(--ink)}
+.pk.cos{width:120px;place-items:center;font-weight:900;font-size:13px;line-height:1.3;border-color:#C9D3DD}
+.pk.cos.on{border-color:var(--ink)}
+.pk.cos:disabled{cursor:default;color:var(--soft)}
+.pk.cos:disabled svg{filter:brightness(0);opacity:.55}
+.sep{width:3px;height:48px;background:#C9D3DD}
+.me{gap:10px;padding:4px 18px 4px 8px;font-size:19px;position:relative}
+.me svg{width:64px;height:64px;overflow:visible}
+.new-tag{position:absolute;top:-10px;right:-8px;background:var(--bad);color:#fff;border-radius:10px;padding:0 8px;font-size:13px;font-weight:900}
+.room{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start}
+.stagebox{background:radial-gradient(circle at 50% 70%,#4A3A8A,#171B45);border:3px solid var(--ink);border-radius:18px;text-align:center;padding:14px;position:sticky;top:10px}
+.stagebox .big{height:240px;display:flex;align-items:flex-end;justify-content:center}
+.stagebox .big svg{width:220px;height:220px;overflow:visible}
+.stagebox b{font-size:24px;display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.grid .pk{width:auto;min-height:92px;position:relative;font-weight:900;font-size:13px;line-height:1.3;border-color:#C9D3DD;justify-items:center;align-content:end}
+.grid .pk svg{width:62px;height:62px;overflow:visible}
+.grid .pk.on{border-color:var(--ink)}
+.grid .pk.lock{color:var(--soft)}
+.grid .pk.lock svg{filter:brightness(0);opacity:.4}
+.panel h3{margin:4px 0 0;font-size:17px}
+@media(max-width:700px){.room{grid-template-columns:1fr}.stagebox{position:static}.stagebox .big{height:170px}.stagebox .big svg{width:160px;height:160px}}
+.tpanel{border:3px dashed #fff;border-radius:14px;padding:12px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* 遊戲、結果畫面：整個視窗 */
+.full{position:fixed;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none}
+.full>.bg>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hud{position:absolute;left:14px;right:14px;top:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;z-index:3}
+.boom{transform-origin:var(--o);animation:boom 1.5s ease-out forwards}
+@keyframes boom{0%{transform:scale(.1);opacity:1}45%{transform:scale(1);opacity:1}100%{transform:scale(1.08) translateY(18px);opacity:0}}
+#rocket,#repRocket{position:absolute;width:26px;left:0;top:0;transition:top .25s ease-out,left .35s ease-out;z-index:1}
+.repBar{position:absolute;left:14px;right:14px;top:12px;display:grid;gap:8px;z-index:3}
+.repBar .line{justify-content:center}
+.more{grid-column:1/-1;border:3px dashed #fff;border-radius:16px;padding:14px;text-align:center;font-weight:900;font-size:18px}
+.typeBox{position:absolute;left:50%;top:56%;transform:translateX(-50%);display:grid;gap:8px;justify-items:center;z-index:2;width:max-content;max-width:94vw}
+.word{background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:18px;padding:0 30px;font:700 clamp(44px,9vh,72px)/1.35 var(--f-key);letter-spacing:.14em;box-shadow:6px 6px 0 var(--ink)}
+.word .ok{color:var(--good)}
+.word.no{animation:no .3s;border-color:var(--bad)}
+@keyframes no{25%{margin-left:-12px}75%{margin-left:12px}}
+#tin{width:230px;font:700 22px var(--f-key);text-align:center;text-transform:uppercase;border:3px solid var(--ink);border-radius:12px;padding:2px 8px;min-height:44px}
+#hint{background:rgba(7,10,35,.7);border-radius:10px;padding:0 12px;font-weight:700}
+#hint.warn{background:var(--bad)}
+.hero{position:absolute;left:0;bottom:10px;width:clamp(80px,19vh,170px);z-index:1;transition:left .35s ease-out}
+.hero svg{display:block;width:100%;height:auto}
+.dots{position:absolute;left:50%;top:74px;transform:translateX(-50%);display:flex;gap:6px;z-index:1}
+.dots i{width:clamp(14px,2.4vh,20px);aspect-ratio:1;border-radius:50%;border:3px solid #fff}
+.dots i.on{background:var(--hl)}
+.cover{position:fixed;inset:0;z-index:40;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:16px}
+.cover.see{background:rgba(7,10,35,.72);z-index:5}
+.cover h2{font-size:clamp(30px,6vh,48px);color:var(--hl)}
+.cover p{font-weight:700;font-size:clamp(17px,2.8vh,24px)}
+.cover .n{font:700 clamp(80px,20vh,160px)/1 var(--f-key);color:var(--hl)}
+.resWrap{position:absolute;inset:0;overflow:auto;display:flex;padding:12px;z-index:2}
+.res{margin:auto;width:min(640px,100%);background:#FFF9E0;color:var(--ink);border:4px solid var(--ink);border-radius:22px;box-shadow:8px 8px 0 var(--ink);padding:14px 18px;display:grid;gap:6px;justify-items:center;text-align:center}
+.res h1{font-size:clamp(28px,5.5vh,40px)}
+.res .year{width:100%;max-height:15vh;background:#0B1030;border-radius:14px;display:block}
+.res .new{width:clamp(80px,17vh,140px)}
+.res .new svg{display:block;width:100%}
+.res .big{font-weight:900;font-size:clamp(19px,3.2vh,25px)}
+.res .big .k{color:#D62828;font-size:1.35em}
+.medals{display:flex;gap:26px}
+.medals>div{font-weight:900;font-size:15px}
+.medals>div.no{opacity:.35}
+.medals svg{display:block;margin:0 auto}
+.note{font-weight:700;color:var(--soft);font-size:17px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+#errBox{position:fixed;left:8px;bottom:8px;z-index:70;max-width:min(560px,calc(100% - 16px));background:#fff;border:3px solid var(--bad);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--bad)}
+/* 主畫面：一頁一站（老師 2026-12-22 改版） */
+#scMenu{max-width:1400px;height:min(100vh,800px);min-height:660px;display:flex;flex-direction:column;gap:10px}
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.tabs .btn{min-width:120px;flex-direction:column;line-height:1.2}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);background:#E2E8F0;margin:0 2px;vertical-align:middle}
+.dot.m0{background:#C07A45}.dot.m1{background:#A9B4C2}.dot.m2{background:#F5B800}
+.board{display:flex;gap:10px;min-height:0;flex:1}
+#roomBtn{position:relative}
+.arrow{align-self:center;height:90px;font-size:28px;padding:0 12px}
+.arrow:disabled{opacity:.3;cursor:default}
+.card{flex:1;position:relative;border:3px solid #fff;border-radius:18px;overflow:hidden;cursor:pointer}
+.card>svg{position:absolute;inset:0;width:100%;height:100%}
+.card.lock>svg{filter:grayscale(1) brightness(.4)}
+.card.dim>svg{filter:brightness(.72)}
+.card .lockMsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;gap:8px;justify-items:center;font-weight:900;font-size:20px;text-align:center}
+.strip{display:flex;align-items:center;gap:14px;min-height:84px}
+.me{width:84px;height:84px;flex:none;background:none;border:0;padding:0;cursor:pointer}
+.me svg{display:block;width:100%;height:100%;overflow:visible}
+.bubble{position:relative;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:16px;padding:8px 16px;font-weight:900;font-size:18px}
+.bubble:before{content:'';position:absolute;left:-12px;top:50%;margin-top:-6px;border:6px solid transparent;border-right-color:#fff}
+.strip .title{margin-left:auto;background:var(--hl);color:var(--ink);border-radius:10px;padding:4px 12px;font-weight:900}
+.strip .legend{flex:none}
+.side .city{font-size:22px}
+.side{width:230px;overflow:auto;align-content:start;grid-auto-rows:max-content}
+.side table{border-collapse:collapse;width:100%;text-align:center;font-size:14px}
+.side td,.side th{padding:0 1px}
+.side .go{font-size:20px;min-height:48px}
+.trick svg{animation:var(--trick,t-spin) .8s ease-in-out}
+.t-bao{--trick:t-spin}.t-camel{--trick:t-nod}.t-guard{--trick:t-salute}.t-apple{--trick:t-roll}.t-kiwi{--trick:t-hop}.t-koala{--trick:t-swing}.t-neko{--trick:t-wave}.t-pharaoh{--trick:t-stretch}.t-toucan{--trick:t-flap}
+@keyframes t-spin{40%{transform:translateY(-35%) rotate(180deg)}100%{transform:rotate(360deg)}}
+@keyframes t-nod{20%,60%{transform:rotate(-14deg)}40%,80%{transform:rotate(14deg)}}
+@keyframes t-salute{25%,75%{transform:translateY(-22%) scale(.92,1.15)}50%{transform:scale(1.12,.88)}}
+@keyframes t-roll{50%{transform:translateX(30%) rotate(360deg)}100%{transform:translateX(0) rotate(0)}}
+@keyframes t-hop{20%{transform:translate(-30%,-18%)}40%{transform:translate(0,0)}60%{transform:translate(30%,-18%)}80%{transform:translate(0,0)}}
+@keyframes t-swing{25%{transform:rotate(-30deg)}65%{transform:rotate(30deg)}}
+@keyframes t-wave{20%,60%{transform:translateY(-10%) rotate(16deg)}40%,80%{transform:rotate(-8deg)}}
+@keyframes t-stretch{40%{transform:scale(.8,1.35)}70%{transform:scale(1.2,.8)}}
+@keyframes t-flap{20%,60%{transform:translateY(-25%) scaleX(1.35)}40%,80%{transform:translateY(-8%) scaleX(.75)}}
+.sparkle{filter:drop-shadow(0 14px 4px #FFE066) drop-shadow(0 30px 6px #F472B6)}
+.pop{position:fixed;inset:0;z-index:20;background:rgba(7,10,35,.7);display:flex;padding:16px}
+.pop>div{position:relative;margin:auto;width:min(680px,100%);background:#FFF9E0;color:var(--ink);border:4px solid var(--ink);border-radius:22px;padding:18px;text-align:center;display:grid;gap:8px;justify-items:center}
+.pop h2{font-size:clamp(28px,6vh,40px)}
+.pop ul{list-style:none;margin:0;padding:0;font-weight:900;font-size:17px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%}
+.pop li{width:calc(50% - 5px);display:grid;gap:2px;justify-items:center;align-content:start}
+.pop ul.n3 li{width:calc(33.3% - 7px)}
+.pop .art{display:flex;justify-content:center;align-items:center;width:100%;height:clamp(96px,22vh,180px);border-radius:12px;overflow:hidden}
+.pop .art>svg,.pop .art>span{display:block;width:100%;height:100%}
+.pop .art>span>svg{width:100%;height:100%}
+.pop .art>.spin{transform:scale(.85);transform-origin:50% 100%}
+.pop .spin svg{animation:var(--trick) 1.2s ease-in-out infinite}
+.pop .x{position:absolute;right:8px;top:8px;padding:0 14px}
+.conf{position:fixed;top:-20px;width:10px;height:18px;z-index:21;pointer-events:none;animation:fall 2.6s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;font-weight:700;font-size:16px;text-align:left}
+.zh{background:#fff;color:var(--ink);border-radius:10px;padding:0 14px;font-weight:900;font-size:clamp(20px,3.6vh,28px)}
+@media(max-width:900px){#scMenu{height:auto}.board{flex-wrap:wrap}.card{min-height:380px;flex-basis:60%}.side{width:100%}}
+@media(prefers-reduced-motion:reduce){.boom{animation:fade 1.2s forwards}.trick svg,.pop .spin svg{animation:none}.conf{display:none}.word.no{animation:none}#rocket,#repRocket,.hero{transition:none}@keyframes fade{70%{opacity:1}100%{opacity:0}}}
+</style>
+</head>
+<body>
+
+<!-- 選單 -->
+<main class="wrap" id="scMenu">
+  <div class="top">
+    <h1 id="title">世界煙火大會 <span class="k">2027</span></h1>
+    <span class="line"><button type="button" class="btn" id="roomBtn"></button><a class="btn" id="backBtn" href="../../typing.html">← 回上一頁</a></span>
+  </div>
+  <div class="demo-bar" id="demoBar" hidden>老師示範：全部獎勵打開，成績不會保存</div>
+  <nav class="tabs" id="tabs" aria-label="選關卡"></nav>
+  <div class="board">
+    <button type="button" class="btn arrow" id="prev" aria-label="上一站">◀</button>
+    <div class="card" id="card"></div>
+    <aside class="panel side" id="side"></aside>
+    <button type="button" class="btn arrow" id="next" aria-label="下一站">▶</button>
+  </div>
+  <div class="strip" id="strip"></div>
+  <div class="tpanel" id="tpanel" hidden><b>老師設定</b><button class="btn" type="button" id="tReset">清除這台電腦的紀錄</button><button class="btn" type="button" id="tClose">關閉</button><span>只清除世界煙火大會的紀錄（點亮的城市、角色、衣裝、秒數）。</span></div>
+</main>
+
+<!-- 煙火師傅休息區 -->
+<main class="wrap" id="scRoom" hidden>
+  <div class="top"><h1>煙火師傅休息區</h1><button type="button" class="btn" id="roomBack">← 回到關卡選單</button></div>
+  <div class="line"><button type="button" class="btn primary" aria-current="true">換角色／造型</button><button type="button" class="btn" id="repBtn">▶ 我的煙火回放</button></div>
+  <div class="room">
+    <div class="stagebox"><div class="big" id="bigFig"></div><b id="bigName"></b><span id="bigDesc"></span></div>
+    <div class="panel">
+      <h3>運動會選手</h3><div class="grid" id="mons"></div>
+      <h3>煙火夥伴</h3><div class="grid" id="pals"></div>
+      <h3 id="h1c"></h3><div class="grid" id="c1"></div>
+      <h3 id="h2c">披風</h3><div class="grid" id="c2"></div>
+      <p class="note" id="roomTip" aria-live="polite"></p>
+    </div>
+  </div>
+  <p>運動會選手的造型：只讀得到這台電腦、這一週在打字運動會解鎖的。在這裡換，不會改到運動會裡的樣子。</p>
+</main>
+
+<!-- 放煙火 -->
+<section class="full" id="scGame" hidden>
+  <div class="bg" id="gameBg"></div>
+  <svg class="sky" id="sky" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <svg id="rocket" viewBox="-15 -26 30 56" aria-hidden="true"><path d="M0-24L13 4V26H-13V4Z" fill="#E5484D" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>
+  <div class="hud"><span class="chip" id="hudCity"></span><span class="chip">時間 <span class="k" id="watch">0.0</span> 秒</span><span class="chip">第 <span class="k" id="hudQ">1 / 10</span> 題</span><button class="btn" type="button" id="leaveBtn">← 回到關卡選單</button></div>
+  <div class="hero" id="hero"></div>
+  <div class="typeBox">
+    <div class="word" id="word" aria-live="polite"></div>
+    <div class="zh" id="zh" hidden></div>
+    <input id="tin" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="打字欄">
+    <span id="hint"></span>
+  </div>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <div class="cover see" id="cd" hidden></div>
+</section>
+
+<!-- 結果 -->
+<section class="full" id="scRes" hidden>
+  <div class="bg" id="resBg"></div>
+  <svg class="sky" id="resSky" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <div class="resWrap"><div class="res" id="res"></div></div>
+</section>
+
+<!-- 回放 -->
+<section class="full" id="scRep" hidden>
+  <div class="bg" id="repBg"></div>
+  <svg class="sky" id="repSky" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <svg id="repRocket" viewBox="-15 -26 30 56" aria-hidden="true" hidden><path d="M0-24L13 4V26H-13V4Z" fill="#E5484D" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>
+  <div class="repBar"><div class="line" id="repTabs"></div><div class="line" id="repList"></div></div>
+  <button type="button" class="btn" id="repBack" style="position:absolute;right:14px;bottom:14px;z-index:3">← 回到休息區</button>
+  <div class="hero" id="repHero"></div>
+</section>
+
+<div class="pop" id="pop" role="dialog" aria-modal="true" aria-label="恭喜解鎖" hidden></div>
+<div class="cover" id="pauseCover" role="button" tabindex="-1" hidden></div>
+<div id="errBox" hidden></div>
+
+<script>
+/* 程式出錯時，左下角用中文寫出原因（不要白畫面） */
+window.addEventListener('error', function(e){ var b = document.getElementById('errBox'); if (!b) return; b.hidden = false; b.textContent = '程式出錯了，請告訴老師：' + (e.message || '不明的錯誤'); });
+</script>
+<script src="art.js"></script>
+<script src="../mash-guard.js"></script>
+<script>
+(function(){
+/* ---------- 資料：改題數、秒數、路線只要改這裡 ---------- */
+const QN = 10;   /* 每站幾題（老師 2026-12-22） */
+/* 類別（老師 2026-12-22 改版）：1～4 個字母、w＝英文單字。銅＝打完就給（角色），銀＝煙火、金＝主畫面圖卡（看秒數） */
+const CATS = ['1', '2', '3', '4', 'w'];
+const GRADE_NAME = {3:'三年級', 4:'四年級'};
+const CAT_NAME = {'1':'1 個字', '2':'2 個字', '3':'3 個字', '4':'4 個字', w:'單字'};
+/* 單字（老師 2026-12-24 給的課本單字表，挑 6 個字母以內、單一個詞）：[英文, 中文]。3＝三年級、4＝四年級，每站每次固定 10 個 */
+const WORDS = {
+  3:[['apple','蘋果'],['banana','香蕉'],['peach','桃子'],['carrot','紅蘿蔔'],['onion','洋蔥'],['potato','馬鈴薯'],['tomato','番茄'],['egg','蛋'],['cookie','餅乾'],['bag','袋子'],['desk','書桌'],['chair','椅子'],['map','地圖'],['ruler','尺'],['pencil','鉛筆'],['eraser','橡皮擦'],['crayon','蠟筆'],['bike','腳踏車'],['doll','娃娃'],['robot','機器人'],['train','火車'],['puzzle','拼圖'],['black','黑色'],['brown','棕色'],['pink','粉紅色'],['purple','紫色'],['white','白色'],['orange','橘色'],['big','大的'],['small','小的'],['long','長的'],['short','短的'],['new','新的'],['old','舊的'],['father','爸爸'],['mother','媽媽'],['sister','姊妹'],['head','頭'],['eyes','眼睛'],['ears','耳朵'],['nose','鼻子'],['mouth','嘴巴'],['neck','脖子'],['hands','手'],['legs','腿'],['feet','腳'],['read','閱讀'],['swim','游泳'],['drive','開車'],['cook','煮飯'],['wink','眨眼']],
+  4:[['bat','球棒'],['boat','小船'],['bed','床'],['sofa','沙發'],['lamp','檯燈'],['mirror','鏡子'],['attic','閣樓'],['garage','車庫'],['juice','果汁'],['soup','湯'],['steak','牛排'],['pizza','披薩'],['fish','魚'],['duck','鴨子'],['goat','山羊'],['cow','母牛'],['horse','馬'],['rabbit','兔子'],['turkey','火雞'],['fox','狐狸'],['owl','貓頭鷹'],['skunk','臭鼬'],['snake','蛇'],['doctor','醫生'],['nurse','護理師'],['cook','廚師'],['eat','吃'],['drink','喝'],['draw','畫圖'],['write','寫字'],['study','讀書'],['talk','說話'],['walk','走路'],['run','跑步'],['jump','跳'],['dance','跳舞'],['sing','唱歌'],['laugh','大笑'],['drums','鼓'],['flute','長笛'],['cello','大提琴'],['violin','小提琴'],['guitar','吉他'],['piano','鋼琴'],['soccer','足球'],['glove','手套']]};
+/* 獎牌秒數＝平均每個字母幾秒 × 字母總數：[銀、金]要跑進秒數；第一個數字是舊的銅牌標準（現在打完就給銅牌） */
+const PER = {'1':[1.6, 1.2, 0.85], '2':[1.8, 1.35, 1.0], '3':[2.0, 1.5, 1.1], '4':[2.2, 1.65, 1.2], w:[2.0, 1.5, 1.1]};
+const medalSec = (letters, n, k) => Math.round(PER[n][k] * letters);
+/* 路線：台北出發往西繞一圈。pal＝限定角色、gold＝金牌造型煙火 */
+const ROUTE = [
+  {id:'tpe', pal:'bao',   gold:'天燈煙火', c:'#FFB45B', shape:'M-30 40C-62 8-74-78 0-80C74-78 62 8 30 40ZM-30 40H30M0 50Q-20 72 0 84Q20 72 0 50'},
+  {id:'dxb', pal:'camel', gold:'新月煙火', c:'#FFE066', shape:'M20-80A82 82 0 1 0 20 80A66 66 0 1 1 20-80ZM48-22l8 16l18 3l-13 12l3 18l-16-9l-16 9l3-18l-13-12l18-3z'},
+  {id:'lon', pal:'guard', gold:'皇冠煙火', c:'#FFD43B', shape:'M-75 45L-85-45L-38-5L0-70L38-5L85-45L75 45ZM-75 68H75'},
+  {id:'nyc', pal:'apple', gold:'蘋果煙火', c:'#FF6B6B', shape:'M0-42Q-40-70-68-35Q-92 10-52 55Q-28 82 0 62Q28 82 52 55Q92 10 68-35Q40-70 0-42ZM0-42Q0-70 14-80M10-58Q40-88 62-68Q40-46 10-58'},
+  {id:'akl', pal:'kiwi',  gold:'銀蕨煙火', c:'#E2E8F0', shape:'M-70 75Q-10 30 70-80M-45 55Q-75 35-78 5M-45 55Q-15 65 12 55M-12 28Q-45 8-48-22M-12 28Q20 38 46 26M18-6Q-8-24-10-52M18-6Q45 2 68-10'},
+  {id:'syd', pal:'koala', gold:'袋鼠煙火', c:'#FB923C', shape:'M-95 75H-30L-8 45L12 75H42L22 30Q40 10 40-12L62 8L72-2L52-30Q62-34 68-48L90-52L68-66L66-90L52-70L44-90L38-62Q4-40-18-2Q-40 40-95 75Z'},
+  /* 第二圈（老師 2026-12-22）：前 6 站全部點亮後才出現 */
+  {id:'tyo', pal:'neko',    gold:'櫻花煙火',   c:'#FBCFE8', shape:'M0-20C-40-90-90-40-40-10C-110 0-70 80-20 30C-30 100 30 100 20 30C70 80 110 0 40-10C90-40 40-90 0-20Z'},
+  {id:'cai', pal:'pharaoh', gold:'金字塔煙火', c:'#FFD43B', shape:'M-90 60L0-80L90 60ZM0-80L25 60M-55 6H55'},
+  {id:'rio', pal:'toucan',  gold:'足球煙火',   c:'#A3E635', shape:'M0-75A75 75 0 1 1-1-75ZM0-28L27-8L17 24H-17L-27-8ZM0-28V-75M27-8L70-22M17 24L43 60M-17 24L-43 60M-27-8L-70-22'}
+];
+const WHO = {goo:[38,62,62,62], horn:[42,54,58,54], shadow:[42,65,60,65], spike:[40,58,60,58], cloud:[40,64,62,64], robot:[41,45,59,45], ice:[41,54,59,54], king:[38,66,62,66],
+  bao:[38,62,62,62], camel:[42,36,58,36], guard:[40,48,60,48], apple:[38,58,62,58], kiwi:[40,50,60,50], koala:[37,44,63,44],
+  neko:[39,40,61,40], pharaoh:[41,40,59,40], toucan:[34,36,50,36]};   /* 每位角色兩隻眼睛的位置（生氣臉用） */
+const COLORS = ['#F472B6', '#FFE066', '#7DD3FC', '#A3E635', '#FB923C', '#C084FC'];
+
+/* 網址參數（#後面）：keys＝題目用的字母（沒給＝中排）；from=en＝從英文打字的關卡選單來；demo＝老師示範 */
+const Q = new URLSearchParams(location.hash.replace(/^#/, ''));
+const DEMO = Q.has('demo');
+const KEYS = (() => { const k = [...new Set([...(Q.get('keys') || '').toLowerCase()].filter(c => c >= 'a' && c <= 'z'))].join(''); return k.length >= 2 ? k : 'asdfghjkl'; })();
+
+/* ---------- 出題（做法同打字運動會）：相鄰 4 題 → 左右手同一根手指 3 題 → 跳來跳去 3 題。固定亂數種子，每次題目一樣，秒數才能比 ---------- */
+const PART = [['near', 4], ['cross', 3], ['jump', 3]];
+const PAT_TXT = {near:'相鄰的字母', vert:'同一根手指上下', cross:'左右手同一根手指', jump:'跳來跳去', word:'英文單字'};
+function seeded(str){ let h = 2166136261; for (const c of str){ h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } h = h % 2147483646 + 1; return () => (h = h * 16807 % 2147483647) / 2147483647; }
+const EN_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+const EN_MIRROR = (() => { const m = {q:'p', w:'o', e:'i', r:'u', t:'y', s:'l', d:'k', f:'j', g:'h', v:'m', b:'n'}; Object.keys(m).forEach(k => m[m[k]] = k); return m; })();
+const EN_COLS = ['qaz', 'wsx', 'edc', 'rfv', 'tgb', 'yhn', 'ujm', 'ik', 'ol'];
+const enCols = () => EN_COLS.map(c => [...c].filter(k => KEYS.includes(k))).filter(c => c.length >= 2);
+const enPairs = () => [...KEYS].filter(k => 'qwertasdfgzxcvb'.includes(k) && EN_MIRROR[k] && KEYS.includes(EN_MIRROR[k])).map(k => [k, EN_MIRROR[k]]);
+const patOf = p => p === 'jump' ? 'jump' : p === 'cross' && enPairs().length ? 'cross' : enCols().length ? 'vert' : 'near';
+function walk(list, len, r){ let i = Math.floor(r() * list.length), d = i === 0 ? 1 : i === list.length - 1 ? -1 : (r() < .5 ? 1 : -1), w = '';
+  for (let t = 0; t < len; t++){ w += list[i]; if (i + d < 0 || i + d >= list.length) d = -d; i += d; } return w; }
+function patWord(pat, len, r){
+  const pick = a => a[Math.floor(r() * a.length)];
+  if (pat === 'jump'){ let w = ''; while (w.length < len){ const c = pick([...KEYS]); if (c !== w[w.length - 1]) w += c; } return w; }
+  if (pat === 'vert') return walk(pick(enCols()), len, r);
+  if (pat === 'cross'){ const pairs = enPairs(), rh = r() < .5; let w = '', prev = null;
+    while (w.length < len){ const pk = pick(pairs.length > 1 ? pairs.filter(p => p !== prev) : pairs); w += rh ? pk[1] + pk[0] : pk[0] + pk[1]; prev = pk; }
+    return w.slice(0, len); }
+  let rows = EN_ROWS.map(x => [...x].filter(c => KEYS.includes(c))).filter(x => x.length >= 2);
+  if (!rows.length) rows = [[...KEYS]];
+  return walk(pick(rows), len, r);
+}
+function makeQs(city, len){
+  if (len === 'w'){ const r = seeded('w' + P.grade + '|' + city), pool = WORDS[P.grade].slice(), list = [];
+    while (list.length < QN) list.push(pool.splice(Math.floor(r() * pool.length), 1)[0]);
+    return {qs:list.map(x => x[0]), zh:list.map(x => x[1]), pats:list.map(() => 'word')}; }
+  len = +len;
+  const r = seeded(KEYS + '|' + city + '|' + len), qs = [], pats = [];
+  PART.forEach(([pt, n]) => { const pat = patOf(pt);
+    if (len === 1){   /* 一個字母：整段連成一串再拆開（同打字運動會），左右手同指才會成對出現；前後兩題不一樣 */
+      let w = patWord(pat, n + 6, r).split('').filter((c, i, a) => i === 0 || c !== a[i - 1]);
+      if (qs.length && w[0] === qs[qs.length - 1]) w = w.slice(1);
+      while (w.length < n) w.push(patWord('jump', 1, r));
+      w.slice(0, n).forEach(c => { qs.push(c); pats.push(pat); });
+    } else for (let k = 0; k < n; k++){ let w = '', t = 0; do { w = patWord(pat, len, r); } while (w === qs[qs.length - 1] && ++t < 8); qs.push(w); pats.push(pat); } });
+  return {qs, pats};
+}
+
+/* ---------- 紀錄（只存在這台電腦；老師示範不保存）。老師 2026-12-22 同意新增 syups.fireworks.v1 ----------
+   {done:{<城市>:{1:1, …, 5:1}}（用幾個字母過關過）, medal:{<城市>:0 銅／1 銀／2 金}（拿過最好的）,
+    runs:{'<字母>|<城市>|<幾個字母>':{last, best}}（毫秒）, pick:<角色 id>, cos:{<限定角色>:0／1／2}, len:'1'～'5', grade:'3'／'4'（單字年級，四年級的 runs 鍵尾端是 w4）,
+    shows:{<城市>:[最近 3 場回放 {n:幾個字母, m:獎牌 -1～2, p:角色 id, c:衣裝, k:[選手造型, 披風], s:花費秒數, q:[[第幾毫秒, 顏色, 形狀] × 10]}]}}（4、5 與 shows 是老師 2026-12-22 加的）
+    mon:{<選手>:{l:銅銀金 0～3, c:披風 0／2／3}}（在休息區選的，不改運動會的紀錄）, seen:[休息區看過的解鎖項目]}
+    2026-12-22 改版（老師同意改紀錄格式）：len 可為 'w'；done、runs 多 'w'；新增 m:{<城市>:{<類別>:0／1／2}}（分類別的獎牌）、day:{d, n}（今天放了幾場）；shows 多 f（當場有哪些銀牌煙火）。舊的 medal 不再使用 */
+const STORE = 'syups.fireworks.v1';
+function read(key){ try{ const d = JSON.parse(localStorage.getItem(key) || 'null'); return d && typeof d === 'object' ? d : {}; }catch(e){ return {}; } }
+const P = DEMO ? {} : read(STORE);
+if (!Array.isArray(P.seen)) P.seen = [];
+['done', 'm', 'runs', 'cos', 'shows', 'mon'].forEach(k => { if (!P[k] || typeof P[k] !== 'object') P[k] = {}; });
+if (!CATS.includes(P.len)) P.len = '1';
+if (!WORDS[P.grade]) P.grade = '3';
+function save(){ if (DEMO) return; try{ localStorage.setItem(STORE, JSON.stringify(P)); }catch(e){} }
+const RACE = read('syups.race.v1');   /* 只讀不寫：運動會解鎖的選手、造型帶過來 */
+const isLit = i => !!P.done[ROUTE[i].id];
+const isOpen = i => DEMO || i === 0 || isLit(i - 1) || isLit(i);
+const hasCos = (i, c) => DEMO || !c || !!(P.done[ROUTE[i].id] || {})[c + 1];
+const allLit = () => ROUTE.every((x, i) => isLit(i));
+/* 某站某類別拿到的最好獎牌：-1 沒有、0 銅、1 銀、2 金。舊紀錄有過關就算銅牌 */
+function med(i, n){ if (DEMO) return 2; const id = ROUTE[i].id, v = (P.m[id] || {})[n]; return v != null ? v : (P.done[id] || {})[n] ? 0 : -1; }
+const sv = (i, n) => med(i, n) >= 1;
+/* 獎勵表。[銅, 銀, 金] */
+function reward(i, n, k){
+  const s = ROUTE[i], g = GOLD[s.id], name = NEW[s.pal].name, c = +n - 1;
+  if (k === 0) return n === '1' ? `新夥伴「${name}」` : n === 'w' ? `${name}的招牌動作：${g.trick}` : `衣裝「${COS[s.pal][c - 1][0]}」`;
+  if (k === 1) return {'1':'愛心和星星煙火', '2':s.gold, '3':'火箭的彩色尾巴', '4':'地面噴泉煙火', w:g.sig}[n];
+  return {'1':g.light, '2':`${g.animal}來看煙火`, '3':`${name}和${MON.find(m => m.id === g.mate).name}一起${g.play}`, '4':g.sky, w:`傳說壓軸＋稱號「${CITY[s.id].name}煙火大師」`}[n];
+}
+/* 招牌動作：夥伴＝在自己家鄉打過單字就會，之後到哪一站都會做；運動會選手＝任一站打過單字就會 */
+function trickOf(id){
+  const i = palIndex(id);
+  if (i >= 0) return med(i, 'w') >= 0 ? 't-' + id : '';
+  return ROUTE.some((x, j) => med(j, 'w') >= 0) ? 't-bao' : '';
+}
+const pal = (i, c) => newSVG(ROUTE[i].pal, c);
+const monOpen = m => DEMO || !m.hidden || (Array.isArray(RACE.unlocked) && RACE.unlocked.includes(m.id));
+/* 運動會選手的造型：解鎖到哪裡看運動會的紀錄（只讀）；穿哪一件以休息區選的為準，沒選過就照運動會 */
+const gearOf = m => DEMO ? 3 : Math.max(0, Math.min(3, +(RACE.gear || {})[m.id] || 0));
+const eggHas = (m, v) => DEMO || !!((RACE.egg || {})[m.id] || {})[v];
+function monSel(m){
+  const own = P.mon[m.id] || {}, g = gearOf(m);
+  const l = own.l != null ? own.l : (RACE.look || {})[m.id], c = +(own.c != null ? own.c : (RACE.cos || {})[m.id]) || 0;
+  return [l == null ? g : Math.max(0, Math.min(g, +l || 0)), (c === 2 || c === 3) && eggHas(m, c) ? c : 0];
+}
+const monLook = m => monSVG(m, ...monSel(m));
+const palIndex = id => ROUTE.findIndex(s => s.pal === id);
+function myPick(){ const id = P.pick, i = palIndex(id);
+  if (i >= 0 && (DEMO || isLit(i))) return id;
+  const m = MON.find(x => x.id === id); return m && monOpen(m) ? id : 'goo'; }
+function figure(id){ const i = palIndex(id);
+  if (i < 0) return monLook(MON.find(m => m.id === id));
+  const c = +P.cos[id] || 0; return pal(i, hasCos(i, c) ? c : 0); }
+
+/* ---------- 聲音 ---------- */
+const Sound = {
+  ac:null,
+  init(){ if (!this.ac){ try{ this.ac = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} } try{ if (this.ac && this.ac.state === 'suspended') this.ac.resume(); }catch(e){} },
+  tone(f, d, type, when, vol){ const ac = this.ac; if (!ac) return; try{
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + (when || 0);
+    o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(vol || .1, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + .03); }catch(e){} },
+  key(){ this.tone(700, .07, 'triangle'); },
+  pop(){ this.tone(180, .25, 'square', 0, .05); [880, 1175, 1568].forEach((f, i) => this.tone(f, .2, 'triangle', .04 + i * .05, .07)); },
+  bad(){ this.tone(170, .2, 'square', 0, .05); },
+  tick(){ this.tone(660, .1, 'sine', 0, .08); },
+  go(){ this.tone(990, .25, 'triangle', 0, .12); },
+  win(){ [523, 659, 784, 1047].forEach((f, i) => this.tone(f, .22, 'triangle', i * .11)); }
+};
+
+/* ---------- 畫面 ---------- */
+const $ = s => document.querySelector(s);
+let screen = 'menu', R = null, paused = null, raf = 0, armT = 0;
+const fmt = ms => (ms / 1000).toFixed(1);
+function show(s){ screen = s; $('#scMenu').hidden = s !== 'menu'; $('#scGame').hidden = s !== 'game'; $('#scRes').hidden = s !== 'res'; $('#scRep').hidden = s !== 'rep'; $('#scRoom').hidden = s !== 'room';
+  if (s === 'menu') renderMenu(); if (s === 'room') renderRoom(); window.scrollTo(0, 0); }
+
+const lockIcon = `<svg width="46" height="52" viewBox="0 0 46 52" aria-hidden="true"><path d="M11 24V15a12 12 0 0 1 24 0v9" fill="none" stroke="#C9D3F5" stroke-width="6"/><rect x="4" y="22" width="38" height="28" rx="7" fill="#C9D3F5"/><circle cx="23" cy="35" r="5" fill="#2B3454"/></svg>`;
+const medalIcon = (k, size) => `<svg width="${size}" height="${size}" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="25" fill="${['#C07A45', '#A9B4C2', '#F5B800'][k]}" stroke="${INK}" stroke-width="4"/><path d="M29 14l4.5 9.5l10 1.3l-7.4 7l2 10l-9.1-5l-9.1 5l2-10l-7.4-7l10-1.3Z" fill="#fff"/></svg>`;
+const shapeSVG = (s, x, y) => `<g transform="translate(${x} ${y})"><g class="shape"><path d="${s.shape}" fill="none" stroke="${s.c}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.1 17"/></g></g>`;
+
+/* 金牌：主畫面圖卡的變化。only＝只畫其中一項（解鎖視窗用） */
+function goldArt(i, only){
+  const s = ROUTE[i], g = GOLD[s.id], on = n => only ? n === only : med(i, n) === 2, inner = (svg, x) => `<g transform="translate(${x} 0)">${svg.replace('<svg ', '<svg width="116" height="144" ')}</g>`;
+  let h = '';
+  if (on('4')) h += g.skyArt;
+  if (on('1')) h += `<g fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${g.lines}" stroke="#FFE066" stroke-width="16" opacity=".3"/><path d="${g.lines}" stroke="#FFE066" stroke-width="6"/></g>`;
+  if (on('2')) h += g.pet;
+  if (on('3')) h += `<g transform="translate(640 510)"><ellipse cx="90" cy="122" rx="170" ry="24" fill="#E6C98A" stroke="${INK}" stroke-width="4"/>${inner(newSVG(s.pal), -60)}<g stroke="${INK}" stroke-width="4" stroke-linejoin="round">${g.prop}</g>${inner(monSVG(MON.find(m => m.id === g.mate)).replace('viewBox="0 0 100 100"', 'viewBox="-8 -40 116 144"'), 128)}</g>`;
+  return h;
+}
+function starBurst(x, y, r, c){ let h = `<g fill="${c}">`; for (let k = 0; k < 30; k++){ const a = -Math.PI / 2 + Math.PI * 2 * k / 30, t = (k % 6) / 6, q = t < .5 ? 1 - t * 1.1 : .45 + (t - .5) * 1.1; h += `<circle cx="${x + r * q * Math.cos(a)}" cy="${y + r * q * Math.sin(a)}" r="6"/>`; } return h + '</g>'; }
+
+let cur = Math.max(0, ROUTE.findIndex((s, i) => !isLit(i))), talkN = 0, todayTalk = '';
+const today = () => new Date().toDateString();
+const played = () => P.day && P.day.d === today() ? P.day.n : 0;
+const cheer = () => played() ? `今天練習了 ${played()} 次打字，真是厲害！` : '今天也一起來放煙火吧！';
+function talk(){
+  const id = ROUTE[cur].id, list = [GOLD[id].fact, `一起去${CITY[id].name}放煙火囉～～`];
+  return list[talkN++ % list.length];
+}
+const dot = m => `<i class="dot${m >= 0 ? ' m' + m : ''}"></i>`;
+function renderMenu(){
+  const s = ROUTE[cur], on = DEMO || isLit(cur), open = isOpen(cur), n = P.len;
+  document.body.classList.toggle('all', allLit());
+  $('#tabs').innerHTML = CATS.map(c => `<button type="button" class="btn${n === c ? ' primary' : ''}" data-len="${c}" aria-pressed="${n === c}">${CAT_NAME[c]}<span role="img" aria-label="${['銅', '銀', '金'][med(cur, c)] || '還沒有獎'}牌">${[0, 1, 2].map(k => dot(med(cur, c) >= k ? k : -1)).join('')}</span></button>`).join('');
+  if (n === 'w') $('#tabs').insertAdjacentHTML('beforeend', '<span class="sep" style="align-self:center" aria-hidden="true"></span>' + Object.keys(WORDS).map(g => `<button type="button" class="btn${P.grade === g ? ' primary' : ''}" data-grade="${g}" aria-pressed="${P.grade === g}">${GRADE_NAME[g]}</button>`).join(''));
+  $('#roomBtn').innerHTML = '煙火師傅休息區' + (unlocks().some(k => !P.seen.includes(k)) ? '<span class="new-tag">新！</span>' : '');
+  const bursts = (sv(cur, '1') ? burst(190, 210, 75, '#F472B6', 'heart') : on ? fw(190, 210, 80, cur % 6, '', med(cur, '1')) : '') + (sv(cur, '2') ? goldShape(s, 1085, 310) : '');
+  const card = $('#card');
+  card.className = 'card' + (!open ? ' lock' : on ? '' : ' dim');
+  card.innerHTML = scene(s.id, goldArt(cur) + bursts, '0 80 1280 580', 'aria-hidden="true"')
+    + (open ? '' : `<div class="lockMsg">${lockIcon}<span>先點亮第 ${cur} 站「${CITY[ROUTE[cur - 1].id].name}」</span></div>`);
+  const me = myPick();
+  $('#strip').innerHTML = `<button type="button" class="me ${trickOf(me)}" id="me" aria-label="我的角色">${figure(me)}</button><div class="bubble" id="bubble" aria-live="polite">${on ? todayTalk || cheer() : open ? '打完一次，就能點亮這一站！記得切換成英文輸入法。' : '前一站點亮後，就能來這裡放煙火。'}</div>`
+    + (med(cur, 'w') === 2 ? `<span class="title">稱號：${CITY[s.id].name}煙火大師</span><button type="button" class="btn primary legend" id="legendBtn">▶ 看傳說壓軸</button>` : '');
+  let got = 0, all = 0, tip = '';
+  const rows = CATS.map(c => `<tr><th>${c === 'w' ? '單字' : c + ' 字'}</th>` + [0, 1, 2].map(k => { const name = reward(cur, c, k); all++; const has = med(cur, c) >= k; if (has) got++; return `<td title="${name}">${dot(has ? k : -1)}</td>`; }).join('') + '</tr>').join('');
+  const nk = med(cur, n) + 1, nm = nk < 3 && reward(cur, n, nk);
+  if (nm){ const letters = n === 'w' ? makeQs(s.id, n).qs.join('').length : QN * n;
+    tip = `${CAT_NAME[n]}${nk ? `跑進 ${medalSec(letters, n, nk)} 秒` : '打完一次'}，拿${nm}！`; }
+  $('#side').innerHTML = `<b class="city">第 ${cur + 1} 站　${CITY[s.id].name}</b><b>收集 ${got} / ${all}</b><table><tr><th></th><th>銅<br>角色</th><th>銀<br>煙火</th><th>金<br>圖卡</th></tr>${rows}</table><p class="note">${tip}</p><button type="button" class="btn primary go" id="goBtn"${open ? '' : ' disabled'}>開始放煙火 ▶</button>`;
+  $('#card>svg').setAttribute('preserveAspectRatio', 'xMidYMax slice');   /* 畫面矮的時候裁天空，不裁地面的角色 */
+  $('#prev').disabled = cur === 0; $('#next').disabled = cur === ROUTE.length - 1;
+}
+function move(d){ const i = Math.max(0, Math.min(ROUTE.length - 1, cur + d)); if (i !== cur){ cur = i; talkN = 0; todayTalk = ''; renderMenu(); } }
+function say(){ const b = $('#bubble'); if (b && (DEMO || isLit(cur))) b.textContent = todayTalk = talk(); }
+$('#card').addEventListener('mouseenter', say);
+function legend(){   /* 傳說壓軸：主畫面圖卡上放一場 */
+  const sky = $('#card>svg'); if (!sky) return; const i = cur, alive = () => screen === 'menu' && cur === i;
+  Sound.init(); signature(sky, ROUTE[i].id, alive); finale(sky, 5, 2, alive);
+}
+/* 角色的招牌動作：主畫面每 5 秒自己做一次，學生才會發現 */
+function hop(el){ if (!el) return; el.classList.remove('trick'); void el.offsetWidth; el.classList.add('trick'); }
+setInterval(() => { const me = $('#me'); if (screen === 'menu' && me && /t-/.test(me.className)) hop(me); }, 5000);
+$('#scMenu').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b){ if (e.target.closest('#card')) say(); return; }
+  if (b.id === 'me') hop(b);
+  else  if (b.dataset.len){ P.len = b.dataset.len; save(); renderMenu(); }
+  else if (b.dataset.grade){ P.grade = b.dataset.grade; save(); renderMenu(); }
+  else if (b.id === 'roomBtn'){ Sound.init(); show('room'); }
+  else if (b.id === 'prev') move(-1);
+  else if (b.id === 'next') move(1);
+  else if (b.id === 'goBtn') start(cur);
+  else if (b.id === 'legendBtn') legend();
+});
+document.addEventListener('keydown', e => { if (screen === 'menu' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')){ e.preventDefault(); move(e.key === 'ArrowLeft' ? -1 : 1); } });
+
+/* ---------- 煙火師傅休息區（老師 2026-12-22）：換角色、換造型、看回放 ---------- */
+/* 目前解鎖了哪些東西（開場就有的不算），用來亮「新！」 */
+function unlocks(){
+  const a = [];
+  MON.filter(monOpen).forEach(m => { if (m.hidden) a.push(m.id);
+    for (let l = 1; l <= gearOf(m); l++) a.push(`${m.id}:g${l}`);
+    [2, 3].forEach(v => { if (eggHas(m, v)) a.push(`${m.id}:e${v}`); }); });
+  ROUTE.forEach((s, i) => { if (!isLit(i)) return; a.push(s.pal); COS[s.pal].map((x, k) => k + 1).forEach(c => { if (hasCos(i, c)) a.push(`${s.pal}:c${c}`); }); });
+  return DEMO ? [] : a;
+}
+const monTip = '到打字運動會跑出規定的秒數，就能打開這位選手。';
+function renderRoom(){
+  const pick = myPick(), pi = palIndex(pick), mon = pi < 0 ? MON.find(m => m.id === pick) : null;
+  $('#bigFig').innerHTML = figure(pick);
+  $('#bigName').textContent = mon ? mon.name : NEW[pick].name; $('#bigDesc').textContent = mon ? mon.d : NEW[pick].from;
+  ['#mons', '#pals', '#c1', '#c2'].forEach(k => $(k).innerHTML = '');
+  const add = (box, svg, label, on, tip, act, key) => {   /* tip 有字＝還沒拿到 */
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pk' + (on ? ' on' : '') + (tip ? ' lock' : '');
+    b.setAttribute('aria-pressed', !!on); if (tip) b.setAttribute('aria-label', '還沒拿到');
+    b.innerHTML = svg + label + (!tip && key && !DEMO && !P.seen.includes(key) ? '<span class="new-tag">新！</span>' : '');
+    b.onclick = () => { if (tip){ $('#roomTip').textContent = tip; return; } act(); save(); const i = [...$(box).children].indexOf(b); renderRoom(); $(box).children[i].focus({preventScroll:true}); };
+    $(box).appendChild(b);
+  };
+  MON.forEach(m => { const ok = monOpen(m);
+    add('#mons', monSVG(m, ...(ok ? monSel(m) : [0, 0])), ok ? m.name : '？', pick === m.id, ok ? '' : monTip, () => { P.pick = m.id; }, m.hidden ? m.id : ''); });
+  ROUTE.forEach((s, i) => { const ok = DEMO || isLit(i), c = +P.cos[s.pal] || 0;
+    add('#pals', pal(i, ok && hasCos(i, c) ? c : 0), ok ? NEW[s.pal].name : '？', pick === s.pal, ok ? '' : `點亮第 ${i + 1} 站「${CITY[s.id].name}」，牠就加入。`, () => { P.pick = s.pal; }, s.pal); });
+  $('#h2c').hidden = $('#c2').hidden = !mon;
+  $('#h1c').textContent = mon ? `${mon.name}的運動造型` : `${NEW[pick].name}的衣裝`;
+  if (mon){
+    const [lv, cape] = monSel(mon), set = (l, c) => { P.mon[mon.id] = {l, c}; };
+    ['原本', '銅', '銀', '金'].forEach((t, l) => add('#c1', monSVG(mon, l), t, lv === l,
+      l <= gearOf(mon) ? '' : `用${mon.name}在打字運動會跑出${t}牌秒數。`, () => set(l, cape), l ? `${mon.id}:g${l}` : ''));
+    [[0, '不穿'], [2, '披風'], [3, '披風＋星環']].forEach(([v, t]) => add('#c2', monSVG(mon, lv, v), t, cape === v,
+      !v || eggHas(mon, v) ? '' : `用${mon.name}在打字運動會跑完「${v === 2 ? '兩' : '三'}個字母」。`, () => set(lv, v), v ? `${mon.id}:e${v}` : ''));
+  } else {
+    const now = +P.cos[pick] || 0;
+    [0, ...COS[pick].map((x, k) => k + 1)].forEach(c => add('#c1', newSVG(pick, c), c ? COS[pick][c - 1][0] : '原本', (hasCos(pi, now) ? now : 0) === c,
+      hasCos(pi, c) ? '' : `在${CITY[ROUTE[pi].id].name}打 ${c + 1} 個字母過關。`, () => { P.cos[pick] = c; }, c ? `${pick}:c${c}` : ''));
+  }
+  if (!$('#roomTip').textContent) $('#roomTip').textContent = '點角色或造型就換好了。黑影＝還沒拿到，點它看怎麼拿。';
+}
+$('#roomBack').addEventListener('click', () => { P.seen = unlocks(); save(); $('#roomTip').textContent = ''; show('menu'); });
+
+/* ---------- 煙火 ---------- */
+function fire(box, inner, x, y){
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.setAttribute('class', 'boom'); g.style.setProperty('--o', `${x}px ${y}px`); g.innerHTML = inner; box.appendChild(g);
+  setTimeout(() => g.remove(), 1600);
+}
+const TYPES = ['', 'ring', 'heart', 'star'];
+const rnd6 = () => Math.floor(Math.random() * 6), rndT = shapes => { const a = shapes ? [0, 1, 2, 3] : [0, 0, 1]; return a[Math.floor(Math.random() * a.length)]; };
+/* 4 個字銀牌：地面噴泉（放在左右兩邊，不擋題目框） */
+function fountainArt(x){
+  let h = ''; for (let k = 0; k < 40; k++){ const dx = (k % 10 - 4.5) * 24, up = 190 + (k * 53 % 210), c = COLORS[k % 6];
+    h += `<path d="M${x} 705Q${x + dx * .6} ${705 - up * 1.35} ${x + dx * 1.7} ${705 - up * .55}" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-dasharray="3 19"/><circle cx="${x + dx * 1.7}" cy="${705 - up * .55}" r="7" fill="${c}"/>`; }
+  return h + `<ellipse cx="${x}" cy="704" rx="46" ry="14" fill="#FFF3B0"/>`;
+}
+function fountain(box, x){ fire(box, fountainArt(x), x, 705); }
+/* 單字銀牌：每站一種招牌大煙火（老師 2026-12-22）。[第幾下, x, y, 半徑, 形狀]；畫面中間下方是題目框 */
+const SIG = {
+  tpe: () => Array.from({length:8}, (_, j) => [[j, 540 - j * 6, 520 - j * 48, 55], [j, 740 + j * 6, 520 - j * 48, 55]]).flat(),
+  dxb: () => Array.from({length:21}, (_, j) => [j % 7, 160 + j % 7 * 160, 520 - (j / 7 | 0) * 120 - (j % 7 % 2) * 60, 40]),
+  lon: () => Array.from({length:12}, (_, j) => [j, 640 + 250 * Math.cos(j / 12 * 6.283), 300 + 230 * Math.sin(j / 12 * 6.283), 55, 'ring']),
+  nyc: () => Array.from({length:8}, (_, j) => [j, 640, 80 + j * 40, 45 + j * 6, j % 2 ? 'ring' : '']),
+  akl: () => Array.from({length:16}, (_, j) => [j, 640 + 190 * Math.sin(j * .8), 540 - j * 30, 50]),
+  syd: () => Array.from({length:14}, (_, j) => [j, 180 + j * 70, 260 - Math.sin(j / 13 * 3.14) * 130, 55, 'fall']),
+  tyo: () => [[0, 640, 250, 90, 'ring']].concat(Array.from({length:14}, (_, j) => [3, 640 + 250 * Math.cos(j / 14 * 6.283), 260 + 170 * Math.sin(j / 14 * 6.283), 45])),
+  cai: () => Array.from({length:12}, (_, j) => [j % 4, 640 + (j % 2 ? 1 : -1) * (j % 4 + 1) * 110, 120 + (j / 4 | 0) * 130, 55, 'beam']),
+  rio: () => Array.from({length:18}, (_, j) => [j % 9, 640 + 520 * Math.cos(3.14 + j % 9 / 8 * 3.14) * (j < 9 ? 1 : .65), 560 + 440 * Math.sin(3.14 + j % 9 / 8 * 3.14) * (j < 9 ? 1 : .65), 55])
+};
+function sigPiece(id, j, x, y, r, type){
+  const c = COLORS[j % 6];
+  if (type === 'fall') return `<g stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 18" fill="none">${[-36, -18, 0, 18, 36].map(d => `<path d="M${x + d} ${y}V${y + 300 - Math.abs(d) * 3}"/>`).join('')}</g>` + burst(x, y, r, c, '');
+  if (type === 'beam') return `<path d="M640 610L${x} ${y}" stroke="${c}" stroke-width="7" stroke-linecap="round" opacity=".7"/>` + burst(x, y, r, c, '');
+  return burst(x, y, r, c, type || '');
+}
+function signature(box, id, alive){
+  const list = SIG[id](), gap = 160;
+  list.forEach(([step, x, y, r, type], k) => setTimeout(() => { if (!alive()) return; fire(box, sigPiece(id, id === 'tpe' ? step : k, x, y, r, type), x, y); if (k % 2 === 0) Sound.pop(); }, step * gap));
+  return Math.max(...list.map(p => p[0])) * gap + 1500;
+}
+/* 獎牌改煙火顏色（老師 2026-12-22）：沒牌單色、銅雙色、銀彩虹漸層、金漸層＋當地造型。漸層直接當顏色用（Safari 16 也能畫） */
+let gid = 0;
+function rainbow(cx, cy, r){ const id = 'rb' + (++gid);
+  return [id, `<defs><radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${r}">${['#FF5C8A', '#FFB347', '#FFE066', '#7CF29A', '#5CC8FF', '#B58CFF'].map((c, i) => `<stop offset="${i / 5}" stop-color="${c}"/>`).join('')}</radialGradient></defs>`]; }
+function fw(x, y, r, c, type, medal){
+  if (type === 'star'){ if (medal >= 1){ const [id, d] = rainbow(x, y, r * 1.25); return d + starBurst(x, y, r, `url(#${id})`); } return starBurst(x, y, r, COLORS[c]) + (medal === 0 ? burst(x, y, r * .4, COLORS[(c + 2) % 6], '') : ''); }
+  if (medal >= 1){ const [id, d] = rainbow(x, y, r * 1.25); return d + burst(x, y, r, `url(#${id})`, type) + burst(x, y, r * .55, `url(#${id})`, 'ring'); }
+  return burst(x, y, r, COLORS[c], type) + (medal === 0 ? burst(x, y, r * .55, COLORS[(c + 2) % 6], '') : ''); }
+function goldShape(s, x, y){ const [id, d] = rainbow(0, 0, 100); return d + shapeSVG(Object.assign({}, s, {c:`url(#${id})`}), x, y); }
+const randomBurst = (x, y, r, medal) => fw(x, y, r, rnd6(), TYPES[rndT()], medal);
+/* 4、5 個字母過關的壓軸表演（老師 2026-12-22）：4＝連發、5＝超大壓軸加 2027。回傳表演幾毫秒 */
+function finale(box, n, medal, alive){
+  const big = n === 5, N = n === 4 ? 14 : big ? 30 : 5, gap = big ? 110 : n === 4 ? 180 : 260;
+  for (let j = 0; j < N; j++) setTimeout(() => { if (!alive()) return;
+    const x = N > 5 ? 200 + Math.random() * 880 : 260 + j * 190, y = N > 5 ? 120 + Math.random() * 240 : 150 + (j % 2) * 110;
+    fire(box, randomBurst(x, y, big ? 80 + Math.random() * 90 : 110, medal), x, y); Sound.pop(); }, j * gap);
+  if (big) setTimeout(() => { if (!alive()) return; const [id, d] = rainbow(640, 230, 430);
+    fire(box, d + `<text x="640" y="330" text-anchor="middle" font-size="300" font-weight="900" fill="none" stroke="url(#${id})" stroke-width="18" stroke-linecap="round" stroke-dasharray="0.1 26">2027</text>`, 640, 250); Sound.win(); }, N * gap);
+  return big ? N * gap + 1600 : n === 4 ? N * gap + 900 : 1800;
+}
+/* 升空點：每一題換一個位置（畫面寬度的幾分之幾；避開中間的題目框）。角色跟著火箭左右移動 */
+const SPOT = [.16, .84, .25, .75, .12];
+function toScreen(x, y){ const w = innerWidth, h = innerHeight, k = Math.max(w / 1280, h / 720); return {x:(w - 1280 * k) / 2 + x * k, y:(h - 720 * k) / 2 + y * k}; }
+const skyX = q => { const w = innerWidth, k = Math.max(w / 1280, innerHeight / 720); return (SPOT[q % SPOT.length] * w - (w - 1280 * k) / 2) / k; };   /* 升空點換成煙火畫布的座標 */
+/* 角色走到第 q 題的位置，火箭在角色上方，p＝打了幾分之幾（往上飛） */
+function place(q, p, rocket, hero){
+  const x = SPOT[q % SPOT.length] * innerWidth, low = innerHeight - hero.offsetHeight - 70, high = toScreen(0, 190).y;
+  hero.style.left = (x - hero.offsetWidth / 2) + 'px';
+  rocket.style.left = (x - 13) + 'px'; rocket.style.top = (low + (high - low) * p) + 'px';
+}
+function placeRocket(){ if (R && R.qi < QN) place(R.qi, R.typed.length / R.qs[R.qi].length, $('#rocket'), $('#hero')); }
+
+/* ---------- 一站 ---------- */
+function start(i){
+  Sound.init(); MashGuard.round();
+  const s = ROUTE[i], len = P.len, q = makeQs(s.id, len), f = CATS.filter(c => sv(i, c)).join('');
+  const r = R = {i, len, f, qs:q.qs, zh:q.zh, pats:q.pats, trick:trickOf(myPick()), qi:0, typed:'', t0:0, pauseMs:0, locked:true, done:false, medal:med(i, len), log:[], who:myPick(), cos:+P.cos[myPick()] || 0, look:(m => m ? monSel(m) : null)(MON.find(x => x.id === myPick()))};
+  paused = null; disarm(); show('game'); $('#scGame .typeBox').style.visibility = '';
+  $('#gameBg').innerHTML = scene(s.id, '<rect width="1280" height="720" fill="#05081E" opacity=".18"/>', '0 0 1280 720', 'aria-hidden="true"');
+  $('#sky').innerHTML = ''; $('#hero').innerHTML = figure(myPick()); $('#hero').className = 'hero ' + r.trick;
+  $('#hudCity').textContent = `第 ${i + 1} 站　${CITY[s.id].name}`; $('#watch').textContent = '0.0';
+  $('#tin').value = ''; $('#rocket').classList.toggle('sparkle', f.includes('3')); drawQ(); placeRocket();   /* 要在 show('game') 之後，才量得到角色大小 */
+  const cd = $('#cd'); let n = 3;
+  const draw = () => { cd.innerHTML = `<p>${CITY[s.id].name}・${QN} 題・${len === 'w' ? GRADE_NAME[P.grade] + '單字' : `一題 ${len} 個字母`}</p><div class="n">${n}</div><p>打出字母，放煙火！</p>`; };
+  cd.hidden = false; draw(); Sound.tick();
+  const t = setInterval(() => { if (R !== r){ clearInterval(t); return; } if (paused != null) return;
+    n--; if (n > 0){ draw(); Sound.tick(); return; }
+    clearInterval(t); cd.hidden = true; Sound.go(); r.locked = false; r.t0 = performance.now(); focusTin();
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }, 1000);
+}
+const elapsed = () => (paused != null ? paused : performance.now()) - R.t0 - R.pauseMs;
+function tick(){ if (!R || R.done) return; raf = requestAnimationFrame(tick); if (!R.locked && paused == null) $('#watch').textContent = fmt(elapsed()); }
+function setHint(warn){ const h = $('#hint'); h.classList.toggle('warn', !!warn); h.textContent = warn || `現在是「${PAT_TXT[R.pats[Math.min(R.qi, QN - 1)]]}」`; }
+function drawQ(){
+  const i = Math.min(R.qi, QN - 1), q = R.qs[i].toUpperCase();
+  $('#word').innerHTML = `<span class="ok">${q.slice(0, R.typed.length)}</span>${q.slice(R.typed.length)}`;
+  $('#hudQ').textContent = `${i + 1} / ${QN}`;
+  $('#dots').innerHTML = R.qs.map((x, k) => `<i class="${k < R.qi ? 'on' : ''}"></i>`).join('');
+  $('#zh').hidden = !R.zh; if (R.zh) $('#zh').textContent = R.zh[i];
+  setHint();
+}
+const tin = $('#tin');
+let noT = 0;
+function wrong(){ Sound.bad(); const w = $('#word'); clearTimeout(noT); w.classList.remove('no'); void w.offsetWidth; w.classList.add('no'); noT = setTimeout(() => w.classList.remove('no'), 400); }
+tin.addEventListener('input', e => {
+  if (!R || R.locked || R.done || paused != null || e.isComposing){ if (R && (R.locked || paused != null)) tin.value = R.typed; return; }
+  const q = R.qs[R.qi], v = tin.value.toLowerCase();
+  if (/[^\x00-\x7f]/.test(v)){ tin.value = R.typed; setHint('請切換成英文輸入法'); return; }
+  if (q.startsWith(v)){ const more = v.length > R.typed.length; R.typed = v; if (more){ MashGuard.ok(); Sound.key(); } }
+  else { tin.value = R.typed; wrong(); return; }   /* 打錯不扣分，打對才能繼續 */
+  if (R.typed === q) clearQ(); else { drawQ(); placeRocket(); }
+});
+tin.addEventListener('compositionend', () => { if (R && !R.locked){ tin.value = R.typed; setHint('請切換成英文輸入法'); } });
+/* 第 q 題答對的煙火：f＝有哪些銀牌煙火 */
+function shot(box, s, q, x, c, t, medal, f){
+  fire(box, f.includes('2') && q % 3 === 2 ? goldShape(s, x, 210) : fw(x, 190, 95, c, TYPES[t] || '', medal), x, 190);
+  if (f.includes('4') && q % 2 === 1) fountain(box, q % 4 === 1 ? 170 : 1110);
+  Sound.pop();
+}
+function clearQ(){
+  const s = ROUTE[R.i], x = skyX(R.qi), c = rnd6(), t = rndT(R.f.includes('1'));
+  R.log.push([Math.round(elapsed()), c, t]);
+  shot($('#sky'), s, R.qi, x, c, t, R.medal, R.f);
+  if (R.trick) hop($('#hero'));
+  R.qi++; R.typed = ''; tin.value = '';
+  if (R.qi >= QN) return finish();
+  drawQ(); placeRocket();
+}
+function focusTin(){ if (screen === 'game') tin.focus({preventScroll:true}); }
+
+/* ---------- 過關 ---------- */
+function finish(){
+  const r = R, ms = elapsed(), i = r.i, s = ROUTE[i], n = r.len, letters = r.qs.join('').length;
+  r.done = true; r.locked = true; cancelAnimationFrame(raf); $('#watch').textContent = fmt(ms); drawQ();
+  const first = !isLit(i), prev = med(i, n), wasAll = allLit();
+  let k = 0; [1, 2].forEach(j => { if (ms <= medalSec(letters, n, j) * 1000) k = j; });
+  const d = P.done[s.id] || {}; d[n] = 1; P.done[s.id] = d;
+  const m = P.m[s.id] || {}; m[n] = Math.max(k, prev); P.m[s.id] = m;
+  const news = []; for (let j = prev + 1; j <= k; j++){ const name = reward(i, n, j); if (name) news.push({k:j, name}); }
+  if (first && n !== '1') news.unshift({k:0, cat:'1', name:`新夥伴「${NEW[s.pal].name}」`});
+  const key = `${KEYS}|${s.id}|${n}${n === 'w' && P.grade === '4' ? '4' : ''}`, old = P.runs[key];   /* 四年級單字不同，時間分開比 */
+  P.runs[key] = {last:Math.round(ms), best:old ? Math.min(old.best, Math.round(ms)) : Math.round(ms)};
+  P.day = {d:today(), n:played() + 1};
+  /* 回放：只記做法，每站留最近 3 場 */
+  const list = Array.isArray(P.shows[s.id]) ? P.shows[s.id] : [];
+  list.unshift({n, m:r.medal, f:r.f, p:r.who, c:r.cos, k:r.look, s:Math.round(ms / 100) / 10, q:r.log});
+  P.shows[s.id] = list.slice(0, 3);
+  save();
+  Sound.win();
+  $('#scGame .typeBox').style.visibility = 'hidden';   /* 表演時把題目框收起來 */
+  const alive = () => R === r;
+  let wait = finale($('#sky'), n === 'w' ? 5 : +n, r.medal, alive);
+  if (r.f.includes('w')) wait = Math.max(wait, signature($('#sky'), s.id, alive));
+  setTimeout(() => { if (R === r) result({ms, i, n, k, old, first, news, letters, qs:r.qs, zh:r.zh, world:!wasAll && allLit()}); }, wait);
+}
+/* 「2027」點陣（全部點亮時，放在結果卡片最上面，不會被卡片擋住） */
+function year(){
+  const F = {'2':['11100','00010','01100','10000','11110'], '0':['01100','10010','10010','10010','01100'], '7':['11110','00010','00100','01000','01000']};
+  let h = '';
+  [...'2027'].forEach((c, j) => F[c].forEach((row, y) => [...row].forEach((v, x) => { if (v !== '1') return; const cx = 34 + j * 220 + x * 34, cy = 34 + y * 34, col = COLORS[(j + 1) % 6];
+    h += `<circle cx="${cx}" cy="${cy}" r="15" fill="${col}" opacity=".3"/><circle cx="${cx}" cy="${cy}" r="8" fill="${col}"/>`; })));
+  return `<svg class="year" viewBox="0 0 830 204" role="img" aria-label="2027">${h}</svg>`;
+}
+/* 恭喜解鎖：按 × 或空白處關掉（1 秒後才關得掉，免得手還在敲鍵盤就跳過） */
+let popAt = 0;
+/* 解鎖的那樣東西長什麼樣子。n＝類別、k＝0 銅／1 銀／2 金 */
+function itemArt(i, n, k){
+  const s = ROUTE[i], night = (vb, body) => `<svg viewBox="${vb}" aria-hidden="true"><rect x="-99" y="-99" width="1500" height="999" fill="#0B1030"/>${body}</svg>`;
+  if (k === 0) return `<span class="${n === 'w' ? 'spin t-' + s.pal : ''}">${pal(i, +n >= 2 ? +n - 1 : 0)}</span>`;
+  if (k === 1){
+    if (n === '1') return night('0 0 320 200', burst(90, 100, 66, '#F472B6', 'heart') + starBurst(230, 100, 70, '#FFE066'));
+    if (n === '2') return night('0 0 320 200', `<g transform="translate(160 102) scale(.95)">${shapeSVG(s, 0, 0)}</g>`);
+    if (n === '3') return night('0 0 320 200', `<g transform="translate(200 62) rotate(35)"><path d="M0-34L18 6V38H-18V6Z" fill="#E5484D" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></g>` + Array.from({length:14}, (_, k) => `<circle cx="${180 - k * 11}" cy="${92 + k * 6 + (k % 2 ? 9 : -9)}" r="${9 - k * .45}" fill="${COLORS[k % 6]}"/>`).join(''));
+    if (n === '4') return night('-60 250 520 460', fountainArt(200));
+    return night('100 0 1080 660', SIG[s.id]().map(([step, x, y, r, type], k) => sigPiece(s.id, s.id === 'tpe' ? step : k, x, y, r, type)).join(''));
+  }
+  const lit = {tpe:'420 90 440 440', dxb:'420 60 440 560', lon:'140 90 1100 520', nyc:'110 40 700 600', akl:'430 100 430 500', syd:'130 260 1100 360', tyo:'80 200 760 450', cai:'160 240 940 390', rio:'450 220 660 390'};
+  const vb = {'1':lit[s.id], '2':'950 470 370 250', '3':'540 500 370 170', '4':'0 40 1280 600', w:'240 40 800 560'}[n];
+  const extra = n === 'w' ? fw(380, 200, 110, 0, 'heart', 2) + fw(900, 190, 120, 1, '', 2) + fw(640, 130, 90, 2, 'ring', 2) + `<text x="640" y="470" text-anchor="middle" font-size="68" font-weight="900" fill="#FFE066" stroke="#1B2836" stroke-width="10" paint-order="stroke">${CITY[s.id].name}煙火大師</text>` : goldArt(i, n);
+  return scene(s.id, extra, vb, 'aria-hidden="true"');
+}
+function popup(o){
+  const p = $('#pop');
+  p.innerHTML = `<div><button type="button" class="btn x" aria-label="關閉">×</button><h2>恭喜解鎖！</h2><ul class="n${o.news.length}">${o.news.map(x => `<li><span class="art">${itemArt(o.i, x.cat || o.n, x.k)}</span><span>${medalIcon(x.k, 24)} ${x.name}</span></li>`).join('')}</ul></div>`;
+  p.hidden = false; popAt = performance.now();
+  for (let j = 0; j < 60; j++){ const c = document.createElement('i'); c.className = 'conf';
+    c.style.cssText = `left:${Math.random() * 100}vw;background:${COLORS[j % 6]};animation-delay:${Math.random() * .8}s`; document.body.appendChild(c); setTimeout(() => c.remove(), 3600); }
+}
+function closePop(){ if (performance.now() - popAt >= 1000 && !MashGuard.busy) $('#pop').hidden = true; }
+$('#pop').addEventListener('click', e => { if (e.target.id === 'pop' || e.target.closest('.x')) closePop(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#pop').hidden) closePop(); });
+function result(o){
+  const s = ROUTE[o.i], city = CITY[s.id].name, nextI = o.i + 1 < ROUTE.length ? o.i + 1 : -1;
+  show('res');
+  const got = med(o.i, o.n);
+  $('#resBg').innerHTML = scene(s.id, `<rect width="1280" height="720" fill="#070C2B" opacity=".55"/>` + burst(170, 180, 120, '#F472B6') + burst(1110, 190, 130, '#FFE066'), '0 0 1280 720', 'aria-hidden="true"');
+  $('#resSky').innerHTML = '';
+  const faster = o.old && Math.round(o.ms / 100) < Math.round(o.old.last / 100) ? `　比上次快 ${((Math.round(o.old.last / 100) - Math.round(o.ms / 100)) / 10).toFixed(1)} 秒！` : '';
+  let tip = '這一類的金牌拿到了！';
+  if (got < 2){ const nk = got + 1, name = reward(o.i, o.n, nk), over = Math.max(.1, Math.ceil((o.ms - medalSec(o.letters, o.n, nk) * 1000) / 100) / 10);
+    tip = `再快 ${over.toFixed(1)} 秒拿${['銅', '銀', '金'][nk]}牌${name ? `，可以拿到${name}` : ''}！`; }
+  $('#res').innerHTML = `${o.world ? year() : ''}<h1>${o.world ? '9 站全部點亮了！' : o.first ? city + '點亮了！' : city + '，放完了！'}</h1>
+    <div class="new">${figure(myPick())}</div>
+    <div class="big">${CAT_NAME[o.n]}　這次 <span class="k">${fmt(o.ms)}</span> 秒${faster}</div>
+    <div class="medals">${[0, 1, 2].map(j => `<div class="${o.k >= j ? '' : 'no'}">${medalIcon(j, 52)}${['銅', '銀', '金'][j]} ${j ? medalSec(o.letters, o.n, j) + ' 秒' : '打完就給'}</div>`).join('')}</div>
+    <p class="note">${tip}</p>${o.zh ? `<div class="words">${o.qs.map((w, j) => `<span>${w}　${o.zh[j]}</span>`).join('')}</div>` : ''}${DEMO ? '<p class="note">老師示範：成績沒有保存</p>' : ''}
+    <div class="btns">${nextI >= 0 ? '<button type="button" class="btn primary" data-go="next">到下一個地點 ▶</button>' : ''}<button type="button" class="btn" data-go="again">再挑戰一次</button><button type="button" class="btn" data-go="menu">回到主選單</button></div>`;
+  $('#res').onclick = e => { const b = e.target.closest('button'); if (!b || MashGuard.busy) return;
+    const g = b.dataset.go; if (g === 'again') return start(o.i); R = null; cur = g === 'next' ? nextI : o.i; talkN = 0; todayTalk = ''; show('menu'); };
+  if (o.news.length) popup(o);
+}
+
+/* ---------- 我的煙火回放（老師 2026-12-22）：依地點分類；只重放角色和煙火，沒有打字畫面 ---------- */
+let repCity = 0, repRun = 0, repTimers = [];
+function repStop(){ repRun++; repTimers.forEach(clearTimeout); repTimers = []; $('#repRocket').setAttribute('hidden', ''); }
+function repOpen(i){
+  repStop(); repCity = i; const s = ROUTE[i], list = Array.isArray(P.shows[s.id]) ? P.shows[s.id] : [];
+  if (screen !== 'rep') show('rep');
+  $('#repBg').innerHTML = scene(s.id, '<rect width="1280" height="720" fill="#05081E" opacity=".18"/>', '0 0 1280 720', 'aria-hidden="true"');
+  $('#repSky').innerHTML = ''; $('#repHero').innerHTML = figure(list[0] ? list[0].p : myPick()); $('#repHero').style.left = '8%';
+  $('#repTabs').innerHTML = ROUTE.map((x, j) => isLit(j) || (P.shows[x.id] || []).length ? `<button type="button" class="btn${j === i ? ' primary' : ''}" data-tab="${j}">${CITY[x.id].name}</button>` : '').join('');
+  $('#repList').innerHTML = list.length ? list.map((v, j) => `<button type="button" class="btn" data-play="${j}">▶ ${CAT_NAME[v.n] || v.n + ' 個字'}・${v.s} 秒${v.m >= 0 ? '・' + ['銅', '銀', '金'][v.m] + '牌煙火' : ''}</button>`).join('') : '<span class="chip">還沒有煙火。先去放一場吧！</span>';
+}
+function repPlay(j){
+  repStop(); const run = repRun, s = ROUTE[repCity], v = (P.shows[s.id] || [])[j]; if (!v || !Array.isArray(v.q)) return;
+  [...$('#repList').children].forEach((b, k) => b.classList.toggle('primary', k === j));
+  const i = palIndex(v.p), hero = $('#repHero'), rocket = $('#repRocket'), alive = () => run === repRun && screen === 'rep';
+  hero.innerHTML = i >= 0 ? pal(i, v.c) : v.k ? monSVG(MON.find(m => m.id === v.p), v.k[0], v.k[1]) : figure(v.p); rocket.removeAttribute('hidden'); $('#repSky').innerHTML = '';
+  const later = (ms, f) => repTimers.push(setTimeout(() => { if (alive()) f(); }, ms));
+  let at = 0, last = 0;
+  v.q.forEach(([ms, c, t], q) => { const gap = Math.max(700, Math.min(2000, ms - last)); last = ms;   /* 間隔照當時，太久的縮成 2 秒 */
+    later(at, () => place(q, 0, rocket, hero));
+    later(at + gap * .55, () => place(q, 1, rocket, hero));
+    at += gap;
+    later(at, () => shot($('#repSky'), s, q, skyX(q), c, t, v.m, v.f || (v.m === 2 ? '2' : ''))); });
+  later(at + 400, () => { rocket.setAttribute('hidden', ''); finale($('#repSky'), v.n === 'w' ? 5 : +v.n, v.m, alive); if ((v.f || '').includes('w')) signature($('#repSky'), s.id, alive); });
+}
+$('#repBtn').addEventListener('click', () => { Sound.init(); const i = ROUTE.findIndex(x => (P.shows[x.id] || []).length); repOpen(i < 0 ? 0 : i); });
+$('#scRep').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'repBack'){ repStop(); show('room'); } else if (b.dataset.tab) repOpen(+b.dataset.tab); else if (b.dataset.play) repPlay(+b.dataset.play); });
+
+/* ---------- 遊戲中的按鍵、離開、暫停 ---------- */
+document.addEventListener('pointerup', () => { if (screen === 'game' && document.activeElement !== tin) focusTin(); });
+document.addEventListener('keydown', e => { if (e.key === 'Tab' && screen === 'game'){ e.preventDefault(); focusTin(); } }, true);
+window.addEventListener('resize', () => { if (screen === 'game') placeRocket(); });
+function disarm(){ clearTimeout(armT); armT = 0; const b = $('#leaveBtn'); b.classList.remove('primary'); b.textContent = '← 回到關卡選單'; }
+function leave(){ if (R) R.done = true; R = null; paused = null; cancelAnimationFrame(raf); disarm(); show('menu'); }
+$('#leaveBtn').addEventListener('click', () => {
+  if (!R || R.done) return;
+  if (armT) return leave();   /* 第二下：離開（這一局不算） */
+  const b = $('#leaveBtn'); b.textContent = '再按一次離開（這一局不算）'; b.classList.add('primary'); armT = setTimeout(disarm, 3000); focusTin();
+});
+/* 視窗失去焦點：停住時間、蓋住畫面，點回來先倒數 3 秒（比照其他遊戲） */
+(function(){
+  const cover = $('#pauseCover'); let cdT = 0;
+  const off = () => { if (screen !== 'game' || !R || R.done) return; clearInterval(cdT); cdT = 0;
+    if (MashGuard.busy) return;
+    if (paused == null){ if (R.locked) return; paused = performance.now(); }
+    cover.innerHTML = '<h2>遊戲暫停中</h2><p>時間已經停住了。<br>點一下這裡繼續（會先倒數 3 秒）</p>'; cover.hidden = false; };
+  const go = () => { cover.hidden = true; if (paused != null && R) R.pauseMs += performance.now() - paused; paused = null; focusTin(); };
+  const on = () => { if (cover.hidden || cdT) return;
+    let n = 3; const draw = () => { cover.innerHTML = `<p>準備好，要繼續囉！</p><div class="n">${n}</div>`; };
+    draw(); Sound.tick();
+    cdT = setInterval(() => { n--; if (n > 0){ draw(); Sound.tick(); return; } clearInterval(cdT); cdT = 0; Sound.go(); go(); }, 1000); };
+  window.addEventListener('blur', off);
+  window.addEventListener('focus', on);
+  cover.addEventListener('click', () => { window.focus(); on(); });
+})();
+
+/* ---------- 亂敲鍵盤（老師 2026-12-22）：偵測和警告畫面在 ../mash-guard.js ---------- */
+MashGuard.init({
+  active: () => screen === 'game' && !!R && !R.done,
+  ready: () => paused == null && !R.locked,
+  pause: () => { paused = performance.now(); },
+  resume: () => { if (paused != null && R) R.pauseMs += performance.now() - paused; paused = null; focusTin(); },
+  quit: () => leave(),
+  face: () => { const id = myPick(); return {svg:figure(id), eyes:WHO[id]}; }
+});
+
+/* ---------- 老師隱藏設定：選單畫面連點標題 5 下 ---------- */
+(function(){
+  let clicks = 0, t = 0, arm = 0; const btn = $('#tReset');
+  $('#title').addEventListener('click', () => { clicks++; clearTimeout(t); t = setTimeout(() => clicks = 0, 2000);
+    if (clicks >= 5){ clicks = 0; $('#tpanel').hidden = false; $('#tpanel').scrollIntoView({behavior:'smooth', block:'center'}); } });
+  btn.addEventListener('click', () => {
+    if (!arm){ btn.textContent = '再按一次確認（清除世界煙火大會的紀錄）'; arm = setTimeout(() => { arm = 0; btn.textContent = '清除這台電腦的紀錄'; }, 4000); return; }
+    clearTimeout(arm);
+    try{ localStorage.removeItem(STORE); }catch(e){}
+    location.reload();
+  });
+  $('#tClose').addEventListener('click', () => { $('#tpanel').hidden = true; });
+})();
+
+if (DEMO) $('#demoBar').hidden = false;
+/* 從英文打字的關卡選單來：右上角回到那邊（網址帶回原本的參數） */
+if (Q.get('from') === 'en'){ const q = new URLSearchParams(Q); q.delete('from'); $('#backBtn').href = '../ninja/typing-ninja.html#' + q.toString(); $('#backBtn').textContent = '← 回到打字關卡'; }
+renderMenu();
+})();
+</script>
+</body>
+</html>
