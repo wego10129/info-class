@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;700;900&display=swap"><link rel="stylesheet" href="../../site.css"><link rel="stylesheet" href="p.css"><style>body{height:auto;overflow:auto;padding:20px 16px}.wrap{height:auto;max-width:1040px;gap:16px}
+.g6{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.wk{border:2px solid var(--edge);border-radius:12px;background:var(--wash);padding:8px 14px;font-size:15px}.wk b{display:block;font-size:17px}.wk.on{background:#DDF5E7;border-color:var(--good)}.wk .z{font-size:21px;font-weight:700;letter-spacing:.06em}
+.lv{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.lv label{border:2px solid var(--edge);border-radius:10px;background:var(--wash);padding:9px 12px;display:flex;gap:8px;align-items:center;font-size:15px}.lv .on{background:#DDF5E7;border-color:var(--good)}.lv input{width:18px;height:18px}
+.n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;font:600 18px Fredoka;margin-right:8px}h2{font-size:23px}.kb{justify-self:center}</style><body><div class="wrap">
+<h1 style="font-size:32px">注音打字・教師設定</h1>
+<section class="card"><h2><span class="n">1</span>選這一堂要練的注音</h2><div class="g6" id="g"></div><p class="note">可以複選。預覽先暫排，等老師對照課本後定案。</p><div id="k" style="display:grid"></div><p class="note">也可以直接點鍵帽，一個一個加減。</p></section>
+<section class="card"><h2><span class="n">2</span>選要開的關卡</h2><div class="lv" id="l"></div><p class="note">一開始全部不開。至少選一關，才能產生學生的捷徑檔。</p></section></div>
+<script src="p.js"></script><script>
+g.innerHTML=[['第 1 週','兩手食指','ㄐㄑㄒ','ㄧㄨㄩ',1],['第 2 週','兩手中指','ㄍㄎㄏ','ㄚㄛㄜㄝ',1],['第 3 週','兩手無名指','ㄉㄊㄋㄌ','ㄞㄟㄠㄡ'],['第 4 週','兩手小指','ㄅㄆㄇㄈ','ㄢㄣㄤㄥㄦ'],['第 5 週','食指往中間伸','ㄓㄔㄕㄖ','ㄗㄘㄙ'],['聲調','從第 2 週開始加','ˊ ˇ ˋ ˙','',1]].map(a=>`<div class="wk ${a[4]?'on':''}"><b>${a[0]}　<span style="font-weight:400;font-size:15px">${a[1]}</span></b><span class="z">${a[2]}　${a[3]}</span></div>`).join('');
+k.innerHTML=kb(G2,'');
+l.innerHTML=[['單一注音'],['2-1 兩個注音'],['2-2 三個鍵'],['2-3 加上聲調'],['流星雨'],['打地鼠'],['打字忍者'],['影子賽車']].map(a=>`<label class="${a[1]?'on':''}"><input type="checkbox" ${a[1]?'checked':''}>${a[0]}</label>`).join('');
+</script></body></html>
