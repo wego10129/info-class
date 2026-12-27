@@ -16,6 +16,14 @@ window.LEVELS = {
     {id:'hurdle', name:'打字運動會・跨欄賽跑', desc:'題目固定，比誰最快跑完；打錯不扣命，跑進規定秒數打開隱藏選手（預設不開，勾選才出現；不算獎狀條件）', def:false},
     {id:'maze', name:'字母探險迷宮', desc:'打出路牌上的字母走迷宮、撿寶石；沒有生命，走完一張地圖就有星星（練習關完成後打開；預設不開，勾選才出現；不算獎狀條件）', def:false},
     {id:'fireworks', name:'世界煙火大會', desc:'打字放煙火，從台北出發一站一站點亮世界；不限時間、沒有生命，秒數只拿獎牌（練習關完成後打開；預設不開，勾選才出現；不算獎狀條件）', def:false}]},
+  /* 注音打字（2026-12-28）：pick＝關卡預設全部不開，一定要老師勾選（老師決定）；學生網址一定要有 lv */
+  zy: {app:'注音打字', setup:'zhuyin-setup.html', pick:true, stages:[
+    {id:'l1', name:'單一注音', desc:'一次一個注音或聲調，不限時、按對為止，鍵盤會亮燈', def:false},
+    {id:'l2', name:'拼拼看', desc:'三個小關：按 2 個鍵 → 按 3 個鍵 → 加上聲調（直式注音）', def:false},
+    {id:'w', name:'注音打地鼠', desc:'地鼠從洞裡探出頭，在縮回去以前按出頭上的注音；沒敲到不扣生命', def:false, lv:[['novice','新手'],['brave','勇者'],['master','大師']]},
+    {id:'m', name:'注音流星雨', desc:'流星上有注音，在掉到地上以前按出來', def:false, lv:[['novice','新手'],['brave','勇者'],['master','大師']]},
+    {id:'n', name:'注音忍者', desc:'敵人頭上有注音，按出來就擊退（四年級以上）', def:false, lv:[['novice','新手'],['brave','勇者'],['master','大師']]},
+    {id:'race', name:'影子賽車', desc:'按對注音車子往前衝，和自己的最佳紀錄（影子車）比賽；沒有生命', def:false, lv:[['novice','新手盃'],['brave','勇者盃'],['master','大師盃']]}]},
   punc: {app:'標點符號大挑戰', setup:'punct-setup.html', stages:[
     {id:'l1', name:'單一符號', desc:'一次一個標點，不限時、打對為止'},
     {id:'l2', name:'譜面分歧', desc:'三個小關：一次 1 個 → 2 個 → 3～4 個標點，連續答對升階'},
@@ -46,6 +54,7 @@ window.lvNumbers = function(kind, s){ const K = LEVELS[kind], o = lvParse(kind, 
   K.stages.filter(st => o[st.id]).forEach((st, i) => r[st.id] = '第' + CN_[i + 1] + '關'); return r; };
 /* 給老師看的一句話：第一關 單一字母 → 第二關 字母組合 → … */
 window.lvText = function(kind, s){
+  if (LEVELS[kind].pick && !lvParse(kind, s)) return '還沒有選關卡';
   const K = LEVELS[kind], o = lvParse(kind, s), use = o || lvDefault(kind), no = lvNumbers(kind, s);
   const list = K.stages.filter(st => use[st.id]).map(st => {
     const from = st.lv && typeof use[st.id] === 'string' && use[st.id] !== st.lv[0][0] ? `（從「${st.lv.find(l => l[0] === use[st.id])[1]}」開始）` : '';

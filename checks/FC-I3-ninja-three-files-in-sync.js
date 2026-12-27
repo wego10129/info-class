@@ -1,7 +1,7 @@
-// FC-I3 打字忍者三檔（typing-ninja、punctuation、keyboard-hero）只能差第 2、6 行：改了一檔沒同步另外兩檔就算錯
+// FC-I3 打字忍者四檔（typing-ninja、punctuation、keyboard-hero、zhuyin）只能差第 2、6 行：改了一檔沒同步其他檔就算錯
 const fs = require('fs'), path = require('path');
 const L = require('./lib');
-const FILES = ['typing-ninja', 'punctuation', 'keyboard-hero'].map(function (n) { return 'games/ninja/' + n + '.html'; });
+const FILES = ['typing-ninja', 'punctuation', 'keyboard-hero', 'zhuyin'].map(function (n) { return 'games/ninja/' + n + '.html'; });
 const lines = FILES.map(function (f) { return fs.readFileSync(path.join(L.ROOT, f), 'utf8').split('\n'); });
 const base = lines[0];
 for (let k = 1; k < lines.length; k++) {
@@ -15,4 +15,4 @@ for (let k = 1; k < lines.length; k++) {
     }
   }
 }
-L.finish('FC-I3', '打字忍者三檔除了第 2、6 行外完全一致');
+L.finish('FC-I3', '打字忍者四檔除了第 2、6 行外完全一致');

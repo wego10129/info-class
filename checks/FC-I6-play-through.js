@@ -48,6 +48,28 @@ LV.forEach(function (l) { add('英文打字 影子賽車 ' + l[1], EN, go("start
 add('標點符號 魔王', PU, go('startBoss()'), bot('boss'), RES, {after: won()});
 add('標點符號 魔王 放著不動', PU, go('startBoss()'), wait, RES, {ms: 1000});
 
+// 注音打字：每一級都玩得完；第一次打過新手會遇到彩蛋，打完名字要多一位夥伴；帶每一位夥伴（有絕招就按 ↑）都玩得完；生命用完按「再試一次」能接著玩
+const zyPage = function (k) { return 'games/ninja/zhuyin.html#classes=20&seats=40&lv=l1,l2,w,m,n,race&keys=' + encodeURIComponent(k); };
+const ZY = zyPage('ㄐㄑㄒㄧㄨㄩㄍㄎㄏㄚㄛㄜㄝˊˇˋ˙'), GOT = ['ya', 'pao', 'ke', 'liang', 'goo', 'horn', 'shadow', 'spike'];
+const mate = function (p) { return {seed: {zhuyintype1_mates: JSON.stringify({got: GOT, pick: p, eggs: 1})}}; };
+const zyGo = function (js) { return go(js).slice(0, 2).concat(["(tap('#mateGo'), true)", "(tap('#gSkip'), true)"]); };
+const zyBot = '(() => { tap("#restGo"); tap("#zyRe"); if (N && N.mate && N.mate.s && N.charge >= 12) key("ArrowUp"); const w = ZYX.eggNext() || [...' + NEXT.ninja + '][0]; if (w) type(w); return 0; })()';
+add('注音打字 第一關', ZY, go('startDrill(1)'), bot('drill'), RES);
+[0, 1, 2].forEach(function (s) { add('注音打字 第二關 ' + (s + 1), ZY, go('startDrill(2, ' + s + ')'), bot('drill'), RES); });
+[['w', '打地鼠'], ['m', '流星雨'], ['n', '忍者']].forEach(function (m) {
+  LV.forEach(function (l) { add('注音打字 ' + m[1] + ' ' + l[1], ZY, go("startNinja('" + l[0] + "', '" + m[0] + "')"), zyBot, RES, {after: l[0] === 'novice' ? won() + " || (ZYX.mates().got.some(id => GOT_S.includes(id)) ? '' : '打完彩蛋的名字，夥伴沒有加入')".replace('GOT_S', JSON.stringify(GOT.slice(4))) : won()}); });
+  add('注音打字 ' + m[1] + ' 放著不動', ZY, go("startNinja('novice', '" + m[0] + "')"), wait, RES, {ms: 1000});
+  add('注音打字 ' + m[1] + ' 隱藏關放著不動', ZY, go("startNinja('crisis', '" + m[0] + "')"), wait, RES, {ms: 1000});
+});
+LV.forEach(function (l) { add('注音打字 影子賽車 ' + l[1], ZY, go("startRace('" + l[0] + "')"), bot('race'), RES); });
+GOT.forEach(function (p) { ['w', 'm', 'n'].forEach(function (m) { add('注音打字 帶夥伴 ' + p + ' ' + m, ZY, zyGo("startNinja('brave', '" + m + "')"), zyBot, RES, Object.assign({after: won()}, mate(p))); }); });
+add('注音打字 生命用完再試一次', ZY, go("startNinja('brave', 'm')"), '(() => { if (N && !N.re) { tap("#zyRe"); return 0; } return ' + zyBot + '; })()', RES, {after: won()});
+[['只有聲調', 'ˊˇˋ˙'], ['只有兩個鍵', 'ㄅㄆ'], ['第 1 週', 'ㄐㄑㄒㄧㄨㄩ']].forEach(function (k) {   // 拼不出音的時候也不能卡住
+  [0, 1, 2].forEach(function (s) { add('注音打字 ' + k[0] + ' 第二關 ' + (s + 1), zyPage(k[1]), go('startDrill(2, ' + s + ')'), bot('drill'), RES); });
+  add('注音打字 ' + k[0] + ' 流星雨大師', zyPage(k[1]), go("startNinja('master', 'm')"), zyBot, RES, {after: won()});
+  add('注音打字 ' + k[0] + ' 影子賽車', zyPage(k[1]), go("startRace('master')"), bot('race'), RES);
+});
+
 // 打字運動會、煙火大會、字母迷宮
 ['1', '2', '3', 'w'].forEach(function (t) { add('打字運動會 ' + t, 'games/race/race.html#keys=asdfghjkl&t=' + t, ["tap('#goBtn')"], bot('hurdle'), "vis(document.getElementById('againBtn'))"); });
 ['1', '2', '3', '4', 'w'].forEach(function (n) { [0, 7].forEach(function (st) {   // 第 8 站：先放「前 7 站都點亮」的紀錄，打開就會停在第 8 站

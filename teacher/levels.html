@@ -100,9 +100,13 @@ document.title = `關卡安排・${K.app}`; $('#h1').textContent = `關卡安排
 [$('#backCrumb'), $('#backNav')].forEach(a => a.href = K.setup);
 $('#backCrumb').textContent = `${K.app}・教師設定`;
 document.querySelector(`input[name=mode][value=${cur ? 'pick' : 'all'}]`).checked = true;
-const mode = () => document.querySelector('input[name=mode]:checked').value;
+if (K.pick){ document.querySelector('.mode').style.display = 'none'; document.querySelector('.sub').textContent = '決定學生這一次要練哪幾關。關卡預設全部不開，至少勾一關才能發給學生。這裡只有關卡，沒有學生資料。'; }   /* 注音：沒有「預設的關卡」，一定要勾 */
+const mode = () => K.pick ? 'pick' : document.querySelector('input[name=mode]:checked').value;
 /* 看玩法（老師 2026-12-08）：老師發給學生前先看遊戲長什麼樣子。影片和說明同 games/ninja/typing-ninja.html 的 PV，改一邊要同步 */
 const PV = {
+  'zy.l1':['zy-l1','看注音 → 按同一個鍵'], 'zy.l2':['zy-l2','看注音 → 從上到下，一個一個按'],
+  'zy.w':['zy-mole','地鼠頭上的注音 → 按出來 → 敲下去'], 'zy.m':['zy-meteor','流星上的注音 → 按出來 → 流星碎掉'],
+  'zy.n':['zy-ninja','敵人頭上的注音 → 按出來 → 擊退'], 'zy.race':['zy-race','照順序按注音 → 車子往前衝'],
   'en.l1':['en-l1','看字母 → 按同一個鍵'], 'en.l2':['en-l2','看字母組合 → 一個一個按'],
   'en.w':['en-mole','地鼠頭上的字母 → 按同一個鍵 → 敲下去'], 'en.m':['en-meteor','流星上的字母 → 按同一個鍵 → 流星碎掉'],
   'en.n':['en-ninja','敵人頭上的字母 → 按同一個鍵 → 擊退'], 'en.race':['en-race','照順序打字母 → 車子往前衝'],
@@ -134,7 +138,7 @@ function value(){
   if (mode() !== 'pick') return '';
   const o = {}; K.stages.forEach(st => { if (sel[st.id].on) o[st.id] = st.lv ? sel[st.id].lv : true; });
   const all = K.stages.every(st => sel[st.id].on === (st.def !== false) && (!sel[st.id].on || !st.lv || sel[st.id].lv === st.lv[0][0]));
-  if (all) return '';   /* 和預設一樣（預設的關卡都勾、預設不開的都沒勾、都從最低一級開始） */
+  if (all && !K.pick) return '';   /* 和預設一樣（預設的關卡都勾、預設不開的都沒勾、都從最低一級開始） */
   return lvString(KIND, o);
 }
 /* 預設不開的關卡（例：英文的打字忍者）寫在「預設」選項下面 */

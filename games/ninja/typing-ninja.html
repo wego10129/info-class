@@ -772,6 +772,7 @@ html[data-kind=key] .word.txt span{display:block;margin:2px 0}
 @media (max-width:720px){ html,body{height:auto} .wrap{height:auto} .stage{min-height:360px} }
 @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
 </style>
+<link rel="stylesheet" href="zhuyin.css">
 </head>
 <body>
 <div class="wrap">
@@ -823,7 +824,7 @@ html[data-kind=key] .word.txt span{display:block;margin:2px 0}
         <img id="hammer" src="../../assets/hammer.png" alt=""><img id="bigHammer" src="../../assets/hammer.png" alt="">
         <div id="enemyLayer"></div>
         <div class="monitor kmon" id="kMon2" hidden><div class="kscene" id="kScene2"></div><div class="vlayer" id="vLayer"></div></div>
-        <div id="stageBig" class="stagebig"></div><div id="nStock" class="stock" hidden></div>
+        <div id="stageBig" class="stagebig"></div><div id="nStock" class="stock" hidden></div><div id="nMate" class="nmate" hidden></div>
         <div id="nRemind" class="remind" hidden></div><div id="nFx" class="fixfx"></div><div id="nCover" class="go-cover" hidden></div>
       </div>
     </section>
@@ -881,6 +882,8 @@ html[data-kind=key] .word.txt span{display:block;margin:2px 0}
 <div id="pauseCover" role="button" tabindex="-1" hidden></div>
 
 <script src="../mash-guard.js"></script>
+<script src="../../data/zhuyin-data.js"></script>
+<script src="zhuyin.js"></script>
 <script>
 /* =====================================================================
    打字忍者／標點符號大挑戰（同一份程式，<html data-kind> 決定主題）
@@ -888,7 +891,9 @@ html[data-kind=key] .word.txt span{display:block;margin:2px 0}
    v3.30（2026-11-02）：關卡安排（網址 lv）、英文第四關影子賽車、重要按鍵第二關鍵盤偵探
    參數集中在這裡，改數字不用動下面的程式
    ===================================================================== */
-const KIND = ['punc','key'].includes(document.documentElement.dataset.kind) ? document.documentElement.dataset.kind : 'en';
+const KIND = ['punc','key','zy'].includes(document.documentElement.dataset.kind) ? document.documentElement.dataset.kind : 'en';
+/* 注音打字（2026-12-28）：關卡、遊戲比照英文（GM）；鍵位、出題、直式注音、夥伴都在 zhuyin.js（ZYX），題庫在 ../../data/zhuyin-data.js */
+const ZY = KIND === 'zy', GM = KIND === 'en' || ZY;
 /* 全形標點的按法：依 Microsoft 注音輸入法官方說明「Ctrl＋符號鍵＝全形符號」（要 Shift 的符號先按住 Shift） */
 const PUNC = {
   '，':{name:'逗號',   keys:['ctrl','comma'],        how:'Ctrl ＋ ,'},
@@ -928,6 +933,17 @@ const PACKS = {
     ninjaName:'打字忍者', enemyHint:'敵人頭上有字母，在下面的打字欄位打出來就能擊退它（不用按 Enter）',
     titles:['見習忍者','下忍','中忍','上忍'], perfect:'完美上忍', legend:'傳說忍者', supreme:'完美傳說忍者',
   },
+  zy:{
+    app:'注音打字', tag:'ㄅㄆㄇ', badge:'注音打字', unit:'注音', store:'zhuyintype1_', setup:'zhuyin-setup.html', setupName:'注音打字・教師設定',
+    all:ZYX.ALL,
+    sets:{ g1:{name:'食指', keys:'ㄐㄑㄒㄧㄨㄩ', color:'var(--c-mid)'}, g2:{name:'中指', keys:'ㄍㄎㄏㄚㄛㄜㄝ', color:'var(--c-top)'}, g3:{name:'無名指', keys:'ㄉㄊㄋㄌㄞㄟㄠㄡ', color:'var(--c-bot)'},
+      g4:{name:'小指', keys:'ㄅㄆㄇㄈㄢㄣㄤㄥㄦ', color:'var(--c-mid)'}, g5:{name:'食指往中間伸', keys:'ㄓㄔㄕㄖㄗㄘㄙ', color:'var(--c-top)'}, all:{name:'全部', keys:ZYX.ALL, color:'var(--c-bot)'} },
+    intro:['選擇要練習的注音','先選一組，每一關都會用這一組的注音出題。每一組的紀錄分開算。'],
+    tlabel:'',
+    l1:'第一關・單一注音', l1sub:'單一注音', l2:'第二關・拼拼看', l2sub:'2 個鍵 → 3 個鍵 → 加上聲調',
+    ninjaName:'注音忍者', enemyHint:'敵人頭上有注音，在鍵盤上按出來就能擊退它',
+    titles:['見習忍者','下忍','中忍','上忍'], perfect:'完美上忍', legend:'傳說忍者', supreme:'完美傳說忍者',
+  },
   punc:{
     app:'標點符號大挑戰', tag:'，。', badge:'全形標點', unit:'符號', store:'punctype1_', setup:'punct-setup.html', setupName:'標點符號・教師設定',
     all:'，。、；：？！',
@@ -961,7 +977,7 @@ const MODES = {
   m:{name:'字母流星雨', foe:'流星', deco:'☄', icon:'☄', hint:'流星上有字母，在它掉到地上以前，在下面的打字欄位打出來就能打碎它（不用按 Enter）', rec:'meteor', meteor:true, hit:'打碎', cnt:'顆'},
   /* 英文・字母打地鼠（老師 2026-11-10）：預設不開，老師在教師設定頁勾選；地鼠縮回洞裡才扣命 */
   w:{name:'字母打地鼠', foe:'地鼠', deco:'🐹', icon:'🔨', hint:'地鼠從洞裡探出頭，頭上有字母，在牠縮回洞裡以前，在下面的打字欄位打出來就能敲到牠（不用按 Enter）', rec:'mole', meteor:false, mole:true, hit:'敲到', cnt:'隻'}};
-const NM = KIND === 'en' ? ['w','m','n'] : ['n'];   /* 這個主題有哪些「打敵人」的關卡（依關卡順序） */
+const NM = GM ? ['w','m','n'] : ['n'];   /* 這個主題有哪些「打敵人」的關卡（依關卡順序） */
 let METEOR = false, MOLE = false, FOE = MODES.n.foe, CUR_MD = 'n';
 /* 換成某一種玩法：名稱、外觀、背景、主角（流星雨／忍者共用同一個遊戲畫面） */
 function useMode(md){
@@ -1004,8 +1020,16 @@ const PUNC_TIERS = len => [
   {name:'普通', len, up:3, down:null, goodBase:1, goodPer:4,   limitBase:2, limitPer:10},
   {name:'玄人', len, up:3, down:2,    goodBase:1, goodPer:3.5, limitBase:2, limitPer:9},
   {name:'達人', len, up:null, down:2, goodBase:1, goodPer:3,   limitBase:2, limitPer:8}];
-const SUB2 = KIND === 'en' || KIND === 'punc';   /* 第二關分小關的主題 */
-const L2_SUBS = KIND === 'punc' ? [
+const SUB2 = GM || KIND === 'punc';   /* 第二關分小關的主題 */
+/* 注音（推估值，教室試玩後校正）：2 個鍵 → 3 個鍵 → 加上聲調；普通＝常用的音、玄人＝有ㄧㄨㄩ的音、達人＝全部混在一起 */
+const ZY_TIERS = len => [
+  {name:'普通', pat:'near',  len, up:3, down:null, goodBase:1.5, goodPer:2.4, limitBase:4, limitPer:5},
+  {name:'玄人', pat:'cross', len, up:3, down:2,    goodBase:1.5, goodPer:2.8, limitBase:4, limitPer:5.5},
+  {name:'達人', pat:'jump',  len, up:null, down:2, goodBase:1.5, goodPer:3.2, limitBase:4, limitPer:6}];
+const L2_SUBS = ZY ? [
+  {id:'a', no:'2-1', name:'第二關 2-1・按 2 個鍵', sub:'按 2 個鍵', tiers:ZY_TIERS([2,2])},
+  {id:'b', no:'2-2', name:'第二關 2-2・按 3 個鍵', sub:'按 3 個鍵', tiers:ZY_TIERS([3,3])},
+  {id:'c', no:'2-3', name:'第二關 2-3・加上聲調', sub:'加上聲調', tiers:ZY_TIERS([2,4])}] : KIND === 'punc' ? [
   {id:'a', no:'2-1', name:'第二關 2-1・一次 1 個標點', sub:'一次 1 個標點', tiers:PUNC_TIERS([1,1])},
   {id:'b', no:'2-2', name:'第二關 2-2・一次 2 個標點', sub:'一次 2 個標點', tiers:PUNC_TIERS([2,2])},
   {id:'c', no:'2-3', name:'第二關 2-3・一次 3～4 個標點', sub:'一次 3～4 個標點', tiers:PUNC_TIERS([3,4])}] : [
@@ -1030,7 +1054,11 @@ const L2_CROWN_STARS = 5;              /* 第二關 5 顆星＝皇冠（老師 2
    打錯一律不扣命（老師 2026-10-28 決定：學生打錯會整串重打，打不倒敵人自己就會發現），只有被敵人碰到才扣命
    glow＝鍵盤提示下一個鍵；blank＝鍵帽沒有字
    難度差異（老師 2026-10-28）：靠字數、同時出現的敵人數、速度；勇者的速度＝「適中」的基準 */
-const NINJA = KIND === 'en' ? {   /* 標點、鍵盤小勇士用下面同一組（老師 2026-10-30：病毒來襲難度比照標點忍者） */
+const NINJA = ZY ? {   /* 注音（2026-12-28，推估值）：找一個注音鍵比找英文字母久，時間多三成；級數越高生命越多（老師：扣命壓力大） */
+  novice:{name:'新手', open:3, goal:15, lives:3, glow:true,  blank:false, len:[[1,1],[1,2],[2,2]],                 time:[8,7.2,6.5],         per:2,   multi:[1,1,1],       gap:2.5},
+  brave: {name:'勇者', open:4, goal:30, lives:4, glow:false, blank:false, len:[[1,2],[2,2],[2,3],[2,3],[2,3]],     time:[6.5,6.1,5.7,5.3,5], per:1.7, multi:[1,1,1,2,2],   gap:2.2, items:'freeze', blankFrom:5},
+  master:{name:'大師', open:5, goal:50, lives:5, glow:false, blank:true,  len:[[2,3],[2,3],[2,4],[3,4],[3,4]],     time:[6,5.6,5.2,4.9,4.7], per:1.5, multi:[1,1,2,2,2],   gap:2,   heal:true, items:true},
+} : KIND === 'en' ? {   /* 標點、鍵盤小勇士用下面同一組（老師 2026-10-30：病毒來襲難度比照標點忍者） */
   novice:{name:'新手', open:3, goal:15, lives:3, glow:true,  blank:false, len:[[1,1],[1,2],[2,2]],                 time:[6,5.5,5],           per:1.4, multi:[1,1,1],       gap:2},
   brave: {name:'勇者', open:4, goal:30, lives:3, glow:false, blank:false, len:[[1,2],[2,2],[2,3],[3,3],[3,3]],     time:[5,4.6,4.3,4,3.8],   per:1.1, multi:[1,1,1,2,2],   gap:1.8, items:'freeze', blankFrom:5},   /* 勇者只有暫停道具；第 5 關起鍵帽沒有字，先預習大師的盲打（老師 2026-11-18） */
   master:{name:'大師', open:5, goal:50, lives:3, glow:false, blank:true,  len:[[2,3],[2,3],[3,4],[3,4],[4,4]],     time:[4.6,4.3,4,3.8,3.6], per:1,   multi:[1,1,2,2,2],   gap:1.5, heal:true, items:true},   /* heal：補血飯糰（老師 2026-11-12，比照流星雨） */
@@ -1056,6 +1084,7 @@ const METEOR_TUNE = {
   brave: {per:3.2, len:[[1,2],[1,2],[2,2],[2,3],[2,3]], multi:[1,1,1,1,2], gap:3},
   master:{per:2.6, goal:40, len:[[2,3],[2,3],[3,4],[3,4],[3,4]], multi:[1,1,1,2,2], gap:3, rest:[3,4,5], heal:true, items:true},
 };
+if (ZY){ METEOR_TUNE.novice.per = 4; METEOR_TUNE.brave.per = 3.8; METEOR_TUNE.master.per = 3.2; }
 const REST_SEC = 5;
 /* 補血愛心（老師 2026-11-10 修正）：大師、隱藏關（heal:true）每換到下一關／下一波，就有一顆長翅膀的愛心，帶著 2～3 個字母（HEAL_LEN），
    花 HEAL_SEC 秒從畫面右邊飄到左邊；遊戲照常進行（畫面上已經有的流星照樣掉）。打對了愛心飛到「生命」欄位淡出，加 1 條命；
@@ -1098,6 +1127,7 @@ const MOLE_TUNE = {
   brave: {name:'打擊高手', secs:60, pass:20, goal:Infinity, glow:false, blank:false, len:[[1,1],[1,1],[1,1],[1,2],[1,2]], time:[5.2,4.8,4.5,4.2,4], per:2.5, multi:[2,2,2,3,3], gap:2,   pill:true, items:true, blankFrom:null, ice:true},   /* items、blankFrom：忍者勇者的過關獎勵、第 5 關鍵帽沒有字不要帶過來 */
   master:{name:'打擊大師', secs:60, pass:20, goal:Infinity, glow:false, blank:true,  len:[[1,1],[1,2],[1,2],[1,2],[1,2]], time:[4.8,4.5,4.2,4,3.8], per:2.2, multi:[3,3,3,4,4], gap:1.6, pill:true, heal:false, items:true, ice:true},   /* 打地鼠沒有補血（忍者大師的 heal 不要帶過來） */
 };
+if (ZY){ Object.assign(MOLE_TUNE.novice, {pass:10, time:[8,7.4,6.8]}); Object.assign(MOLE_TUNE.brave, {pass:15, time:[6.8,6.3,5.9,5.5,5.3]}); Object.assign(MOLE_TUNE.master, {pass:15, time:[6.4,6,5.6,5.3,5]}); }
 /* ice＝❄ 冰凍槌（學生 2026-11-17 回饋，老師同意）：開局送 ITEM_START 個，之後換小關時從字卡選（老師 2026-11-18）；按空白鍵，地鼠凍住 FREEZE_SEC 秒不會縮回洞裡。
    凍住時 60 秒倒數照走（老師決定：分數才能和以前公平比較），也照樣冒新地鼠（新地鼠一樣凍住） */
 /* 快縮回洞裡的提醒（老師 2026-11-18：拿掉地鼠底下的進度條）：剩 EBB_SEC 秒時，地鼠輕輕往下沉一點（不變紅、不閃） */
@@ -1131,7 +1161,7 @@ const WCRISIS = {name:'地鼠大暴動', endless:true, secs:30, goal:Infinity, p
   len:[[1,1],[1,2],[1,2],[1,2],[1,2]], multi:[2,2,3,3,4], gap:2, wave:8, pill:true, ice:true, heal:true, items:true};
 const TIME_ADD = 5;
 const crisisConf = (md = 'm') => md === 'n' ? Object.assign({}, NINJA.master, CRISIS, NCRISIS) : md === 'w' ? Object.assign({}, NINJA.master, MOLE_TUNE.master, WCRISIS) : Object.assign({}, NINJA.master, METEOR_TUNE.master, CRISIS);
-const crisisOpen = (md = 'm') => KIND === 'en' && !!P && (md === 'm' || md === 'n' || md === 'w') && has(md) && (P.unlock || recOf(md).master.cleared);
+const crisisOpen = (md = 'm') => GM && !!P && (md === 'm' || md === 'n' || md === 'w') && has(md) && (P.unlock || recOf(md).master.cleared);
 const crisisRec = md => md === 'n' ? P.ncrisis : md === 'w' ? P.wcrisis : P.crisis;
 const RAMP_WAVES = 6;
 /* 隱藏關這一波的速度進度：0＝新手、1＝大師（第 RAMP_WAVES 波起） */
@@ -1159,6 +1189,7 @@ const CRISIS_TXT = {
      rule:`一開始只有 ${WCRISIS.secs} 秒！自己打字敲 ${WCRISIS.wave} 隻是一波（超級木槌敲的也加分，但不算進這一波），換波時地鼠會先回洞裡，接著飛來 ⏰ 加秒，打到就多 ${TIME_ADD} 秒（它飛過的時候時間暫停）。地鼠會越來越快、越來越多，時間用完就結束，看你能敲幾隻！`,
      menu:`一開始 ${WCRISIS.secs} 秒・地鼠越來越快、越來越多・每一波飛來 ⏰ 加 ${TIME_ADD} 秒・有冰凍槌和放大丸・看你能敲幾隻`,
      pop:`地鼠們大暴動了！<br>一開始只有 ${WCRISIS.secs} 秒，自己打字敲完一波（${WCRISIS.wave} 隻）會飛來 ⏰，打到就加 ${TIME_ADD} 秒。<br>地鼠會越來越快、越來越多，要挑戰嗎？`}};
+if (ZY){ CRISIS.lives = NINJA.master.lives; ['m','n'].forEach(k => ['rule','menu'].forEach(f => CRISIS_TXT[k][f] = CRISIS_TXT[k][f].replace('3 條命', CRISIS.lives + ' 條命'))); }
 /* 鍵盤小勇士的病毒來襲：速度同標點忍者；病毒頭上的提示依舊版鷹架（老師 2026-10-30）：
    新手＝鍵名＋鍵盤提示、勇者＝只提示用途、大師＝只看情境（鍵帽沒有字）；2 個鍵的病毒＝兩種情境都要完成才會被消滅 */
 /* 重要按鍵練習（老師 2026-10-30）：沒有第二關；病毒來襲改回舊版「看電腦畫面的情境，按按鍵」。
@@ -1178,7 +1209,8 @@ const RACE = {
   brave: {name:'勇者盃', len:30, chunk:[3,4], pace:1.7},
   master:{name:'大師盃', len:40, chunk:[3,5], pace:1.3},
 };
-const FOURTH = KIND === 'punc' ? 'boss' : KIND === 'en' ? 'race' : null;
+if (ZY){ Object.assign(RACE.novice, {len:16, chunk:[1,2], pace:3.4}); Object.assign(RACE.brave, {len:24, chunk:[2,3], pace:2.7}); Object.assign(RACE.master, {len:32, chunk:[2,4], pace:2.1}); }
+const FOURTH = KIND === 'punc' ? 'boss' : GM ? 'race' : null;
 const STAGES = ['l1','l2'].concat(NM, FOURTH ? [FOURTH] : [], KIND === 'en' ? ['hurdle', 'maze', 'fireworks'] : []);   /* 英文：l1, l2, m（流星雨）, n（忍者）, race, hurdle（打字運動會）, maze（字母探險迷宮）, fireworks（世界煙火大會） */
 const SCORE = {base:100, speed:100};
 const VSTAGES_NAME = ['電腦有點怪怪的…','病毒變多了！','警報！警報！','紅色危險！','最終防線！'];   /* 每擊退一隻：100 分＋越快越多（最多再加 100） */
@@ -1224,10 +1256,10 @@ const nCleared = lvl => NMON().some(md => recOf(md)[lvl].cleared);   /* 自由�
 const ninjaFull = () => NMON().every(md => NINJA_ORDER.slice(startIdx(md)).every(id => recOf(md)[id].cleared));
 const isPerfect = () => NMON().length > 0 && ninjaFull() && starsFull();
 const bossOpen = () => KIND === 'punc' && !!P && has('boss') && (P.unlock || prevDone('boss'));
-const raceOpen = id => { if (KIND !== 'en' || !P || !has('race')) return false; if (P.unlock) return true; const i = NINJA_ORDER.indexOf(id);
+const raceOpen = id => { if (!GM || !P || !has('race')) return false; if (P.unlock) return true; const i = NINJA_ORDER.indexOf(id);
   return i <= startIdx('race') ? prevDone('race') : P.race[NINJA_ORDER[i-1]].cleared; };
-const fourthOpen = () => KIND === 'punc' ? bossOpen() : KIND === 'en' ? NINJA_ORDER.some(raceOpen) : false;
-const fourthDone = () => KIND === 'punc' ? !!(P.boss && P.boss.cleared) : KIND === 'en' ? NINJA_ORDER.slice(startIdx('race')).every(id => P.race[id].cleared) : false;
+const fourthOpen = () => KIND === 'punc' ? bossOpen() : GM ? NINJA_ORDER.some(raceOpen) : false;
+const fourthDone = () => KIND === 'punc' ? !!(P.boss && P.boss.cleared) : GM ? NINJA_ORDER.slice(startIdx('race')).every(id => P.race[id].cleared) : false;
 const legendOK = () => !!FOURTH && has(FOURTH) && fourthDone() && NMON().every(md => recOf(md).master.cleared);
 /* 全部通關（老師 2026-11-08）：每個有開的關卡都達到「打開下一關」的標準，打敵人的關卡要打通最高一級、第四關要全部過關
    星星拿滿、全程制霸是隱藏成就，不算在全部通關的條件裡 */
@@ -1254,21 +1286,21 @@ const LV = (() => { const raw = Q.get('lv'); if (!raw) return null; const o = {}
   raw.split(/[,\s]+/).forEach(t => { const [k, v] = t.split('.'); if (STAGES.includes(k)) o[k] = NINJA_ORDER.includes(v) ? v : true; });
   return Object.keys(o).length ? o : null; })();
 /* 沒有指定關卡時的預設：英文＝第一、二關＋流星雨＋影子賽車（不含忍者）；舊連結 l3=ninja＝用忍者取代流星雨 */
-const DEF = KIND !== 'en' ? STAGES : STAGES.filter(st => st !== 'w' && st !== 'hurdle' && st !== 'maze' && st !== 'fireworks' && st !== (Q.get('l3') === 'ninja' ? 'm' : 'n'));   /* 打地鼠、打字運動會、字母探險迷宮、世界煙火大會預設不開 */
+const DEF = ZY ? ['l1','l2','w','m','race'] : KIND !== 'en' ? STAGES : STAGES.filter(st => st !== 'w' && st !== 'hurdle' && st !== 'maze' && st !== 'fireworks' && st !== (Q.get('l3') === 'ninja' ? 'm' : 'n'));   /* 打地鼠、打字運動會、字母探險迷宮、世界煙火大會預設不開 */
 const has = st => LV ? !!LV[st] : DEF.includes(st);
 /* 關卡編號自動排（老師 2026-11-05）：依有開的關卡順序算第幾關 */
 const numOf = st => STAGES.filter(x => has(x)).indexOf(st) + 1;
 const NO = st => '第' + CN[numOf(st)] + '關';
 /* 自由選遊戲（老師 2026-12-08）：英文的遊戲（打地鼠、流星雨、打字忍者、影子賽車）都接在練習關（第一、二關）後面，
    練習關完成就一起打開，學生挑自己喜歡的玩；每個遊戲裡面照舊逐級解鎖。以前是一個遊戲的大師通關，下一個遊戲才打開，程度弱的學生會卡住 */
-const GAMES = KIND === 'en' ? ['w','m','n','race'] : [];
-const AWARD_G = KIND === 'en' ? GAMES : ['n'];   /* 算獎狀的遊戲 */
+const GAMES = GM ? ['w','m','n','race'] : [];
+const AWARD_G = GM ? GAMES : ['n'];   /* 算獎狀的遊戲 */
 const GATED = GAMES.concat(KIND === 'en' ? ['maze', 'fireworks'] : []);   /* 練習關完成就打開的遊戲（字母探險迷宮 2026-12-08 也是，但不算獎狀條件） */
 const skipPrev = (st, p) => GATED.includes(st) && (GATED.includes(p) || p === 'hurdle');   /* 遊戲的「前一關」不看其他遊戲 */
 const prevStage = st => { for (let j = STAGES.indexOf(st) - 1; j >= 0; j--) if (has(STAGES[j]) && !skipPrev(st, STAGES[j])) return STAGES[j]; return null; };
 /* 稱號：有開忍者用忍者的稱號，只開流星雨用流星雨的稱號（畫面不出現忍者） */
-if (KIND === 'en' && !has('n')) Object.assign(PK, {titles:['見習觀星員','銅星守護者','銀星守護者','金星守護者'], perfect:'完美金星守護者', legend:'傳說星空守護者', supreme:'完美傳說星空守護者'});
-if (KIND === 'en' && !has('n') && !has('m') && has('w')) Object.assign(PK, {titles:['見習小園丁','銅鎚園丁','銀鎚園丁','金鎚園丁'], perfect:'完美金鎚園丁', legend:'傳說菜園守護者', supreme:'完美傳說菜園守護者'});   /* 只開打地鼠 */
+if (GM && !has('n')) Object.assign(PK, {titles:['見習觀星員','銅星守護者','銀星守護者','金星守護者'], perfect:'完美金星守護者', legend:'傳說星空守護者', supreme:'完美傳說星空守護者'});
+if (GM && !has('n') && !has('m') && has('w')) Object.assign(PK, {titles:['見習小園丁','銅鎚園丁','銀鎚園丁','金鎚園丁'], perfect:'完美金鎚園丁', legend:'傳說菜園守護者', supreme:'完美傳說菜園守護者'});   /* 只開打地鼠 */
 TITLES = PK.titles;
 TITLE_RULE = ['第一關完成 3 次'].concat(NINJA_ORDER.map(id => `${(NM.filter(has).length ? MODES[NM.filter(has).pop()] : MODES.n).name}「${NINJA[id].name}」通關`));
 useMode(NM.find(has) || 'n');
@@ -1293,7 +1325,7 @@ if (qKeys.length >= 2){ SETS.cus = {name: GOAL || '老師指定', keys:qKeys, co
 /* 單頁練習（老師 2026-10-30）：從教師設定頁的連結／捷徑檔打開（網址有指定字母或符號）＝發給學生的網頁，
    只有這一組練習，不顯示「回上頁／回目錄／換練習範圍」 */
 const ONE = !!SETS.cus;
-const dispKeys = k => KIND === 'key' ? [...k].map(SHOW).join('・') : [...k.toUpperCase()].join(' ');
+const dispKeys = k => ZY && k.length > 14 ? [...k].slice(0, 6).join(' ') + ` …（${k.length} 個）` : KIND === 'key' ? [...k].map(SHOW).join('・') : [...k.toUpperCase()].join(' ');
 
 /* ---------- 小工具 ---------- */
 const $ = s => document.querySelector(s);
@@ -1382,7 +1414,7 @@ const fresh = () => ({l1:{plays:0, best:null, stars:0, hist:[]}, l2:{plays:0, be
   meteor:{novice:{best:0, cleared:false, hist:[]}, brave:{best:0, cleared:false, hist:[]}, master:{best:0, cleared:false, hist:[]}},   /* 英文字母流星雨（2026-11-05 起和忍者分開記） */
   boss:{plays:0, best:0, cleared:false, hist:[]},
   /* 英文隱藏關「危機！流星群襲來」（老師 2026-11-10）：plays 玩過幾次、best 最高分、bestKills 最多打碎幾顆、asked 跳過邀請視窗了沒 */
-  ...(KIND === 'en' ? {crisis:{plays:0, best:0, bestKills:0, asked:false, hist:[]},
+  ...(GM ? {crisis:{plays:0, best:0, bestKills:0, asked:false, hist:[]},
     ncrisis:{plays:0, best:0, bestKills:0, asked:false, hist:[]},   /* 打字忍者的隱藏關（老師 2026-11-12 同意新增） */
     wcrisis:{plays:0, best:0, bestKills:0, asked:false, hist:[]},   /* 字母打地鼠的隱藏關「地鼠大暴動」（老師 2026-11-17 同意新增） */
     mole:{novice:{best:0, cleared:false, hist:[]}, brave:{best:0, cleared:false, hist:[]}, master:{best:0, cleared:false, hist:[]}}} : {}),   /* 字母打地鼠（2026-11-10） */
@@ -1470,7 +1502,7 @@ function l1Queue(first = P.l1.plays === 0){
   for (let i=1;i<q.length;i++) if (q[i]===q[i-1]){ const j = q.findIndex((x,t) => t>i && x!==q[i] && q[t-1]!==q[i] && q[t+1]!==q[i]); if (j>0) [q[i],q[j]]=[q[j],q[i]]; }
   return q;
 }
-function makeWord(len){ const keys = KEYS(); let w = ''; for (let i=0;i<len;i++) w += keys.length > 1 ? pickWeighted(keys, w[w.length-1]) : keys[0]; return w; }
+function makeWord(len){ if (ZY) return ZYX.word(len); const keys = KEYS(); let w = ''; for (let i=0;i<len;i++) w += keys.length > 1 ? pickWeighted(keys, w[w.length-1]) : keys[0]; return w; }
 const ri = (a,b) => a + Math.floor(Math.random()*(b-a+1));
 /* 英文第二關的出題規則（老師 2026-11-03）
    near＝相鄰：同一排、位置相鄰的字母往左或往右連著打（fds、jkl；到這一排選到的字母盡頭就折回來）
@@ -1496,8 +1528,9 @@ function enPat(pat, keys){
   return enCols(keys).length ? 'vert' : 'near';
 }
 const EN_PAT_TXT = {near:'相鄰的字母', vert:'同一根手指上下', cross:'左右手同一根手指', xcross:'左右手同一根手指、換一排', jump:'跳來跳去'};
-const enPatTxt = pat => EN_PAT_TXT[enPat(pat)];
+const enPatTxt = pat => ZY ? ZYX.PAT[pat] : EN_PAT_TXT[enPat(pat)];
 function enWord(pat, len){
+  if (ZY) return ZYX.drill(D ? D.sub : 0, pat);
   const keys = KEYS(); if (keys.length < 2) return makeWord(len);
   pat = enPat(pat, keys);
   if (pat === 'jump') return makeWord(len);
@@ -1538,7 +1571,8 @@ const PKEYS = [
   {id:'quote', top:"'", sub:'、', code:/^Quote$/},   {id:'comma', top:',', sub:'，', code:/^Comma$/},
   {id:'period',top:'.', sub:'。', code:/^Period$/},  {id:'slash', top:'/', sub:'？', code:/^Slash$/},
 ];
-if (KIND === 'en'){
+if (ZY) ZYX.buildKb(kbEl);
+else if (KIND === 'en'){
   [['qwertyuiop',0],['asdfghjkl',.3],['zxcvbnm',.8]].forEach(([row,off],y) => row.split('').forEach((c,x) => {
     const d = document.createElement('div'); d.className = 'k' + ((c==='f'||c==='j') ? ' home' : ''); d.dataset.k = c;
     d.style.left = ((off + x)/10.6*100) + '%'; d.style.top = (y*33.33) + '%';
@@ -1565,7 +1599,7 @@ if (KIND === 'en'){
 }
 /* 一個字母／符號要按哪些鍵 */
 const keysFor = ch => !ch ? [] : KIND === 'punc' ? (PUNC[ch] ? PUNC[ch].keys : []) : [ch];
-const codeKey = code => { if (KIND === 'key') return keyTok(code) || code; if (KIND === 'en'){ const m = /^Key([A-Z])$/.exec(code); return m ? m[1].toLowerCase() : null; } const k = PKEYS.find(k => k.code.test(code)); return k ? k.id : null; };
+const codeKey = code => { if (ZY) return ZYX.CODE[code] || null; if (KIND === 'key') return keyTok(code) || code; if (KIND === 'en'){ const m = /^Key([A-Z])$/.exec(code); return m ? m[1].toLowerCase() : null; } const k = PKEYS.find(k => k.code.test(code)); return k ? k.id : null; };
 const kb = {
   el: k => kbEl.querySelector(`[data-k="${k}"]`),
   els: k => [...kbEl.querySelectorAll(`[data-k="${k}"]`)],   /* Shift 有左右兩顆 */
@@ -1588,8 +1622,8 @@ function show(name){
   $('#homeBtn').hidden = !(game || name==='result');
   $('#setsBtn').hidden = ONE || name !== 'home';
   $('#kbZone').hidden = !game;
-  $('#typeZone').hidden = KIND === 'key' || !game;   /* 鍵盤小勇士直接按鍵，不用打字欄位 */
-  if (KIND === 'key' && (name==='drill' || name==='ninja') && document.activeElement) document.activeElement.blur();   /* 避免空白鍵、Enter 按到畫面上的按鈕 */
+  $('#typeZone').hidden = KIND === 'key' || ZY || !game;   /* 鍵盤小勇士直接按鍵，不用打字欄位 */
+  if ((KIND === 'key' || ZY) && game && document.activeElement) document.activeElement.blur();   /* 避免空白鍵、Enter 按到畫面上的按鈕 */
   tinReset(); kb.clear(); kb.blank(false); if (SET) kb.setIn(KEYS());
   const bar = DEMO ? '<div class="demo-bar">老師示範模式：全部打開，紀錄不會保存。學生請用一般網址（不要加 #demo）。</div>' : '';
   $('#demoBar1').innerHTML = bar; $('#demoBar2').innerHTML = bar;
@@ -1605,7 +1639,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Tab' && KIND !== 'key
 $('#homeBtn').onclick = () => { const fromResult = screen === 'result'; stopAll(); fromResult ? goHome() : show('home'); };
 $('#setsBtn').onclick = () => show('sets');
 $('#backSets').onclick = () => show('sets');
-function stopAll(){ const bh = document.getElementById('bigHammer'); if (bh){ bh.style.display = 'none'; (bh.getAnimations ? bh.getAnimations() : []).forEach(a => a.cancel()); } const hm = document.getElementById('hammer'); if (hm) hm.style.visibility = ''; if (RC){ RC.over = true; RC = null; } if (D){ D.over = true; D = null; } if (N){ N.over = true; N = null; } if (B){ B.over = true; B = null; } $('#bShots').innerHTML = ''; $('#enemyLayer').innerHTML = ''; $('#vLayer').innerHTML = ''; tin.blur(); }
+function stopAll(){ if (ZY) ZYX.stop(); const bh = document.getElementById('bigHammer'); if (bh){ bh.style.display = 'none'; (bh.getAnimations ? bh.getAnimations() : []).forEach(a => a.cancel()); } const hm = document.getElementById('hammer'); if (hm) hm.style.visibility = ''; if (RC){ RC.over = true; RC = null; } if (D){ D.over = true; D = null; } if (N){ N.over = true; N = null; } if (B){ B.over = true; B = null; } $('#bShots').innerHTML = ''; $('#enemyLayer').innerHTML = ''; $('#vLayer').innerHTML = ''; tin.blur(); }
 
 function renderSets(){
   $('#sets').innerHTML = Object.keys(SETS).map(id => {
@@ -1622,6 +1656,9 @@ $('#sets').addEventListener('click', e => { const b = e.target.closest('[data-se
 /* ---------- 看玩法（老師 2026-12-08）：滑鼠停在關卡卡片上 0.3 秒，旁邊浮出玩法影片；iPad 點標題列的 ▶
    影片在 assets/previews/，用 tools/record-previews.js 錄（遊戲畫面改版後要重錄）；減少動態效果時只顯示靜止畫面 */
 const PV = {
+  'zy.l1':['zy-l1','看注音 → 按同一個鍵'], 'zy.l2':['zy-l2','看注音 → 從上到下，一個一個按'],
+  'zy.w':['zy-mole','地鼠頭上的注音 → 按出來 → 敲下去'], 'zy.m':['zy-meteor','流星上的注音 → 按出來 → 流星碎掉'],
+  'zy.n':['zy-ninja','敵人頭上的注音 → 按出來 → 擊退'], 'zy.race':['zy-race','照順序按注音 → 車子往前衝'],
   'en.l1':['en-l1','看字母 → 按同一個鍵'], 'en.l2':['en-l2','看字母組合 → 一個一個按'],
   'en.w':['en-mole','地鼠頭上的字母 → 按同一個鍵 → 敲下去'], 'en.m':['en-meteor','流星上的字母 → 按同一個鍵 → 流星碎掉'],
   'en.n':['en-ninja','敵人頭上的字母 → 按同一個鍵 → 擊退'], 'en.race':['en-race','照順序打字母 → 車子往前衝'],
@@ -1688,10 +1725,10 @@ function renderHome(){
     <span class="lv-r">${o2 ? `<span class="stars">${starStr(P.l2.stars)}</span><span class="lv-best">${P.l2.crown?'👑 ':''}${P.l2.best!=null?`最佳 ${P.l2.best} 分`:'還沒挑戰'}${L2.mode==='branch' && P.l2.tierBest ? `・最高 ${tierStars(P.l2.tierBest)}` : ''}</span>` : '🔒'}</span></button>`,
     o2 ? '' : entryLock('l2'));
   /* 英文第二關：三個小關各一個按鈕（老師 2026-11-03） */
-  const c2en = !SUB2 || !has('l2') ? '' : card('l2', S.color, [S.keys.slice(0,2).toUpperCase(), S.keys.slice(2,5).toUpperCase()], L2.name, L2_SUBS.map((sb,i) => {
+  const c2en = !SUB2 || !has('l2') ? '' : card('l2', S.color, ZY ? [S.keys[0], S.keys[1]] : [S.keys.slice(0,2).toUpperCase(), S.keys.slice(2,5).toUpperCase()], L2.name, L2_SUBS.map((sb,i) => {
     const R = P.l2s[sb.id], o = l2SubOpen(i);
     const lock = i ? `「${L2_SUBS[i-1].no}」玩過一次就打開` : entryLock('l2');
-    return `<button class="diff" type="button" data-l="2" data-sub="${i}" ${o?'':'disabled'}><span>${sb.no}・${sb.sub}<small>${o ? `${L2.n} 題・${KIND === 'en' ? `先打${enPatTxt(sb.tiers[0].pat)}，連對 ${sb.tiers[0].up} 題升階：${enPatTxt(sb.tiers[1].pat)} → 跳來跳去` : `連對 ${sb.tiers[0].up} 題升階：${sb.tiers.map(t => t.name).join(' → ')}，越升時間越少`}・${L2_CROWN_STARS} 顆星得到皇冠` : lock}</small></span>
+    return `<button class="diff" type="button" data-l="2" data-sub="${i}" ${o?'':'disabled'}><span>${sb.no}・${sb.sub}<small>${o ? `${L2.n} 題・${GM ? `先打${enPatTxt(sb.tiers[0].pat)}，連對 ${sb.tiers[0].up} 題升階：${enPatTxt(sb.tiers[1].pat)} → ${ZY ? enPatTxt('jump') : '跳來跳去'}` : `連對 ${sb.tiers[0].up} 題升階：${sb.tiers.map(t => t.name).join(' → ')}，越升時間越少`}・${L2_CROWN_STARS} 顆星得到皇冠` : lock}</small></span>
       <span class="lv-r">${o ? `<span class="stars">${starStr(R.stars)}</span><span class="lv-best">${R.crown?'👑 ':''}${R.best!=null?`最佳 ${R.best} 分`:'還沒挑戰'}${R.tierBest ? `・最高 ${tierStars(R.tierBest)}` : ''}</span>` : '🔒'}</span></button>`; }).join(''),
     o2 ? '' : entryLock('l2'));
   const star = (i, s0) => LV && i === s0 && s0 > 0 ? ' ⭐從這裡開始' : '';
@@ -1715,7 +1752,7 @@ function renderHome(){
     const lock = i <= sR ? entryLock('race') : `「${RACE[NINJA_ORDER[i-1]].name}」贏過配速車就打開`;
     return `<button class="diff" type="button" data-race="${id}" ${o?'':'disabled'}><span>${C.name}${star(i, sR)}<small>${o ? `${C.len} 個字母・比配速車先到終點就過關・影子車是你自己的最佳紀錄` : lock}</small></span>
       <span class="lv-r">${o ? `<span class="lv-best">${R.cleared ? '🏆 過關！' : ''}</span><span class="lv-best">${R.bestT ? `最快 ${R.bestT.toFixed(1)} 秒` : '還沒挑戰'}</span>` : '🔒'}</span></button>`; }).join('');
-  const c4r = KIND !== 'en' || !has('race') ? '' : card('race', '#0E7490', ['🏎'], '第四關・影子賽車', rBtns, NINJA_ORDER.some(raceOpen) ? '' : entryLock('race'));
+  const c4r = !GM || !has('race') ? '' : card('race', '#0E7490', ['🏎'], '第四關・影子賽車', rBtns, NINJA_ORDER.some(raceOpen) ? '' : entryLock('race'));
   const NAMES_N = () => NMON().map(md => MODES[md].name).join('、');
   const ti = titleIndex(), gi = gradeIndex();
   const awd = awardOpen() ? `<button class="award-btn" type="button" id="awardBtn">🏆 領取獎狀</button>` : '';
@@ -1735,9 +1772,9 @@ function renderHome(){
   const ladder = NMON().length ? `<span class="ladder">${TITLES.map((t,i)=>`<span class="${i<=ti?'on':''}" title="${TITLE_RULE[i]}">${t}</span>`).join('')}</span>` : '';
   const tb = `<div class="titlebar" style="grid-column:1/-1"><span>目前稱號：</span><b>${gi<0 ? '還沒有' : gradeTitle(gi)}</b>${awd}<button class="review-btn" type="button" id="reviewBtn">📈 我的紀錄</button>${ladder}
     <span class="tnote" style="width:100%">${nextT}</span></div>`;
-  $('#entries').innerHTML = tb + c1 + (SUB2 ? c2en : c2) + c3 + c4b + c4r + hurdleCard() + mazeCard() + fireworksCard();
+  $('#entries').innerHTML = tb + (ZY ? ZYX.homeBar() : '') + c1 + (SUB2 ? c2en : c2) + c3 + c4b + c4r + hurdleCard() + mazeCard() + fireworksCard();
   if ($('#awardBtn')) $('#awardBtn').onclick = () => showAward(false);
-  $('#reviewBtn').onclick = showReview;
+  $('#reviewBtn').onclick = showReview; if (ZY) ZYX.homeBind();
 }
 /* ---------- 我的紀錄（老師 2026-11-17）：關卡選單打開，看每一關最近的挑戰（每關最多 HISTORY_MAX 次）和進步；也看字母熟不熟
    只讀紀錄、不改紀錄（紀錄格式不變）。關卡順序和關卡選單一樣，沒玩過的關卡不顯示 */
@@ -1752,7 +1789,7 @@ function reviewRows(){
     if (crisisOpen(md)){ const CT = CRISIS_TXT[md]; add(`${M.name}・🔥 ${CT.title}`, crisisRec(md).hist, {val:h => h.kills, fmt:v => `${v} ${CT.unit}`, extra:h => `${h.score} 分`}); } });
   if (md0) useMode(md0);
   if (KIND === 'punc' && has('boss') && P.boss) add('第四關・魔王戰', P.boss.hist, {val:h => h.score, fmt:v => `${v} 分`, extra:h => h.win ? '🏆' : ''});
-  if (KIND === 'en' && has('race') && P.race) NINJA_ORDER.forEach(id => add(`影子賽車・${RACE[id].name}`, P.race[id].hist, {low:true, val:h => h.t || null, fmt:v => `${v.toFixed(1)} 秒`, extra:h => h.win ? '🏆' : ''}));
+  if (GM && has('race') && P.race) NINJA_ORDER.forEach(id => add(`影子賽車・${RACE[id].name}`, P.race[id].hist, {low:true, val:h => h.t || null, fmt:v => `${v.toFixed(1)} 秒`, extra:h => h.win ? '🏆' : ''}));
   return rows;
 }
 /* 進步多少：第一次和最近一次比（比率，不同關卡才能比較誰進步最多）；賽車是秒數越少越好 */
@@ -1894,9 +1931,9 @@ function itemGuide(el, title, sub, done){
 /* 步驟圖的動畫示範（老師 2026-11-17：學生只看文字看不懂）：小畫面重複播放，字母用學生這次要練的字母
    補血＝飛來→打字母→飛到生命；暫停＝飛來→打字母→左上角 ×1 變 ×2→流星／敵人過來→按空白鍵→停住→×2 變 ×1；大絕招＝飛來→打字母→閃光、震動、敵人全部飛走 */
 function guideDemo(kind){
-  let w = 'ab'; try { w = makeWord(2) || w; } catch (_){}
+  let w = 'ab'; try { w = (ZY ? ZYX.demoWord() : makeWord(2)) || w; } catch (_){}
   const L = [...w], md = METEOR ? 'm' : MOLE ? 'w' : 'n', foe = enemySVG(1), l1 = H(SHOW(L[0])), l2 = H(SHOW(L[1] || L[0]));
-  const word = `<div class="d-word"><span class="l1">${l1}</span><span class="l2">${l2}</span></div>`;
+  const word = ZY ? ZYX.demo(l1, l2) : `<div class="d-word"><span class="l1">${l1}</span><span class="l2">${l2}</span></div>`;
   const keys = `<div class="d-keys"><kbd class="k1">${l1}</kbd><kbd class="k2">${l2}</kbd>${kind === 'freeze' ? '<kbd class="ks">空白鍵</kbd>' : kind === 'pill' ? '<kbd class="ks">Enter</kbd>' : ''}</div>`;
   if (kind === 'heal') return `<div class="gdemo ${md} heal" aria-hidden="true"><div class="d-top"><span class="d-num">${MOLE ? '<span class="h0">⏰ 3 秒</span><span class="h1">⏰ 8 秒</span>' : '<span class="h0">♥♥<i>♥</i></span><span class="h1">♥♥♥</span>'}</span></div>
     <div class="d-item fly">${word}${healSVG()}</div>${keys}</div>`;
@@ -1909,7 +1946,7 @@ function guideDemo(kind){
     <img class="d-ham" src="../../assets/hammer.png" alt=""><div class="d-flash"></div><div class="d-keys"><kbd class="ks">Enter</kbd></div></div>`; }
   if (kind === 'pick'){ let w4 = 'abcd'; try { w4 = makeWord(BOMB_LEN) || w4; } catch (_){}
     return `<div class="gdemo ${md} pick" aria-hidden="true"><div class="d-top"><span class="d-sic">${itemSVG('freeze')}</span><span class="d-num"><span class="h0">×${ITEM_START}</span><span class="h1">×${ITEM_START + 1}</span></span></div>
-    <div class="d-item a">${word}${itemSVG('freeze')}</div><div class="d-item b"><div class="d-word">${H([...w4].map(SHOW).join(''))}</div>${itemSVG('bomb')}</div>${keys}</div>`; }
+    <div class="d-item a">${word}${itemSVG('freeze')}</div><div class="d-item b"><div class="d-word">${ZY ? ZYX.html(w4) : H([...w4].map(SHOW).join(''))}</div>${itemSVG('bomb')}</div>${keys}</div>`; }
   const at = METEOR ? [[22,8],[44,30],[80,12]] : [[40,34],[60,30],[82,34]];
   return `<div class="gdemo ${md} bomb" aria-hidden="true"><div class="d-shake">${at.map(([x,y]) => `<div class="d-foe" style="left:${x}%;top:${y}%">${foe}</div>`).join('')}</div>
     <div class="d-top"><span class="d-sic">${itemSVG('bomb')}</span><span class="d-num"><span class="h0">×1</span><span class="h1">×0</span></span></div>
@@ -1953,15 +1990,16 @@ function startDrill(lv, si = 0){
   $('#tier').hidden = !br; $('#dojo').dataset.tier = '1'; $('#timerWrap').hidden = isL1;   /* 第一關不顯示計時長條，避免壓力（老師 2026-10-29） */
   $('#zones').innerHTML = isL1 ? `<span>「優」${L1.great} 秒內</span><span>「良」${L1.great}～${L1.good} 秒</span><span>「可」${L1.good} 秒以上</span><span>${KIND === 'key' ? `不限時：${KEYHINT_SEC} 秒後鍵盤亮燈提示；按錯了，再按正確的鍵就好` : '不限時：打錯按 Backspace 刪掉再打，打對為止'}</span>`
     : det ? `<span>「良」${L2.good} 秒內、沒按錯</span><span>「可」按錯過，或比較慢</span><span>${L2.limit} 秒還沒按對＝「不可」</span>`
-    : br && KIND === 'en' ? `<span>${L2.tiers.map(t => `${t.name}＝${enPatTxt(t.pat)}`).join('・')}</span><span>連續答對 ${L2.tiers[0].up} 題升一階・連錯 ${L2.tiers[1].down} 題降一階</span><span>升階後時間也變多</span>`
+    : br && GM ? `<span>${L2.tiers.map(t => `${t.name}＝${enPatTxt(t.pat)}`).join('・')}</span><span>連續答對 ${L2.tiers[0].up} 題升一階・連錯 ${L2.tiers[1].down} 題降一階</span><span>升階後時間也變多</span>`
     : br ? `<span>連續答對 ${L2.tiers[0].up} 題 → 升一階（時間變少）</span><span>連續答錯 ${L2.tiers[1].down} 題（打錯或太慢）→ 降一階</span><span>「良」沒打錯又夠快・「可」打錯改正或比較慢・超過時間＝「不可」</span>`
     : `<span>「良」沒打錯、夠快</span><span>「可」打錯後按 Backspace 改正，或比較慢</span><span>超過時間＝「不可」</span>`;
   drillHud();
   const playNo = P.l1.plays >= L1.plays ? P.l1.plays + 1 : Math.min(P.l1.plays + 1, L1.plays);
-  const howIn = KIND === 'en' ? '先換成英文輸入法' : KIND === 'key' ? '看鍵名，在鍵盤上找到它' : '按住 Ctrl 再按符號鍵';
+  const howIn = ZY ? '不用管輸入法，兩根食指先放在有小橫線的 ㄑ 和 ㄨ 上' : KIND === 'en' ? '先換成英文輸入法' : KIND === 'key' ? '看鍵名，在鍵盤上找到它' : '按住 Ctrl 再按符號鍵';
   const sub = isL1 && KIND === 'key' ? `電腦出狀況了！看畫面，按下可以解決的鍵。想不出來時，${KEYHINT_SEC} 秒後鍵盤會亮燈提示。不限時，按對為止，越快成績越好！`
     : isL1 ? (P.l1.plays ? `這一次會多出現你比較不熟的${PK.unit}。不限時，${KIND === 'key' ? '按對' : '打對'}為止，越快成績越好！` : KIND === 'key' ? `看到鍵名，就在鍵盤上按下那個鍵（${howIn}）。不限時，按對為止，越快成績越好！` : `在下面的打字欄位打出${PK.unit}（${howIn}）。不限時，打對為止，越快成績越好！`)
     : det ? `鍵盤偵探出動！左邊是「之前」，右邊是「之後」。比一比哪裡不一樣，推出按了哪一個鍵。按錯可以再按，但只能拿「可」；${L2.limit} 秒內要按對。`
+    : br && ZY ? `從上到下，一個一個按。${D.sub === 2 ? '旁邊的聲調最後按。' : ''}先打「${enPatTxt(L2.tiers[0].pat)}」，連續答對 ${L2.tiers[0].up} 題升到「${L2.tiers[1].name}」：${enPatTxt(L2.tiers[1].pat)}；再連對 ${L2.tiers[1].up} 題升到「${L2.tiers[2].name}」：${enPatTxt(L2.tiers[2].pat)}！`
     : br && KIND === 'en' ? `先打「${enPatTxt(L2.tiers[0].pat)}」的字母（像 ${enWord(L2.tiers[0].pat, 3).toUpperCase().split('').join(' ')}）。連續答對 ${L2.tiers[0].up} 題升到「${L2.tiers[1].name}」：${enPatTxt(L2.tiers[1].pat)}（像 ${enWord(L2.tiers[1].pat, 2).toUpperCase().split('').join(' ')}）；再連對 ${L2.tiers[1].up} 題升到「${L2.tiers[2].name}」：字母會跳來跳去！`
     : br ? `從「${L2.tiers[0].name}」開始：連續答對 ${L2.tiers[0].up} 題升到「${L2.tiers[1].name}」，再連對 ${L2.tiers[1].up} 題升到「${L2.tiers[2].name}」！升得越高，時間越少。`
     : `在打字欄位依序打出${PK.unit}，打錯了按 Backspace 改正`;
@@ -1992,13 +2030,14 @@ function drillNext(){
   drawTarget(); kb.clear(); if (D.lv===1 && KIND !== 'key') kb.glow(w[0]); tinReset(); focusTin();
   if (KIND === 'key' && D.det) detPair(KEYDEF[w].id);
   else if (KIND === 'key'){ kS1.load(situation(KEYDEF[w].id)); D.hinted = false; askShow(false); }
-  $('#dHow').textContent = D.lv===1 && KIND==='punc' ? `${PUNC[w].name}：${PUNC[w].how}` : D.lv===1 && KIND==='key' ? `用途：${KEYDEF[w].use}` : '';
+  $('#dHow').textContent = ZY ? ZYX.how(w) : D.lv===1 && KIND==='punc' ? `${PUNC[w].name}：${PUNC[w].how}` : D.lv===1 && KIND==='key' ? `用途：${KEYDEF[w].use}` : '';
   $('#dClock').textContent = D.lv===1 ? '⏱ 0.0 秒' : '';
   if (D.br) drawTier();
   D.start = performance.now(); D.deadline = D.limit_t ? D.start + D.limit_t*1000 : Infinity; D.locked = false;
   drillHud(); cancelAnimationFrame(loop); loop = requestAnimationFrame(drillTick);
 }
 function drawTarget(badAt){
+  if (ZY){ $('#target').innerHTML = ZYX.html(D.word, i => i<D.pos?'ok':i===badAt?'bad':(i===D.pos && D.lv===2)?'next':''); return; }
   $('#target').innerHTML = [...D.word].map((c,i) => `<span class="${i<D.pos?'ok':i===badAt?'bad':(i===D.pos && D.lv===2)?'next':''}">${H(SHOW(c))}</span>`).join('');
 }
 function drillTick(now){
@@ -2134,6 +2173,7 @@ let PENDING_AWARD = false;
 function markAward(){ if (!DEMO && (CFG.end ? gradeIndex() >= 3 : awardReady()) && gradeIndex() > (P.awardSeen == null ? -1 : P.awardSeen)) PENDING_AWARD = true; }
 function goHome(){ show('home'); if (PENDING_AWARD){ PENDING_AWARD = false; showAward(false); } }
 function showResult(title, trend, mid, stats, fc, notes, weak, heavy, hist, histR, max, again, nextBtn, nextFn){
+  if (ZY) ZYX.check();   /* 有沒有得到新夥伴 */
   show('result');
   const best = Math.max(...hist.map(h => h.score)), last = hist.length-1, mx = Math.max(max||1, best, 1);
   $('#resultBox').innerHTML = `
@@ -2243,12 +2283,13 @@ function ninjaHud(){
 function startNinja(id, md){
   MashGuard.round();
   md = MODES[md] && has(md) ? md : NMON()[0] || 'n'; useMode(md);   /* 流星雨（m）或忍者（n） */
+  if (ZY && !ZYX.ready(id, md)) return;   /* 先選要帶哪一位夥伴 */
   $('#nStock').hidden = true;
   if (KIND === 'key') return vStart(id);
   stopAll();
   const C = id === 'crisis' ? crisisConf(md) : nConf(md, id);
   N = {id, md, C, lives:C.lives, kills:0, score:0, stage:1, combo:0, maxCombo:0, rts:[], weak:new Set(), over:false, locked:true, hurtUntil:0, es:[], nextAt:0, badLen:0, lastLen:0, holdUntil0:0, stock:C.items || C.ice ? ITEM_START : 0, bombs:0, pills:0};
-  show('ninja'); kb.blank(C.blank); $('#enemyLayer').classList.remove('frozen', 'smoked');
+  show('ninja'); kb.blank(C.blank); $('#enemyLayer').classList.remove('frozen', 'smoked', 'sticky'); if (ZY) ZYX.start(N);
   setTheme(themeOf(C,1), 0); ninjaHud();
   const d = N;
   (C.items || C.ice || (MOLE && C.pill) ? itemGuide : countdown)($('#nCover'), `${PK.ninjaName}・${C.name}`, `${C.hint === 'use' ? '病毒頭上寫著用途，想一想要按哪個鍵' : C.hint === 'sit' ? '病毒頭上是一個情境，想一想要按哪個鍵（2 個情境就要按 2 個鍵）' : PK.enemyHint}！${C.endless ? CRISIS_TXT[md].rule : METEOR ? `打碎 ${C.goal} 顆就通關。流星掉到地上才扣命，` : MOLE ? `${C.secs} 秒內敲越多，分數越高，敲到 ${C.pass} 隻就過關！地鼠縮回洞裡不扣分，${C.items ? `每過一${C.endless ? '波' : '小關'}，倒數會暫停，打出字卡上的字母選一個道具：❄ 冰凍槌（一開始送你 ${ITEM_START} 個；按空白鍵，地鼠凍住 ${FREEZE_SEC} 秒不會縮回去，時間照走）或 💊 放大丸（地鼠 2 隻以上時按 Enter，木槌變超大，一次敲暈全部的地鼠）。` : ''}` : `擊退 ${C.goal} 個就通關。被${FOE}碰到才扣命，`}${KIND === 'key' ? '按錯不扣命。' : '打錯不扣命（打錯了按 Backspace 改正）。'}${C.items && !MOLE ? (() => { const [a, an, f] = itemTxt('freeze', md), [b, bn] = itemTxt('bomb', md); return `每過一${C.endless ? '波' : '關'}，打出字卡上的字母${hasBomb(C) ? '選一個道具' : '拿道具'}。${a}${an}：一開始送你 ${ITEM_START} 個（左上角看得到有幾個）；想休息時按空白鍵，${f}停住 ${FREEZE_SEC} 秒。${hasBomb(C) ? `${b}${bn}：${f} 2 個以上時按 Enter，一次清光畫面。` : ''}`; })() : ''}`, () => {
@@ -2262,9 +2303,10 @@ function freshWord(len){
   return null;
 }
 function spawn(){
-  const C = N.C, [a,b] = C.len[N.stage-1], len = ri(a,b), word = freshWord(len);
+  const C = N.C, [a,b] = C.len[N.stage-1], len0 = ri(a,b), word = freshWord(len0);
   if (!word) return false;
-  const dur = (C.endless ? crisisDur(N, len) : C.time[N.stage-1] + C.per*(len-1)) * (METEOR ? METEOR_SLOW : 1) * (METEOR && maxNow() > 1 ? METEOR_MULTI_SLOW : 1);
+  const len = ZY ? word.length : len0;   /* 注音：拼不出那麼長的音時，題目會比較短 */
+  const dur = (C.endless ? crisisDur(N, len) : C.time[N.stage-1] + C.per*(len-1)) * (METEOR ? METEOR_SLOW : 1) * (METEOR && maxNow() > 1 ? METEOR_MULTI_SLOW : 1) * (ZY ? ZYX.slow(N) : 1);
   const twin = !!C.twin && len >= TWIN_MIN;
   const el = document.createElement('div'); el.className = twin ? (METEOR ? 'enemy twin' : 'enemy horse') : C.endless && !METEOR && !MOLE ? 'enemy mini' : 'enemy';
   /* 兩個黏在一起：流星＝兩顆流星；忍者＝兩個敵人騎一匹馬（老師 2026-11-12） */
@@ -2289,7 +2331,7 @@ function drawWords(){
   N.es.forEach(e => { const m = any && e.word.startsWith(v), pos = m ? v.length : 0;
     e.w.classList.toggle('dim', !!any && !m);
     e.w.classList.toggle('txt', !!(N.C.hint && N.C.hint !== 'name'));
-    e.w.innerHTML = [...e.word].map((c,i) => `<span class="${i<pos?'ok':i===pos?'cur':''}">${H(FOE_LBL(c, N.C))}</span>`).join(''); });
+    e.w.innerHTML = ZY ? ZYX.html(e.word, i => i<pos?'ok':m && i===pos?'cur':'') : [...e.word].map((c,i) => `<span class="${i<pos?'ok':i===pos?'cur':''}">${H(FOE_LBL(c, N.C))}</span>`).join(''); });
   if (N.C.glow){ const t = target(v); kb.glow(t ? [...t.word][any ? [...v].length : 0] : null); }
 }
 /* 要提示的敵人：符合目前打字內容、離忍者最近的那一個 */
@@ -2298,11 +2340,11 @@ function target(v){
   return (c.length ? c : N.es).slice().sort((x,y) => progress(y) - progress(x))[0];
 }
 const progress = e => (performance.now() - e.start) / (e.dur*1000);
-const X0 = KIND === 'en' ? 96 : 90, X1 = 22;
+const X0 = GM ? 96 : 90, X1 = 22;
 /* 幫學生專心（老師 2026-11-18：大師後段學生抓不到先打哪一組，看到新的一組出現又會緊張）：英文的流星雨、忍者（含隱藏關）
    1. 場上 2 個以上敵人時，最快碰到的那一個標「先打」（正在打某一個時，標正在打的那一個）
    2. 學生正在打某一組字母時，先不出新敵人，打完再出來；最多等 TYPE_HOLD 秒 */
-const FOCUS = () => KIND === 'en' && !MOLE, TYPE_HOLD = 4;
+const FOCUS = () => GM && !MOLE, TYPE_HOLD = 4;
 function markFirst(){
   const foes = N.es.filter(e => !e.heart);
   let t = null;
@@ -2335,7 +2377,7 @@ function ninjaTick(now){
       if (METEOR) e.el.style.bottom = (e.y0 + (e.y1 - e.y0)*p) + 'px'; else if (MOLE) e.el.classList.toggle('ebb', (1-p)*e.dur < EBB_SEC); else e.el.style.left = (X0 + (X1 - X0)*p) + '%';
       if (p >= 1){ enemyHits(e); if (!N || N.locked) break; }
     }
-    if (N && !N.locked) markFirst();
+    if (N && !N.locked){ markFirst(); if (ZY) ZYX.tick(N, now); }
   }
   loop = requestAnimationFrame(ninjaTick);
 }
@@ -2348,7 +2390,7 @@ function ninjaInput(v){
   const ms = N.es.filter(e => e.word.startsWith(v));
   if (!ms.length && N.graceUntil && performance.now() < N.graceUntil){ tinReset(); tinState('ime', GRACE_MSG); drawWords(); return; }
   if (ms.length){
-    if (v.length > N.lastLen) { Sound.key(); MashGuard.ok(); if (MOLE){ const t = target(v); if (t && !t.heart) hammerAim(t); } else throwStar(target(v)); }   /* 打地鼠：打道具的字母時木槌不移過去（不擋住字卡） */
+    if (v.length > N.lastLen) { Sound.key(); if (!N.sw) MashGuard.ok();   /* sw＝注音自動換目標，不算打對 */ if (MOLE){ const t = target(v); if (t && !t.heart) hammerAim(t); } else throwStar(target(v)); }   /* 打地鼠：打道具的字母時木槌不移過去（不擋住字卡） */
     N.lastLen = v.length; N.badLen = 0; tinState('');
     const hit = ms.find(e => e.word === v);
     if (hit) return defeat(hit);
@@ -2378,10 +2420,10 @@ function defeat(e, auto){   /* auto＝放大丸自動敲到的（不算進學生
   if (e.heart) return heartGot(e);
   const rt = (performance.now() - e.start)/1000, remFrac = Math.max(0, 1 - rt/e.dur);
   const k = e.twin ? 2 : 1, prevKills = N.kills;   /* 兩顆黏在一起：算 2 顆、分數雙倍 */
-  const pts = (SCORE.base + Math.round(SCORE.speed * remFrac)) * k;
+  const pts = (SCORE.base + Math.round(SCORE.speed * remFrac)) * k * (ZY ? ZYX.mul(N) : 1);
   N.score += pts; N.kills += k; N.combo++; N.maxCombo = Math.max(N.maxCombo, N.combo);
   if (!auto){ N.rts.push(rt); e.word.split('').forEach(c => { if (learn(c, remFrac > .5 ? 'good' : 'ok', rt/e.word.length)) N.weak.add(c); }); save(); }
-  e.w.innerHTML = [...e.word].map(c => `<span class="ok">${H(FOE_LBL(c, N.C))}</span>`).join('');
+  e.w.innerHTML = ZY ? ZYX.html(e.word, () => 'ok') : [...e.word].map(c => `<span class="ok">${H(FOE_LBL(c, N.C))}</span>`).join('');
   if (MOLE){ N.es = N.es.filter(x => x !== e); setTimeout(() => e.el.remove(), 800); }   /* 地鼠等木槌落下才壓扁（hammerHit） */
   else { removeEnemy(e); Sound.slash(); }
   const pl = $('#player'); pl.classList.add('dash'); setTimeout(() => pl.classList.remove('dash'), 150);
@@ -2400,8 +2442,9 @@ function defeat(e, auto){   /* auto＝放大丸自動敲到的（不算進學生
 }
 function nextWave(st, rest){
   const n = N; if (!n) return;
-  const up = st > n.stage; n.stage = st;
+  const up = st > n.stage; n.stage = st; if (ZY && up) ZYX.stage(n);
   if (rest) return restStop();
+  if (ZY) ZYX.maybeEgg(n);
   if (up){ n.holdUntil0 = performance.now() + 1700; setTimeout(() => { if (N===n){ setTheme(themeOf(n.C, st), st); ninjaHud();
     if (n.C.blankFrom && st === n.C.blankFrom){ kb.blank(true); $('#stageBig').textContent += '・鍵帽的字不見了！'; } } }, 300); }   /* 勇者第 5 關起鍵帽沒有字 */
   else { const b = $('#stageBig'); b.textContent = `⚡ 第 ${waveNo(n)} 波・${crisisT(n) >= 1 ? '已經是大師的速度！' : CRISIS_TXT[n.md].faster + '！'}`; b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); n.holdUntil0 = performance.now() + 1200; }
@@ -2432,13 +2475,13 @@ function moleClock(now){
   const left = n.endAt - now, sec = Math.ceil(left / 1000);
   if (sec !== n.lastSec){ n.lastSec = sec; ninjaHud(); if (sec <= 5 && sec > 0) Sound.tone(880, .08, 'square', 0, .05); }
   const st = n.C.endless ? n.stage : Math.min(stageCount(n.C), Math.floor((now - n.t0) / (n.C.secs*1000 / stageCount(n.C))) + 1);
-  if (st > n.stage){ n.stage = st; n.holdUntil0 = now + 1200; setTheme(themeOf(n.C, st), st); molePick(n); }
+  if (st > n.stage){ n.stage = st; if (ZY) ZYX.stage(n); n.holdUntil0 = now + 1200; setTheme(themeOf(n.C, st), st); molePick(n); }
   if (left > 0) return false;
   n.over = true; n.locked = true; tinReset(); kb.clear();
   n.es.forEach(e => e.el.remove()); n.es = []; hammerIdle();
   const b = $('#stageBig'); b.textContent = `⏰ 時間到！${MODES[n.md].hit} ${n.kills} 隻`; b.classList.remove('go'); void b.offsetWidth; b.classList.add('go');
   Sound[n.kills >= n.C.pass ? 'win' : 'soft']();
-  setTimeout(() => { if (screen === 'ninja') ninjaEnd(n.kills >= n.C.pass, n); }, 1800);
+  setTimeout(() => { if (screen !== 'ninja') return; const f = () => ninjaEnd(n.kills >= n.C.pass, n); if (ZY && !n.C.endless) ZYX.winThen(n, n.kills >= n.C.pass, f); else f(); }, 1800);
   return true;
 }
 /* 地鼠（或放大丸）縮回洞裡：不扣分 */
@@ -2750,7 +2793,7 @@ function freezeAnim(n){
 function unfreeze(now){
   const n = N, d = now - n.frozenAt; n.frozenUntil = 0;
   n.es.forEach(x => x.start += now - Math.max(x.start, n.frozenAt)); if (!MOLE) n.nextAt += d;   /* 凍住時才冒出來的地鼠，從現在開始算 */
-  $('#enemyLayer').classList.remove('frozen', 'smoked'); ninjaHud();
+  $('#enemyLayer').classList.remove('frozen', 'smoked', 'sticky'); ninjaHud();
 }
 document.addEventListener('keydown', e => { if (e.code === 'Space' && N && !N.rest && N.stock > 0 && screen === 'ninja'){ e.preventDefault(); useFreeze(); } });
 /* 按 Enter 用大絕招（老師 2026-11-18）：場上有 2 個以上敵人才發動；不到 2 個時提示，不會用掉 */
@@ -2793,6 +2836,7 @@ function enemyHits(e){
   /* 流星雨落地緩衝（老師 2026-11-10）：正在打的流星掉到地上，接下來 GRACE_MS 內按到對不上任何流星的鍵，直接丟掉（不算打錯、不用 Backspace） */
   if (wasTarget && (METEOR || MOLE)){ N.graceUntil = performance.now() + GRACE_MS; tinState('ime', GRACE_MSG); }
   N.holdUntil0 = performance.now() + 700;
+  if (ZY && ZYX.block(N)) return drawWords();   /* 夥伴幫忙擋下，不扣生命 */
   drawWords(); loseLife(KIND === 'key' && N.C.hint !== 'name' ? `被${FOE}碰到了！要按「${[...e.word].map(SHOW).join(' → ')}」` : METEOR ? '流星掉到地上了！' : MOLE ? '地鼠縮回洞裡了！' : `被${FOE}碰到了！`);
   if (KIND === 'key'){ kb.clear(); [...e.word].forEach(c => kb.show(c)); const n = N; setTimeout(() => { if (N === n) kb.clear(); }, 1500); }
 }
@@ -2801,14 +2845,14 @@ function loseLife(msg){
   const pl = $('#player'); pl.classList.remove('hurt'); void pl.offsetWidth; pl.classList.add('hurt');
   const f = document.createElement('div'); f.className = 'flash'; $('#nStage').appendChild(f); setTimeout(() => f.remove(), 450);
   fx($('#nFx'), 'no', N.lives > 0 ? msg : '沒有命了！'); ninjaHud();
-  const n = N;
-  if (N.lives <= 0){ N.locked = true; return setTimeout(() => { if (N===n) ninjaEnd(false); }, 1200); }
+  const n = N; if (ZY) ZYX.hurt(n);
+  if (N.lives <= 0){ N.locked = true; return setTimeout(() => { if (N!==n) return; if (ZY && !n.C.endless) ZYX.outOf(n); else ninjaEnd(false); }, 1200); }   /* 注音：生命用完可以從這一小關再試 */
 }
 function ninjaWin(){
   N.over = true; N.es.forEach(e => e.el.remove()); N.es = []; const n = N, b = $('#stageBig');
   b.textContent = METEOR ? `🏆 ${n.C.goal} 顆流星全部打碎！` : MOLE ? `🏆 ${n.C.goal} 隻地鼠全部敲到！` : `🏆 ${n.C.goal} 個${FOE}全部擊退！`; b.classList.remove('go'); void b.offsetWidth; b.classList.add('go');
   [523,659,784,1047,1319].forEach((f,i) => Sound.tone(f,.25,'triangle',i*.12,.12));
-  setTimeout(() => { if (screen==='ninja') ninjaEnd(true, n); }, 1800);
+  setTimeout(() => { if (screen!=='ninja') return; if (ZY) ZYX.winThen(n, true, () => ninjaEnd(true, n)); else ninjaEnd(true, n); }, 1800);
 }
 function ninjaEnd(win, fin){
   const n = fin || N; N = null; $('#enemyLayer').innerHTML = '';
@@ -2834,7 +2878,7 @@ function ninjaEnd(win, fin){
   const nxtMd = nxt && MODES[nxt] ? nxt : null, nxtFirst = nxtMd ? NINJA_ORDER[startIdx(nxtMd)] : null;
   const nextBtn = win && nx && nOpen(md, nx) ? `<button class="btn" type="button" id="rNext">挑戰${MODES[md].name}「${nConf(md, nx).name}」</button>`
     : win && !nx && nxtMd && nOpen(nxtMd, nxtFirst) ? `<button class="btn" type="button" id="rNext">挑戰${MODES[nxtMd].name}</button>`
-    : win && !nx && !nxtMd && fourthOpen() ? `<button class="btn" type="button" id="rNext">${KIND === 'en' ? '🏎' : '⚔'} 挑戰第四關</button>` : '';
+    : win && !nx && !nxtMd && fourthOpen() ? `<button class="btn" type="button" id="rNext">${GM ? '🏎' : '⚔'} 挑戰第四關</button>` : '';
   showResult(`${PK.ninjaName}・${n.C.name}${win ? (n.C.secs ? '：過關！' : '：通關！') : ''}`, trend, `<div class="r-stars">${win ? '🏆' : PK.icon || '🥋'}</div><div class="r-score">${n.score}<small>分</small></div>`,
     [[MODES[md].hit, n.C.secs ? `${n.kills} 隻` : `${n.kills}/${n.C.goal}`], n.C.secs ? ['過關', `${n.C.pass} 隻`] : ['打到', `第 ${stageOfKills(n.C, n.kills)} 關`], ['最多連續', n.maxCombo], ['平均', avg ? avg.toFixed(1)+' 秒' : '—'], ['最高分', R.best]], false,
     notes, n.weak, [], R.hist, h => `${h.kills} ${n.C.secs ? '隻' : '個'}`, 1, () => startNinja(n.id, md), nextBtn, () => nx ? startNinja(nx, md) : nxtMd ? startNinja(nxtFirst, nxtMd) : startFourth());
@@ -3332,6 +3376,7 @@ $('#rcCarG').innerHTML = CAR_SVG('#94A3B8'); $('#rcCarM').innerHTML = CAR_SVG('#
 const RX0 = 9, RX1 = 90;   /* 起點、終點（畫面寬度的 %） */
 let RC = null;
 function raceChunks(C){
+  if (ZY) return ZYX.raceChunks(C);
   const out = []; let tot = 0;
   while (tot < C.len){
     const [lo, hi] = C.chunk, left = C.len - tot; let n = Math.min(ri(lo, hi), left); const rem = left - n;
@@ -3358,6 +3403,7 @@ function startRace(id){
 }
 function drawChunks(badAt){
   const cur = RC.chunks[RC.ci] || '', nx = RC.chunks.slice(RC.ci + 1, RC.ci + 3);
+  if (ZY){ $('#rcChunks').innerHTML = `<span class="cur">${ZYX.html(cur, i => i < RC.got ? 'ok' : i === badAt ? 'bad' : i === RC.got ? 'next' : '')}</span>${nx.map(w => `<span class="nx">${ZYX.html(w)}</span>`).join('')}`; return; }
   $('#rcChunks').innerHTML = `<span class="cur">${[...cur].map((c,i) => `<span class="${i < RC.got ? 'ok' : i === badAt ? 'bad' : i === RC.got ? 'next' : ''}">${H(c)}</span>`).join('')}</span>${nx.map(w => `<span class="nx">${H(w)}</span>`).join('')}`;
 }
 const raceT = now => RC.t0 ? Math.max(0, (now - RC.t0) / 1000) : 0;
@@ -3464,7 +3510,7 @@ function compLine(inp, on){
 }
 let composing = false, remindT = 0;
 function remind(text){ const el = screen==='ninja' ? $('#nRemind') : screen==='boss' ? $('#bRemind') : screen==='race' ? $('#rcRemind') : $('#dRemind'); el.hidden = false; el.textContent = text; clearTimeout(remindT); remindT = setTimeout(() => el.hidden = true, 2200); }
-function tinState(kind, msg){ if (KIND === 'key'){ if (kind === 'bad' && msg) remind(msg); return; } tin.classList.toggle('bad', kind==='bad'); tin.classList.toggle('ime', kind==='ime'); const h = $('#thint'); h.className = 'thint' + (kind==='bad' ? ' bad' : kind==='ime' ? ' warn' : ''); h.textContent = msg || ''; }
+function tinState(kind, msg){ if (KIND === 'key' || ZY){ if (kind === 'bad' && msg) remind(msg); return; } tin.classList.toggle('bad', kind==='bad'); tin.classList.toggle('ime', kind==='ime'); const h = $('#thint'); h.className = 'thint' + (kind==='bad' ? ' bad' : kind==='ime' ? ' warn' : ''); h.textContent = msg || ''; }
 function tinReset(){ tin.value = ''; composing = false; tin.classList.remove('comp'); compLine(tin, false); tinState(''); if (N) { N.lastLen = 0; N.badLen = 0; } }
 function focusTin(){ if (!$('#typeZone').hidden && $('#signWrap').hidden && $('#certWrap').hidden) tin.focus({preventScroll:true}); }
 const IME_MSG = '輸入法是中文喔！按一下 Shift 換成英文（看到ㄅㄆㄇ或中文字，就是還沒切換）';
@@ -3510,6 +3556,7 @@ function keyFeed(tok){
 document.addEventListener('keydown', e => {
   if (!$('#signWrap').hidden || !$('#certWrap').hidden) return;
   if (!inGame()) return;
+  if (ZY) return ZYX.onKey(e);
   if (KIND === 'key'){
     const tok = keyTok(e.code);
     if (tok || e.code === 'Space') e.preventDefault();   /* Tab、方向鍵、空白鍵、Backspace 不要動到網頁 */
@@ -3546,7 +3593,7 @@ function resumeGame(){ if (paused == null) return; const d = performance.now() -
       if (N && KIND !== 'key') drawWords();
       focusTin(); },
     quit: () => { paused = null; stopAll(); show('home'); },
-    face: () => KIND === 'key' ? null
+    face: () => ZY ? ZYX.face() : KIND === 'key' ? null
       : screen === 'ninja' && MOLE ? {svg:moleSVG(1), eyes:[39,50,61,50]}
       : screen === 'ninja' && METEOR ? {svg:KEEPER_SVG, eyes:[42,42,58,42]}
       : {svg:PLAYER_SVG, eyes:[42,37,58,37]}
@@ -3594,7 +3641,7 @@ function showAward(preview){
       <p class="cert-grade">${gi === 6 ? '👑' : gi === 5 ? '🌈' : gi === 4 ? '🏆' : gi === 3 ? '🥇' : gi === 2 ? '🥈' : gi === 1 ? '🥉' : '🎖'} ${G.name}</p>
       <p class="cert-body">${WHO ? H(WHO.text) : '＿＿年＿＿班＿＿號'} ${WHO && WHO.name ? '' : '同學'}<br>在「${PK.app}・${H(S.name)}（${H(dispKeys(S.keys))}）」中${H(line)}，<br>特頒此狀，恭喜成為</p>
       <h2 class="cert-title">${t}</h2>
-      <div class="cert-scores">${has('l1') ? `<div>第一關・最佳 ${P.l1.best!=null ? P.l1.best + ' 分' : '—'}</div>` : ''}${has('l2') ? (SUB2 ? `<div>第二關・最佳 ${L2_SUBS.map(x => { const r = P.l2s[x.id]; return `${r.crown ? '👑' : ''}${x.no} ${r.best!=null ? r.best + ' 分' : '—'}`; }).join('／')}</div>` : `<div>${P.l2.crown ? '👑 ' : ''}第二關・最佳 ${P.l2.best!=null ? P.l2.best + ' 分' : '—'}</div>`) : ''}${nin}${KIND === 'en' ? NINJA_ORDER.filter(id => P.race[id].bestT).map(id => `<div>${P.race[id].cleared ? '🏆 ' : ''}影子賽車${RACE[id].name}・最快 ${P.race[id].bestT.toFixed(1)} 秒</div>`).join('') : ''}${KIND === 'punc' && P.boss && (P.boss.best || P.boss.cleared) ? `<div>${P.boss.cleared ? '🌈 ' : ''}第四關魔王戰・最高 ${P.boss.best} 分</div>` : ''}</div>${KIND === 'punc' && P.boss && P.boss.flawless ? '<p class="cert-hidden">🛡 隱藏成就・無傷擊敗魔王</p>' : ''}
+      <div class="cert-scores">${has('l1') ? `<div>第一關・最佳 ${P.l1.best!=null ? P.l1.best + ' 分' : '—'}</div>` : ''}${has('l2') ? (SUB2 ? `<div>第二關・最佳 ${L2_SUBS.map(x => { const r = P.l2s[x.id]; return `${r.crown ? '👑' : ''}${x.no} ${r.best!=null ? r.best + ' 分' : '—'}`; }).join('／')}</div>` : `<div>${P.l2.crown ? '👑 ' : ''}第二關・最佳 ${P.l2.best!=null ? P.l2.best + ' 分' : '—'}</div>`) : ''}${nin}${GM ? NINJA_ORDER.filter(id => P.race[id].bestT).map(id => `<div>${P.race[id].cleared ? '🏆 ' : ''}影子賽車${RACE[id].name}・最快 ${P.race[id].bestT.toFixed(1)} 秒</div>`).join('') : ''}${KIND === 'punc' && P.boss && (P.boss.best || P.boss.cleared) ? `<div>${P.boss.cleared ? '🌈 ' : ''}第四關魔王戰・最高 ${P.boss.best} 分</div>` : ''}</div>${KIND === 'punc' && P.boss && P.boss.flawless ? '<p class="cert-hidden">🛡 隱藏成就・無傷擊敗魔王</p>' : ''}
       <p class="cert-date">${todayStr()}${preview && giNow < 0 ? '（預覽）' : ''}</p><div class="cert-seal">資訊課<br>認證</div>`;
   }
   const gi2 = giNow < 0 && !preview ? -1 : Math.max(0, giNow), cert = document.querySelector('.cert');
@@ -3609,7 +3656,7 @@ function showAward(preview){
     [523,659,784,1047,1319,1568].forEach((f,i) => Sound.tone(f,.28,'triangle',i*.1,.12));
   }
   if (!preview && gi2 >= 0 && !DEMO && gi2 > (P.awardSeen == null ? -1 : P.awardSeen)){ P.awardSeen = gi2; save(); }
-  $('#certL4').hidden = !(fourthOpen() && !fourthDone() && !preview); $('#certL4').textContent = KIND === 'en' ? '🏎 挑戰第四關' : '⚔ 挑戰第四關';
+  $('#certL4').hidden = !(fourthOpen() && !fourthDone() && !preview); $('#certL4').textContent = GM ? '🏎 挑戰第四關' : '⚔ 挑戰第四關';
   $('#certWrap').hidden = false; Sound.win();
 }
 /* 領取獎狀的按鈕：到了老師設定的時間（學生電腦的時鐘）才出現；沒有設定時間＝全部通關才出現；老師示範時一直出現 */
@@ -3643,6 +3690,7 @@ $('#certPrint').onclick = () => window.print();
       try{ Object.keys(localStorage).filter(k => k.indexOf(PK.store)===0).forEach(k => localStorage.removeItem(k)); }catch(e){}
       /* 英文：打字運動會、字母探險迷宮的紀錄另外存，也一起清掉（老師 2026-12-08：清除後解鎖的選手、造型、最快紀錄不應該留著） */
       if (KIND === 'en') try{ ['syups.race.v1', 'syups.maze.v1', 'syups.fireworks.v1'].forEach(k => localStorage.removeItem(k)); }catch(e){}
+      if (ZY) ZYX.reset();
       loadSet(SET); $('#tReset').textContent = '已清除'; renderHome();
     };
     $('#tClose').onclick = () => $('#tpanel').hidden = true;
@@ -3704,7 +3752,8 @@ function relabel(t){
     return has('l2') ? pre + numOf('l2') + '\u2011' + k : m; });
 }
 function relabelText(n){ const p = n.parentNode; if (!p || p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE') return;
-  const t = n.nodeValue; if (!/第[一二三四]關|§|2-[123]/.test(t)) return; const r = relabel(t); if (r !== t) n.nodeValue = r; }
+  const t = n.nodeValue; if (ZY){ const z = relabel(ZYX.say(t)); if (z !== t) n.nodeValue = z; return; }   /* 注音版：說明文字換成注音的用詞 */
+  if (!/第[一二三四]關|§|2-[123]/.test(t)) return; const r = relabel(t); if (r !== t) n.nodeValue = r; }
 function relabelTree(root){
   if (root.nodeType === 3) return relabelText(root);
   if (root.nodeType !== 1 || root.nodeName === 'SCRIPT' || root.nodeName === 'STYLE') return;
