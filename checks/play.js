@@ -28,7 +28,9 @@ const INPAGE = `
   window.key = code => { const o = {code, key:/^Key/.test(code) ? code.slice(3).toLowerCase() : code, bubbles:true, cancelable:true}, t = document.activeElement || document.body;
     const go = t.dispatchEvent(new KeyboardEvent('keydown', o)); t.dispatchEvent(new KeyboardEvent('keyup', o)); return go; };
   // 打一個字：先送按鍵事件（亂敲偵測看得到），再放進打字欄位
-  window.type = ch => { if (CODE[ch]) return key(CODE[ch]); const t = document.getElementById('tin');
+  window.type = ch => { if (CODE[ch]) return key(CODE[ch]);
+    if (document.documentElement.dataset.kind === 'zy') return key(Object.keys(ZYX.CODE).find(k => ZYX.CODE[k] === ch));   /* 注音：按那顆實體鍵 */
+    const t = document.getElementById('tin');
     if (!key(/[a-z]/.test(ch) ? 'Key' + ch.toUpperCase() : 'Unidentified')) return; t.focus(); t.value += ch; t.dispatchEvent(new InputEvent('input', {bubbles:true, data:ch})); };
 `;
 

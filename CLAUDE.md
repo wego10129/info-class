@@ -51,9 +51,10 @@ info-class/
   - typing-setup.html：英文打字 → 學生頁 games/ninja/typing-ninja.html
   - punct-setup.html：標點符號 → 學生頁 games/ninja/punctuation.html
   - words-setup.html：重要語詞訓練 → 學生頁 games/words/words.html
-  - levels.html：關卡安排（英文、標點、按鍵三種共用），設定學生網址的 lv 參數
+  - zhuyin-setup.html：注音打字 → 學生頁 games/ninja/zhuyin.html（關卡預設全部不開，老師一定要勾）；zhuyin-keytest.html：老師在教室測注音鍵用
+  - levels.html：關卡安排（英文、標點、按鍵、注音共用），設定學生網址的 lv 參數
 - games/ 學生遊戲頁
-  - ninja/：typing-ninja.html（英文打字練習）、punctuation.html（標點符號大挑戰）、keyboard-hero.html（重要按鍵練習）。三檔只差第 2、6 行，改一檔要同步另外兩檔
+  - ninja/：typing-ninja.html（英文打字練習）、punctuation.html（標點符號大挑戰）、keyboard-hero.html（重要按鍵練習）、zhuyin.html（注音打字）。四檔只差第 2、6 行，改一檔要同步其他三檔。注音專用的程式在 zhuyin.js（按鍵、出題、夥伴、彩蛋）和 zhuyin.css，四檔都會載入，但只有注音會用到
   - weekly-keys/：keyboard-w1～w3.html，鍵盤小勇士第 1～3 週
   - race/：race.html，打字運動會
   - words/：words.html，重要語詞訓練
@@ -61,6 +62,7 @@ info-class/
   - fireworks/：fireworks.html（世界煙火大會）、art.js（自繪素材；運動會 8 位選手複製自 race.html，改角色要兩邊一起改）
 - data/ 資料檔
   - levels-data.js：關卡清單（window.LEVELS），教師設定頁與 levels.html 共用。裡面的 `setup` 路徑是從 teacher/ 看的
+  - zhuyin-data.js：注音題庫（window.ZHUYIN，不標聲調 383 個、標聲調 1231 個，越前面越常用），zhuyin.js 用
   - words-data.js：重要語詞題庫（window.WBANK），words-setup.html 與 words.html 共用
 - tools/ 開發用工具（老師 2026-12-08 同意建立）：record-previews.js 讓電腦自己玩、錄成 assets/previews/*.mp4（關卡選單的「看玩法」影片）。遊戲畫面改版後執行 `node tools/record-previews.js` 重錄
 - site.css：共用樣式，入口頁、教師設定頁和 words.html 有用；其他學生遊戲頁的樣式寫在各自的 HTML 裡

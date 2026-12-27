@@ -19,7 +19,7 @@ button[aria-pressed=true]{background:#FFE066}button:focus-visible{outline:3px so
 <p>綠色＝正常讀到。黃色＝讀到了，但輸入法也在處理這個鍵。都算可以用。</p></section>
 <section><p><b>按鍵時，有沒有跳出注音或選字的小視窗？</b></p><div class="yn"><button data-a="沒有">沒有跳出來</button><button data-a="有">有跳出來</button></div></section>
 <section><p><b>結果（拍照或複製給 Claude 都可以）</b></p><pre id="out"></pre><div class="yn"><button id="copy">複製結果</button><button id="reset">這一輪重新測</button><span id="msg" aria-live="polite"></span></div></section>
-</main><script>
+<p><a href="zhuyin-setup.html">回到注音打字・教師設定</a></p></main><script>
 var ROWS=[['Digit1 1 ㄅ','Digit2 2 ㄉ','Digit3 3 ˇ','Digit4 4 ˋ','Digit5 5 ㄓ','Digit6 6 ˊ','Digit7 7 ˙','Digit8 8 ㄚ','Digit9 9 ㄞ','Digit0 0 ㄢ','Minus - ㄦ'],['KeyQ Q ㄆ','KeyW W ㄊ','KeyE E ㄍ','KeyR R ㄐ','KeyT T ㄔ','KeyY Y ㄗ','KeyU U ㄧ','KeyI I ㄛ','KeyO O ㄟ','KeyP P ㄣ'],['KeyA A ㄇ','KeyS S ㄋ','KeyD D ㄎ','KeyF F ㄑ','KeyG G ㄕ','KeyH H ㄘ','KeyJ J ㄨ','KeyK K ㄜ','KeyL L ㄠ','Semicolon ; ㄤ'],['KeyZ Z ㄈ','KeyX X ㄌ','KeyC C ㄏ','KeyV V ㄒ','KeyB B ㄖ','KeyN N ㄙ','KeyM M ㄩ','Comma , ㄝ','Period . ㄡ','Slash / ㄥ'],['Space 空白鍵 空白鍵','Enter Enter Enter']];
 var ALL=[],NAME={},mode='zh',R={zh:{},en:{}},POP={zh:'還沒選',en:'還沒選'},odd={zh:0,en:0},$=function(i){return document.getElementById(i)};
 $('kb').innerHTML=ROWS.map(function(r,i){return '<div class="r" style="padding-left:'+[0,33,51,84,150][i]+'px">'+r.map(function(x){var a=x.split(' ');ALL.push(a[0]);NAME[a[0]]=a[2];return '<div class="k'+(i===4?' w':'')+'" id="k-'+a[0]+'">'+(i<4?'<small>'+a[1]+'</small>':'')+a[2]+'</div>'}).join('')+'</div>'}).join('');

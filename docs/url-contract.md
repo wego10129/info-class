@@ -17,7 +17,7 @@ localStorage、sessionStorage 是依網站（`wego10129.github.io`）分開存�
 | keyboard-w1.html、keyboard-w2.html、keyboard-w3.html | `games/weekly-keys/` 同檔名 |
 | race.html | `games/race/race.html` |
 | words.html | `games/words/words.html` |
-| （新頁面，沒有舊網址） | `games/maze/maze.html`、`games/maze/art.js` |
+| （新頁面，沒有舊網址） | `games/maze/maze.html`、`games/maze/art.js`；`games/ninja/zhuyin.html`、`teacher/zhuyin-setup.html`、`teacher/zhuyin-keytest.html`（2026-12-28） |
 | levels-data.js、words-data.js（不是網頁，沒有轉頁檔） | `data/` 同檔名 |
 
 - 教師設定頁新產生的學生網址、捷徑檔，直接指向新位置。
@@ -52,19 +52,20 @@ localStorage、sessionStorage 是依網站（`wego10129.github.io`）分開存�
 - `<title>`：中英文打字修練
 - 網址參數：沒有
 - 儲存：沒有
-- 說明：分類頁，連到 typing-setup.html、typing-ninja.html、punct-setup.html、punctuation.html、words-setup.html、race.html（2026-12-01 新增）。
+- 說明：分類頁，連到 typing-setup.html、typing-ninja.html、punct-setup.html、punctuation.html、words-setup.html、race.html（2026-12-01 新增）、zhuyin-setup.html（2026-12-28，取代「中文打字」灰卡）。
 
 ---
 
-## 二、學生遊戲頁：打字忍者共用玩法（3 頁）
+## 二、學生遊戲頁：打字忍者共用玩法（4 頁）
 
-`typing-ninja.html`、`punctuation.html`、`keyboard-hero.html` 三個檔案的內容**只差兩行**：`<html data-kind="…">` 和 `<title>`。程式依照 `data-kind` 決定主題，網址參數的讀法完全一樣，所以寫在一起。
+`typing-ninja.html`、`punctuation.html`、`keyboard-hero.html`、`zhuyin.html`（2026-12-28 新增）四個檔案的內容**只差兩行**：`<html data-kind="…">` 和 `<title>`。程式依照 `data-kind` 決定主題，網址參數的讀法完全一樣，所以寫在一起。
 
 | 檔案 | `<title>` | data-kind | 教師設定頁 | localStorage 前綴 |
 |---|---|---|---|---|
 | typing-ninja.html | 英文打字練習 | `en` | typing-setup.html | `ninjatype1_` |
 | punctuation.html | 標點符號大挑戰 | `punc` | punct-setup.html | `punctype1_` |
 | keyboard-hero.html | 重要按鍵練習 | `key` | keyboard.html | `kbkey1_` |
+| zhuyin.html | 注音打字 | `zy` | zhuyin-setup.html | `zhuyintype1_` |
 
 ### 網址參數
 
@@ -88,13 +89,17 @@ localStorage、sessionStorage 是依網站（`wego10129.github.io`）分開存�
 | 英文 `en` | `l1` 單一字母、`l2` 字母組合、`w` 字母打地鼠（2026-11-10 新增）、`m` 字母流星雨、`n` 打字忍者、`race` 影子賽車、`hurdle` 打字運動會・跨欄賽跑（2026-12-01 新增，預設不開；卡片按下去開 race.html）、`maze` 字母探險迷宮（2026-12-08 新增，預設不開；練習關完成後打開；卡片按下去開 games/maze/maze.html，帶 keys、from=en）、`fireworks` 世界煙火大會（2026-12-22 新增，預設不開；練習關完成後打開；卡片按下去開 games/fireworks/fireworks.html，帶 keys、from=en） | `w`、`m`、`n`、`race` |
 | 標點 `punc` | `l1` 單一符號、`l2` 譜面分歧、`n` 標點忍者、`boss` 魔王戰 | `n` |
 | 按鍵 `key` | `l1` 單一按鍵、`l2` 鍵盤偵探、`n` 病毒來襲 | `n` |
+| 注音 `zy`（2026-12-28 新增） | `l1` 單一注音、`l2` 拼拼看、`w` 注音打地鼠、`m` 注音流星雨、`n` 注音忍者、`race` 影子賽車。**預設全部不開**，設定頁一定會給 `lv`（老師沒選關卡時不能產生網址） | `w`、`m`、`n`、`race` |
 
 級數代號：`novice`、`brave`、`master`（畫面上叫新手／勇者／大師，各主題名稱不同；字母打地鼠 2026-11-10 起叫打擊新手／打擊高手／打擊大師，代號不變）。從 `novice` 開始的話，設定頁產生的網址不寫級數。
 
 **預設組別（沒有 `keys` 時學生自己選）：**
 - 英文：`mid` 中排 asdfghjkl、`top` 上排 qwertyuiop、`bot` 下排 zxcvbnm
 - 標點：`basic` 基本 ，。？！、`adv` 進階 、；：、`all` 全部 ，。、；：？！
+- 注音：依手指分組，只有直接打開 zhuyin.html（沒有 `keys`）才看得到；學生平常都用老師給的網址
 - 按鍵：`left` 左側鍵 ⎋⇥⇪⇧␣、`right` 右側鍵 ⌫⌦⏎↑↓←→、`all` 全部
+
+**注音的 `keys`：** 直接寫注音和聲調，共 41 個：ㄅ～ㄦ 37 個＋`ˊˇˋ˙`（一聲不練，不收）。設定頁依 ㄅㄆㄇ…ㄦˊˇˋ˙ 的順序排。
 
 **按鍵符號（keyboard-hero.html 的 `keys`）：**
 ⎋＝Esc、⇥＝Tab、⇪＝Caps Lock、⇧＝Shift、␣＝空白鍵、⌫＝Backspace、⌦＝Delete、⏎＝Enter、↑↓←→＝方向鍵
@@ -112,13 +117,18 @@ localStorage、sessionStorage 是依網站（`wego10129.github.io`）分開存�
 - keyboard.html → keyboard-hero.html
   - `https://wego10129.github.io/info-class/keyboard-hero.html#keys=%E2%8E%8B%E2%87%A5%E2%87%AA%E2%87%A7%E2%90%A3&end=11%3A50&classes=12`（keys＝⎋⇥⇪⇧␣，12 班）
 
-### localStorage 鍵名（`前綴` 依上面的表：`ninjatype1_`／`punctype1_`／`kbkey1_`）
+- zhuyin-setup.html → zhuyin.html
+  - `https://wego10129.github.io/info-class/games/ninja/zhuyin.html#keys=ㄐㄑㄒㄧㄨㄩ&lv=l1,l2,m&end=11:50`（實際網址會編碼）
+
+### localStorage 鍵名（`前綴` 依上面的表：`ninjatype1_`／`punctype1_`／`kbkey1_`／`zhuyintype1_`）
 
 | 鍵名 | 內容 |
 |---|---|
 | `前綴` + 組別代號（例 `ninjatype1_mid`、`punctype1_basic`、`kbkey1_left`） | 學生自己選組別時，這一組的練習紀錄 |
 | `前綴` + `cus_` + keys（例 `ninjatype1_cus_asdfghjkl`） | 網址有 `keys` 時，這組字母的紀錄。**keys 依網址裡的順序**（只去掉重複）。設定頁永遠依固定順序排：英文依鍵盤 qwerty→asdf→zxcv，標點依 ，。、；：？！，按鍵依 ⎋⇥⇪⇧␣⌫⌦⏎↑↓←→。同樣的字母換了順序，就會被當成另一組紀錄。 |
 | `前綴` + `sess` | 簽到資料（班級座號碼、名字、輸入法檢測過了沒、正在練哪一組），關掉再打開時接著練 |
+
+| `zhuyintype1_mates`（2026-12-28，只有注音） | 夥伴：`{got:[夥伴代號…], pick:上次帶的夥伴, eggs:彩蛋出現過幾次}`。每一組注音共用。代號：`ya` 芽芽、`pao` 泡泡、`ke` 殼殼、`liang` 亮亮、`goo` 咕嚕、`horn` 角角、`shadow` 影丸、`spike` 刺刺 |
 
 - 示範模式不讀也不寫這些鍵。
 - 老師面板的「清除這台電腦的紀錄」：刪掉所有用這個主題前綴開頭的鍵。
@@ -302,6 +312,8 @@ localStorage、sessionStorage 是依網站（`wego10129.github.io`）分開存�
 | typing-setup.html | 英文打字・教師設定 | typing-ninja.html | `setup_en`（表單）、`lvsel_en`（讀 levels.html 選好的關卡） |
 | punct-setup.html | 標點符號・教師設定 | punctuation.html | `setup_punc`、`lvsel_punc` |
 | keyboard.html | 重要按鍵練習・教師設定 | keyboard-hero.html | `setup_key`、`lvsel_key` |
+| zhuyin-setup.html | 注音打字・教師設定 | zhuyin.html | `setup_zy`、`lvsel_zy` |
+| zhuyin-keytest.html | 注音按鍵測試（老師用） | 不產生網址；老師在教室測 41 個鍵 | 沒有 |
 | words-setup.html | 重要語詞訓練・教師設定 | words.html | `setup_words` |
 
 localStorage：這四頁都沒有用。
@@ -312,9 +324,9 @@ localStorage：這四頁都沒有用。
 
 | 參數 | 值 | 意思 | 沒給時 |
 |---|---|---|---|
-| `kind`（放在 `#` 後面） | `en`／`punc`／`key` | 要安排哪一個主題的關卡 | `en` |
+| `kind`（放在 `#` 後面） | `en`／`punc`／`key`／`zy` | 要安排哪一個主題的關卡 | `en` |
 
-- 由哪裡連過來：typing-setup.html → `levels.html#kind=en`；punct-setup.html → `levels.html#kind=punc`；keyboard.html → `levels.html#kind=key`
+- 由哪裡連過來：typing-setup.html → `levels.html#kind=en`；punct-setup.html → `levels.html#kind=punc`；keyboard.html → `levels.html#kind=key`；zhuyin-setup.html → `levels.html#kind=zy`（沒有「預設的關卡」選項，至少要勾一關）
 - sessionStorage：`lvsel_` + kind（例 `lvsel_en`）。按「完成」時寫入選好的 `lv` 文字（和預設一樣就寫空字串），然後回到該主題的設定頁。
 - localStorage：沒有
 
@@ -324,4 +336,5 @@ localStorage：這四頁都沒有用。
 
 不是頁面，但頁面靠它們解讀網址參數，改的時候要注意：
 - **levels-data.js**（window.LEVELS）：`lv` 參數的關卡代號、級數代號。改代號會讓舊的 `lv=` 連結失效。
+- **zhuyin-data.js**（window.ZHUYIN，2026-12-28）：注音題庫，只影響出題，不影響網址和紀錄。
 - **words-data.js**（window.WBANK、WORDER）：`sets` 參數的題庫代號。改代號會讓舊的 `sets=` 連結失效，也會讓 `words1_` 開頭的紀錄對不上。

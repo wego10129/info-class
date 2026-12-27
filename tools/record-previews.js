@@ -13,10 +13,11 @@ const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'assets', 'previews');
 const url = p => 'file://' + path.join(ROOT, p);
 const EN = 'games/ninja/typing-ninja.html#keys=asdfghjkl&lv=l1,l2,w,m,n,race&demo';
+const ZY = 'games/ninja/zhuyin.html#keys=' + encodeURIComponent('ㄐㄑㄒㄧㄨㄩㄍㄎㄏㄚㄛㄜㄝˊˇˋ') + '&lv=l1,l2,w,m,n,race&demo';
 const PU = 'games/ninja/punctuation.html#keys=' + encodeURIComponent('，。？！') + '&demo';
 const KE = 'games/ninja/keyboard-hero.html#keys=' + encodeURIComponent('⎋⇥⇪⇧␣') + '&demo';
 
-/* 每一段：id＝檔名；page＝網址；start＝開始遊戲的程式；bot＝怎麼找「下一個要按的字」；send＝怎麼按（預設英文字母；punc＝全形標點，鍵帽寫 Ctrl ＋ ,；special＝重要按鍵）；sec＝影片長度（秒）；crf＝畫質（越大檔案越小，畫面很花的才調高） */
+/* 每一段：id＝檔名；page＝網址；start＝開始遊戲的程式；bot＝怎麼找「下一個要按的字」；send＝怎麼按（預設英文字母；punc＝全形標點，鍵帽寫 Ctrl ＋ ,；special＝重要按鍵；zy＝注音）；sec＝影片長度（秒）；crf＝畫質（越大檔案越小，畫面很花的才調高） */
 const CLIPS = [
   {id:'en-l1',     page:EN, start:"startDrill(1)",           bot:'drill',  sec:12},
   {id:'en-l2',     page:EN, start:"startDrill(2, 0)",        bot:'drill',  sec:12},
@@ -25,6 +26,12 @@ const CLIPS = [
   {id:'en-ninja',  page:EN, start:"startNinja('novice','n')", bot:'ninja', sec:14},
   {id:'en-race',   page:EN, start:"startRace('novice')",      bot:'race',  sec:14},
   {id:'en-hurdle', page:'games/race/race.html#keys=asdfghjkl&t=1&demo', start:"document.getElementById('goBtn').click()", bot:'hurdle', sec:14, crf:34},
+  {id:'zy-l1',     page:ZY, start:"startDrill(1)",            bot:'drill', send:'zy', sec:12},
+  {id:'zy-l2',     page:ZY, start:"startDrill(2, 2)",         bot:'drill', send:'zy', sec:14},
+  {id:'zy-mole',   page:ZY, start:"ZYX.skipMate(); startNinja('novice','w')", bot:'ninja', send:'zy', sec:14},
+  {id:'zy-meteor', page:ZY, start:"ZYX.skipMate(); startNinja('novice','m')", bot:'ninja', send:'zy', sec:14},
+  {id:'zy-ninja',  page:ZY, start:"ZYX.skipMate(); startNinja('novice','n')", bot:'ninja', send:'zy', sec:14},
+  {id:'zy-race',   page:ZY, start:"startRace('novice')",      bot:'race',  send:'zy', sec:14},
   {id:'punc-l1',    page:PU, start:"startDrill(1)",            bot:'drill', send:'punc', sec:14},
   {id:'punc-l2',    page:PU, start:"startDrill(2, 0)",         bot:'drill', send:'punc', sec:14},
   {id:'punc-ninja', page:PU, start:"startNinja('novice','n')", bot:'ninja', send:'punc', sec:14},
@@ -78,6 +85,7 @@ async function hit(pg, clip, ch){
   const label = clip.send === 'punc' ? await pg.evaluate(c => PUNC[c] ? PUNC[c].how : c, ch) : clip.send === 'special' ? await pg.evaluate(c => KEYDEF[c] ? KEYDEF[c].name : c, ch) : ch;
   await pg.evaluate(c => window.pvPress(c), label); await pg.waitForTimeout(110);
   if (clip.send === 'punc') await pg.keyboard.insertText(ch);   /* 真的微軟注音要 Ctrl＋鍵再 Enter；錄影直接送出全形標點 */
+  else if (clip.send === 'zy') await pg.keyboard.press(await pg.evaluate(z => Object.keys(ZYX.CODE).find(k => ZYX.CODE[k] === z), ch));   /* 注音：按那顆實體鍵 */
   else if (clip.send === 'special') await pg.keyboard.press(SPECIAL[ch] || ch);
   else await pg.keyboard.press(keyName(ch));
 }
