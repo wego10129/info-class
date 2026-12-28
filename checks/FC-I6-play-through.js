@@ -53,7 +53,7 @@ const zyPage = function (k) { return 'games/ninja/zhuyin.html#classes=20&seats=4
 const ZY = zyPage('ㄐㄑㄒㄧㄨㄩㄍㄎㄏㄚㄛㄜㄝˊˇˋ˙'), GOT = ['ya', 'pao', 'ke', 'liang', 'goo', 'horn', 'shadow', 'spike'];
 const mate = function (p) { return {seed: {zhuyintype1_mates: JSON.stringify({got: GOT, pick: p, eggs: 1})}}; };
 const zyGo = function (js) { return go(js).slice(0, 2).concat(["(tap('#mateGo'), true)", "(tap('#gSkip'), true)"]); };
-const zyBot = '(() => { tap("#restGo"); tap("#zyRe"); if (N && N.mate && N.mate.s && N.charge >= 12) key("ArrowUp"); const w = ZYX.eggNext() || [...' + NEXT.ninja + '][0]; if (w) type(w); return 0; })()';
+const zyBot = '(() => { tap("#restGo"); tap("#zyRe"); if (N && N.mate && N.mate.s && N.charge >= ZYX.needOf(N.mate)) key("ArrowUp"); const w = ZYX.eggNext() || [...' + NEXT.ninja + '][0]; if (w) type(w); return 0; })()';
 add('注音打字 第一關', ZY, go('startDrill(1)'), bot('drill'), RES);
 [0, 1, 2].forEach(function (s) { add('注音打字 第二關 ' + (s + 1), ZY, go('startDrill(2, ' + s + ')'), bot('drill'), RES); });
 [['w', '打地鼠'], ['m', '流星雨'], ['n', '忍者']].forEach(function (m) {

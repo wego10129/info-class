@@ -4,11 +4,13 @@
    題庫：data/zhuyin-data.js。樣式：games/ninja/zhuyin.css。 */
 (function(){
   /* ---------- 可調整的數字（都是推估值，教室試玩後校正） ---------- */
-  const YA_KEYS = 8,        /* 芽芽：連對幾個鍵補 1 格生命（打地鼠：多 1 秒） */
-        SKILL_KEYS = 12,    /* 運動會的夥伴：按對幾個鍵可以用一次絕招 */
+  const YA_KEYS = 10, YA_SEC = 2,   /* 芽芽：總共按對幾個鍵補 1 格生命（按錯、被碰到都不歸零）；打地鼠改成多幾秒 */
+        SKILL_KEYS = 10,    /* 運動會的夥伴：按對幾個鍵可以用一次絕招（有寫 need 的用自己的） */
         KE_SLOW = 1.2,      /* 殼殼：敵人的時間變成幾倍 */
         LIANG_WAIT = 2500,  /* 亮亮：幾毫秒沒按對就亮出那個鍵 */
-        STICK_MS = 3000, PUSH_MS = 2500, DOUBLE_N = 5,
+        STICK_MS = 6000, CLONE_SEC = 4, DOUBLE_N = 5, BONUS_MAX = 12,   /* BONUS_MAX：打地鼠一局裡，夥伴最多幫忙加幾秒（沒有上限的話，打字很快的人永遠玩不完） */
+        NEW_MUL = 2, HARD_MUL = 2,         /* 本課新注音、容易弄混的注音，出現的機會變成幾倍 */
+        SUB_MIN = 10, TWO_MIN = 4,         /* 第二關的小關：有幾種不同的題目才開（2-1 只要 TWO_MIN 種） */
         EGG_CHANCE = .34, EGG_WAIT = 40, RETRY_WAIT = 60;   /* 彩蛋出現機率、彩蛋等幾秒、「再試一次」等幾秒（放著不動也要能結束） */
 
   /* ---------- 鍵位：讀實體按鍵（e.code），中文、英文輸入法都一樣 ---------- */
@@ -19,6 +21,14 @@
     [1.25, [['Z','ㄈ'],['X','ㄌ'],['C','ㄏ'],['V','ㄒ'],['B','ㄖ'],['N','ㄙ'],['M','ㄩ'],[',','ㄝ','Comma'],['.','ㄡ','Period'],['/','ㄥ','Slash']]]];
   const CODE = {}, CAP = {};
   ROWS.forEach(([, ks]) => ks.forEach(([c, z, code]) => { CODE[code || 'Key' + c] = z; CAP[z] = c; }));
+  const ALL = Object.values(CODE).join('');
+  const SP = '␣';   /* 一聲：兩個注音以上、沒有聲調記號的題目，最後按空白鍵（老師 2026-12-28）；只有一個鍵的題目不用按 */
+  CODE.Space = SP; CAP[SP] = '空白鍵';
+  /* 學校課本（宏全資訊）0-1～0-6 */
+  const LESSONS = ['ㄧㄨㄩㄐㄑㄒ','ㄅㄆㄇㄈㄚㄛ','ㄉㄊㄋㄌㄜㄝ','ㄍㄎㄏㄞㄟㄠㄡ','ㄓㄔㄕㄖㄗㄘㄙ','ㄢㄣㄤㄥㄦ'];
+  /* 指法順序：食指 → 食指往中間伸 → 中指 → 無名指 → 小指 → 聲調；同一根手指由上到下 */
+  const FLOW = 'ㄐㄑㄒㄧㄨㄩㄓㄔㄕㄖㄗㄘㄙㄍㄎㄏㄚㄛㄜㄝㄉㄊㄋㄌㄞㄟㄠㄡㄅㄆㄇㄈㄢㄣㄤㄥㄦˇˋˊ˙';
+  const ROWNO = {}; ROWS.forEach(([, ks], y) => ks.forEach(k => ROWNO[k[1]] = y));
   const TONE = {'ˊ':'二聲', 'ˇ':'三聲', 'ˋ':'四聲', '˙':'輕聲'}, isTone = c => !!TONE[c];
   const FINGER = {}; [['左手小指','ㄅㄆㄇㄈ'],['左手無名指','ㄉㄊㄋㄌ'],['左手中指','ˇㄍㄎㄏ'],['左手食指','ˋㄐㄑㄒㄓㄔㄕㄖ'],['右手食指','ˊ˙ㄗㄘㄙㄧㄨㄩ'],['右手中指','ㄚㄛㄜㄝ'],['右手無名指','ㄞㄟㄠㄡ'],['右手小指','ㄢㄣㄤㄥㄦ']]
     .forEach(([f, s]) => [...s].forEach(c => FINGER[c] = f));
@@ -28,75 +38,120 @@
     el.classList.add('zy');
     ROWS.forEach(([off, ks], y) => ks.forEach(([c, z], x) => {
       const d = document.createElement('div'); d.className = 'k' + (c === 'F' || c === 'J' ? ' home' : ''); d.dataset.k = z;
-      d.style.left = ((off + x) / 11.25 * 100) + '%'; d.style.top = (y * 25) + '%';
+      d.style.left = ((off + x) / 11.25 * 100) + '%'; d.style.top = (y * 100 / 4.8) + '%';
       d.innerHTML = `<div class="cap"><small class="en">${c}</small><span class="lbl">${z}</span>${isTone(z) ? `<em>${TONE[z]}</em>` : ''}</div>`; el.appendChild(d); }));
+    const d = document.createElement('div'); d.className = 'k space'; d.dataset.k = SP; d.innerHTML = '<div class="cap"><span class="lbl">空白鍵（一聲）</span></div>'; el.appendChild(d);
   }
   const how = w => w.length === 1 ? `${isTone(w) ? TONE[w] + '・' : ''}${FINGER[w]}・鍵盤的 ${CAP[w]}${w === 'ㄑ' || w === 'ㄨ' ? '（鍵上有凸起來的小橫線）' : ''}`
-    : w.endsWith('˙') ? '輕聲寫在最上面，電腦要最後按 7' : isTone(w[w.length-1]) ? `最後按${TONE[w[w.length-1]]}` : '';
+    : w.endsWith('˙') ? '輕聲寫在最上面，電腦要最後按 7' : isTone(w[w.length-1]) ? `最後按${TONE[w[w.length-1]]}` : w.endsWith(SP) ? '沒有聲調記號就是一聲，最後按空白鍵' : '';
 
   /* ---------- 直式注音：左欄注音、右欄聲調；輕聲在最上面（但最後按） ----------
-     cls(i)＝第 i 個鍵的樣式（ok／next／cur／bad）。拼不成音的組合（保底題）排成一橫排 */
+     cls(i)＝第 i 個鍵的樣式（ok／next／cur／bad）。一聲在右下角畫一個小空白鍵。拼不成音的組合（保底題）排成一橫排 */
   const Z = window.ZHUYIN || {base:[], syl:[]}, BASE = new Set(Z.base);
-  const bodyOf = w => [...w].filter(c => !isTone(c)).join('');
-  const isSyl = w => { const t = [...w].filter(isTone), b = bodyOf(w); return w.length > 1 && t.length <= 1 && (!t.length || w.endsWith(t[0])) && (BASE.has(b) || (b.length === 1 && t.length === 1)); };
+  const isTail = c => isTone(c) || c === SP, bodyOf = w => [...w].filter(c => !isTail(c)).join('');
+  const seal = w => w.length > 1 && !isTail(w[w.length-1]) ? w + SP : w;   /* 兩個鍵以上、沒有聲調＝一聲，補上空白鍵 */
+  const isSyl = w => { const b = bodyOf(w), t = w.slice(b.length); return !!b && w.startsWith(b) && t.length === 1 && (BASE.has(b) || (b.length === 1 && isTone(t))); };
+  const units = w => w.match(/[^ˊˇˋ˙␣]+[ˊˇˋ˙␣]/g) || [w];
   function html(w, cls){
-    cls = cls || (() => ''); const a = [...w], sp = (c, i, x) => `<span class="${x || ''} ${cls(i)}">${c}</span>`;
-    if (!isSyl(w)) return `<span class="zy row n${a.length}">${a.map((c, i) => sp(c, i)).join('')}${a.length === 1 && isTone(w) ? `<em>${TONE[w]}</em>` : ''}</span>`;
-    const L = a.length - 1, t = isTone(a[L]) ? a[L] : '', b = t ? a.slice(0, L) : a;
-    return `<span class="zy n${b.length}"><span class="c">${t === '˙' ? sp('˙', L, 'nt') : ''}${b.map((c, i) => sp(c, i)).join('')}</span>${t && t !== '˙' ? sp(t, L, 't') : ''}</span>`;
+    cls = cls || (() => ''); const a = [...w], us = units(w), sp = (c, i, x) => `<span class="${x || ''} ${cls(i)}">${c}</span>`, spc = i => sp('<i></i>', i, 't sp');
+    if (us.length > 1 && us.join('') === w && us.every(isSyl)){ let at = 0; return `<span class="zy2">${us.map(u => { const o = at; at += u.length; return html(u, i => cls(o + i)); }).join('')}</span>`; }
+    if (!isSyl(w)) return `<span class="zy row n${a.length}">${a.map((c, i) => c === SP ? spc(i) : sp(c, i)).join('')}${a.length === 1 && isTone(w) ? `<em>${TONE[w]}</em>` : ''}</span>`;
+    const L = a.length - 1, t = a[L], b = a.slice(0, L);
+    return `<span class="zy n${b.length}"><span class="c">${t === '˙' ? sp('˙', L, 'nt') : ''}${b.map((c, i) => sp(c, i)).join('')}</span>${t === SP ? spc(L) : t !== '˙' ? sp(t, L, 't') : ''}</span>`;
   }
 
-  /* ---------- 出題：只出真的音；選的注音拼不出來時才用保底題 ---------- */
-  let ck = '', cache = {};
-  function pool(kind, lo, hi){
-    const ks = KEYS().join(''); if (ck !== ks){ ck = ks; cache = {}; }
-    const id = kind + lo + hi; if (cache[id]) return cache[id];
-    const S = new Set(ks), tones = [...ks].some(isTone), fit = w => w.length >= lo && w.length <= hi && [...w].every(c => S.has(c));
-    const src = kind === 'no' || (kind === 'real' && !tones) ? Z.base          /* 不標聲調的音（不等於一聲，只當拼讀練習） */
-      : Z.syl.filter(w => kind === 'real' || (kind === 'tone') === isTone(w[w.length-1]));   /* first＝真的有一聲的音 */
-    return cache[id] = src.filter(fit);
+  /* ---------- 出題：只出真的音；選的注音拼不出來時才用保底題 ----------
+     pool：one＝真的有一聲的音（最後加空白鍵）、tone＝有聲調的音、real＝兩種都算；lo～hi＝幾個注音（不算聲調、空白鍵） */
+  const cache = {};
+  function pool(kind, lo, hi, keys){
+    const ks = [...(keys || KEYS())].join(''), id = [kind, lo, hi, ks].join(); if (cache[id]) return cache[id];
+    const S = new Set(ks);
+    return cache[id] = Z.syl.filter(w => { const t = isTone(w[w.length-1]), n = w.length - (t ? 1 : 0);
+      return n >= (t ? lo : Math.max(2, lo)) && n <= hi && (kind === 'real' || (kind === 'tone') === t) && [...w].every(c => S.has(c)); }).map(seal);
   }
+  /* 本課＝全部的鍵都選到的課裡面，最後面的那一課；湊不滿任何一課＝沒有 */
+  const lessonOf = keys => { const S = new Set(keys); for (let i = LESSONS.length - 1; i >= 0; i--) if ([...LESSONS[i]].every(c => S.has(c))) return i; return -1; };
+  const newKeys = () => LESSONS[lessonOf(KEYS())] || '';
+  const HARD = /[ㄓㄔㄕㄗㄘㄙㄣㄥㄢㄤㄋㄌ]/;
   let last = [];
-  function pick(list, mul){
-    const c = list.filter(w => !last.includes(w)), l = c.length ? c : list;
-    const wt = w => [...w].reduce((s, k) => s + wOf(k), 0) / w.length * (mul ? mul(w) : 1);
+  function pick(list, hard){
+    const c = list.filter(w => !last.includes(w)), l = c.length ? c : list.length > 1 ? list.filter(w => w !== last[last.length-1]) : list, nk = newKeys();
+    const wt = w => [...w].reduce((s, k) => s + wOf(k), 0) / w.length * ([...w].some(k => nk.includes(k)) ? NEW_MUL : 1) * (hard && HARD.test(w) ? HARD_MUL : 1);
     let r = Math.random() * l.reduce((s, w) => s + wt(w), 0), o = l[l.length-1];
     for (const w of l){ r -= wt(w); if (r < 0){ o = w; break; } }
     last.push(o); if (last.length > 4) last.shift(); return o;
   }
+  /* 好不好按：有幾個注音在最上排（數字）、最下排 */
+  const reach = w => [...bodyOf(w)].filter(c => ROWNO[c] === 0 || ROWNO[c] === 3).length;
+  const easy = (l, min) => { const e = l.filter(w => !reach(w)); return e.length >= min ? e : l.slice().sort((a, b) => reach(a) - reach(b)).slice(0, Math.max(min, e.length)); };
   /* 保底：同一直排上下連著打；沒有同一直排的就隨便排（只選聲調、只選兩三個鍵時） */
   function mix(len){
     const ks = KEYS(), cols = COLS.map(c => [...c].filter(k => ks.includes(k))).filter(c => c.length > 1), src = cols.length && Math.random() < .7 ? rnd(cols) : ks;
-    let w = ''; len = Math.min(len, 3);
-    for (let i = 0; i < len; i++) w += rnd(src.length > 1 ? src.filter(k => k !== w[i-1]) : src);
-    return w;
+    let w = ''; const n = Math.max(2, Math.min(len, 4) - 1);
+    for (let i = 0; i < n; i++) w += rnd(src.length > 1 ? src.filter(k => k !== w[i-1]) : src);
+    return seal(w);
   }
-  /* 遊戲用：最多 len 個鍵的題目（一定不會超過 len）。新手只出常用的音 */
-  function word(len){
-    if (len <= 1) return pickWeighted(KEYS(), last[last.length-1]);
-    let l = pool('real', len, len); if (l.length < 3) l = pool('real', 2, len);
-    if (!l.length) return mix(len);
-    const nov = (N && N.id === 'novice') || (RC && RC.id === 'novice');
-    return pick(nov ? l.slice(0, Math.max(8, Math.ceil(l.length * .4))) : l);
+  /* 遊戲用：最多 len 個鍵的題目（聲調、空白鍵都算一個鍵）；len 是 1＝只認鍵。
+     小關越後面越難：第 1 小關先出好按的，第 2、3 小關加入最上排、最下排，第 4 小關起全部混在一起。max＝一定不可以超過幾個鍵（影子賽車） */
+  function word(len, max){
+    if (len <= 1) return pick(KEYS());
+    const all = pool('real', 1, 3), fit = (a, b) => all.filter(w => w.length >= a && w.length <= b);
+    let l = fit(len, len); if (l.length < 3) l = fit(2, max || Math.max(3, len));
+    if (!l.length) return max && max < 3 ? pick(KEYS()) : mix(Math.max(3, len));
+    const lv = N ? (N.stage < 2 ? 0 : N.stage < 4 ? 1 : 2) : RC ? NINJA_ORDER.indexOf(RC.id) : 0;
+    if (lv === 0) return pick(easy(l, 4));
+    if (lv === 1){ const m = l.filter(w => reach(w) < 2); return pick(m.length > 3 ? m : l); }
+    return pick(l, true);
   }
-  /* 第二關：a＝2 個鍵、b＝3 個鍵、c＝加上聲調；普通＝常用的音、玄人＝有ㄧㄨㄩ的音、達人＝全部，容易弄混的多一點 */
+  /* ---------- 第二關的小關：依選到的注音拼得出幾種題目決定（老師 2026-12-28：沒有新題目的小關不要出現） ----------
+     two＝兩個注音、pair＝兩個音連著打、three＝三個注音、tone＝加上聲調。id 是紀錄的位置（a、b、c），不可改 */
+  const SUB_TXT = {two:'兩個注音', pair:'兩個音連著打', three:'三個注音', tone:'加上聲調', mix:'按鍵組合'};
+  function subsOf(keys, tiers){
+    const n = (k, a, b) => pool(k, a, b, keys).length, two = n('one', 2, 2), kinds = [['a', two >= TWO_MIN ? 'two' : 'mix']];
+    if (n('one', 3, 3) >= SUB_MIN) kinds.push(['b', 'three']); else if (two * (two - 1) >= SUB_MIN) kinds.push(['b', 'pair']);
+    if (n('tone', 1, 3) >= SUB_MIN) kinds.push(['c', 'tone']);
+    return kinds.map(([id, kind], i) => { const no = '2-' + (i + 1), sub = SUB_TXT[kind];
+      return {id, kind, no, sub, name:`第二關 ${no}・${sub}`, tiers:tiers ? tiers([2, 4]).map(t => Object.assign(t, {pat:(kind === 'pair' ? 'p' : '') + t.pat})) : null}; });
+  }
+  /* 普通＝好按的（中間兩排）、玄人＝加上最上排和最下排、達人＝全部，容易弄混的多一點 */
   function drill(si, pat){
-    let l = si === 0 ? pool('no', 2, 2) : si === 1 ? pool('no', 3, 3).concat(pool('tone', 3, 3)) : pool('tone', 2, 4);
-    if (si === 2 && !l.length) l = pool('first', 2, 3);
-    if (l.length < 2) l = pool('no', 2, 3);
-    if (l.length < 2) return mix(2);
-    const top = r => l.slice(0, Math.max(6, Math.ceil(l.length * r)));
-    if (pat === 'near') return pick(top(.35));
-    if (pat === 'cross'){ const m = top(.7).filter(w => /[ㄧㄨㄩ]/.test(w)); return pick(m.length > 2 ? m : top(.7)); }
-    return pick(l, w => /[ㄣㄥㄢㄤㄓㄔㄕㄗㄘㄙㄖㄌㄈㄏ]/.test(w) ? 2 : 1);
+    const kind = (L2_SUBS[si] || L2_SUBS[0]).kind; if (kind === 'mix') return mix(3);
+    if (kind === 'pair') return pair(pat);
+    const l = kind === 'two' ? pool('one', 2, 2) : kind === 'three' ? pool('one', 3, 3) : pool('tone', 1, 3);
+    if (pat === 'near') return pick(easy(l, 2));
+    if (pat === 'cross'){ const m = l.filter(reach); return pick(m.length > 1 ? m : l); }
+    return pick(l, true);
   }
-  const PAT = {near:'常用的音', cross:'有「ㄧ、ㄨ、ㄩ」的音', jump:'全部混在一起'};
+  /* 兩個音連著打：普通＝只換一個注音（ㄐㄧ → ㄐㄩ）、玄人＝兩個都換（ㄐㄧ → ㄒㄩ）、達人＝全部（有選聲調就加進來） */
+  function pair(pat){
+    const l = pool(pat === 'pjump' ? 'real' : 'one', 2, 2), a = pick(l), A = bodyOf(a);
+    const b = l.filter(w => { const B = bodyOf(w), d = (A[0] !== B[0]) + (A[1] !== B[1]); return pat === 'pnear' ? d === 1 : pat === 'pcross' ? d === 2 : d > 0; });
+    return a + pick(b.length ? b : l.filter(w => w !== a));
+  }
+  const PAT = {near:'好按的音（中間兩排）', cross:'有最上排、最下排的音', jump:'全部混在一起', pnear:'只換一個注音', pcross:'兩個音都不一樣', pjump:'全部混在一起'};
   function raceChunks(C){   /* 全部加起來剛好 C.len 個鍵（影子車要比同樣的長度） */
     const out = []; let tot = 0;
-    while (tot < C.len){ const left = C.len - tot; let w = word(Math.min(ri(C.chunk[0], C.chunk[1]), left));
-      if (left - w.length === 1 && w.length > 2) w = word(w.length - 1);
-      out.push(w); tot += w.length; }
+    while (tot < C.len){ const left = C.len - tot, w = word(Math.min(ri(C.chunk[0], C.chunk[1]), left), left); out.push(w); tot += w.length; }
     return out;
+  }
+  /* 第一關出題（老師 2026-12-28：比照英文，要有指法順序）：第 1 次照手指順序、第 2 次左右手輪流、第 3 次起不熟的多出現 */
+  function l1Queue(n, plays){
+    const ks = KEYS(), nk = newKeys() || ks.filter(k => !isTone(k)).join('') || ks.join(''), by = (a, b) => FLOW.indexOf(a) - FLOW.indexOf(b), q = [];
+    if (plays === 0){
+      const base = 'ㄑㄨ'.split('').filter(k => ks.includes(k)), tones = ks.filter(k => isTone(k) && !nk.includes(k)).sort(by);
+      let seq = [...nk].sort(by); if (seq.length + tones.length <= n) seq = seq.concat(tones);
+      if (base.length === 2 && seq.length + 2 <= n) q.push(...base);
+      q.push(...seq.slice(0, n - q.length)); if (base.length === 2 && q.length + 2 <= n) q.push(...base);
+    } else if (plays === 1){
+      const ord = [2, 1, 3, 0], fin = k => ['ㄐㄑㄒㄧㄨㄩ','ㄓㄔㄕㄖㄗㄘㄙ','ㄍㄎㄏㄚㄛㄜㄝ','ㄉㄊㄋㄌㄞㄟㄠㄡ','ㄅㄆㄇㄈㄢㄣㄤㄥㄦ'].findIndex(g => g.includes(k)) >>> 0;
+      const all = ks.slice().sort((a, b) => nk.includes(b) - nk.includes(a) || fin(a) - fin(b) || ord.indexOf(ROWNO[a]) - ord.indexOf(ROWNO[b]));
+      const L = all.filter(k => FINGER[k][0] === '左'), Rr = all.filter(k => FINGER[k][0] === '右'), A = L.length ? L : Rr, B = Rr.length ? Rr : L;
+      if (A !== B) for (let i = 0; q.length < n; i++) q.push(A[i % A.length], B[i % B.length]);
+      else for (let i = 0; q.length < n; i++) q.push(A[i % A.length]);
+      q.length = Math.min(q.length, n);
+    }
+    while (q.length < n){ const c = ks.filter(k => k !== q[q.length-1]); q.push(pick(c.length ? c : ks)); }
+    return q;
   }
   /* 沿用英文版的說明文字，把用詞換成注音版的 */
   const SAY = [[/在下面的打字欄位打出來/g, '在鍵盤上按出來'], [/在下面的打字欄位打出/g, '在鍵盤上按出'], [/在打字欄位依序打出/g, '從上到下，按出'], [/在打字欄位打出/g, '在鍵盤上按出'], [/（不用按 Enter）/g, ''],
@@ -105,25 +160,28 @@
 
   /* ---------- 按鍵：不用打字欄位，按錯改按對的就好 ---------- */
   const no = k => kb.els(k).forEach(x => { x.classList.add('no'); setTimeout(() => x.classList.remove('no'), 350); });
+  /* 最後一步最容易忘：一聲要按空白鍵、有聲調要按聲調 */
+  function tip(want, k){ if (want === SP) remind('沒有聲調記號就是一聲，最後按空白鍵'); else if (k === SP && isTone(want)) remind(`這個音有聲調，最後按${TONE[want]}`); }
   function feed(k){
     if (egg) return eggKey(k);
     const before = tin.value, v = before + k;
+    if (k === SP && !before) return;   /* 還沒開始打這一題：多按的空白鍵不算錯 */
     if (screen === 'drill'){
       if (!D || D.locked) return;
       const ok = D.word.startsWith(v); tin.value = v; drillInput(v);
-      if (!ok){ no(k); if (D && !D.locked){ tin.value = before; D.badLen = 0; } }
+      if (!ok){ no(k); if (D && !D.locked){ tin.value = before; D.badLen = 0; } tip(D && D.word[before.length], k); }
     } else if (screen === 'race'){
       if (!RC || RC.locked) return;
       const ok = RC.chunks[RC.ci].startsWith(v); tin.value = v; raceInput(v);
-      if (!ok){ no(k); if (RC && !RC.locked){ tin.value = before; RC.badLen = 0; } }
+      if (!ok){ no(k); if (RC && !RC.locked){ tin.value = before; RC.badLen = 0; tip(RC.chunks[RC.ci][before.length], k); } }
     } else if (screen === 'ninja'){
       const n = N; if (!n || n.locked || n.rest) return;
       const ok = n.es.some(e => e.word.startsWith(v));
       /* 換目標：這個鍵剛好是另一個敵人的第一個注音。只換目標，不算連對、不算進亂敲偵測的「打對」 */
-      if (!ok && before && n.es.some(e => e.word.startsWith(k) && !e.word.startsWith(before))){ n.lastLen = 0; n.sw = true; n.run = 0; tin.value = k; ninjaInput(k); n.sw = false; hintOff(n); panel(); return; }
-      if (ok) goodKey(n); else n.run = 0;
+      if (!ok && before && n.es.some(e => e.word.startsWith(k) && !e.word.startsWith(before))){ n.lastLen = 0; n.sw = true; tin.value = k; ninjaInput(k); n.sw = false; hintOff(n); panel(); if (n.es.some(e => e.word === before + SP)) tip(SP, k); return; }
+      if (ok) goodKey(n);
       tin.value = v; ninjaInput(v);
-      if (!ok){ no(k); if (N === n && !n.over && tin.value){ tin.value = before; n.lastLen = before.length; n.badLen = 0; drawWords(); } panel(); }
+      if (!ok){ no(k); if (N === n && !n.over && tin.value){ tin.value = before; n.lastLen = before.length; n.badLen = 0; drawWords(); } panel(); const t = N === n && n.es.find(e => e.word.startsWith(before)); if (before && t) tip(t.word[before.length], k); }
     }
   }
   function clearTyped(){   /* Backspace、Esc：從這一題的第一個注音重打 */
@@ -134,7 +192,7 @@
   function onKey(e){
     if (e.ctrlKey || e.altKey || e.metaKey) return;
     const k = CODE[e.code] || (!e.code && FINGER[e.key] ? e.key : null);
-    if (k || ['Space', 'Tab', 'Backspace', 'ArrowUp', 'ArrowDown', 'Quote'].includes(e.code)) e.preventDefault();   /* 不要動到網頁 */
+    if (k || ['Tab', 'Backspace', 'ArrowUp', 'ArrowDown', 'Quote'].includes(e.code)) e.preventDefault();   /* 不要動到網頁 */
     if (k) kb.els(k).forEach(x => x.classList.add('down'));
     const a = document.activeElement; if (a && a !== document.body && !a.closest('.go-cover')) a.blur();   /* 空白鍵、Enter 不要按到畫面上的按鈕 */
     if (e.repeat) return; Sound.init();
@@ -156,7 +214,7 @@
     return s;
   }
   const MATES = [
-    {id:'ya', name:'芽芽', ab:'長回來', d:`連對 ${YA_KEYS} 個鍵，補 1 格生命`, dw:`連對 ${YA_KEYS} 個鍵，多 1 秒`, eyes:[39,54,61,54], g:`
+    {id:'ya', name:'芽芽', ab:'長回來', d:`每按對 ${YA_KEYS} 個鍵，補 1 格生命`, dw:`每按對 ${YA_KEYS} 個鍵，多 ${YA_SEC} 秒`, eyes:[39,54,61,54], g:`
       <path d="M50 34 Q48 20 50 12" stroke="${INK}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M50 34 Q48 20 50 12" stroke="#4CAF50" stroke-width="3.5" fill="none" stroke-linecap="round"/>
       <path d="M50 14 Q30 0 18 14 Q34 28 50 14Z M50 14 Q70 -2 84 12 Q66 28 50 14Z" fill="#7BC96F" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
       <path d="M18 66 Q18 32 50 32 Q82 32 82 66 Q82 94 50 94 Q18 94 18 66Z" fill="#F3D9A4" stroke="${INK}" stroke-width="4"/>
@@ -179,29 +237,30 @@
       <path d="M40 22 Q34 8 24 10 M60 22 Q66 8 76 10" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="23" cy="10" r="4" fill="#FFE066" stroke="${INK}" stroke-width="2.5"/><circle cx="77" cy="10" r="4" fill="#FFE066" stroke="${INK}" stroke-width="2.5"/>
       <path d="M32 62 Q32 96 50 96 Q68 96 68 62Z" fill="#FFD84D" stroke="${INK}" stroke-width="4"/><path d="M34 76 H66 M38 87 H62" stroke="${INK}" stroke-width="3"/>
       <circle cx="50" cy="42" r="23" fill="#3E5C8A" stroke="${INK}" stroke-width="4"/>${eyes(42,41,59,41,6.5)}<path d="M45 53 Q50 57 56 53" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`},
-    {id:'goo', s:true, call:['ㄍㄨ','ㄌㄨ'], name:'咕嚕', ab:'果凍黏黏', d:'黏住全部，停 3 秒', eyes:[38,62,62,62], g:`
+    {id:'goo', s:true, call:['ㄍㄨ','ㄌㄨ'], name:'咕嚕', ab:'果凍黏黏', d:`黏住全部，停 ${STICK_MS / 1000} 秒`, dw:`黏住地鼠 ${STICK_MS / 1000} 秒，不會縮回去`, eyes:[38,62,62,62], g:`
       <path d="M14 94 Q10 48 50 30 Q90 48 86 94 Q68 88 50 94 Q32 88 14 94 Z" fill="#22C3A6" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
       <path d="M28 52 Q36 40 48 37" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>
       <path d="M50 30 Q46 18 54 10 Q58 22 50 30 Z" fill="#22C3A6" stroke="${INK}" stroke-width="3"/>
       ${eyes(38,62,62,62,9)}<path d="M42 78 Q50 85 58 78" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`},
-    {id:'horn', s:true, call:['ㄐㄧㄠˇ','ㄐㄧㄠˇ'], name:'角角', ab:'閃電推推', d:'把全部推遠一點', dw:'地鼠再多待一下', eyes:[42,52,58,52], g:`
+    {id:'horn', s:true, call:['ㄐㄧㄠˇ','ㄐㄧㄠˇ'], name:'角角', ab:'閃電推推', d:'把全部推回起點', dw:'全部地鼠重新算時間', eyes:[42,52,58,52], g:`
       <ellipse cx="36" cy="90" rx="10" ry="6" fill="#9466EE" stroke="${INK}" stroke-width="3.5"/><ellipse cx="64" cy="90" rx="10" ry="6" fill="#9466EE" stroke="${INK}" stroke-width="3.5"/>
       <path d="M44 30 L50 6 L56 30 Z" fill="#FFE066" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
       <circle cx="50" cy="58" r="30" fill="#9466EE" stroke="${INK}" stroke-width="4"/>
       <circle cx="50" cy="54" r="14" fill="#fff" stroke="${INK}" stroke-width="3.5"/><circle cx="54" cy="55" r="6.5" fill="${INK}"/><circle cx="56" cy="52" r="2" fill="#fff"/>
       <path d="M38 76 Q50 72 62 76 L58 80 L54 76 L50 80 L46 76 L42 80 Z" fill="#fff" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`},
-    {id:'shadow', s:true, n:true, call:['ㄧㄥˇ','ㄨㄢˊ'], name:'影丸', ab:'影子分身', d:'分身幫你擋下一次', dw:'分身幫你多 3 秒', eyes:[42,65,60,65], g:`
+    {id:'shadow', s:true, n:true, call:['ㄧㄥˇ','ㄨㄢˊ'], name:'影丸', ab:'影子分身', d:'打倒最前面 1 個，再幫你擋 1 次', dw:`分身幫你多 ${CLONE_SEC} 秒`, eyes:[42,65,60,65], g:`
       <path d="M30 40 L6 30 L12 44 L2 52 L30 50 Z" fill="#E5484D" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
       <path d="M26 94 Q20 60 30 38 Q50 14 70 38 Q80 60 74 94 Z" fill="#2B3A55" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
       <rect x="28" y="40" width="46" height="14" rx="7" fill="#E5484D" stroke="${INK}" stroke-width="3"/>
       <path d="M36 62 L48 66 L36 68 Z M66 62 L54 66 L66 68 Z" fill="#FFE066" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
       <path d="M40 80 L46 77 L50 81 L54 77 L60 80" stroke="#8FA3BF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`},
-    {id:'spike', s:true, call:['ㄘˋ','ㄘˋ'], name:'刺刺', ab:'火球加倍', d:`接下來 ${DOUBLE_N} 個，分數加倍`, eyes:[40,58,60,58], g:`${spikes('#D97706', 12, 28, 42, 60)}
+    {id:'spike', s:true, need:12, call:['ㄘˋ','ㄘˋ'], name:'刺刺', ab:'火球加倍', d:`接下來 ${DOUBLE_N} 個，分數加倍`, eyes:[40,58,60,58], g:`${spikes('#D97706', 12, 28, 42, 60)}
       <circle cx="50" cy="62" r="30" fill="#F59E0B" stroke="${INK}" stroke-width="4"/>
       ${eyes(40,58,60,58,7)}<path d="M40 74 Q50 80 60 74" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M54 76 L56 82 L58 75 Z" fill="#fff" stroke="${INK}" stroke-width="2"/>`}];
+  const needOf = o => o.need || SKILL_KEYS;
   const by = id => MATES.find(m => m.id === id);
   const pic = o => `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="96" rx="30" ry="4" fill="rgba(0,0,0,.22)"/>${o.g}</svg>`;
-  const abTxt = (o, mole) => (o.s ? `按對 ${SKILL_KEYS} 個鍵，按 ↑：` : '') + (mole && o.dw ? o.dw : o.d);
+  const abTxt = (o, mole) => (o.s ? `按對 ${needOf(o)} 個鍵，按 ↑：` : '') + (mole && o.dw ? o.dw : o.d);
 
   /* 紀錄（所有範圍共用一份）：got＝有誰、pick＝這次帶誰、eggs＝遇過幾次彩蛋。老師示範不存 */
   let S = null; const SKEY = 'zhuyintype1_mates';
@@ -259,42 +318,47 @@
   /* ---------- 夥伴在遊戲裡 ---------- */
   const say2 = (t, k) => fx($('#nFx'), k || 'ok', t);
   function start(n){
-    n.mate = cur(); n.run = 0; n.charge = 0; n.shield = n.mate.id === 'pao' ? 1 : 0; n.clone = 0; n.dbl = 0; n.re = 0; n.stScore = 0; n.keyAt = 0;
+    n.mate = cur(); n.charge = 0; n.shield = n.mate.id === 'pao' ? 1 : 0; n.clone = 0; n.dbl = 0; n.re = 0; n.stScore = 0; n.keyAt = 0; n.tms = 0; n.okKeys = 0; n.medal = 0; n.bonus = 0;
     $('#player').innerHTML = pic(n.mate); $('#player').classList.remove('bubble', 'clone'); panel();
   }
   function panel(){
     const el = $('#nMate'), n = N; if (!n || !n.mate || screen !== 'ninja'){ el.hidden = true; return; }
     const o = n.mate, dots = (a, m) => `<span class="dots">${Array.from({length:m}, (_, i) => `<i class="${i < a ? 'on' : ''}"></i>`).join('')}</span>`;
     let t = '', d = '', on = false;
-    if (o.id === 'ya'){ on = n.charge >= YA_KEYS; t = MOLE ? '連對多 1 秒' : on ? '存好 1 格生命' : `再對 ${YA_KEYS - n.charge} 個鍵，補 1 格生命`; d = dots(n.charge, YA_KEYS); }
+    if (o.id === 'ya'){ on = n.charge >= YA_KEYS; t = MOLE && n.bonus >= BONUS_MAX ? `已經加滿 ${BONUS_MAX} 秒` : on ? '存好 1 格生命' : `再對 ${YA_KEYS - n.charge} 個鍵，${MOLE ? `多 ${YA_SEC} 秒` : '補 1 格生命'}`; d = dots(n.charge, YA_KEYS); }
     else if (o.id === 'pao'){ on = !MOLE && !!n.shield; t = MOLE ? '每一小關多 2 秒' : n.shield ? '泡泡盾準備好了' : '下一小關再有泡泡盾'; }
     else if (o.id === 'ke') t = o.ab + '：' + (MOLE ? o.dw : o.d);
     else if (o.id === 'liang') t = '想不起來時，會亮燈';
-    else if (n.charge >= SKILL_KEYS){ on = true; t = `按 <kbd>↑</kbd> ${o.ab}`; }
-    else { t = n.clone ? '分身準備好了' : n.dbl ? `分數加倍：剩 ${n.dbl} 個` : o.ab; d = dots(n.charge, SKILL_KEYS); }
+    else if (n.charge >= needOf(o)){ on = true; t = `按 <kbd>↑</kbd> ${o.ab}`; }
+    else { t = n.clone ? '分身準備好了' : n.dbl ? `分數加倍：剩 ${n.dbl} 個` : o.ab; d = dots(n.charge, needOf(o)); }
     $('#player').classList.toggle('bubble', o.id === 'pao' && !!n.shield && !MOLE); $('#player').classList.toggle('clone', !!n.clone);
     el.hidden = false; el.className = 'nmate' + (on ? ' on' : ''); el.innerHTML = `<b>${o.name}</b><span>${t}</span>${d}`;
   }
-  const addTime = (n, ms) => { if (n.endAt){ n.endAt += ms; n.lastSec = null; } };
+  /* 打地鼠加秒；回傳真的加了幾秒（到了 BONUS_MAX 就不再加） */
+  const addTime = (n, sec) => { const a = n.endAt ? Math.min(sec, BONUS_MAX - n.bonus) : 0; n.bonus += a; if (a){ n.endAt += a * 1000; n.lastSec = null; } return a; };
+  const plus = (n, sec, who) => { const a = addTime(n, sec); say2(a ? `${who}多 ${a} 秒！` : `這一局已經加滿 ${BONUS_MAX} 秒了`, a ? 'ok' : 'mid'); };
   function heal(n){ if (n.lives >= n.C.lives) return; n.charge = 0; n.lives++; ninjaHud(); say2('芽芽補了 1 格生命！'); [659,784,988].forEach((c, i) => Sound.tone(c, .2, 'triangle', i*.1, .1)); hop(); }
   const hop = () => { const p = $('#player'); if (p.animate) p.animate([{transform:'translateY(0) scale(1)'}, {transform:'translateY(-26%) scale(1.12)'}, {transform:'translateY(0) scale(1)'}], {duration:420}); };
   const hintOff = n => { n.keyAt = performance.now(); if (n.hinted){ n.hinted = false; kb.clear(); } };
   function goodKey(n){   /* 每按對一個鍵 */
-    n.run++; hintOff(n); const o = n.mate;
-    if (o.id === 'ya'){ n.charge = n.run === 1 && n.charge < YA_KEYS ? 1 : Math.min(YA_KEYS, n.charge + 1);
-      if (n.charge >= YA_KEYS){ if (MOLE){ n.charge = 0; addTime(n, 1000); say2('芽芽：多 1 秒！'); hop(); } else heal(n); } }
-    else if (o.s && n.charge < SKILL_KEYS && ++n.charge === SKILL_KEYS){ say2(`按 ↑ 用「${o.ab}」！`); [784,1047].forEach((c, i) => Sound.tone(c, .15, 'triangle', i*.09, .08)); }
+    hintOff(n); const o = n.mate;
+    if (o.id === 'ya'){ n.charge = Math.min(YA_KEYS, n.charge + 1);
+      if (n.charge >= YA_KEYS){ if (MOLE){ n.charge = 0; if (n.bonus < BONUS_MAX){ plus(n, YA_SEC, '芽芽：'); hop(); } } else heal(n); } }
+    else if (o.s && n.charge < needOf(o) && ++n.charge === needOf(o)){ say2(`按 ↑ 用「${o.ab}」！`); [784,1047].forEach((c, i) => Sound.tone(c, .15, 'triangle', i*.09, .08)); }
     panel();
   }
   function skill(){
-    const n = N; if (!n || egg || screen !== 'ninja' || !n.mate || !n.mate.s || n.locked || n.rest || n.charge < SKILL_KEYS) return;
+    const n = N; if (!n || egg || screen !== 'ninja' || !n.mate || !n.mate.s || n.locked || n.rest || n.charge < needOf(n.mate)) return;
     MashGuard.ok();   /* 絕招存滿時按 ↑ 是對的鍵：就算現在還不能用，也不算亂敲 */
     const foes = n.es.filter(e => !e.heart), now = performance.now(), id = n.mate.id;
     if ((id === 'goo' || id === 'horn') && (!foes.length || n.frozenUntil)) return say2('等一下再用', 'mid');   /* 不會白白用掉 */
     n.charge = 0; hop(); [523,784,1175].forEach((c, i) => Sound.tone(c, .14, 'triangle', i*.07, .09));
-    if (id === 'goo'){ n.frozenAt = now; n.frozenUntil = now + STICK_MS; $('#enemyLayer').classList.add('sticky'); say2('黏住了！停 3 秒'); }
-    else if (id === 'horn'){ foes.forEach(e => { e.start = Math.min(now, e.start + PUSH_MS); e.el.classList.add('zap'); setTimeout(() => e.el.classList.remove('zap'), 500); }); say2(MOLE ? '地鼠再多待一下！' : '推遠了！'); }
-    else if (id === 'shadow'){ if (MOLE) addTime(n, 3000); else n.clone = 1; say2(MOLE ? '多 3 秒！' : '分身出來了！'); }
+    if (id === 'goo'){ n.frozenAt = now; n.frozenUntil = now + STICK_MS; $('#enemyLayer').classList.add('sticky'); say2(`黏住了！停 ${STICK_MS / 1000} 秒`); }
+    else if (id === 'horn'){ foes.forEach(e => { e.start = now; e.el.classList.add('zap'); setTimeout(() => e.el.classList.remove('zap'), 500); }); say2(MOLE ? '地鼠重新算時間！' : '全部推回起點！'); }
+    else if (id === 'shadow'){
+      if (MOLE){ plus(n, CLONE_SEC, ''); }
+      else { n.clone = 1; say2('分身出擊！'); const f = foes.slice().sort((a, b) => progress(b) - progress(a))[0], v = tin.value;
+        if (f){ defeat(f, true); if (v && N === n && !n.over && n.es.some(e => e.word.startsWith(v))){ tin.value = v; n.lastLen = v.length; drawWords(); } } } }   /* 正在打別的敵人：打到一半的字留著 */
     else { n.dbl = DOUBLE_N; say2(`接下來 ${DOUBLE_N} 個，分數加倍！`); }
     panel();
   }
@@ -306,7 +370,7 @@
   }
   const mul = n => { if (!n.dbl) return 1; n.dbl--; panel(); return 2; };   /* 刺刺：分數加倍 */
   function stage(n){   /* 換到下一小關 */
-    n.stScore = n.score; if (n.mate.id === 'pao'){ n.shield = 1; if (MOLE){ addTime(n, 2000); say2('泡泡：多 2 秒！'); } } panel();
+    n.stScore = n.score; if (n.mate.id === 'pao'){ n.shield = 1; if (MOLE){ plus(n, 2, '泡泡：'); } } panel();
   }
   function tick(n, now){   /* 亮亮：想不起來時亮出那個鍵 */
     if (n.mate.id !== 'liang' || n.hinted || n.C.glow || n.frozenUntil) return;
@@ -314,7 +378,39 @@
     if (!n.keyAt || now - n.keyAt < LIANG_WAIT){ n.keyAt = n.keyAt || now; return; }
     const t = target(tin.value); if (!t) return; kb.clear(); kb.show(t.word[tin.value.length] || t.word[0]); n.hinted = true; hop();
   }
-  function hurt(n){ n.run = 0; if (n.mate.id === 'ya'){ if (n.charge >= YA_KEYS) setTimeout(() => { if (N === n && !n.over && n.lives > 0) heal(n); }, 900); else n.charge = 0; } panel(); }
+  function hurt(n){ if (n.mate.id === 'ya' && n.charge >= YA_KEYS) setTimeout(() => { if (N === n && !n.over && n.lives > 0) heal(n); }, 900); panel(); }
+
+  /* ---------- 這節課的進步（老師 2026-12-28）：比「平均每個鍵幾秒」，不受夥伴、分數加倍影響 ----------
+     只算場上有敵人的時間（倒數、換關、選道具、休息、彩蛋、暫停都不算）；鍵數＝自己打倒的敵人的鍵數 */
+  function clock(n, now, on){ const d = now - (n.clkAt || now); n.clkAt = now; if (on && n.es.some(e => !e.heart)) n.tms += Math.min(250, d); }
+  const r2 = x => Math.round(x * 100) / 100, perKey = (sec, keys) => keys > 0 ? r2(sec / keys) : null;
+  /* o：val＝秒數（沒有＝舊紀錄，不列）、ok＝算不算過關（沒過關的不能拿最快）、total＝整局的秒數（不是每個鍵） */
+  function progList(hist, o){ return hist.map((h, i) => ({h, i, v:o.val(h), ok:o.ok ? !!o.ok(h) : true})).filter(x => x.v != null); }
+  const secTxt = (v, o) => o.total ? `${v.toFixed(1)} 秒` : `每鍵 ${v.toFixed(1)} 秒`;
+  function progHtml(hist, o){
+    const l = progList(hist, o), oks = l.filter(x => x.ok), best = Math.min(...oks.map(x => x.v)), mx = Math.max(...l.map(x => x.v)), me = l[l.length-1];
+    if (!l.length) return '';
+    const rows = l.map(x => `<div class="hist-row ${x === me && x.i === hist.length-1 ? 'now' : ''} ${x.ok && x.v === best ? 'best' : ''}"><span>${x === me && x.i === hist.length-1 ? '這次' : x.h.at}</span><span class="bar"><i style="width:${Math.round(x.v / mx * 100)}%"></i></span><span>${x.ok && x.v === best ? '🏅 ' : ''}${x.v.toFixed(1)} 秒</span><span class="hs">${x.ok ? '' : '未過關 '}${o.extra ? o.extra(x.h) : ''}</span></div>`).join('');
+    let say = '';
+    if (me.i === hist.length-1 && me.ok && oks.length > 1){ const a = oks[0], d = Math.round(a.v * 10) / 10 - Math.round(me.v * 10) / 10, nm = a.i === 0 && hist.length < HISTORY_MAX ? '第 1 次' : '前面的紀錄';
+      say = `<p class="gain">${nm} ${secTxt(a.v, o)} → 這次 ${secTxt(me.v, o)}${d > .04 ? `，快了 ${d.toFixed(1)} 秒！` : d < -.04 ? '，再練一次，會更快！' : '，一樣穩！'}</p>`; }
+    return `<b>這節課的紀錄（${o.total ? '全部打完' : '平均每個鍵'}幾秒，越短越快）</b>${rows}${say}`;
+  }
+  /* 結算畫面右上角的一句話：和長條圖比同一件事（速度），不看分數 */
+  function progTrend(hist, o){
+    const l = progList(hist, o).filter(x => x.ok), me = l[l.length-1]; if (!me || me.i !== hist.length-1) return null;
+    const old = l.slice(0, -1); if (!old.length) return {cls:'first', text:'🚀 第一次挑戰！'};
+    if (me.v < Math.min(...old.map(x => x.v))) return {cls:'best', text:'👍 最快的一次！'};
+    const p = old[old.length-1].v; return me.v < p ? {cls:'up', text:'⬆ 比上一次快！'} : me.v <= p * 1.05 ? {cls:'flat', text:'💪 穩住了！'} : {cls:'again', text:'🔁 再挑戰一次？'};
+  }
+  /* 打地鼠的三個目標：銅牌＝過關，接著還有銀牌、金牌（過關後才有下一個目標） */
+  const MEDAL = ['🥉 銅牌', '🥈 銀牌', '🥇 金牌'], medalOf = (C, k) => (C.medals || []).filter(x => k >= x).length;
+  function medalHud(n){
+    const M = n.C.medals, m = medalOf(n.C, n.kills);
+    if (m > n.medal){ n.medal = m; [784,988,1319].forEach((c, i) => Sound.tone(c, .16, 'triangle', i*.08, .09)); if (!n.over) remind(`${MEDAL[m-1]}達成！${M[m] ? `再敲 ${M[m] - n.kills} 隻拿${MEDAL[m].slice(3)}` : '全部拿到了，看你能敲幾隻！'}`); }
+    return m < M.length ? [`${m ? '下一個' : '過關'} ${MEDAL[m]}`, `${M[m]} 隻`] : ['獎牌', MEDAL[2]];
+  }
+  const medalTxt = C => `${C.medals[0]} 隻銅牌（過關）、${C.medals[1]} 隻銀牌、${C.medals[2]} 隻金牌`;
 
   /* 生命用完：可以從這一小關再試，過關一樣算 */
   let retry = null;   /* 正在問「再試一次」的那一局 */
@@ -325,7 +421,7 @@
     const end = () => { stop(); ninjaEnd(false); };
     const go = () => { stop();
       n.es.forEach(e => e.el.remove()); n.es = []; n.kills = Math.min(n.kills, stageEvery(n.C) * (n.stage - 1)); n.score = n.stScore; n.lives = n.C.lives; n.re++;
-      n.heartDue = n.pickDue = false; n.first = null; n.charge = n.dbl = n.clone = 0; n.run = 0; n.shield = n.mate.id === 'pao' ? 1 : 0; n.frozenUntil = 0; n.combo = 0; $('#enemyLayer').classList.remove('frozen', 'smoked', 'sticky');
+      n.heartDue = n.pickDue = false; n.first = null; n.charge = n.dbl = n.clone = 0; n.shield = n.mate.id === 'pao' ? 1 : 0; n.frozenUntil = 0; n.combo = 0; $('#enemyLayer').classList.remove('frozen', 'smoked', 'sticky');
       tinReset(); kb.clear(); ninjaHud(); panel();
       countdown(el, `第 ${n.stage} 小關，再試一次`, '生命補滿了，慢慢來', () => { if (N !== n) return; n.locked = false; n.nextAt = 0; n.holdUntil0 = performance.now(); }); };
     const key = e => { if (N !== n){ stop(); return; } if (paused != null) return; if (e.key === 'Enter' || e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); if (!e.repeat) (e.key === 'Enter' ? go : end)(); } };
@@ -345,13 +441,13 @@
   const maybeEgg = n => { if (eggMid(n)) setTimeout(() => { if (N === n && !n.locked && !n.over && paused == null && !n.es.length) eggShow(n, () => {}); }, 1650); };
   const slow = n => n.mate && n.mate.id === 'ke' ? KE_SLOW : 1;
   /* 道具步驟圖用的字卡（兩個注音，直的） */
-  const demoWord = () => pool('no', 2, 2)[0] || mix(2), demo = (a, b) => `<div class="d-word zyv"><span class="l1">${a}</span><span class="l2">${b}</span></div>`;
+  const demoWord = () => pool('one', 2, 2)[0] || mix(3), demo = (a, b) => `<div class="d-word zyv"><span class="l1">${a}</span><span class="l2">${b}</span></div>`;
   const eggWin = n => !n.egged && st().eggs === 0 && n.id === 'novice' && guests().length > 0;
   function eggShow(n, done){
     const o = rnd(guests()), ks = KEYS(), own = o.call.every(w => [...w].every(c => ks.includes(c)));
     const el = document.createElement('div'); el.id = 'nEgg'; $('#nStage').appendChild(el);
-    n.egged = true; n.locked = true; S.eggs++; keep(); tinReset(); kb.clear();
-    egg = {n, o, el, done, ws:own ? o.call : [word(2), word(2)], i:0, pos:0, at:performance.now(), left:EGG_WAIT, own};
+    document.querySelectorAll('#kb .down').forEach(x => x.classList.remove('down')); n.egged = true; n.locked = true; S.eggs++; keep(); tinReset(); kb.clear();
+    egg = {n, o, el, done, ws:own ? o.call.map(seal) : [word(3), word(3)], i:0, pos:0, at:performance.now(), left:EGG_WAIT, own};
     el.innerHTML = `<h2>咦？牠怎麼在這裡！</h2><p>${own ? `打字運動會的「${o.name}」來找你了。打出牠的名字，跟牠做朋友！` : '打字運動會的朋友來找你了。打出下面的注音，跟牠做朋友！'}</p><div class="eg-row"><div class="eg-me">${pic(n.mate)}</div><div class="eg-ws"></div><div class="eg-new">${pic(o)}</div></div><small>現在不會扣生命，慢慢打</small>`;
     [523,659,880,1319].forEach((c, i) => Sound.tone(c, .2, 'sine', i*.13, .09)); eggDraw();
     egg.t = setInterval(() => { if (!egg || egg.n !== n || N !== n) return stop(); if (paused == null && !egg.won && --egg.left <= 0) eggDone(false); }, 1000);
@@ -362,7 +458,8 @@
   }
   function eggKey(k){
     if (egg.won) return; const w = egg.ws[egg.i]; egg.left = EGG_WAIT;
-    if (w[egg.pos] !== k){ no(k); Sound.bad(); return; }
+    if (k === SP && !egg.pos) return;
+    if (w[egg.pos] !== k){ no(k); Sound.bad(); if (w[egg.pos] === SP) egg.el.querySelector('small').textContent = '沒有聲調記號就是一聲，最後按空白鍵'; return; }
     Sound.key(); if (++egg.pos >= w.length){ egg.i++; egg.pos = 0; }
     eggDraw(); if (egg.i >= egg.ws.length) eggDone(true);
   }
@@ -379,7 +476,7 @@
   /* 贏了之後：先看有沒有彩蛋，再到成績畫面 */
   const winThen = (n, win, f) => { if (win && N === n && eggWin(n)) eggShow(n, f); else f(); };
 
-  window.ZYX = {CODE, TONE, ROWS, ALL:Object.values(CODE).join(''), buildKb, how, html, word, mix, drill, PAT, raceChunks, say, onKey, start, panel, block, mul, stage, tick, hurt, outOf, ready, check, homeBar, homeBind, maybeEgg, eggShow, slow, skipMate:() => { okGo = true; }, demo, demoWord, winThen, stop,
+  window.ZYX = {CODE, TONE, ROWS, ALL, SP, LESSONS, lessonOf, subsOf, units, l1Queue, clock, perKey, progHtml, progTrend, MEDAL, medalOf, medalHud, medalTxt, needOf, buildKb, how, html, word, mix, drill, PAT, raceChunks, say, onKey, start, panel, block, mul, stage, tick, hurt, outOf, ready, check, homeBar, homeBind, maybeEgg, eggShow, slow, skipMate:() => { okGo = true; }, demo, demoWord, winThen, stop,
     pool, isSyl, MATES, mates:() => st(), reset(){ S = null; }, get egg(){ return egg; },
     get calm(){ return !!egg || (!!retry && retry === N); },   /* 彩蛋、「再試一次」畫面：沒有在打敵人，不算亂敲 */
     eggNext:() => egg && !egg.won ? egg.ws[egg.i][egg.pos] : '',

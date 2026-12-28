@@ -81,6 +81,8 @@ dialog .hd{display:flex;align-items:center;justify-content:space-between;gap:12p
 dialog h2{font-size:22px}
 dialog ul{margin:0;padding-left:1.2em;display:grid;gap:8px;font-size:16px}
 .x{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--card);font-size:22px;cursor:pointer;color:var(--ink)}
+.pvline{margin:8px 0 0;padding:8px 14px;border:3px solid var(--ink,#1B2836);border-radius:12px;background:#E8F6EC;font-size:17px;font-weight:700;line-height:1.6}
+.pvline.warn{background:#FFE3D6}
 </style>
 </head>
 <body>
@@ -113,10 +115,13 @@ dialog ul{margin:0;padding-left:1.2em;display:grid;gap:8px;font-size:16px}
       <button class="btn" type="button" data-p="">清空</button></div>
     <div class="kb" id="kb"></div>
     <p class="note">已選：<b id="picked">—</b>　點鍵帽可以加入或取消；快速選可以複選，再按一次就取消。</p>
+    <p class="pvline" id="pvline" aria-live="polite"></p>
     <aside class="tip-block"><b><img class="svgi" src="../assets/icons/megaphone.svg" alt=""> 給老師</b><ul>
       <li><b>前面學過的也一起選</b>：學生電腦每週會還原，紀錄不會留到下週；選到的注音越多，拼得出來的音也越多。</li>
-      <li>建議一起選「四個聲調」。沒有選聲調時，題目不標聲調，2-3 的題目會和前面一樣；只選 0-1 又不選聲調時，2-1～2-3 都是同樣的 6 個音。</li>
-      <li>一聲不用按，所以沒有列進來。快速選照學校課本（宏全資訊）的 0-1～0-6 分組。只選 0-5 或 0-6 幾乎拼不出音，要和前面的一起選。</li>
+      <li>建議一起選「四個聲調」。沒有選聲調時，題目全部是一聲，也不會出現「加上聲調」那一小關。</li>
+      <li>第二關有幾個小關，看選到的注音拼得出幾種題目，自動決定；上面會馬上顯示。</li>
+      <li>一聲不用選：兩個注音以上、沒有聲調記號的題目就是一聲，學生最後要按<b>空白鍵</b>（和微軟注音一樣）；只有一個鍵的題目不用按。</li>
+      <li>快速選照學校課本（宏全資訊）的 0-1～0-6 分組。只選 0-5 或 0-6 幾乎拼不出音，要和前面的一起選。</li>
       <li>學生不用切換輸入法，中文、英文都能打。第一次使用前，請在教室電腦按一次 <a href="zhuyin-keytest.html" target="_blank" rel="noopener">注音按鍵測試</a>。</li></ul></aside>
   </section>
 
@@ -203,6 +208,9 @@ dialog ul{margin:0;padding-left:1.2em;display:grid;gap:8px;font-size:16px}
   </ul>
 </div></dialog>
 <script src="../data/levels-data.js"></script>
+<!-- 題庫和出題規則和學生頁共用，預覽才會和學生看到的一樣 -->
+<script src="../data/zhuyin-data.js"></script>
+<script src="../games/ninja/zhuyin.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 /* 關卡安排（老師 2026-11-02）：在「關卡安排」頁（levels.html）選好，存在這個分頁的 sessionStorage，回到這裡加進學生連結的 lv */
@@ -214,6 +222,14 @@ const rows = [['ㄅㄉˇˋㄓˊ˙ㄚㄞㄢㄦ','1234567890-'], ['ㄆㄊㄍㄐㄔ
 const TONE = {'ˊ':'二聲', 'ˇ':'三聲', 'ˋ':'四聲', '˙':'輕聲'};
 const ORDER = 'ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦˊˇˋ˙';
 $('#kb').innerHTML = rows.map(([zs, cs], i) => `<div class="kr" style="padding-left:${[0,28,42,70][i]}px">${[...zs].map((z, x) => `<button class="k" type="button" data-k="${z}" aria-pressed="false" aria-label="${TONE[z] || z}"><small>${cs[x]}</small>${z}${TONE[z] ? `<em>${TONE[z]}</em>` : ''}</button>`).join('')}</div>`).join('');
+/* 選好注音，馬上看得到拼得出幾個音、第二關有哪些小關、哪一課是「本課」 */
+function preview(k){
+  const el = $('#pvline'), n = k.length < 2 ? 0 : ZYX.pool('real', 1, 3, k).length, i = ZYX.lessonOf(k);
+  el.hidden = k.length < 2; if (el.hidden) return;
+  el.classList.toggle('warn', n < 4);
+  el.innerHTML = n < 4 ? `⚠ 這組注音${n ? `只拼得出 ${n} 個音` : '拼不出音'}，學生只能練按鍵。請把前面學過的課也一起選。`
+    : `這組拼得出 <b>${n}</b> 個音｜第二關會有：<b>${ZYX.subsOf(k).map(s => `${s.no} ${s.sub}`).join('、')}</b>｜` + (i < 0 ? '沒有湊滿課本的任何一課，每個注音出現的機會一樣' : `本課＝<b>課本 0-${i + 1}</b>，這一課的注音會多出現`);
+}
 const keysNow = () => ORDER.split('').filter(c => picked.has(c));
 function base(){ return new URL('../games/ninja/zhuyin.html', location.href).href.split('#')[0]; }
 /* 時間：接受 1159、11:59、9:5 等寫法 */
@@ -248,6 +264,7 @@ function render(){
   const st = state(), k = st.keys;
   $('#lvNow').textContent = lvText(KIND_, LVS); $('#lvNow').style.color = LVS ? '' : 'var(--bad)'; $('#sumLv').textContent = lvText(KIND_, LVS); saveForm();
   $('#picked').textContent = k.length ? k.join(' ') + `（${k.length} 個）` : '—';
+  preview(k);
   $('#ok1').hidden = k.length < 2;
   const errs = [];
   if (k.length < 2) errs.push('第 1 步：至少選 2 個注音');
