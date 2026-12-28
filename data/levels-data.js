@@ -19,7 +19,7 @@ window.LEVELS = {
   /* 注音打字（2026-12-28）：pick＝關卡預設全部不開，一定要老師勾選（老師決定）；學生網址一定要有 lv */
   zy: {app:'注音打字', setup:'zhuyin-setup.html', pick:true, stages:[
     {id:'l1', name:'單一注音', desc:'一次一個注音或聲調，不限時、按對為止，鍵盤會亮燈', def:false},
-    {id:'l2', name:'拼拼看', desc:'三個小關：按 2 個鍵 → 按 3 個鍵 → 加上聲調（直式注音）', def:false},
+    {id:'l2', name:'拼拼看', desc:'1～3 個小關，看選到的注音自動決定：兩個注音 → 三個注音（或兩個音連著打）→ 加上聲調；一聲最後按空白鍵', def:false},
     {id:'w', name:'注音打地鼠', desc:'地鼠從洞裡探出頭，在縮回去以前按出頭上的注音；沒敲到不扣生命', def:false, lv:[['novice','新手'],['brave','勇者'],['master','大師']]},
     {id:'m', name:'注音流星雨', desc:'流星上有注音，在掉到地上以前按出來', def:false, lv:[['novice','新手'],['brave','勇者'],['master','大師']]},
     {id:'n', name:'注音忍者', desc:'敵人頭上有注音，按出來就擊退（四年級以上）', def:false, lv:[['novice','新手'],['brave','勇者'],['master','大師']]},
