@@ -22,19 +22,40 @@ const SETS = ['ㄐㄑㄒㄧㄨㄩ', 'ㄐㄑㄒㄧㄨㄩㄍㄎㄏㄚㄛㄜㄝˊˇ
         [0, 1, 2].forEach(s => ['near', 'cross', 'jump'].forEach(p => see(ZYX.drill(s, p), [3, 3, 4][s], '第二關 ' + (s + 1))));
       }
       ['novice', 'brave', 'master'].forEach(id => { const n = ZYX.raceChunks(RACE[id]).join('').length; if (n !== RACE[id].len) out.add('影子賽車長度不對 ' + n); });
+      ['ㄍㄢˋ', 'ㄋㄧㄠˋ', 'ㄕˇ', 'ㄆㄧˋ', 'ㄙˇ', 'ㄘㄠˋ', 'ㄉㄧㄠˇ'].forEach(w => { if (ZHUYIN.syl.includes(w)) out.add('題庫有容易起鬨的音「' + w + '」'); });
       startDrill(2, 2); clearInterval(cdTimer); document.getElementById('dCover').hidden = true;
       D.word = 'ㄒㄧㄠˇ'; drawTarget();
       const r = s => document.querySelector(s).getBoundingClientRect(), t = r('#target .t'), c = r('#target .c'), st = r('[data-screen=drill] .stage'), sc = r('.scroll'), kbr = r('#kbZone');
       if (t.left < c.right - 1 || t.bottom < c.top + c.height * .4) out.add('聲調沒有排在注音右邊');
       if (sc.top < st.top || sc.bottom > st.bottom) out.add('題目卡超出畫面');
       if (kbr.height < 100 || kbr.bottom > innerHeight + 1) out.add('注音鍵盤沒有完整顯示');
+      stopAll(); show('home');
+      if ([...document.querySelectorAll('#entries h2')].some(h => /2.3/.test(h.textContent))) out.add('玩過 2-3 之後，第二關卡片的標題變成 2-3');
       return [...out];
     }, keys);
     bad.forEach(function (m) { L.fail(keys + '：' + m); });
     await pg.close();
   }));
+  // 彩蛋、「再試一次」畫面按很多錯的鍵：不能跳出「不可以亂敲鍵盤」；真的在打敵人時亂敲還是要擋
+  await Promise.all(['egg', 'retry', 'play'].map(async function (when) {
+    const pg = await b.newPage(); await pg.route(/^https?:/, function (r) { r.abort(); });
+    pg.on('pageerror', function (e) { if (!/aborted a request/.test(e.message)) L.fail('亂敲偵測 ' + when + ' 程式錯誤：' + e.message); });
+    await pg.goto(page('games/ninja/zhuyin.html', 'lv=l1,l2,m&keys=' + encodeURIComponent('ㄐㄑㄒㄧㄨㄩ')));
+    await pg.evaluate(function () { document.getElementById('signWrap').hidden = true; loadSet('cus'); P.unlock = true; startNinja('novice', 'm'); });
+    await pg.waitForFunction(function () { return N && !N.locked && N.es.length; }, null, {timeout: 15000});
+    await pg.evaluate(function (when) { if (when === 'play') return; N.es.forEach(e => e.el.remove()); N.es = []; if (when === 'egg') ZYX.eggShow(N, function () {}); else { N.locked = true; ZYX.outOf(N); } }, when);
+    for (let i = 0; i < 24; i++) { await pg.evaluate(function () { const want = ZYX.eggNext(), code = Object.keys(ZYX.CODE).find(c => ZYX.CODE[c] !== want && !(N && N.es.some(e => e.word.includes(ZYX.CODE[c]))));
+      document.body.dispatchEvent(new KeyboardEvent('keydown', {code: code, key: 'Process', bubbles: true, cancelable: true})); }); await pg.waitForTimeout(40); }
+    if (when === 'egg') { await pg.evaluate(function () { for (let i = 0; i < 20 && ZYX.eggNext(); i++) { const w = ZYX.eggNext(); document.body.dispatchEvent(new KeyboardEvent('keydown', {code: Object.keys(ZYX.CODE).find(c => ZYX.CODE[c] === w), key: 'Process', bubbles: true, cancelable: true})); } }); await pg.waitForTimeout(4300); }
+    if (when === 'retry') { await pg.evaluate(function () { document.getElementById('zyRe').click(); }); await pg.waitForFunction(function () { return MashGuard.busy || !N.locked; }, null, {timeout: 15000}); await pg.waitForTimeout(300); }
+    const busy = await pg.evaluate(function () { return MashGuard.busy; });
+    if (busy !== (when === 'play')) L.fail(when === 'play' ? '打敵人時亂敲沒有擋下' : (when === 'egg' ? '彩蛋' : '再試一次') + '畫面按錯幾下，被當成亂敲鍵盤');
+    await pg.close();
+  }));
   const pg = await b.newPage(); await pg.route(/^https?:/, function (r) { r.abort(); });
   await pg.goto(page('teacher/zhuyin-setup.html'));
+  const pre = await pg.evaluate(function () { return [...document.querySelectorAll('[data-p]')].map(b => b.dataset.p); });
+  ['ㄧㄨㄩㄐㄑㄒ', 'ㄅㄆㄇㄈㄚㄛ', 'ㄉㄊㄋㄌㄜㄝ', 'ㄍㄎㄏㄞㄟㄠㄡ', 'ㄓㄔㄕㄖㄗㄘㄙ', 'ㄢㄣㄤㄥㄦ'].forEach(function (k, i) { if (pre[i] !== k) L.fail('快速選第 ' + (i + 1) + ' 個不是課本 0-' + (i + 1) + ' 的「' + k + '」'); });
   if (!await pg.isDisabled('#shortcut')) L.fail('沒選關卡也能下載捷徑檔');
   await pg.click('#lvGo'); await pg.waitForSelector('#stages .st');
   if (!await pg.isDisabled('#done')) L.fail('關卡安排一關都沒勾也能按完成');

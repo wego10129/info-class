@@ -1725,7 +1725,7 @@ function renderHome(){
     <span class="lv-r">${o2 ? `<span class="stars">${starStr(P.l2.stars)}</span><span class="lv-best">${P.l2.crown?'👑 ':''}${P.l2.best!=null?`最佳 ${P.l2.best} 分`:'還沒挑戰'}${L2.mode==='branch' && P.l2.tierBest ? `・最高 ${tierStars(P.l2.tierBest)}` : ''}</span>` : '🔒'}</span></button>`,
     o2 ? '' : entryLock('l2'));
   /* 英文第二關：三個小關各一個按鈕（老師 2026-11-03） */
-  const c2en = !SUB2 || !has('l2') ? '' : card('l2', S.color, ZY ? [S.keys[0], S.keys[1]] : [S.keys.slice(0,2).toUpperCase(), S.keys.slice(2,5).toUpperCase()], L2.name, L2_SUBS.map((sb,i) => {
+  const c2en = !SUB2 || !has('l2') ? '' : card('l2', S.color, ZY ? [S.keys[0], S.keys[1]] : [S.keys.slice(0,2).toUpperCase(), S.keys.slice(2,5).toUpperCase()], PK.l2, L2_SUBS.map((sb,i) => {
     const R = P.l2s[sb.id], o = l2SubOpen(i);
     const lock = i ? `「${L2_SUBS[i-1].no}」玩過一次就打開` : entryLock('l2');
     return `<button class="diff" type="button" data-l="2" data-sub="${i}" ${o?'':'disabled'}><span>${sb.no}・${sb.sub}<small>${o ? `${L2.n} 題・${GM ? `先打${enPatTxt(sb.tiers[0].pat)}，連對 ${sb.tiers[0].up} 題升階：${enPatTxt(sb.tiers[1].pat)} → ${ZY ? enPatTxt('jump') : '跳來跳去'}` : `連對 ${sb.tiers[0].up} 題升階：${sb.tiers.map(t => t.name).join(' → ')}，越升時間越少`}・${L2_CROWN_STARS} 顆星得到皇冠` : lock}</small></span>
@@ -1782,7 +1782,7 @@ function reviewRows(){
   const rows = [], add = (title, hist, o) => { if (hist && hist.length) rows.push(Object.assign({title, hist, low:false}, o)); };
   const pts = {val:h => h.score, fmt:v => `${v} 分`, extra:h => h.stars != null ? '★'.repeat(h.stars) || '—' : ''};
   if (has('l1')) add(L1.name, P.l1.hist, pts);
-  if (has('l2')){ if (SUB2) L2_SUBS.forEach(sb => add(`${L2.name}・${sb.no}`, P.l2s[sb.id].hist, pts)); else add(L2.name, P.l2.hist, pts); }
+  if (has('l2')){ if (SUB2) L2_SUBS.forEach(sb => add(`${PK.l2}・${sb.no}`, P.l2s[sb.id].hist, pts)); else add(L2.name, P.l2.hist, pts); }
   const md0 = CUR_MD;
   NMON().forEach(md => { useMode(md); const M = MODES[md];
     NINJA_ORDER.forEach(id => { const R = recOf(md)[id]; if (R) add(`${M.name}・${nConf(md, id).name}`, R.hist, {val:h => h.kills, fmt:v => `${v} ${M.cnt}`, extra:h => `${h.score} 分`}); });
@@ -2131,7 +2131,7 @@ function drillEnd(){
   if (gradeIndex() >= 4 || (!CFG.end && awardReady())) markAward();   /* 星星拿滿而升到最高等第（全程達成）也算破關；沒有 end 時，第一、二關是最後過的關卡也要跳出 */
   const trend = trendOf(score, prev, bestBefore, 5);
   const notes = [];
-  if (d.lv===1 && !l2Was && l2Open()) notes.push(note(`「${L2.name}」打開了！`));
+  if (d.lv===1 && !l2Was && l2Open()) notes.push(note(`「${PK.l2}」打開了！`));
   else if (d.lv===1 && P.l1.plays < L1.plays) notes.push(note(`第一關完成 ${P.l1.plays}/${L1.plays} 次。再 ${L1.plays - P.l1.plays} 次就能打開${has('l2') ? '第二關' : '下一關'}，下一次會多出現比較不熟的${PK.unit}`, true));
   if (d.br){
     const top = L2.tiers.length - 1;
@@ -3584,7 +3584,7 @@ function resumeGame(){ if (paused == null) return; const d = performance.now() -
   const cur = () => D || N || B || RC;
   MashGuard.init({
     mode: () => KIND === 'punc' ? 'ime' : KIND === 'key' ? 'keys' : 'en',
-    active: () => !!cur() && !cur().over && ['drill','ninja','boss','race'].includes(screen) && !(N && N.rest) && $('#signWrap').hidden && $('#certWrap').hidden,
+    active: () => !!cur() && !cur().over && ['drill','ninja','boss','race'].includes(screen) && !(N && N.rest) && !(ZY && ZYX.calm) && $('#signWrap').hidden && $('#certWrap').hidden,
     ready: () => paused == null && !cur().locked,
     pause: () => { paused = performance.now(); kbEl.querySelectorAll('.down').forEach(x => x.classList.remove('down')); },
     resume: () => { resumeGame(); tinReset();   /* 亂敲打進去的字清掉，從這一題打對的地方之前重打 */
