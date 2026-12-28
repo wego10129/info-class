@@ -26,9 +26,11 @@ const NEXT = {   // 下一個要打的字（和 tools/record-previews.js 同一�
       D4.forEach(d => { const nr = r + d[0], nc = c + d[1]; if (m[nr] && m[nr][nc] && m[nr][nc] !== '#' && !seen[nr + ',' + nc]){ seen[nr + ',' + nc] = 1; q.push([nr, nc, l]); } }); }
     return G.labels[0].txt.slice(G.typed.length); })()`
 };
-const bot = function (k) { return '(() => { tap("#restGo"); const w = [...' + NEXT[k] + '][0]; if (w) type(w); return 0; })()'; };
+// 注音第一次的一聲示範：照亮燈的鍵按完；接著選夥伴、道具說明都按過去
+const TRY = 'const s = document.querySelector("#mateWrap:not([hidden]) #sdKb .glow"); if (s) return type(s.dataset.k), 0; if (document.querySelector("#mateWrap:not([hidden]) #sdKb")) return 0; tap("#mateGo"); tap("#gSkip"); ';
+const bot = function (k) { return '(() => { tap("#restGo"); ' + TRY + 'const w = [...' + NEXT[k] + '][0]; if (w) type(w); return 0; })()'; };
 const RES = "screen === 'result'";
-const wait = '0';   // 放著不動
+const wait = "(tap('#sdSkip') || tap('#gSkip'), 0)";   // 放著不動（只把說明按掉）
 
 // 英文打字、標點符號、鍵盤小勇士（同一套程式）
 const EN = 'games/ninja/typing-ninja.html#classes=20&seats=40&lv=l1,l2,w,m,n,race&keys=asdfghjkl', PU = 'games/ninja/punctuation.html#keys=' + encodeURIComponent('，。？！'), KE = 'games/ninja/keyboard-hero.html#keys=' + encodeURIComponent('⎋⇥⇪⇧␣⌫⌦⏎');
@@ -53,7 +55,7 @@ const zyPage = function (k) { return 'games/ninja/zhuyin.html#classes=20&seats=4
 const ZY = zyPage('ㄐㄑㄒㄧㄨㄩㄍㄎㄏㄚㄛㄜㄝˊˇˋ˙'), GOT = ['ya', 'pao', 'ke', 'liang', 'goo', 'horn', 'shadow', 'spike'];
 const mate = function (p) { return {seed: {zhuyintype1_mates: JSON.stringify({got: GOT, pick: p, eggs: 1})}}; };
 const zyGo = function (js) { return go(js).slice(0, 2).concat(["(tap('#mateGo'), true)", "(tap('#gSkip'), true)"]); };
-const zyBot = '(() => { tap("#restGo"); tap("#zyRe"); if (N && N.mate && N.mate.s && N.charge >= ZYX.needOf(N.mate)) key("ArrowUp"); const w = ZYX.eggNext() || [...' + NEXT.ninja + '][0]; if (w) type(w); return 0; })()';
+const zyBot = '(() => { ' + TRY + 'tap("#restGo"); tap("#zyRe"); if (N && N.mate && N.mate.s && N.charge >= ZYX.needOf(N.mate)) key("ArrowUp"); const w = ZYX.eggNext() || [...' + NEXT.ninja + '][0]; if (w) type(w); return 0; })()';
 add('注音打字 第一關', ZY, go('startDrill(1)'), bot('drill'), RES);
 [0, 1, 2].forEach(function (s) { add('注音打字 第二關 ' + (s + 1), ZY, go('startDrill(2, ' + s + ')'), bot('drill'), RES); });
 [['w', '打地鼠'], ['m', '流星雨'], ['n', '忍者']].forEach(function (m) {

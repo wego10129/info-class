@@ -1985,6 +1985,7 @@ function scoreOf(d){
   return Math.round((d.good + d.ok*.5)/d.n*100);
 }
 function startDrill(lv, si = 0){
+  if (ZY && lv === 2 && !ZYX.firstSp(() => startDrill(lv, si))) return;   /* 第一次先示範一聲怎麼按 */
   MashGuard.round();
   stopAll();
   if (SUB2 && lv === 2){ if (!L2_SUBS[si]) si = 0; const sb = L2_SUBS[si]; L2.name = sb.name; L2.tiers = sb.tiers; }
@@ -2298,7 +2299,7 @@ function ninjaHud(){
 function startNinja(id, md){
   MashGuard.round();
   md = MODES[md] && has(md) ? md : NMON()[0] || 'n'; useMode(md);   /* 流星雨（m）或忍者（n） */
-  if (ZY && !ZYX.ready(id, md)) return;   /* 先選要帶哪一位夥伴 */
+  if (ZY && (!ZYX.firstSp(() => startNinja(id, md)) || !ZYX.ready(id, md))) return;   /* 先選要帶哪一位夥伴 */
   $('#nStock').hidden = true;
   if (KIND === 'key') return vStart(id);
   stopAll();
@@ -2307,7 +2308,7 @@ function startNinja(id, md){
   show('ninja'); kb.blank(C.blank); $('#enemyLayer').classList.remove('frozen', 'smoked', 'sticky'); if (ZY) ZYX.start(N);
   setTheme(themeOf(C,1), 0); ninjaHud();
   const d = N;
-  (C.items || C.ice || (MOLE && C.pill) ? itemGuide : countdown)($('#nCover'), `${PK.ninjaName}・${C.name}`, `${C.hint === 'use' ? '病毒頭上寫著用途，想一想要按哪個鍵' : C.hint === 'sit' ? '病毒頭上是一個情境，想一想要按哪個鍵（2 個情境就要按 2 個鍵）' : PK.enemyHint}！${C.endless ? CRISIS_TXT[md].rule : METEOR ? `打碎 ${C.goal} 顆就通關。流星掉到地上才扣命，` : MOLE ? `${C.secs} 秒內敲越多，分數越高，${C.medals ? ZYX.medalTxt(C) : `敲到 ${C.pass} 隻就過關`}！地鼠縮回洞裡不扣分，${C.items ? `每過一${C.endless ? '波' : '小關'}，倒數會暫停，打出字卡上的字母選一個道具：❄ 冰凍槌（一開始送你 ${ITEM_START} 個；按${ZY ? ' ↓ ' : '空白鍵'}，地鼠凍住 ${FREEZE_SEC} 秒不會縮回去，時間照走）或 💊 放大丸（地鼠 2 隻以上時按 Enter，木槌變超大，一次敲暈全部的地鼠）。` : ''}` : `擊退 ${C.goal} 個就通關。被${FOE}碰到才扣命，`}${KIND === 'key' ? '按錯不扣命。' : '打錯不扣命（打錯了按 Backspace 改正）。'}${C.items && !MOLE ? (() => { const [a, an, f] = itemTxt('freeze', md), [b, bn] = itemTxt('bomb', md); return `每過一${C.endless ? '波' : '關'}，打出字卡上的字母${hasBomb(C) ? '選一個道具' : '拿道具'}。${a}${an}：一開始送你 ${ITEM_START} 個（左上角看得到有幾個）；想休息時按空白鍵，${f}停住 ${FREEZE_SEC} 秒。${hasBomb(C) ? `${b}${bn}：${f} 2 個以上時按 Enter，一次清光畫面。` : ''}`; })() : ''}`, () => {
+  (C.items || C.ice || (MOLE && C.pill) ? itemGuide : countdown)($('#nCover'), `${PK.ninjaName}・${C.name}`, `${C.hint === 'use' ? '病毒頭上寫著用途，想一想要按哪個鍵' : C.hint === 'sit' ? '病毒頭上是一個情境，想一想要按哪個鍵（2 個情境就要按 2 個鍵）' : PK.enemyHint}！${C.endless ? CRISIS_TXT[md].rule : METEOR ? `打碎 ${C.goal} 顆就通關。流星掉到地上才扣命，` : MOLE ? `${C.secs} 秒內敲越多，分數越高，${C.medals ? ZYX.medalTxt(C) : `敲到 ${C.pass} 隻就過關`}！地鼠縮回洞裡不扣分，${C.items ? `每過一${C.endless ? '波' : '小關'}，倒數會暫停，打出字卡上的字母選一個道具：❄ 冰凍槌（一開始送你 ${ITEM_START} 個；按${ZY ? ' ↓ ' : '空白鍵'}，地鼠凍住 ${FREEZE_SEC} 秒不會縮回去，時間照走）或 💊 放大丸（地鼠 2 隻以上時按 Enter，木槌變超大，一次敲暈全部的地鼠）。` : ''}` : `擊退 ${C.goal} 個就通關。被${FOE}碰到才扣命，`}${KIND === 'key' ? '按錯不扣命。' : '打錯不扣命（打錯了按 Backspace 改正）。'}${C.items && !MOLE ? (() => { const [a, an, f] = itemTxt('freeze', md), [b, bn] = itemTxt('bomb', md); return `每過一${C.endless ? '波' : '關'}，打出字卡上的字母${hasBomb(C) ? '選一個道具' : '拿道具'}。${a}${an}：一開始送你 ${ITEM_START} 個（左上角看得到有幾個）；想休息時按${ZY ? ' ↓ ' : '空白鍵'}，${f}停住 ${FREEZE_SEC} 秒。${hasBomb(C) ? `${b}${bn}：${f} 2 個以上時按 Enter，一次清光畫面。` : ''}`; })() : ''}`, () => {
     if (N!==d) return; N.locked = false; N.nextAt = 0; if (C.secs){ N.t0 = performance.now(); N.endAt = N.t0 + C.secs*1000; ninjaHud(); }
     focusTin(); cancelAnimationFrame(loop); loop = requestAnimationFrame(ninjaTick); });
   if (MOLE) hammerIdle();
@@ -3406,6 +3407,7 @@ function raceChunks(C){
   return out;
 }
 function startRace(id){
+  if (ZY && !ZYX.firstSp(() => startRace(id))) return;
   MashGuard.round();
   stopAll();
   const C = RACE[id], R = P.race[id];
@@ -3575,7 +3577,7 @@ function keyFeed(tok){
 }
 document.addEventListener('keydown', e => {
   if (!$('#signWrap').hidden || !$('#certWrap').hidden) return;
-  if (!inGame()) return;
+  if (!inGame() && !(ZY && ZYX.trying)) return;   /* trying＝一聲示範（還沒進遊戲） */
   if (ZY) return ZYX.onKey(e);
   if (KIND === 'key'){
     const tok = keyTok(e.code);

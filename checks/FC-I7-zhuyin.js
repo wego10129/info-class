@@ -36,7 +36,7 @@ const SETS = ['ㄐㄑㄒㄧㄨㄩ', 'ㄐㄑㄒㄧㄨㄩㄍㄎㄏㄚㄛㄜㄝˊˇ
       if (/三個小關/.test(entryLock('m')) !== (L2_SUBS.length === 3)) out.add('「怎麼打開」的小關數寫錯');
       ['novice', 'brave', 'master'].forEach(id => { const n = ZYX.raceChunks(RACE[id]).join('').length; if (n !== RACE[id].len) out.add('影子賽車長度不對 ' + n); });
       ['ㄍㄢˋ', 'ㄋㄧㄠˋ', 'ㄕˇ', 'ㄆㄧˋ', 'ㄙˇ', 'ㄘㄠˋ', 'ㄉㄧㄠˇ'].forEach(w => { if (ZHUYIN.syl.includes(w)) out.add('題庫有容易起鬨的音「' + w + '」'); });
-      startDrill(2, 2); clearInterval(cdTimer); document.getElementById('dCover').hidden = true;
+      ZYX.skipMate(); startDrill(2, 2); clearInterval(cdTimer); document.getElementById('dCover').hidden = true;
       D.word = 'ㄒㄧㄠˇ'; drawTarget();
       const r = s => document.querySelector(s).getBoundingClientRect(), t = r('#target .t'), c = r('#target .c'), st = r('[data-screen=drill] .stage'), sc = r('.scroll'), kbr = r('#kbZone');
       if (t.left < c.right - 1 || t.bottom < c.top + c.height * .4) out.add('聲調沒有排在注音右邊');
@@ -62,7 +62,8 @@ const SETS = ['ㄐㄑㄒㄧㄨㄩ', 'ㄐㄑㄒㄧㄨㄩㄍㄎㄏㄚㄛㄜㄝˊˇ
       P.l1.plays = 1; const L = 'ㄐㄑㄒ'; if (l1Queue().some((c, i) => L.includes(c) !== (i % 2 === 0))) out.push('第一關第 2 次沒有左右手輪流：' + l1Queue().join(''));
       ['novice', 'brave'].forEach(id => ['w', 'm', 'n'].forEach(md => { const C = nConf(md, id); if (C.items || C.ice || C.pill) out.push(md + ' ' + id + ' 還有道具'); }));
       ['w', 'm', 'n'].forEach(md => { stopAll(); ZYX.skipMate(); startNinja('master', md); const c = document.getElementById('nCover');
-        for (let i = 0; i < 6 && document.getElementById('gNext'); i++) { if (c.scrollHeight > c.clientHeight + 1) out.push(md + ' 道具說明第 ' + (i + 1) + ' 頁超出畫面'); if (/空白鍵/.test(c.textContent)) out.push(md + ' 道具說明還寫空白鍵'); document.getElementById('gNext').click(); } });
+        for (let i = 0; i < 6 && document.getElementById('gNext'); i++) { if (c.scrollHeight > c.clientHeight + 1) out.push(md + ' 道具說明第 ' + (i + 1) + ' 頁超出畫面'); if (/空白鍵/.test(c.textContent)) out.push(md + ' 道具說明還寫空白鍵'); document.getElementById('gNext').click(); }
+        if (!c.querySelector('.count')) out.push(md + ' 道具說明按完沒有倒數'); if (/空白鍵/.test(c.textContent)) out.push(md + ' 倒數說明還寫按空白鍵：' + c.textContent); });
       stopAll(); ZYX.skipMate(); startNinja('master', 'm'); clearInterval(cdTimer); document.getElementById('nCover').hidden = true; N.locked = false; N.stock = 2;
       press('Space'); if (N.stock !== 2) out.push('打一聲的空白鍵把冰凍星用掉了');
       press('ArrowDown'); if (N.stock !== 1) out.push('按 ↓ 沒有用冰凍星');
@@ -77,12 +78,51 @@ const SETS = ['ㄐㄑㄒㄧㄨㄩ', 'ㄐㄑㄒㄧㄨㄩㄍㄎㄏㄚㄛㄜㄝˊˇ
     if (t[0] !== 1 || !/影子賽車/.test(t[1]) || t[2] !== 4) L.fail('只開影子賽車時拿不到稱號：' + JSON.stringify(t));
     await pg.close();
   }
+  // 一聲按空白鍵的教法：題目旁邊不畫 ␣；第一次先示範（按完或跳過都會開始，只出現一次）；第二關、新手等空白鍵時亮燈並提醒，勇者不亮
+  await Promise.all(['play', 'skip'].map(async function (how) {
+    const pg = await b.newPage({viewport: {width: 1280, height: 600}}); await pg.route(/^https?:/, function (r) { r.abort(); });
+    pg.on('pageerror', function (e) { if (!/aborted a request/.test(e.message)) L.fail('一聲示範 程式錯誤：' + e.message); });
+    await pg.goto(page('games/ninja/zhuyin.html', 'lv=l1,l2,w,m,race&keys=' + encodeURIComponent('ㄐㄑㄒㄧㄨㄩ')));
+    const press = function (c) { return pg.evaluate(function (c) { document.body.dispatchEvent(new KeyboardEvent('keydown', {code: c, key: c, bubbles: true, cancelable: true})); }, c); };
+    await pg.evaluate(function () { document.getElementById('signWrap').hidden = true; loadSet('cus'); P.unlock = true; startDrill(2, 0); });
+    const bad = await pg.evaluate(function () { const c = document.querySelector('.mate-card'), out = []; if (!c || !document.getElementById('sdKb')) return ['第一次進第二關沒有示範'];
+      if (c.scrollHeight > c.clientHeight + 1 || c.getBoundingClientRect().bottom > innerHeight) out.push('示範畫面在 1280×600 沒有完整顯示');
+      if (!vis2('#sdKb .space') || !vis2('#sdSkip')) out.push('示範看不到空白鍵或跳過'); return out; function vis2(s) { const r = document.querySelector(s).getBoundingClientRect(); return r.width > 20 && r.bottom <= innerHeight; } });
+    bad.forEach(function (m) { L.fail(m); }); if (bad.length) return pg.close();
+    if (how === 'skip') await pg.click('#sdSkip');
+    else { await press('KeyP'); for (let i = 0; i < 3; i++) await press(await pg.evaluate(function () { const g = document.querySelector('#sdKb .glow').dataset.k; return Object.keys(ZYX.CODE).find(c => ZYX.CODE[c] === g); })); }
+    await pg.waitForFunction(function () { return document.getElementById('mateWrap').hidden && screen === 'drill' && D; }, null, {timeout: 5000}).catch(function () { L.fail('示範' + how + '之後沒有開始第二關'); });
+    if (how === 'skip') return pg.close();
+    const st = () => pg.evaluate(function () { return {lamp: !!document.querySelector('#kb .space.wait'), box: document.getElementById('dojo').classList.contains('waitsp'), say: document.getElementById('dRemind').hidden ? '' : document.getElementById('dRemind').textContent, how: document.getElementById('dHow').textContent, sp: document.querySelectorAll('#target .sp').length, txt: document.getElementById('target').textContent}; });
+    await pg.evaluate(function () { clearInterval(cdTimer); document.getElementById('dCover').hidden = true; drillNext(); D.word = 'ㄐㄧ␣'; D.deadline = performance.now() + 60000; drawTarget(); });
+    await pg.waitForTimeout(300); let s = await st();
+    if (s.lamp || s.sp || s.txt !== 'ㄐㄧ' || /空白鍵/.test(s.how)) L.fail('還沒輪到空白鍵就提示，或題目旁邊畫了 ␣：' + JSON.stringify(s));
+    await press('KeyR'); await press('KeyU'); await pg.waitForTimeout(500); s = await st();
+    if (!s.lamp || !s.box || s.say) L.fail('第二關等空白鍵時沒有先亮燈：' + JSON.stringify(s));
+    await pg.waitForTimeout(1900); s = await st(); if (!/最後按空白鍵/.test(s.say)) L.fail('等空白鍵超過 2 秒沒有文字提醒');
+    await press('Space'); await pg.waitForTimeout(250); s = await st(); if (s.lamp) L.fail('按了空白鍵，燈沒有關掉');
+    for (const id of ['novice', 'brave']) {
+      if (!await pg.evaluate(function (id) { stopAll(); startDrill(2, 0); const again = !document.getElementById('mateWrap').hidden; ZYX.skipMate(); startNinja(id, 'm'); clearInterval(cdTimer); document.getElementById('nCover').hidden = true; N.locked = false; for (let i = 0; i < 40 && !N.es.length; i++) { N.stage = 3; spawn(); }
+        const e = N.es[0]; e.word = 'ㄐㄧ␣'; e.dur = 99; drawWords(); return !again; }, id)) L.fail('一聲示範出現第二次');
+      await press('KeyR'); await press('KeyU'); await pg.waitForTimeout(400);
+      if (await pg.evaluate(function () { return !!document.querySelector('#kb .space.wait'); }) !== (id === 'novice')) L.fail('流星雨' + id + '等空白鍵時，亮燈的規則不對');
+    }
+    // 影丸、芽芽：沒有用的時候不能白白用掉能量
+    (await pg.evaluate(function () { const out = [], up = () => document.body.dispatchEvent(new KeyboardEvent('keydown', {code: 'ArrowUp', key: 'ArrowUp', bubbles: true, cancelable: true})), mate = i => ZYX.MATES.find(m => m.id === i);
+      const go = md => { stopAll(); ZYX.skipMate(); startNinja('novice', md); clearInterval(cdTimer); document.getElementById('nCover').hidden = true; N.locked = false; N.endAt = performance.now() + 60000; };
+      go('w'); N.mate = mate('shadow'); N.charge = 10; N.bonus = 12; up(); if (N.charge !== 10) out.push('打地鼠加滿 12 秒後，影丸的能量被白白用掉');
+      N.bonus = 0; up(); if (N.charge !== 0 || N.bonus !== 4) out.push('影丸在打地鼠沒有加 4 秒');
+      N.mate = mate('ya'); N.bonus = 12; N.charge = 3; ZYX.panel(); if (document.querySelector('#nMate .dots')) out.push('芽芽加滿 12 秒後，點點還在');
+      go('m'); N.mate = mate('shadow'); N.charge = 10; N.clone = 1; up(); if (N.charge !== 10) out.push('場上沒有敵人、已有分身時，影丸的能量被白白用掉');
+      N.clone = 0; up(); if (!N.clone || N.charge !== 0) out.push('影丸沒有叫出分身'); return out; })).forEach(function (m) { L.fail(m); });
+    await pg.close();
+  }));
   // 彩蛋、「再試一次」畫面按很多錯的鍵：不能跳出「不可以亂敲鍵盤」；真的在打敵人時亂敲還是要擋
   await Promise.all(['egg', 'retry', 'play'].map(async function (when) {
     const pg = await b.newPage(); await pg.route(/^https?:/, function (r) { r.abort(); });
     pg.on('pageerror', function (e) { if (!/aborted a request/.test(e.message)) L.fail('亂敲偵測 ' + when + ' 程式錯誤：' + e.message); });
     await pg.goto(page('games/ninja/zhuyin.html', 'lv=l1,l2,m&keys=' + encodeURIComponent('ㄐㄑㄒㄧㄨㄩ')));
-    await pg.evaluate(function () { document.getElementById('signWrap').hidden = true; loadSet('cus'); P.unlock = true; startNinja('novice', 'm'); });
+    await pg.evaluate(function () { document.getElementById('signWrap').hidden = true; loadSet('cus'); P.unlock = true; ZYX.skipMate(); startNinja('novice', 'm'); });
     await pg.waitForFunction(function () { return N && !N.locked && N.es.length; }, null, {timeout: 15000});
     await pg.evaluate(function (when) { if (when === 'play') return; N.es.forEach(e => e.el.remove()); N.es = []; if (when === 'egg') ZYX.eggShow(N, function () {}); else { N.locked = true; ZYX.outOf(N); } }, when);
     for (let i = 0; i < 24; i++) { await pg.evaluate(function () { const want = ZYX.eggNext(), code = Object.keys(ZYX.CODE).find(c => ZYX.CODE[c] !== want && !(N && N.es.some(e => e.word.includes(ZYX.CODE[c]))));

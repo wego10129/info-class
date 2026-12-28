@@ -43,21 +43,21 @@
     const d = document.createElement('div'); d.className = 'k space'; d.dataset.k = SP; d.innerHTML = '<div class="cap"><span class="lbl">空白鍵（一聲）</span></div>'; el.appendChild(d);
   }
   const how = w => w.length === 1 ? `${isTone(w) ? TONE[w] + '・' : ''}${FINGER[w]}・鍵盤的 ${CAP[w]}${w === 'ㄑ' || w === 'ㄨ' ? '（鍵上有凸起來的小橫線）' : ''}`
-    : w.endsWith('˙') ? '輕聲寫在最上面，電腦要最後按 7' : isTone(w[w.length-1]) ? `最後按${TONE[w[w.length-1]]}` : w.endsWith(SP) ? '沒有聲調記號就是一聲，最後按空白鍵' : '';
+    : w.endsWith('˙') ? '輕聲寫在最上面，電腦要最後按 7' : isTone(w[w.length-1]) ? `最後按${TONE[w[w.length-1]]}` : '';   /* 一聲不先寫答案：等一下沒按才提醒（lamp） */
 
   /* ---------- 直式注音：左欄注音、右欄聲調；輕聲在最上面（但最後按） ----------
-     cls(i)＝第 i 個鍵的樣式（ok／next／cur／bad）。一聲在右下角畫一個小空白鍵。拼不成音的組合（保底題）排成一橫排 */
+     cls(i)＝第 i 個鍵的樣式（ok／next／cur／bad）。一聲什麼都不畫（老師 2026-12-28：旁邊的 ␣ 像釘書針），用示範和亮燈教。拼不成音的組合（保底題）排成一橫排 */
   const Z = window.ZHUYIN || {base:[], syl:[]}, BASE = new Set(Z.base);
   const isTail = c => isTone(c) || c === SP, bodyOf = w => [...w].filter(c => !isTail(c)).join('');
   const seal = w => w.length > 1 && !isTail(w[w.length-1]) ? w + SP : w;   /* 兩個鍵以上、沒有聲調＝一聲，補上空白鍵 */
   const isSyl = w => { const b = bodyOf(w), t = w.slice(b.length); return !!b && w.startsWith(b) && t.length === 1 && (BASE.has(b) || (b.length === 1 && isTone(t))); };
   const units = w => w.match(/[^ˊˇˋ˙␣]+[ˊˇˋ˙␣]/g) || [w];
   function html(w, cls){
-    cls = cls || (() => ''); const a = [...w], us = units(w), sp = (c, i, x) => `<span class="${x || ''} ${cls(i)}">${c}</span>`, spc = i => sp('<i></i>', i, 't sp');
+    cls = cls || (() => ''); const a = [...w], us = units(w), sp = (c, i, x) => `<span class="${x || ''} ${cls(i)}">${c}</span>`;
     if (us.length > 1 && us.join('') === w && us.every(isSyl)){ let at = 0; return `<span class="zy2">${us.map(u => { const o = at; at += u.length; return html(u, i => cls(o + i)); }).join('')}</span>`; }
-    if (!isSyl(w)) return `<span class="zy row n${a.length}">${a.map((c, i) => c === SP ? spc(i) : sp(c, i)).join('')}${a.length === 1 && isTone(w) ? `<em>${TONE[w]}</em>` : ''}</span>`;
+    if (!isSyl(w)) return `<span class="zy row n${a.length}">${a.map((c, i) => c === SP ? '' : sp(c, i)).join('')}${a.length === 1 && isTone(w) ? `<em>${TONE[w]}</em>` : ''}</span>`;
     const L = a.length - 1, t = a[L], b = a.slice(0, L);
-    return `<span class="zy n${b.length}"><span class="c">${t === '˙' ? sp('˙', L, 'nt') : ''}${b.map((c, i) => sp(c, i)).join('')}</span>${t === SP ? spc(L) : t !== '˙' ? sp(t, L, 't') : ''}</span>`;
+    return `<span class="zy n${b.length}"><span class="c">${t === '˙' ? sp('˙', L, 'nt') : ''}${b.map((c, i) => sp(c, i)).join('')}</span>${t !== SP && t !== '˙' ? sp(t, L, 't') : ''}</span>`;
   }
 
   /* ---------- 出題：只出真的音；選的注音拼不出來時才用保底題 ----------
@@ -160,9 +160,53 @@
 
   /* ---------- 按鍵：不用打字欄位，按錯改按對的就好 ---------- */
   const no = k => kb.els(k).forEach(x => { x.classList.add('no'); setTimeout(() => x.classList.remove('no'), 350); });
+  const SP_TIP = '沒有聲調記號就是一聲，最後按空白鍵';
   /* 最後一步最容易忘：一聲要按空白鍵、有聲調要按聲調 */
-  function tip(want, k){ if (want === SP) remind('沒有聲調記號就是一聲，最後按空白鍵'); else if (k === SP && isTone(want)) remind(`這個音有聲調，最後按${TONE[want]}`); }
+  function tip(want, k){ if (want === SP) remind(SP_TIP); else if (k === SP && isTone(want)) remind(`這個音有聲調，最後按${TONE[want]}`); }
+  /* 等學生按空白鍵時的鷹架（老師 2026-12-28）：第二關和各遊戲的「新手」＝空白鍵亮燈，SP_WAIT 毫秒沒按再出文字；勇者、大師不亮，按錯才提醒（tip） */
+  const SP_WAIT = 1800; let spAt = 0, spTold = false;
+  function waitSp(){
+    if (egg || paused != null) return false;
+    const v = tin.value;
+    if (screen === 'drill') return !!D && !D.locked && D.lv === 2 && !!v && D.word[v.length] === SP;
+    if (screen === 'race') return !!RC && !RC.locked && !RC.over && RC.id === 'novice' && (RC.chunks[RC.ci] || '')[RC.got] === SP;
+    if (screen !== 'ninja' || !N || N.locked || N.over || N.rest || !N.C.glow || !v) return false;
+    const t = target(v); return !!t && t.word.startsWith(v) && t.word[v.length] === SP;
+  }
+  function lamp(){
+    const on = waitSp(), now = performance.now();
+    kb.els(SP).forEach(x => x.classList.toggle('wait', on)); $('#dojo').classList.toggle('waitsp', on && screen === 'drill');
+    if (!on){ spAt = 0; spTold = false; return; }
+    if (!spAt) spAt = now; else if (!spTold && now - spAt >= SP_WAIT){ spTold = true; remind(SP_TIP); }
+  }
+  if (document.documentElement.dataset.kind === 'zy') setInterval(lamp, 150);
+
+  /* 第一次要按空白鍵之前，先親手按一題（老師 2026-12-28）；可以跳過。只記在這個頁面，不存紀錄；第二關玩過的就不用再看。
+     回傳 true＝不用示範，直接開始；false＝示範完（或跳過）會自己呼叫 go */
+  let demoed = false, sd = null;
+  function firstSp(go){
+    const w = demoWord();
+    if (demoed || !w.endsWith(SP) || Object.values(P.l2s).some(x => x.plays)) return true;
+    demoed = true;
+    const end = () => { if (!sd) return; clearTimeout(sd.t); sd = null; shut(); setTimeout(go, 0); };   /* 等這一下按鍵過去再開始，Esc 才不會按到遊戲 */
+    modal(`<h2>先試一次：一聲怎麼按？</h2><div class="sd-row"><div class="target" id="sdWord"></div><p id="sdSay"></p></div><div class="kb-case"><div class="kb" id="sdKb"></div></div><button class="btn" type="button" id="sdSkip">跳過（Esc）</button>`, '示範：一聲按空白鍵', () => {}, end);
+    buildKb($('#sdKb')); $('#sdKb').querySelectorAll('.k').forEach(x => x.classList.toggle('in', w.includes(x.dataset.k)));
+    $('#sdSkip').onclick = end; sd = {w, pos:0, end, t:0}; sdDraw(); return false;
+  }
+  function sdDraw(){
+    const {w, pos} = sd, k = w[pos];
+    $('#sdWord').innerHTML = html(w, i => i < pos ? 'ok' : i === pos ? 'next' : '');
+    $('#sdSay').innerHTML = !k ? '答對了！就是這樣按。' : k === SP ? '旁邊沒有聲調記號，就是<b>一聲</b>。<br>最後按一下<b>空白鍵</b>！' : `${pos ? '再按' : '從上到下，先按'} <b>${k}</b>`;
+    $('#sdKb').querySelectorAll('.k').forEach(x => x.classList.toggle('glow', x.dataset.k === k));
+  }
+  function sdKey(k){
+    const x = $(`#sdKb [data-k="${k}"]`), ok = sd.w[sd.pos] === k; if (sd.pos >= sd.w.length) return;
+    x.classList.add(ok ? 'down' : 'no'); setTimeout(() => x.classList.remove('down', 'no'), 350);
+    if (!ok) return Sound.bad();
+    Sound.key(); sd.pos++; sdDraw(); if (sd.pos >= sd.w.length){ Sound.good(); sd.t = setTimeout(sd.end, 1100); }
+  }
   function feed(k){
+    if (sd) return sdKey(k);
     if (egg) return eggKey(k);
     const before = tin.value, v = before + k;
     if (k === SP && !before) return;   /* 還沒開始打這一題：多按的空白鍵不算錯 */
@@ -325,7 +369,7 @@
     const el = $('#nMate'), n = N; if (!n || !n.mate || screen !== 'ninja'){ el.hidden = true; return; }
     const o = n.mate, dots = (a, m) => `<span class="dots">${Array.from({length:m}, (_, i) => `<i class="${i < a ? 'on' : ''}"></i>`).join('')}</span>`;
     let t = '', d = '', on = false;
-    if (o.id === 'ya'){ on = n.charge >= YA_KEYS; t = MOLE && n.bonus >= BONUS_MAX ? `已經加滿 ${BONUS_MAX} 秒` : on ? '存好 1 格生命' : `再對 ${YA_KEYS - n.charge} 個鍵，${MOLE ? `多 ${YA_SEC} 秒` : '補 1 格生命'}`; d = dots(n.charge, YA_KEYS); }
+    if (o.id === 'ya'){ const full = MOLE && n.bonus >= BONUS_MAX; on = n.charge >= YA_KEYS; t = full ? `已經加滿 ${BONUS_MAX} 秒` : on ? '存好 1 格生命' : `再對 ${YA_KEYS - n.charge} 個鍵，${MOLE ? `多 ${YA_SEC} 秒` : '補 1 格生命'}`; d = full ? '' : dots(n.charge, YA_KEYS); }
     else if (o.id === 'pao'){ on = !MOLE && !!n.shield; t = MOLE ? '每一小關多 2 秒' : n.shield ? '泡泡盾準備好了' : '下一小關再有泡泡盾'; }
     else if (o.id === 'ke') t = o.ab + '：' + (MOLE ? o.dw : o.d);
     else if (o.id === 'liang') t = '想不起來時，會亮燈';
@@ -352,6 +396,8 @@
     MashGuard.ok();   /* 絕招存滿時按 ↑ 是對的鍵：就算現在還不能用，也不算亂敲 */
     const foes = n.es.filter(e => !e.heart), now = performance.now(), id = n.mate.id;
     if ((id === 'goo' || id === 'horn') && (!foes.length || n.frozenUntil)) return say2('等一下再用', 'mid');   /* 不會白白用掉 */
+    if (id === 'shadow' && MOLE && n.bonus >= BONUS_MAX) return say2(`這一局已經加滿 ${BONUS_MAX} 秒了`, 'mid');
+    if (id === 'shadow' && !MOLE && !foes.length && n.clone) return say2('分身已經在等了，等一下再用', 'mid');
     n.charge = 0; hop(); [523,784,1175].forEach((c, i) => Sound.tone(c, .14, 'triangle', i*.07, .09));
     if (id === 'goo'){ n.frozenAt = now; n.frozenUntil = now + STICK_MS; $('#enemyLayer').classList.add('sticky'); say2(`黏住了！停 ${STICK_MS / 1000} 秒`); }
     else if (id === 'horn'){ foes.forEach(e => { e.start = now; e.el.classList.add('zap'); setTimeout(() => e.el.classList.remove('zap'), 500); }); say2(MOLE ? '地鼠重新算時間！' : '全部推回起點！'); }
@@ -459,7 +505,7 @@
   function eggKey(k){
     if (egg.won) return; const w = egg.ws[egg.i]; egg.left = EGG_WAIT;
     if (k === SP && !egg.pos) return;
-    if (w[egg.pos] !== k){ no(k); Sound.bad(); if (w[egg.pos] === SP) egg.el.querySelector('small').textContent = '沒有聲調記號就是一聲，最後按空白鍵'; return; }
+    if (w[egg.pos] !== k){ no(k); Sound.bad(); if (w[egg.pos] === SP) egg.el.querySelector('small').textContent = SP_TIP; return; }
     Sound.key(); if (++egg.pos >= w.length){ egg.i++; egg.pos = 0; }
     eggDraw(); if (egg.i >= egg.ws.length) eggDone(true);
   }
@@ -476,9 +522,10 @@
   /* 贏了之後：先看有沒有彩蛋，再到成績畫面 */
   const winThen = (n, win, f) => { if (win && N === n && eggWin(n)) eggShow(n, f); else f(); };
 
-  window.ZYX = {CODE, TONE, ROWS, ALL, SP, LESSONS, lessonOf, subsOf, units, l1Queue, clock, perKey, progHtml, progTrend, MEDAL, medalOf, medalHud, medalTxt, needOf, buildKb, how, html, word, mix, drill, PAT, raceChunks, say, onKey, start, panel, block, mul, stage, tick, hurt, outOf, ready, check, homeBar, homeBind, maybeEgg, eggShow, slow, skipMate:() => { okGo = true; }, demo, demoWord, winThen, stop,
+  window.ZYX = {CODE, TONE, ROWS, ALL, SP, LESSONS, lessonOf, subsOf, units, l1Queue, clock, perKey, progHtml, progTrend, MEDAL, medalOf, medalHud, medalTxt, needOf, buildKb, how, html, word, mix, drill, PAT, raceChunks, say, onKey, start, panel, block, mul, stage, tick, hurt, outOf, ready, check, homeBar, homeBind, maybeEgg, eggShow, slow, skipMate:() => { okGo = demoed = true; }, firstSp, demo, demoWord, winThen, stop,
     pool, isSyl, MATES, mates:() => st(), reset(){ S = null; }, get egg(){ return egg; },
-    get calm(){ return !!egg || (!!retry && retry === N); },   /* 彩蛋、「再試一次」畫面：沒有在打敵人，不算亂敲 */
+    get trying(){ return !!sd; },
+    get calm(){ return !!sd || !!egg || (!!retry && retry === N); },   /* 彩蛋、「再試一次」畫面：沒有在打敵人，不算亂敲 */
     eggNext:() => egg && !egg.won ? egg.ws[egg.i][egg.pos] : '',
     face(){ const o = screen === 'ninja' && N && N.mate ? N.mate : cur(); return {svg:pic(o), eyes:o.eyes}; }};
 })();
