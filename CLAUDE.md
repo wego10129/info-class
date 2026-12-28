@@ -62,7 +62,7 @@ info-class/
   - fireworks/：fireworks.html（世界煙火大會）、art.js（自繪素材；運動會 8 位選手複製自 race.html，改角色要兩邊一起改）
 - data/ 資料檔
   - levels-data.js：關卡清單（window.LEVELS），教師設定頁與 levels.html 共用。裡面的 `setup` 路徑是從 teacher/ 看的
-  - zhuyin-data.js：注音題庫（window.ZHUYIN，不標聲調 383 個、標聲調 1231 個，越前面越常用），zhuyin.js 用
+  - zhuyin-data.js：注音題庫（window.ZHUYIN，不標聲調 383 個、標聲調 1229 個，越前面越常用），zhuyin.js 用
   - words-data.js：重要語詞題庫（window.WBANK），words-setup.html 與 words.html 共用
 - tools/ 開發用工具（老師 2026-12-08 同意建立）：record-previews.js 讓電腦自己玩、錄成 assets/previews/*.mp4（關卡選單的「看玩法」影片）。遊戲畫面改版後執行 `node tools/record-previews.js` 重錄
 - site.css：共用樣式，入口頁、教師設定頁和 words.html 有用；其他學生遊戲頁的樣式寫在各自的 HTML 裡

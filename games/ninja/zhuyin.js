@@ -317,9 +317,11 @@
   function hurt(n){ n.run = 0; if (n.mate.id === 'ya'){ if (n.charge >= YA_KEYS) setTimeout(() => { if (N === n && !n.over && n.lives > 0) heal(n); }, 900); else n.charge = 0; } panel(); }
 
   /* 生命用完：可以從這一小關再試，過關一樣算 */
+  let retry = null;   /* 正在問「再試一次」的那一局 */
   function outOf(n){
+    retry = n;
     const el = $('#nCover'); let s = RETRY_WAIT, t = 0;
-    const stop = () => { clearInterval(t); document.removeEventListener('keydown', key, true); el.hidden = true; };
+    const stop = () => { retry = null; clearInterval(t); document.removeEventListener('keydown', key, true); el.hidden = true; };
     const end = () => { stop(); ninjaEnd(false); };
     const go = () => { stop();
       n.es.forEach(e => e.el.remove()); n.es = []; n.kills = Math.min(n.kills, stageEvery(n.C) * (n.stage - 1)); n.score = n.stScore; n.lives = n.C.lives; n.re++;
@@ -378,6 +380,8 @@
   const winThen = (n, win, f) => { if (win && N === n && eggWin(n)) eggShow(n, f); else f(); };
 
   window.ZYX = {CODE, TONE, ROWS, ALL:Object.values(CODE).join(''), buildKb, how, html, word, mix, drill, PAT, raceChunks, say, onKey, start, panel, block, mul, stage, tick, hurt, outOf, ready, check, homeBar, homeBind, maybeEgg, eggShow, slow, skipMate:() => { okGo = true; }, demo, demoWord, winThen, stop,
-    pool, isSyl, MATES, mates:() => st(), reset(){ S = null; }, get egg(){ return egg; }, eggNext:() => egg && !egg.won ? egg.ws[egg.i][egg.pos] : '',
+    pool, isSyl, MATES, mates:() => st(), reset(){ S = null; }, get egg(){ return egg; },
+    get calm(){ return !!egg || (!!retry && retry === N); },   /* 彩蛋、「再試一次」畫面：沒有在打敵人，不算亂敲 */
+    eggNext:() => egg && !egg.won ? egg.ws[egg.i][egg.pos] : '',
     face(){ const o = screen === 'ninja' && N && N.mate ? N.mate : cur(); return {svg:pic(o), eyes:o.eyes}; }};
 })();
