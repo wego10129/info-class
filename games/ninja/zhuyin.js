@@ -434,7 +434,7 @@
   function ready(id, md){
     if (okGo || mine().length < 2){ okGo = false; return true; }
     const C = id === 'crisis' ? crisisConf(md) : nConf(md, id);
-    choose('這一局要帶誰去？', '出發', md, C.speedrun || C.secs ? '每一位夥伴都能帶上場，敲滿目標比最快秒數！' : `這一級有 ${C.lives} 格生命；每累計按對 ${HEAL_KEYS} 個鍵，自動補 1 格生命。`, () => { okGo = true; startNinja(id, md); });
+    choose('這一局要帶誰去？', '出發', md, C.speedrun ? '每一位夥伴都能帶上場，敲滿目標比最快秒數！' : C.secs ? '每一位夥伴都能帶上場，時間內看你能敲幾隻！' : `這一級有 ${C.lives} 格生命；每累計按對 ${HEAL_KEYS} 個鍵，自動補 1 格生命。`, () => { okGo = true; startNinja(id, md); });
     return false;
   }
   function homeBar(){
