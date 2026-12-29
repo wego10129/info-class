@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>計畫一預覽：注音忍者「影丸小隊」全造型與解鎖總覽</title>
+<!-- 給老師確認用的視覺預覽頁（2026-12-29），不動任何學生正式網頁。確認造型、名稱與分流方式後，交由 Claude 實作 -->
+<style>
+:root{--ink:#1B2836;--soft:#4A5A6A;--mid:#B45309;--hl:#FFE066;--bg:#EAF1F5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 'Noto Sans TC','Microsoft JhengHei',sans-serif}
+main{max-width:980px;margin:0 auto;padding:22px 18px 40px;display:grid;gap:18px}
+h1{font-size:30px;font-weight:900;margin:0;line-height:1.3}
+h2{font-size:22px;font-weight:900;margin:8px 0 0;display:flex;align-items:center;gap:8px}
+p{margin:0}
+.note{background:#FFF6C9;border:3px solid var(--ink);border-radius:14px;padding:12px 16px;font-size:15px}
+.note b{font-weight:900}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:12px}
+.card{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:12px 14px;box-shadow:3px 3px 0 var(--ink);display:grid;grid-template-columns:124px 1fr;gap:12px;align-items:center}
+.picbox{display:grid;justify-items:center;gap:6px}
+.picbox .char{width:104px;height:104px;display:block}
+.picbox .star{display:inline-flex;align-items:center;gap:5px;background:#F4F8FB;border:2px solid #CBD5E1;border-radius:99px;padding:2px 8px;font-size:13px;font-weight:700;color:var(--soft);white-space:nowrap}
+.picbox .star svg{width:22px;height:22px;display:block;flex:none}
+.info{display:grid;gap:4px}
+.info h3{margin:0;font-size:21px;font-weight:900;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tag{font-size:13px;font-weight:900;border:2px solid var(--ink);border-radius:99px;padding:1px 9px;background:var(--hl);white-space:nowrap}
+.tag.egg{background:#FCE7F3;border-color:#BE185D;color:#9D174D}
+.info p{font-size:14px;color:var(--soft)}
+.info .pts{font-size:13px;color:var(--ink);background:#F8FAFC;border:1.5px solid #D5DFE8;border-radius:8px;padding:4px 8px}
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.box{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:10px;text-align:center}
+.box svg{width:96px;height:96px;margin:0 auto;display:block}
+.box b{display:block;font-size:17px;margin-top:4px}
+.box small{display:block;font-size:13px;color:var(--soft)}
+/* 互動分流模擬盒 */
+.demo-box{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:16px 18px;box-shadow:4px 4px 0 var(--ink);display:grid;gap:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tbtn{min-height:40px;padding:6px 14px;border:2.5px solid var(--ink);border-radius:10px;background:#fff;font:900 14px 'Noto Sans TC',sans-serif;cursor:pointer;color:var(--ink)}
+.tbtn[aria-pressed=true]{background:var(--hl);box-shadow:2px 2px 0 var(--ink)}
+.mock-modal{background:#F8FAFC;border:3px dashed #94A3B8;border-radius:16px;padding:14px 16px;display:grid;gap:10px;justify-items:center;text-align:center}
+.mock-modal h3{margin:0;font-size:21px;font-weight:900}
+.mock-hint{font-size:14px;background:#FFF9DB;border:2px dashed #EAB308;border-radius:10px;padding:4px 12px;color:#78350F;font-weight:700}
+.pick-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.pick-item{width:128px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px;display:grid;justify-items:center;gap:3px;cursor:pointer}
+.pick-item.sel{background:#FFF6C9;box-shadow:0 0 0 4px #F5B700}
+.pick-item svg{width:68px;height:68px;display:block}
+.pick-item b{font-size:16px}
+.pick-item small{font-size:12px;color:var(--soft)}
+@media (max-width:680px){.row4{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <h1>計畫一預覽：注音忍者「影丸小隊」全造型與分流</h1>
+    <p style="color:var(--soft);margin-top:4px">對應規格書：<code>docs/zhuyin-ninja-squad-plan.md</code>（純預覽圖，尚未改動學生正式頁面）</p>
+  </div>
+
+  <div class="note">
+    <b>設計重點（方案 B 純造型＋不跨週課次控管）：</b><br>
+    ① <b>只在「注音忍者」關卡顯示</b>：首頁「我的夥伴」維持芽芽～糰糰，三年級沒開忍者時完全不會露出忍者。<br>
+    ② <b>共用影丸骨架、3 處造型微調</b>：每位忍者皆有不同「忍服配色＋頭飾／額徽＋專屬造型飛鏢」，沒有數值與技能差異。<br>
+    ③ <b>依課本 0-1～0-6 自動加入</b>：第 1 週只有影丸，避免開局爆量；第一次打過忍者新手可巧遇 1 位當堂驚喜忍（桃櫻）。
+  </div>
+
+  <h2>🥷 一、7 位忍者夥伴造型與專屬飛鏢</h2>
+  <div class="grid" id="squadGrid"></div>
+
+  <h2>⚔️ 二、當堂課裝備色階（木 → 銅 → 銀 → 金，護額鐵片＋飛鏢核心換色）</h2>
+  <div class="row4" id="rankRow"></div>
+
+  <h2>🎯 三、實際進關分流示意（點上面按鈕模擬不同週次）</h2>
+  <div class="demo-box">
+    <div class="tabs">
+      <b>模擬老師發的網址：</b>
+      <button class="tbtn" type="button" data-w="0" aria-pressed="true">第 1 週（只選 0-1）</button>
+      <button class="tbtn" type="button" data-w="0e" aria-pressed="false">第 1 週（新手過關後・收到桃櫻）</button>
+      <button class="tbtn" type="button" data-w="2" aria-pressed="false">第 3 週（選 0-1～0-3）</button>
+      <button class="tbtn" type="button" data-w="5" aria-pressed="false">第 6 週（全選 0-1～0-6）</button>
+    </div>
+    <div class="mock-modal" id="mockModal"></div>
+  </div>
+</main>
+
+<script>
+const INK = '#1B2836';
+const METAL = {
+  wood:   ['#C08A52', '#8A5A2E', '木階', '一開始'],
+  copper: ['#E08A4F', '#A4552A', '銅階', '新手過關'],
+  silver: ['#DCE5EE', '#94A3B8', '銀階', '勇者過關'],
+  gold:   ['#FFD23F', '#D99A00', '金階', '大師過關（帶星光）']
+};
+
+/* 7 位忍者資料（共用影丸身體骨架，微調主色、頭帶、眼型、頭飾額徽與專屬飛鏢） */
+const NINJAS = [
+  {id:'shadow', ls:0, name:'影丸', tag:'課本 0-1・預設領隊', suit:'#2B3A55', band:'#E5484D', scarf:'#8FA3BF', eye:'#FFE066',
+   detail:'深藍忍服＋經典紅頭巾＋銳利金眼', starName:'紅星手裡劍', starColor:'#E5484D',
+   emblem:(c) => `<rect x="38" y="42" width="24" height="10" rx="3" fill="${c}" stroke="${INK}" stroke-width="2.5"/>`,
+   star:(c) => `<path d="M50 8 L60 40 L92 50 L60 60 L50 92 L40 60 L8 50 L40 40 Z" fill="#E5484D" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><circle cx="50" cy="50" r="10" fill="${c}" stroke="${INK}" stroke-width="4"/>`},
+
+  {id:'red', ls:1, name:'紅丸', tag:'課本 0-2 自動加入', suit:'#991B1B', band:'#F97316', scarf:'#FDBA74', eye:'#FEF08A',
+   detail:'深紅忍服＋橘金頭巾＋火焰額飾', starName:'火焰輪鏢', starColor:'#F97316',
+   emblem:(c) => `<rect x="38" y="42" width="24" height="10" rx="3" fill="${c}" stroke="${INK}" stroke-width="2.5"/><path d="M50 22 Q43 32 46 39 Q50 35 54 39 Q58 32 50 22Z" fill="#F97316" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`,
+   star:(c) => `<circle cx="50" cy="50" r="34" fill="#F97316" stroke="${INK}" stroke-width="5"/><path d="M50 6 L58 22 L76 14 L72 32 L92 36 L78 50 L92 64 L72 68 L76 86 L58 78 L50 94 L42 78 L24 86 L28 68 L8 64 L22 50 L8 36 L28 32 L24 14 L42 22 Z" fill="#FB923C" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="50" r="12" fill="${c}" stroke="${INK}" stroke-width="4"/>`},
+
+  {id:'flash', ls:2, name:'黃閃', tag:'課本 0-3 自動加入', suit:'#EAB308', band:'#1E3A8A', scarf:'#FDE047', eye:'#38BDF8',
+   detail:'明黃忍服＋深藍頭巾＋閃電尖飾＋護目鏡', starName:'金色閃電鏢', starColor:'#EAB308',
+   emblem:(c) => `<rect x="37" y="41" width="26" height="12" rx="4" fill="${c}" stroke="${INK}" stroke-width="2.5"/><path d="M53 16 L43 33 L51 33 L47 45 L59 29 L51 29 Z" fill="#FDE047" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`,
+   eyesCustom:`<rect x="31" y="56" width="17" height="12" rx="4" fill="#38BDF8" stroke="${INK}" stroke-width="2.5"/><rect x="53" y="56" width="17" height="12" rx="4" fill="#38BDF8" stroke="${INK}" stroke-width="2.5"/><line x1="48" y1="62" x2="53" y2="62" stroke="${INK}" stroke-width="2.5"/>`,
+   star:(c) => `<path d="M56 6 L24 54 L48 54 L42 94 L76 44 L52 44 Z" fill="#FACC15" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><circle cx="50" cy="50" r="9" fill="${c}" stroke="${INK}" stroke-width="3.5"/>`},
+
+  {id:'wind', ls:3, name:'蒼風', tag:'課本 0-4 自動加入', suit:'#0369A1', band:'#38BDF8', scarf:'#BAE6FD', eye:'#FFFFFF',
+   detail:'靛青忍服＋水藍飄帶＋浪人小斗笠', starName:'疾風藍刃', starColor:'#0EA5E9',
+   hat:(c) => `<path d="M12 38 Q50 8 88 38 Q50 45 12 38 Z" fill="#E2C08D" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="50" cy="24" rx="10" ry="5" fill="${c}" stroke="${INK}" stroke-width="2.5"/>`,
+   emblem:(c) => `<rect x="38" y="42" width="24" height="10" rx="3" fill="${c}" stroke="${INK}" stroke-width="2.5"/>`,
+   star:(c) => `<path d="M50 8 Q74 26 92 50 Q62 56 50 92 Q26 74 8 50 Q38 44 50 8 Z" fill="#38BDF8" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><circle cx="50" cy="50" r="10" fill="${c}" stroke="${INK}" stroke-width="4"/>`},
+
+  {id:'leaf', ls:4, name:'翠葉', tag:'課本 0-5 自動加入', suit:'#166534', band:'#4ADE80', scarf:'#BBF7D0', eye:'#FEF08A',
+   detail:'森林綠忍服＋雙葉額飾＋綠披風', starName:'雙葉草鏢', starColor:'#22C55E',
+   emblem:(c) => `<rect x="38" y="42" width="24" height="10" rx="3" fill="${c}" stroke="${INK}" stroke-width="2.5"/><path d="M50 38 Q32 24 34 15 Q48 16 50 34 Q54 16 68 18 Q68 30 50 38 Z" fill="#4ADE80" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`,
+   star:(c) => `<path d="M50 10 Q78 24 50 50 Q22 24 50 10 Z M50 90 Q78 76 50 50 Q22 76 50 90 Z M10 50 Q24 22 50 50 Q24 78 10 50 Z M90 50 Q76 22 50 50 Q76 78 90 50 Z" fill="#22C55E" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/><circle cx="50" cy="50" r="9" fill="${c}" stroke="${INK}" stroke-width="3.5"/>`},
+
+  {id:'moon', ls:5, name:'銀月', tag:'課本 0-6 自動加入', suit:'#475569', band:'#7E22CE', scarf:'#E9D5FF', eye:'#FDE047',
+   detail:'月白銀忍服＋深紫頭巾＋金色新月徽', starName:'新月彎鏢', starColor:'#A855F7',
+   emblem:(c) => `<rect x="38" y="42" width="24" height="10" rx="3" fill="${c}" stroke="${INK}" stroke-width="2.5"/><path d="M56 22 A11 11 0 1 0 56 38 A8 8 0 1 1 56 22 Z" fill="#FDE047" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`,
+   star:(c) => `<path d="M68 14 A36 36 0 1 0 68 86 A26 26 0 1 1 68 14 Z" fill="#A855F7" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><circle cx="44" cy="50" r="8" fill="${c}" stroke="${INK}" stroke-width="3.5"/>`},
+
+  {id:'sakura', egg:true, name:'桃櫻', tag:'當堂驚喜・限 1 位', suit:'#DB2777', band:'#F9A8D4', scarf:'#FCE7F3', eye:'#FFFFFF',
+   detail:'粉櫻忍服＋頭側五瓣櫻花飾＋笑眼（過忍者新手巧遇）', starName:'櫻花瓣鏢', starColor:'#EC4899',
+   emblem:(c) => `<rect x="38" y="42" width="24" height="10" rx="3" fill="${c}" stroke="${INK}" stroke-width="2.5"/><g transform="translate(68 33)"><circle cx="0" cy="-7" r="5" fill="#FBCFE8" stroke="${INK}" stroke-width="2"/><circle cx="7" cy="-2" r="5" fill="#FBCFE8" stroke="${INK}" stroke-width="2"/><circle cx="4" cy="6" r="5" fill="#FBCFE8" stroke="${INK}" stroke-width="2"/><circle cx="-4" cy="6" r="5" fill="#FBCFE8" stroke="${INK}" stroke-width="2"/><circle cx="-7" cy="-2" r="5" fill="#FBCFE8" stroke="${INK}" stroke-width="2"/><circle cx="0" cy="0" r="3.5" fill="#FACC15"/></g>`,
+   eyesCustom:`<path d="M34 65 Q41 58 48 65 M54 65 Q61 58 68 65" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`,
+   star:(c) => `<g fill="#F472B6" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"><path d="M50 10 Q64 26 50 48 Q36 26 50 10Z"/><path d="M88 38 Q74 58 52 50 Q66 32 88 38Z"/><path d="M74 86 Q52 78 50 54 Q72 62 74 86Z"/><path d="M26 86 Q28 62 50 54 Q48 78 26 86Z"/><path d="M12 38 Q34 32 48 50 Q26 58 12 38Z"/></g><circle cx="50" cy="50" r="9" fill="${c}" stroke="${INK}" stroke-width="3.5"/>`}
+];
+
+function ninjaSVG(n, rank){
+  const [c] = METAL[rank || 'copper'];
+  const spark = rank === 'gold' ? `<path d="M8 18 l3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3Z M92 10 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z" fill="#FFE066" stroke="${INK}" stroke-width="1.5"/>` : '';
+  const eyes = n.eyesCustom || `<path d="M36 62 L48 66 L36 68 Z M66 62 L54 66 L66 68 Z" fill="${n.eye}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`;
+  return `<svg viewBox="-6 -4 112 108" aria-hidden="true">
+    <ellipse cx="50" cy="96" rx="30" ry="4" fill="rgba(0,0,0,.22)"/>
+    <path d="M30 40 L6 30 L12 44 L2 52 L30 50 Z" fill="${n.band}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M26 94 Q20 60 30 38 Q50 14 70 38 Q80 60 74 94 Z" fill="${n.suit}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+    <rect x="28" y="40" width="46" height="14" rx="7" fill="${n.band}" stroke="${INK}" stroke-width="3"/>
+    ${n.hat ? n.hat(c) : ''}
+    ${n.emblem ? n.emblem(c) : ''}
+    ${eyes}
+    <path d="M40 80 L46 77 L50 81 L54 77 L60 80" stroke="${n.scarf}" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    ${spark}
+  </svg>`;
+}
+
+function starSVG(n, rank){
+  const [c] = METAL[rank || 'copper'];
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${n.star(c)}</svg>`;
+}
+
+document.getElementById('squadGrid').innerHTML = NINJAS.map(n => `
+  <div class="card">
+    <div class="picbox">
+      <div class="char">${ninjaSVG(n, 'copper')}</div>
+      <span class="star">${starSVG(n, 'copper')}${n.starName}</span>
+    </div>
+    <div class="info">
+      <h3>${n.name} <span class="tag ${n.egg ? 'egg' : ''}">${n.tag}</span></h3>
+      <p>${n.detail}</p>
+      <div class="pts"><b>純造型差異：</b>攻擊發射「${n.starName}」，無數值差異。</div>
+    </div>
+  </div>`).join('');
+
+document.getElementById('rankRow').innerHTML = Object.entries(METAL).map(([k, [,, lbl, sub]]) => `
+  <div class="box">
+    ${ninjaSVG(NINJAS[0], k)}
+    <b>${lbl}</b>
+    <small>${sub}</small>
+  </div>`).join('');
+
+function renderMock(mode){
+  const hasEgg = mode === '0e', L = parseInt(mode, 10);
+  const list = NINJAS.filter(n => (!n.egg && n.ls <= L) || (n.egg && hasEgg));
+  const el = document.getElementById('mockModal');
+  el.innerHTML = `
+    <h3>🥷 這一局派哪位忍者出動？</h3>
+    <div class="mock-hint">每學會課本新的一課，會有新忍者同伴加入小隊！（目前解鎖 ${list.length} 位｜不擠滿首頁「我的夥伴」）</div>
+    <div class="pick-row">${list.map((n, i) => `
+      <div class="pick-item ${i === list.length - 1 ? 'sel' : ''}">
+        ${ninjaSVG(n, L >= 2 ? 'silver' : hasEgg ? 'copper' : 'wood')}
+        <b>${n.name}</b>
+        <small>${n.starName}</small>
+      </div>`).join('')}</div>`;
+}
+document.querySelectorAll('.tbtn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tbtn').forEach(x => x.setAttribute('aria-pressed', x === b));
+  renderMock(b.dataset.w);
+});
+renderMock('0');
+</script>
+</body>
+</html>

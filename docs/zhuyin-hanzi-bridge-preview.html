@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>計畫二預覽：過渡期「國字打字起步」與「2 分鐘快速驗詞工具」</title>
+<!-- 給老師確認用的視覺預覽頁（2026-12-29），不動任何學生正式網頁。讓老師直接看到「驗詞工具」與「學生三大關卡」長相與功能 -->
+<style>
+:root{--ink:#1B2836;--soft:#4A5A6A;--mid:#B45309;--good:#1B8F56;--bad:#D94141;--hl:#FFE066;--bg:#EAF1F5;--c1:#2563EB}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 'Noto Sans TC','Microsoft JhengHei',sans-serif}
+main{max-width:1040px;margin:0 auto;padding:22px 18px 44px;display:grid;gap:22px}
+h1{font-size:30px;font-weight:900;margin:0;line-height:1.3}
+h2{font-size:23px;font-weight:900;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h3{font-size:18px;font-weight:900;margin:0}
+p{margin:0}
+.badge{font-size:13px;font-weight:900;border:2px solid var(--ink);border-radius:99px;padding:2px 10px;background:var(--hl)}
+.badge.t{background:#DBEAFE;border-color:#1D4ED8;color:#1E3A8A}
+.badge.s{background:#DDF5E7;border-color:#15803D;color:#14532D}
+.note{background:#FFF6C9;border:3px solid var(--ink);border-radius:14px;padding:12px 16px;font-size:15px}
+.section{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:18px 20px;box-shadow:4px 4px 0 var(--ink);display:grid;gap:14px}
+/* 步驟條 */
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fstep{background:#F8FAFC;border:2px solid #CBD5E1;border-radius:12px;padding:10px 12px;display:grid;gap:3px}
+.fstep b{color:var(--c1);font-size:16px}
+.fstep small{font-size:14px;color:var(--soft)}
+/* 驗詞小工具模擬區 */
+.tester{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;align-items:start}
+.t-stage{background:#F4F8FB;border:3px solid var(--ink);border-radius:16px;padding:16px;display:grid;gap:12px;justify-items:center;text-align:center}
+.t-top{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:900;color:var(--soft)}
+.hanzi-word{display:inline-flex;gap:18px;align-items:center;justify-content:center;padding:8px 22px;background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:3px 3px 0 var(--ink)}
+.hz{display:inline-flex;align-items:center;gap:4px}
+.hz .ch{font-size:58px;font-weight:900;line-height:1}
+.hz .zy{display:inline-grid;grid-auto-flow:column;align-items:end;font-size:19px;font-weight:700;line-height:1.05;color:var(--soft)}
+.hz .zy .c{display:grid;justify-items:center}
+.hz .zy .t{font-size:.82em;margin-bottom:.38em}
+.mock-in{width:min(320px,100%);border:3px solid var(--ink);border-radius:12px;padding:8px 14px;font:900 26px 'Noto Sans TC',sans-serif;text-align:center;background:#fff}
+.mock-in.composing{border-color:#D97706;background:#FFFBEB}
+.ime-lamp{font-size:14px;font-weight:900;padding:4px 12px;border-radius:99px;background:#FEF3C7;border:2px solid #D97706;color:#92400E}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.btn{min-height:42px;padding:7px 14px;border:2.5px solid var(--ink);border-radius:10px;background:#fff;font:900 14px 'Noto Sans TC',sans-serif;cursor:pointer;color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.btn:hover{background:#F1F5F9}
+.btn.ok{background:#DDF5E7;border-color:var(--good);color:#14532D}
+.btn.mid{background:#FEF3C7;border-color:#D97706;color:#92400E}
+.btn.bad{background:#FEE2E2;border-color:var(--bad);color:#991B1B}
+.btn.pri{background:var(--hl)}
+.t-log{background:#F8FAFC;border:2px solid #CBD5E1;border-radius:14px;padding:12px 14px;display:grid;gap:10px;font-size:14px}
+.t-bucket{display:grid;gap:4px}
+.t-bucket b{font-size:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:2px 8px;border-radius:8px;font-size:13px;font-weight:700;border:1.5px solid #CBD5E1;background:#fff}
+.chip.ok{background:#DDF5E7;border-color:#86EFAC;color:#14532D}
+.chip.mid{background:#FEF3C7;border-color:#FCD34D;color:#92400E}
+.chip.bad{background:#FEE2E2;border-color:#FCA5A5;color:#991B1B}
+/* 56 詞候選表 */
+.bank-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.bank-card{background:#F8FAFC;border:2px solid #CBD5E1;border-radius:12px;padding:10px 12px;font-size:14px}
+.bank-card b{display:block;font-size:15px;margin-bottom:4px;color:var(--ink)}
+/* 學生端畫面預覽（兩欄） */
+.mock-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.screen{background:#F4F8FB;border:3px solid var(--ink);border-radius:16px;padding:14px;display:grid;gap:10px;align-content:start}
+.hud{display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.pill{background:#fff;border:2px solid var(--ink);border-radius:99px;padding:2px 10px;font-size:13px;font-weight:900}
+.sd-steps{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap}
+.sd-st{border:2px solid #94A3B8;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:900;background:#fff;color:var(--soft)}
+.sd-st.done{background:#DDF5E7;border-color:var(--good);color:var(--good)}
+.sd-st.now{background:var(--hl);border-color:var(--ink);color:var(--ink)}
+.cand-zone{border:2px dashed #64748B;border-radius:10px;padding:6px 10px;background:#fff;font-size:13px;color:var(--soft);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cand-win{background:#1E293B;color:#fff;border-radius:6px;padding:3px 10px;font-size:13px;font-weight:700;letter-spacing:.08em;white-space:nowrap;flex:none}
+/* 快遞跑道 */
+.track{background:linear-gradient(#BAE6FD 0 58%,#86EFAC 58% 100%);border:3px solid var(--ink);border-radius:14px;padding:12px 14px;position:relative;display:grid;gap:8px}
+.road{height:16px;background:#475569;border-radius:99px;border:2px solid var(--ink);position:relative;margin-top:26px}
+.road-fill{height:100%;width:44%;background:#FACC15;border-radius:99px}
+.truck{position:absolute;left:38%;top:10px;font-size:28px;line-height:1}
+.stops{display:flex;justify-content:space-between;font-size:12px;font-weight:900;color:#1E293B}
+.prog{background:#fff;border:2px solid #CBD5E1;border-radius:12px;padding:8px 12px;display:grid;gap:5px;font-size:13px}
+.prow{display:grid;grid-template-columns:3.2em 1fr 6.2em;gap:8px;align-items:center}
+.prow > span:last-child{white-space:nowrap;text-align:right}
+.pbar{height:12px;background:#E2E8F0;border-radius:99px;overflow:hidden}
+.pbar i{display:block;height:100%;background:#3B82F6;border-radius:99px}
+.pbar.best i{background:#F5B700}
+@media (max-width:760px){.flow,.tester,.bank-grid,.mock-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <h1>計畫二預覽：過渡期「國字打字起步」與「2 分鐘驗詞工具」</h1>
+    <p style="color:var(--soft);margin-top:4px">對應規格書：<code>docs/zhuyin-hanzi-bridge-plan.md</code>（純預覽圖與功能說明，尚未改動正式網站）</p>
+  </div>
+
+  <div class="note">
+    <b>這份預覽一次讓您看懂兩件事：</b><br>
+    ① <b>教師用「2 分鐘快速驗詞工具」</b>到底長什麼樣子、您去教室電腦實際怎麼點、怎麼把驗證好的詞送回給 AI。<br>
+    ② <b>學生用「國字打字起步」</b>三大關卡（前置輸入法與 Enter 示範 → 第一關免選字雙字詞道場 → 第二關「詞語快遞」定額競速 → 選開第三關輕選字）長什麼樣子。
+  </div>
+
+  <!-- 區塊一：教師用 2 分鐘驗詞工具 -->
+  <section class="section">
+    <h2>🧪 一、教師用：Win11 微軟新注音「2 分鐘快速驗詞工具」 <span class="badge t">教師在教室電腦用一次即可</span></h2>
+    <p style="color:var(--soft);font-size:15px">因為雲端環境沒有 Win11 微軟新注音，我們先做這個小頁面放 <code>teacher/hanzi-wordtest.html</code>。您開教室電腦花 2 分鐘盲打一輪，就能 100% 篩出「學生打完免選字就會對」的題庫！</p>
+    <div class="flow">
+      <div class="fstep"><b>步驟 1｜切到微軟注音「中」</b><small>點開驗詞工具，確認右下角是「中」（和平常學生電腦一樣）。</small></div>
+      <div class="fstep"><b>步驟 2｜直接連打注音＋按 Enter</b><small><b>千萬不要手動選字！</b>如果電腦自動蹦出正確國字，網頁自動記為 ✅ 並秒跳下一詞。</small></div>
+      <div class="fstep"><b>步驟 3｜一鍵複製貼回聊天室</b><small>跳出同音錯字時，按一顆按鈕標記「按 ↓ 一次可選（移第 3 關）」或「踢掉」，最後複製清單即可。</small></div>
+    </div>
+
+    <div class="tester">
+      <div class="t-stage">
+        <div class="t-top"><span>🐾 動物朋友（驗詞互動模擬）</span><span id="tProg">第 1 / 6 詞（範例）</span></div>
+        <div class="hanzi-word" id="tWord"></div>
+        <div class="ime-lamp">老師直接連打注音＋按 Enter（不要選字），或點下面按鈕模擬三種結果：</div>
+        <div class="mock-in composing" id="tInput">ㄨ ㄧㄚ → 烏鴉</div>
+        <div class="btn-row">
+          <button class="btn ok" type="button" id="simOk">✅ 一打就對（自動跳下一詞）</button>
+          <button class="btn mid" type="button" id="simPick">🔽 按 ↓ 一次才對（移去第 3 關）</button>
+          <button class="btn bad" type="button" id="simDrop">❌ 跳出怪字（踢掉）</button>
+        </div>
+      </div>
+
+      <div class="t-log">
+        <div class="t-bucket"><b>✅ 免選字過關（進第 1、2 關題庫）：</b><div class="chips" id="bOk"></div></div>
+        <div class="t-bucket"><b>🔽 需按一次 ↓（移去第 3 關輕選字）：</b><div class="chips" id="bMid"></div></div>
+        <div class="t-bucket"><b>❌ 不收錄（已踢掉）：</b><div class="chips" id="bBad"></div></div>
+        <div style="border-top:2px dashed #CBD5E1;padding-top:8px;display:grid;gap:6px">
+          <b>完成後按「📋 一鍵複製結果」輸出格式（無任何個資）：</b>
+          <code id="copyOut" style="font-size:12px;background:#fff;border:1.5px solid #CBD5E1;border-radius:8px;padding:6px 8px;display:block;white-space:pre-wrap"></code>
+        </div>
+      </div>
+    </div>
+
+    <h3>📝 預計放入驗詞工具的 56 個候選雙字詞（可先幫我們刪改）</h3>
+    <div class="bank-grid">
+      <div class="bank-card"><b>🐾 動物朋友（14 詞）</b>烏鴉、獅子、老虎、兔子、大象、企鵝、松鼠、青蛙、蝴蝶、恐龍、海豚、熊貓、猴子、金魚</div>
+      <div class="bank-card"><b>🍎 好吃食物（14 詞）</b>蘋果、香蕉、西瓜、草莓、麵包、蛋糕、餅乾、牛奶、水餃、壽司、漢堡、布丁、拉麵、包子</div>
+      <div class="bank-card"><b>🏫 校園生活（14 詞）</b>老師、同學、學校、教室、黑板、鉛筆、書包、課本、下課、操場、聯絡、作業、圖書、運動</div>
+      <div class="bank-card"><b>🌤 自然生活（14 詞）</b>太陽、月亮、星星、下雨、彩虹、公園、醫院、汽車、飛機、電腦、電話、雨傘、時鐘、積木</div>
+    </div>
+  </section>
+
+  <!-- 區塊二：學生端三大關卡畫面預覽 -->
+  <section class="section">
+    <h2>🎮 二、學生端：「國字打字起步」畫面與流程預覽 <span class="badge s">單題專注＋候選字窗不遮擋</span></h2>
+    <p style="color:var(--soft);font-size:15px">掛在「中英文打字修練」分類頁，排在「注音打字」和「重要語詞訓練」中間。完全複用 <code>words.html</code> 已驗證穩定的中文輸入法監聽與亂敲偵測。</p>
+
+    <div class="mock-grid">
+      <!-- 前置：輸入法檢查＋3 步 Enter 示範 -->
+      <div class="screen">
+        <div class="hud"><span class="pill">前置暖身（開局 15 秒）</span><span class="pill">老師示範可跳過</span></div>
+        <h3>1️⃣ 中文輸入法檢查 ＋ 按 Enter 送出示範</h3>
+        <div class="sd-steps">
+          <span class="sd-st done">✓ 切到「中」</span>→
+          <span class="sd-st done">✓ 拼出 烏鴉</span>→
+          <span class="sd-st now">③ 按 Enter 送出</span>
+        </div>
+        <div style="text-align:center">
+          <div class="hanzi-word" style="transform:scale(.86)">
+            <span class="hz"><span class="ch">烏</span><span class="zy"><span class="c"><span>ㄨ</span></span></span></span>
+            <span class="hz"><span class="ch">鴉</span><span class="zy"><span class="c"><span>ㄧ</span><span>ㄚ</span></span></span></span>
+          </div>
+        </div>
+        <div class="mock-in composing" style="margin:0 auto;font-size:22px"><u>烏鴉</u></div>
+        <div class="ime-lamp" style="text-align:center">👉 看到對的國字出現，按一下鍵盤的【Enter】！</div>
+        <p style="font-size:13px;color:var(--soft)">※ 若偵測到輸入英文字母，立刻跳出大圖解提醒按 <b>Shift</b> 切換中文輸入法。</p>
+      </div>
+
+      <!-- 第一關：道場暖身 1-1 / 1-2 -->
+      <div class="screen">
+        <div class="hud"><span class="pill">第一關・道場暖身</span><span class="pill">第 3 / 10 題</span><span class="pill">不限時</span></div>
+        <h3>2️⃣ 免選字雙字詞（1-1 有注音 → 1-2 自己拼）</h3>
+        <div style="text-align:center">
+          <div class="hanzi-word" style="transform:scale(.86)">
+            <span class="hz"><span class="ch">蘋</span><span class="zy"><span class="c"><span>ㄆ</span><span>ㄧ</span><span>ㄥ</span></span><span class="t">ˊ</span></span></span>
+            <span class="hz"><span class="ch">果</span><span class="zy"><span class="c"><span>ㄍ</span><span>ㄨ</span><span>ㄛ</span></span><span class="t">ˇ</span></span></span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:center;align-items:center">
+          <div class="mock-in" style="width:200px;font-size:22px">蘋果</div>
+          <button class="btn" type="button" style="min-height:36px;padding:4px 10px;font-size:13px">💡 看注音</button>
+        </div>
+        <div class="cand-zone">
+          <span>下方留白安全區：Win11 候選字窗出現在這，絕不遮題目！</span>
+          <span class="cand-win">1.蘋果 2.平果</span>
+        </div>
+        <p style="font-size:13px;color:var(--soft)">※ 1-1 預設顯示直式注音；1-2 預設隱藏注音，忘記可點「💡 看注音」或錯 2 次自動展開。</p>
+      </div>
+
+      <!-- 第二關：詞語快遞定額競速 -->
+      <div class="screen">
+        <div class="hud"><span class="pill">第二關・詞語快遞</span><span class="pill">時間 18.4 秒</span><span class="pill">4 / 10 詞</span><span class="pill">🥇 45 秒內</span></div>
+        <h3>3️⃣ 定額競速遊戲（同樣目標，比最短時間！）</h3>
+        <div class="track">
+          <div class="truck">🚚🌱</div>
+          <div class="road"><div class="road-fill"></div></div>
+          <div class="stops"><span>起點</span><span>第 4 站</span><span>🏁 終點（10 詞）</span></div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap">
+          <div class="hanzi-word" style="transform:scale(.76);margin:-6px">
+            <span class="hz"><span class="ch">西</span><span class="zy"><span class="c"><span>ㄒ</span><span>ㄧ</span></span></span></span>
+            <span class="hz"><span class="ch">瓜</span><span class="zy"><span class="c"><span>ㄍ</span><span>ㄨ</span><span>ㄚ</span></span></span></span>
+          </div>
+          <div class="mock-in" style="width:150px;font-size:20px">西瓜</div>
+        </div>
+        <div class="prog">
+          <b>這節課的進步（打完 10 詞越短越快）</b>
+          <div class="prow"><span>10:15</span><span class="pbar"><i style="width:100%"></i></span><span>68.5 秒</span></div>
+          <div class="prow"><span>這次</span><span class="pbar best"><i style="width:64%"></i></span><span>🏅 44.2 秒</span></div>
+        </div>
+      </div>
+
+      <!-- 第三關：選字初體驗（選開） -->
+      <div class="screen">
+        <div class="hud"><span class="pill">第三關（選開）</span><span class="pill">預設不開・熟了再勾</span></div>
+        <h3>4️⃣ 輕選字初體驗（按一次 ↓ 換字）</h3>
+        <div class="sd-steps">
+          <span class="sd-st done">✓ 打 ㄊㄞˊ ㄨㄢ</span>→
+          <span class="sd-st now">② 按一次 ↓ 換「臺」</span>→
+          <span class="sd-st">③ 按 Enter</span>
+        </div>
+        <div style="text-align:center">
+          <div class="hanzi-word" style="transform:scale(.86)">
+            <span class="hz"><span class="ch" style="color:var(--bad)">臺</span><span class="zy"><span class="c"><span>ㄊ</span><span>ㄞ</span></span><span class="t">ˊ</span></span></span>
+            <span class="hz"><span class="ch">灣</span><span class="zy"><span class="c"><span>ㄨ</span><span>ㄢ</span></span></span></span>
+          </div>
+        </div>
+        <div class="cand-zone">
+          <span>打錯同音字時的溫和提示（絕不卡死）：</span>
+          <span class="cand-win">1.台 2.<b style="color:#FFE066">臺</b></span>
+        </div>
+        <p style="font-size:13px;color:var(--soft)">※ 專門把驗詞工具篩出的「按 ↓ 一次就選得到」詞組放這裡，平順銜接既有的「重要語詞訓練」。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const SAMPLES = [
+  {w:'烏鴉', zy:[['ㄨ',''],['ㄧㄚ','']], gotBad:'屋丫'},
+  {w:'蘋果', zy:[['ㄆㄧㄥ','ˊ'],['ㄍㄨㄛ','ˇ']], gotBad:'平果'},
+  {w:'獅子', zy:[['ㄕ',''],['ㄗ','˙']], gotBad:'師子'},
+  {w:'老師', zy:[['ㄌㄠ','ˇ'],['ㄕ','']], gotBad:'老詩'},
+  {w:'臺灣', zy:[['ㄊㄞ','ˊ'],['ㄨㄢ','']], gotBad:'台灣'},
+  {w:'鉛筆', zy:[['ㄑㄧㄢ',''],['ㄅㄧ','ˇ']], gotBad:'千比'}
+];
+let idx = 0;
+const res = {ok:['西瓜','太陽'], mid:['再見'], bad:[]};
+
+function zyHtml(ch, [b, t]){
+  return `<span class="hz"><span class="ch">${ch}</span><span class="zy"><span class="c">${t === '˙' ? '<span>˙</span>' : ''}${[...b].map(x => `<span>${x}</span>`).join('')}</span>${t && t !== '˙' ? `<span class="t">${t}</span>` : ''}</span></span>`;
+}
+function drawTester(){
+  const s = SAMPLES[idx % SAMPLES.length];
+  document.getElementById('tProg').textContent = `範例第 ${(idx % SAMPLES.length) + 1} / ${SAMPLES.length} 詞`;
+  document.getElementById('tWord').innerHTML = [...s.w].map((c, i) => zyHtml(c, s.zy[i])).join('');
+  document.getElementById('tInput').textContent = `輸入：${s.w}`;
+  document.getElementById('bOk').innerHTML = res.ok.map(w => `<span class="chip ok">${w}</span>`).join('') || '<span style="color:#94A3B8">尚無</span>';
+  document.getElementById('bMid').innerHTML = res.mid.map(w => `<span class="chip mid">${w}</span>`).join('') || '<span style="color:#94A3B8">尚無</span>';
+  document.getElementById('bBad').innerHTML = res.bad.map(w => `<span class="chip bad">${w}</span>`).join('') || '<span style="color:#94A3B8">尚無</span>';
+  document.getElementById('copyOut').textContent = `免選字(${res.ok.length})：${res.ok.join('、')}\n按↓一次(${res.mid.length})：${res.mid.join('、')}\n踢掉(${res.bad.length})：${res.bad.join('、') || '無'}`;
+}
+function mark(bucket){
+  const w = SAMPLES[idx % SAMPLES.length].w;
+  ['ok','mid','bad'].forEach(k => { const i = res[k].indexOf(w); if (i >= 0) res[k].splice(i, 1); });
+  res[bucket].push(w);
+  idx++;
+  drawTester();
+}
+document.getElementById('simOk').onclick = () => mark('ok');
+document.getElementById('simPick').onclick = () => mark('mid');
+document.getElementById('simDrop').onclick = () => mark('bad');
+drawTester();
+</script>
+</body>
+</html>
