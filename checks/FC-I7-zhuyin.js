@@ -178,6 +178,18 @@ const SETS = ['ㄐㄑㄒㄧㄨㄩ', 'ㄐㄑㄒㄧㄨㄩㄍㄎㄏㄚㄛㄜㄝˊˇ
   for (const x of ['l1', 'l2', 'w', 'm', 'n', 'race']) await pg.click('[data-on=' + x + ']');
   await pg.click('#done'); await pg.waitForSelector('#shortcut');
   if (await pg.isDisabled('#shortcut') || !/lv=l1/.test(decodeURIComponent(await pg.textContent('#link')))) L.fail('選好關卡後，連結沒有寫出 lv');
+  // 英文版道具說明在 1366×768、1280×720 不能折行超出畫面或切掉標題
+  for (const vp of [{width: 1366, height: 768}, {width: 1280, height: 720}]) {
+    const p2 = await b.newPage({viewport: vp}); await p2.route(/^https?:/, function (r) { r.abort(); });
+    await p2.goto(page('games/ninja/typing-ninja.html', 'demo=1&lv=l1,l2,m&keys=asdfghjkl'));
+    const clip = await p2.evaluate(function () {
+      loadSet('cus'); startNinja('master', 'm');
+      const c = document.getElementById('nCover'), cr = c.getBoundingClientRect(), hr = c.querySelector('h2').getBoundingClientRect();
+      return c.scrollHeight > c.clientHeight + 1 || hr.top < cr.top - 1 ? {sh: c.scrollHeight, ch: c.clientHeight, hTop: Math.round(hr.top), cTop: Math.round(cr.top)} : null;
+    });
+    if (clip) L.fail('英文版道具說明在 ' + vp.width + '×' + vp.height + ' 超出畫面或切掉標題：' + JSON.stringify(clip));
+    await p2.close();
+  }
   await b.close();
   L.finish('FC-I7', '注音打字的鍵位、題目、直式注音、鍵盤、關卡安排');
 })();
