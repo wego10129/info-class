@@ -20,7 +20,7 @@ window.LEVELS = {
   zy: {app:'注音打字', setup:'zhuyin-setup.html', pick:true, stages:[
     {id:'l1', name:'單一注音', desc:'一次一個注音或聲調，不限時、按對為止，鍵盤會亮燈', def:false},
     {id:'l2', name:'拼拼看', desc:'1～3 個小關，看選到的注音自動決定：兩個注音 → 三個注音（或兩個音連著打）→ 加上聲調；一聲最後按空白鍵', def:false},
-    {id:'w', name:'注音打地鼠', desc:'地鼠從洞裡探出頭，在縮回去以前按出頭上的注音；沒敲到不扣生命', def:false, lv:[['novice','新手'],['brave','勇者'],['master','大師']]},
+    {id:'w', name:'注音打地鼠', desc:'敲滿目標隻數，看誰花最少秒數；地鼠時間到會縮回洞裡，沒敲到不扣生命', def:false, lv:[['novice','新手'],['brave','勇者'],['master','大師']]},
     {id:'m', name:'注音流星雨', desc:'流星上有注音，在掉到地上以前按出來', def:false, lv:[['novice','新手'],['brave','勇者'],['master','大師']]},
     {id:'n', name:'注音忍者', desc:'敵人頭上有注音，按出來就擊退（四年級以上）', def:false, lv:[['novice','新手'],['brave','勇者'],['master','大師']]},
     {id:'race', name:'影子賽車', desc:'按對注音車子往前衝，和自己的最佳紀錄（影子車）比賽；沒有生命', def:false, lv:[['novice','新手盃'],['brave','勇者盃'],['master','大師盃']]}]},
