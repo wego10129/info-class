@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>注音打字・全角色總覽（給老師確認）</title>
-<!-- 給老師確認用的對照表（2026-12-28），學生網站不會連到這裡。角色圖直接讀 games/ninja/zhuyin.js，和遊戲裡一樣；
-     糰糰、換裝、裝備是新畫的提案，老師確認後才寫進遊戲（第 3 批） -->
+<title>注音打字・全角色與換裝總覽（方案 B 定案版）</title>
+<!-- 給老師確認用的對照表（2026-12-28 方案 B 定案：純造型＋關卡自動換裝＋木銅銀金裝備色階，零角色數值能力與 ↑ 絕招） -->
 <style>
 :root{--ink:#1B2836;--soft:#4A5A6A;--mid:#B45309}
 *{box-sizing:border-box}
@@ -18,7 +17,7 @@ p{margin:0}
 .card svg{width:150px;display:block}
 .zy{font-size:19px;color:var(--soft)}
 .tag{font-size:16px;border:2px solid var(--ink);border-radius:99px;padding:0 12px;background:#FFE066}
-.tag.new{background:#F9A8D4}.tag.egg{background:#CFF1FF}
+.tag.egg{background:#CFF1FF}
 dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px}
 dt{color:var(--mid);white-space:nowrap}dd{margin:0}
 .row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
@@ -31,65 +30,44 @@ dt{color:var(--mid);white-space:nowrap}dd{margin:0}
 <body>
 <main>
   <section id="who">
-    <h1>注音打字・全角色總覽</h1>
-    <p>「現在」＝目前程式的解鎖方法；「第 3 批」＝老師確認後才會改成的方法。</p>
-    <h2>6 位課本主角</h2><div id="main" style="display:grid;gap:12px"></div>
-    <h2>3 位彩蛋夥伴（從打字運動會跑來）</h2><div id="egg" style="display:grid;gap:12px"></div>
+    <h1>注音打字・全角色與換裝總覽</h1>
+    <p class="note"><b>方案 B 定案</b>：所有角色皆為<b>純造型＋關卡專屬互動演出</b>（無數值能力、無 ↑ 絕招），學生喜歡誰就帶誰！固定班底依老師選的課本範圍自動到位（不跨週也不必重解），彩蛋每堂課最多遇見 1 位。</p>
+    <h2>6 位課本主角（固定班底）</h2><div id="main" style="display:grid;gap:12px"></div>
+    <h2>3 位彩蛋夥伴（從打字運動會跑來，每堂課最多巧遇 1 位）</h2><div id="egg" style="display:grid;gap:12px"></div>
   </section>
   <section id="gear">
-    <h2>換裝：進哪個遊戲就自動換，不用解鎖</h2>
+    <h2>關卡自動換裝（角色造型跟關卡有關，不用另外解鎖）</h2>
     <div class="row" id="wear1"></div><div class="row" id="wear2"></div>
-    <h2>裝備：木 → 銅 → 銀 → 金</h2>
+    <h2>當堂課裝備色階（木 → 銅 → 銀 → 金，純造型升階）</h2>
     <div class="row" id="rank1"></div><div class="row" id="rank2"></div>
-    <p class="note">裝備只讓分數變多，不會幫學生打字，也不影響「平均每個鍵幾秒」和影子賽車。角色其他部分不變，不會一直往身上加東西。</p>
+    <p class="note">打地鼠時角色戴草帽、拿木槌移動到洞口旁揮槌；流星雨時角色披披風、舉魔法棒即時對準消除的流星發射星光；影子賽車戴安全帽開車。流星雨／忍者全難度內建「累計按對 12 個鍵自動補 1 格生命」，不綁任何角色。</p>
   </section>
 </main>
 <script src="../data/zhuyin-data.js"></script>
 <script src="../games/ninja/zhuyin.js"></script>
 <script>
-const INK = '#1B2836', M = Object.fromEntries(ZYX.MATES.map(m => [m.id, m]));
-const eye = (x, y) => `<circle cx="${x}" cy="${y}" r="6.5" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="${x + 2.3}" cy="${y + 1}" r="2.9" fill="${INK}"/>`;
-/* 糰糰（新角色提案）：軟軟的麻糬糰子，頭上一片葉子 */
-const TUAN = `<path d="M10 78 Q8 36 50 34 Q92 36 90 78 Q88 95 50 95 Q12 95 10 78Z" fill="#FFC7D9" stroke="${INK}" stroke-width="4"/>
-  <path d="M24 56 Q30 44 44 42" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>
-  <path d="M50 36 Q30 34 28 20 Q46 14 54 30 Q62 18 76 24 Q74 38 50 36Z" fill="#7BC96F" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
-  ${eye(37, 64)}${eye(63, 64)}<ellipse cx="25" cy="74" rx="6" ry="4" fill="#FF8FB1"/><ellipse cx="75" cy="74" rx="6" ry="4" fill="#FF8FB1"/>
-  <path d="M44 75 Q50 80 56 75" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-const svg = (g, vb) => `<svg viewBox="${vb || '0 0 100 100'}" aria-hidden="true"><ellipse cx="50" cy="96" rx="30" ry="4" fill="rgba(0,0,0,.2)"/>${g}</svg>`;
-const K = ZYX.needOf;
-const LIST = [
-  ['ya', '0-1', 'ㄧㄚˊ', '一開始就有', '選到 0-1 就在隊伍裡'],
-  ['pao', '0-2', 'ㄆㄠˋ', '玩過 2-1 一次', '老師選到 0-2 就自動加入'],
-  ['liang', '0-3', 'ㄌㄧㄤˋ', '任一個遊戲，「勇者」過關', '老師選到 0-3 就自動加入'],
-  ['ke', '0-4', 'ㄎㄜˊ', '任一個遊戲，隨便一級過關', '老師選到 0-4 就自動加入'],
-  ['spike', '0-5', 'ㄘˋ', '彩蛋：遇到牠，打出牠的名字', '改成主角，老師選到 0-5 就自動加入'],
-  [{name:'糰糰', ab:'軟軟墊', g:TUAN, d:'敵人快碰到的最後一段，自動變慢', dw:'地鼠縮回去前，多等 1 秒'}, '0-6', 'ㄊㄨㄢˊ', '還沒做（這次新畫）', '老師選到 0-6 就自動加入', true]];
-const EGG = [['goo', 'ㄍㄨ ㄌㄨ'], ['horn', 'ㄐㄧㄠˇ'], ['shadow', 'ㄧㄥˇ ㄨㄢˊ']];
-const act = o => o.s ? `按對 ${K(o)} 個鍵，按 ↑：` : '';
-const card = (o, zy, tag, dl) => `<div class="card">${svg(o.g)}<div><h3>${o.name}<span class="zy">${zy}</span>${tag}</h3><dl>${dl.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div></div>`;
-const ab = (o, isNew) => [['能力', `${o.ab}${isNew ? '（建議，請老師看看）' : ''}`], ['流星雨／忍者', act(o) + o.d], ['打地鼠', act(o) + (o.dw || o.d)]];
-document.getElementById('main').innerHTML = LIST.map(([id, ls, zy, now, nxt, isNew]) => { const o = typeof id === 'string' ? M[id] : id;
-  return card(o, zy, `<span class="tag">課本 ${ls}</span>${isNew ? '<span class="tag new">新角色</span>' : ''}`, [['現在', now], ['第 3 批', nxt]].concat(ab(o, isNew))); }).join('');
-document.getElementById('egg').innerHTML = EGG.map(([id, zy]) => { const o = M[id];
-  return card(o, zy, `<span class="tag egg">彩蛋</span>${id === 'shadow' ? '<span class="tag egg">有開忍者才出現</span>' : ''}`, [['怎麼出現', '第一次打過「新手」一定來一位；之後換小關時，偶爾再來'], ['怎麼加入', '打出牠的名字（有沒學過的注音，就改打這次練的音）']].concat(ab(o))); }).join('');
-
-/* 換裝：四套共用的配件，依頭的位置擺（t＝頭頂高度、w＝頭的寬度、cx＝中間） */
-const METAL = {wood:['#C08A52', '#8A5A2E'], copper:['#E08A4F', '#A4552A'], silver:['#DCE5EE', '#94A3B8'], gold:['#FFD23F', '#D99A00']};
-const P = 'stroke="' + INK + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
-function wear(o, kind, m){
-  const {cx, t, w} = o.head, h = w / 2, [c, d] = METAL[m || 'wood'], spark = m === 'gold' ? `<path d="M10 24 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3Z M92 6 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z" fill="#FFE066" stroke="${INK}" stroke-width="1.5"/>` : '';
-  const hammer = `<g transform="translate(97 62) rotate(18)"><rect x="-3" y="0" width="7" height="34" rx="3" fill="#B07A45" ${P}/><rect x="-15" y="-14" width="31" height="18" rx="5" fill="${c}" ${P}/><path d="M-9 -14 V4 M10 -14 V4" stroke="${d}" stroke-width="3"/></g>`;
-  if (kind === 'm') return `<path d="M${cx - h + 4} ${t + 22} Q-6 74 2 97 Q50 86 98 97 Q106 74 ${cx + h - 4} ${t + 22}Z" fill="#4F6BD8" ${P}/>${o.g}<path d="M${cx} 82 l4 8 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1Z" fill="${c}" ${P}/>${spark}`;
-  if (kind === 'w') return `${o.g}<path d="M${cx - h * .62} ${t + 8} Q${cx} ${t - 26} ${cx + h * .62} ${t + 8}Z" fill="#F5D98B" ${P}/><path d="M${cx - h * .6} ${t + 4} Q${cx} ${t + 11} ${cx + h * .6} ${t + 4}" stroke="#E5484D" stroke-width="5" fill="none"/><ellipse cx="${cx}" cy="${t + 9}" rx="${h + 6}" ry="6" fill="#F5D98B" ${P}/>${hammer}${spark}`;
-  if (kind === 'n') return `<path d="M${cx + h - 6} ${t + 17} L${cx + h + 20} ${t + 6} L${cx + h + 15} ${t + 18} L${cx + h + 23} ${t + 27} L${cx + h - 4} ${t + 23}Z" fill="#E5484D" ${P}/>${o.g}<path d="M${cx - h + 2} ${t + 14} Q${cx} ${t + 3} ${cx + h - 2} ${t + 14} L${cx + h} ${t + 24} Q${cx} ${t + 13} ${cx - h} ${t + 24}Z" fill="#E5484D" ${P}/><rect x="${cx - 13}" y="${t + 5}" width="26" height="11" rx="3" fill="${c}" ${P}/>${spark}`;
-  return `${o.g}<path d="M${cx - h - 2} ${t + 24} Q${cx - h} ${t - 14} ${cx} ${t - 14} Q${cx + h} ${t - 14} ${cx + h + 2} ${t + 24} Q${cx} ${t + 9} ${cx - h - 2} ${t + 24}Z" fill="${c}" ${P}/><path d="M${cx - 6} ${t - 13} Q${cx - 9} ${t + 2} ${cx - 7} ${t + 15} L${cx + 7} ${t + 15} Q${cx + 9} ${t + 2} ${cx + 6} ${t - 13}Z" fill="${d}" ${P}/>${spark}`;
-}
-const PAO = {g:M.pao.g.replace(/<path d="M44 37[^>]*>/, ''), head:{cx:49, t:27, w:50}}, TU = {g:TUAN.replace(/<path d="M50 36 Q30[^>]*>/, ''), head:{cx:50, t:35, w:62}};
-const VB = '-12 -4 132 112', box = (g, t, s) => `<div class="box">${svg(g, VB)}${t}<small>${s}</small></div>`;
-const WEAR = [['m', '流星雨', '星星披風'], ['w', '打地鼠', '草帽＋木槌'], ['n', '忍者', '頭巾'], ['r', '影子賽車', '安全帽']];
-const RANK = [['wood', '木', '一開始'], ['copper', '銅', '新手過關<br>分數 +15%'], ['silver', '銀', '勇者過關<br>分數 +30%'], ['gold', '金', '大師過關<br>分數 +50%']];
-[['wear1', PAO, '泡泡'], ['wear2', TU, '糰糰']].forEach(([id, o]) => document.getElementById(id).innerHTML = WEAR.map(([k, a, b]) => box(wear(o, k, k === 'r' ? 'silver' : k === 'm' ? 'gold' : 'wood').replace(k === 'm' ? /<path d="M10 24[^>]*>/ : /$^/, ''), a, b)).join(''));
-[['rank1', PAO, 'w'], ['rank2', TU, 'r']].forEach(([id, o, k]) => document.getElementById(id).innerHTML = RANK.map(([m, a, b]) => box(wear(o, k, m), a, b)).join(''));
+const M = Object.fromEntries(ZYX.MATES.map(m => [m.id, m]));
+const MAIN = [
+  ['ya', '0-1', 'ㄧㄚˊ', '選到 0-1（或自訂零散鍵）就自動在隊伍裡'],
+  ['pao', '0-2', 'ㄆㄠˋ', '選到 0-2 自動加入（同時帶入 0-1 芽芽）'],
+  ['liang', '0-3', 'ㄌㄧㄤˋ', '選到 0-3 自動加入（同時帶入 0-1～0-2）'],
+  ['ke', '0-4', 'ㄎㄜˊ', '選到 0-4 自動加入（同時帶入 0-1～0-3）'],
+  ['spike', '0-5', 'ㄘˋ', '選到 0-5 自動加入（同時帶入 0-1～0-4）'],
+  ['tuan', '0-6', 'ㄊㄨㄢˊ', '選到 0-6 自動加入（同時帶入 0-1～0-5）']];
+const EGG = [
+  ['goo', 'ㄍㄨ ㄌㄨ', '第 1 週起可巧遇（第一次過任一遊戲新手）'],
+  ['horn', 'ㄐㄧㄠˇ', '第 2 週（0-2）起可巧遇'],
+  ['shadow', 'ㄧㄥˇ ㄨㄢˊ', '老師有開「注音忍者」時才出現']];
+const card = (o, zy, tag, dl) => `<div class="card">${ZYX.pic(o, '', 'wood')}<div><h3>${o.name}<span class="zy">${zy}</span>${tag}</h3><dl>${dl.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div></div>`;
+document.getElementById('main').innerHTML = MAIN.map(([id, ls, zy, how]) => { const o = M[id];
+  return card(o, zy, `<span class="tag">課本 ${ls}</span>`, [['出場方式', how], ['介紹', o.bio]]); }).join('');
+document.getElementById('egg').innerHTML = EGG.map(([id, zy, when]) => { const o = M[id];
+  return card(o, zy, `<span class="tag egg">彩蛋</span>${id === 'shadow' ? '<span class="tag egg">有開忍者才出現</span>' : ''}`, [['何時巧遇', when + '；每堂課最多遇見 1 位'], ['怎麼加入', '打出牠的名字（有沒學過的注音時改打本課的音）'], ['介紹', o.bio]]); }).join('');
+const box = (o, k, r, t, s) => `<div class="box">${ZYX.pic(o, k, r)}${t}<small>${s}</small></div>`;
+const WEAR = [['m', '流星雨', '星星披風＋瞄準魔法棒'], ['w', '打地鼠', '草帽＋移動敲擊木槌'], ['n', '忍者', '忍者頭巾'], ['r', '影子賽車', '安全帽開車']];
+const RANK = [['wood', '木階', '一開始'], ['copper', '銅階', '任一遊戲新手過關'], ['silver', '銀階', '任一遊戲勇者過關'], ['gold', '金階', '任一遊戲大師過關（帶星光）']];
+[['wear1', M.ya], ['wear2', M.tuan]].forEach(([id, o]) => document.getElementById(id).innerHTML = WEAR.map(([k, a, b]) => box(o, k, k === 'm' ? 'gold' : 'copper', a, b)).join(''));
+[['rank1', M.ya, 'w'], ['rank2', M.tuan, 'm']].forEach(([id, o, k]) => document.getElementById(id).innerHTML = RANK.map(([r, a, b]) => box(o, k, r, a, b)).join(''));
 </script>
 </body>
 </html>

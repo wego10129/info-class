@@ -49,7 +49,7 @@ html[data-kind=zy] .kb-case{width:min(100%,calc(clamp(150px,29vh,280px)*2.44));p
 .kb.blank .k em{opacity:0}
 .kb.blank .k.show em{opacity:1}
 
-/* ---------- 夥伴 ---------- */
+/* ---------- 夥伴與關卡換裝演出 ---------- */
 .nmate{position:absolute;left:12px;bottom:8px;z-index:6;display:flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:3px 12px;font-weight:900;font-size:15px;line-height:1.4;color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
 .nmate b{color:var(--mid)}
 .nmate.on{background:var(--hl)}
@@ -59,16 +59,23 @@ html[data-kind=zy] .kb-case{width:min(100%,calc(clamp(150px,29vh,280px)*2.44));p
 .nmate .dots i.on{background:var(--good)}
 html.mole .nmate{bottom:auto;top:66px}
 html[data-kind=zy] .player svg{display:block;width:100%}
-.player.bubble::before{content:'';position:absolute;inset:-9%;border-radius:50%;border:4px solid #fff;background:rgba(120,205,255,.35);box-shadow:0 0 0 3px var(--ink)}
-.player.clone::before{content:'';position:absolute;inset:4% 40% 0 -34%;background:#2B3A55;opacity:.45;border-radius:45% 45% 20% 20%}
-#enemyLayer.sticky .enemy:not(.heart) svg{filter:sepia(1) hue-rotate(110deg) saturate(2);animation:none}
-.enemy.zap svg{filter:brightness(1.7) drop-shadow(0 0 10px #FFE066)}
+/* 注音打地鼠：角色親自戴草帽、拿裝備木槌移動到地鼠洞旁揮槌敲擊（取代獨立浮空木槌） */
+html[data-kind=zy].mole .player{display:block!important;width:clamp(92px,19vh,152px);z-index:3;pointer-events:none;transition:left .14s ease-out,bottom .14s ease-out,transform .12s}
+html[data-kind=zy].mole .player.swing{z-index:7}   /* 平常站在地鼠和字卡後面，才不會擋住旁邊的注音 */
+html[data-kind=zy].mole .player.dash{transform:scale(1.06)}
+html[data-kind=zy].mole #hammer{display:none!important}
+/* 流星雨魔法棒追蹤與星光束 */
+.zy-wand{transition:transform .14s ease-out}
+.zy-beam{position:absolute;height:7px;border-radius:99px;z-index:6;pointer-events:none;transform-origin:0 50%;background:linear-gradient(90deg,#FFF3A3,#FFE066 65%,#fff);box-shadow:0 0 12px #FFE066,0 0 4px #fff;animation:zyBeam .26s ease-out forwards}
+@keyframes zyBeam{from{opacity:.95;filter:brightness(1.3)}to{opacity:0;filter:brightness(1)}}
 .mates{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;border:3px solid var(--ink);border-radius:12px;padding:5px 12px;background:#fff;font-size:15px;font-weight:900}
 .mt{display:inline-flex;align-items:center;gap:4px;border:2px solid transparent;border-radius:10px;padding:1px 8px 1px 3px}
 .mt.on{border-color:var(--ink);background:var(--hl)}
 .mt svg{width:34px;height:34px;display:block}
-.mate-card{position:relative;width:min(860px,100%);max-height:calc(100vh - 32px);overflow:auto;display:grid;justify-items:center;gap:10px;text-align:center;padding:16px 20px}
-.mate-card h2{margin:0;font-size:28px}
+.gear-pill{display:inline-flex;align-items:center;border:2px solid var(--ink);border-radius:99px;padding:1px 10px;background:#FFF6C9;color:var(--ink);font-size:14px;font-weight:900}
+.gear-note{font-size:15px!important;color:var(--ink-soft);background:#FFF9DB;border:2px dashed var(--gold);border-radius:10px;padding:4px 12px}
+.mate-card{position:relative;width:min(860px,100%);max-height:calc(100vh - 32px);overflow:auto;display:grid;justify-items:center;gap:8px;text-align:center;padding:14px 20px}
+.mate-card h2{margin:0;font-size:26px}
 .mate-card p{margin:0;font-weight:700;font-size:17px}
 .mate-card .x{position:absolute;right:10px;top:10px;width:44px;height:44px;border:3px solid var(--ink);border-radius:12px;background:#fff;font:900 26px/1 var(--f-body);color:var(--ink);cursor:pointer}
 .mate-card .x:hover{background:var(--wash)}
@@ -99,25 +106,50 @@ html[data-kind=zy] .eg-ws .word{font-size:clamp(30px,6vh,54px);min-width:1.8em}
 @keyframes egHop{to{transform:translateY(-14px)}}
 #nEgg.bye .eg-new{transition:transform 1s;transform:translateX(300%)}
 #nEgg.bye .eg-ws{visibility:hidden}
-@media (prefers-reduced-motion:reduce){.eg-new,#nEgg.won .eg-new,#nEgg.won .eg-me{animation:none}}
+@media (prefers-reduced-motion:reduce){.eg-new,#nEgg.won .eg-new,#nEgg.won .eg-me,.zy-beam,#sdKb .k.glow .cap,.stock .ready{animation:none}}
 
 /* 成績：和第 1 次比 */
 .gain{margin:4px 0 0;font-weight:900;font-size:18px;text-align:center}
-/* 矮螢幕：道具說明縮小，標題和按鈕都要看得到 */
+/* 矮螢幕：道具說明與示範緊湊顯示，標題和按鈕都要看得到 */
 @media (max-height:700px){
   html[data-kind=zy] .go-cover:has(.guide){gap:4px;padding:6px 12px}
   html[data-kind=zy] .go-cover:has(.guide) h2{font-size:22px;margin:0}
   html[data-kind=zy] .guide{padding:8px 14px;flex-wrap:nowrap;max-width:min(900px,100%)}
+  .mate-card{gap:5px;padding:10px 16px}
+  .mate-card h2{font-size:22px}
+  .sd-row{min-height:76px;gap:18px}
+  .sd-row p{font-size:20px}
+  html[data-kind=zy] .mate-card .kb-case{width:min(100%,calc(clamp(130px,24vh,220px)*2.44))}
 }
 html[data-kind=zy] .hist-row.best .bar i{background:var(--gold)}
 html[data-kind=zy] .hist-row{grid-template-columns:3.6em 1fr 7.6em 7em}
 html[data-kind=zy] .hist-row .hs{color:var(--ink-soft);white-space:nowrap}
 
+/* 場中道具即時提醒（老師 2026-12-28：在正好能用時直接亮燈並提示按哪顆鍵） */
+.stock .ready{background:#FFF3A3;border-radius:10px;padding:1px 6px;box-shadow:0 0 0 3px var(--gold);animation:itemPop .8s ease-in-out infinite alternate}
+@keyframes itemPop{from{transform:scale(1)}to{transform:scale(1.08)}}
+.item-tip{position:absolute;left:12px;top:62px;z-index:8;background:#FFF3A3;border:3px solid var(--ink);border-radius:12px;padding:4px 12px;font-weight:900;font-size:16px;color:var(--ink);box-shadow:3px 3px 0 var(--ink);pointer-events:none;animation:itemPop .8s ease-in-out infinite alternate}
+.item-tip kbd{border:2px solid var(--ink);border-bottom-width:4px;border-radius:6px;padding:0 6px;background:#fff;font:inherit;margin:0 2px}
+
 /* 等空白鍵（一聲）：鍵盤亮燈、題目卡發亮 */
 .kb.zy .k.wait .cap{outline:calc(var(--u)*.1) solid var(--hl);background:#FFE066;opacity:1;animation:pulse 1s infinite;z-index:2}
 #dojo.waitsp .scroll{box-shadow:0 0 0 6px var(--hl),0 0 26px 8px var(--hl)}
-/* 第一次的示範 */
-.sd-row{display:flex;align-items:center;justify-content:center;gap:28px;min-height:clamp(110px,24vh,190px)}
-.sd-row p{font-size:24px;line-height:1.5;text-align:left;min-width:13em}
-.sd-row p b{color:var(--mid);font-size:1.2em}
-#sdKb .k.glow .cap{background:#FFE066}
+/* 第一次的示範：3 步打勾卡＋明確行動指令＋亮燈閃爍＋低調跳過 */
+.sd-sub{font-size:16px!important;color:var(--ink-soft)}
+.sd-sub b{color:var(--mid)}
+.sd-steps{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.sd-st{display:inline-flex;align-items:center;gap:4px;border:3px solid var(--cap-edge);border-radius:99px;padding:3px 14px;background:var(--wash);font-size:16px;font-weight:900;color:var(--ink-soft);transition:transform .15s}
+.sd-st.now{border-color:var(--ink);background:#FFE066;color:var(--ink);transform:scale(1.08);box-shadow:2px 2px 0 var(--ink)}
+.sd-st.done{border-color:var(--good);background:#DDF5E7;color:var(--good)}
+.sd-arr{color:var(--ink-soft);font-size:18px}
+.sd-row{display:flex;align-items:center;justify-content:center;gap:24px;min-height:clamp(88px,19vh,150px)}
+.sd-msg{display:grid;gap:4px;text-align:left;min-width:14em}
+.sd-row p{font-size:22px;line-height:1.4;text-align:left;margin:0}
+.sd-row p b{color:var(--mid);font-size:1.18em}
+.sd-nudge{font-size:15px;font-weight:900;color:#C2410C;min-height:1.4em;opacity:0;transition:opacity .2s}
+.sd-nudge.on{opacity:1}
+#sdKb .k.glow .cap{background:#FFE066;outline:calc(var(--u)*.1) solid var(--hl);opacity:1;animation:pulse .9s infinite;z-index:2}
+.sd-foot{width:100%;display:flex;justify-content:flex-end}
+.sd-skip{font-size:14px!important;padding:6px 14px!important;min-height:36px!important;opacity:.75;box-shadow:none!important;border-width:2px!important}
+.sd-skip:hover{opacity:1}
+

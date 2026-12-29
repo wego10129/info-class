@@ -1,17 +1,13 @@
-/* 注音打字專用（2026-12-28）：鍵位、出題、直式注音、按鍵、夥伴、彩蛋、再試一次。
+/* 注音打字專用（2026-12-28）：鍵位、出題、直式注音、按鍵、夥伴換裝、彩蛋、通用補命、再試一次。
    放在四個同步檔的主程式前面載入；只有 <html data-kind="zy"> 會用到，其他三頁載入但不動作。
    主程式的變數（N、D、RC、P、tin、kb…）在呼叫時才讀，所以可以先載入。
    題庫：data/zhuyin-data.js。樣式：games/ninja/zhuyin.css。 */
 (function(){
   /* ---------- 可調整的數字（都是推估值，教室試玩後校正） ---------- */
-  const YA_KEYS = 10, YA_SEC = 2,   /* 芽芽：總共按對幾個鍵補 1 格生命（按錯、被碰到都不歸零）；打地鼠改成多幾秒 */
-        SKILL_KEYS = 10,    /* 運動會的夥伴：按對幾個鍵可以用一次絕招（有寫 need 的用自己的） */
-        KE_SLOW = 1.2,      /* 殼殼：敵人的時間變成幾倍 */
-        LIANG_WAIT = 2500,  /* 亮亮：幾毫秒沒按對就亮出那個鍵 */
-        STICK_MS = 6000, CLONE_SEC = 4, DOUBLE_N = 5, BONUS_MAX = 12,   /* BONUS_MAX：打地鼠一局裡，夥伴最多幫忙加幾秒（沒有上限的話，打字很快的人永遠玩不完） */
+  const HEAL_KEYS = 12,        /* 流星雨／忍者通用自動補命：累計按對幾個鍵自動補 1 格生命（按錯、被碰到都不歸零，不綁角色） */
         NEW_MUL = 2, HARD_MUL = 2,         /* 本課新注音、容易弄混的注音，出現的機會變成幾倍 */
         SUB_MIN = 10, TWO_MIN = 4,         /* 第二關的小關：有幾種不同的題目才開（2-1 只要 TWO_MIN 種） */
-        EGG_CHANCE = .34, EGG_WAIT = 40, RETRY_WAIT = 60;   /* 彩蛋出現機率、彩蛋等幾秒、「再試一次」等幾秒（放著不動也要能結束） */
+        EGG_MAX = 1, EGG_WAIT = 40, RETRY_WAIT = 60;   /* 每堂課最多遇見幾位彩蛋（避免第一週解鎖太多）、彩蛋與再試一次等待秒數 */
 
   /* ---------- 鍵位：讀實體按鍵（e.code），中文、英文輸入法都一樣 ---------- */
   const ROWS = [
@@ -181,31 +177,46 @@
   }
   if (document.documentElement.dataset.kind === 'zy') setInterval(lamp, 150);
 
-  /* 第一次要按空白鍵之前，先親手按一題（老師 2026-12-28）；可以跳過。只記在這個頁面，不存紀錄；第二關玩過的就不用再看。
+  /* ---------- 第一次要按空白鍵之前：明確行動指令＋3 步打勾互動示範（老師 2026-12-28） ----------
      回傳 true＝不用示範，直接開始；false＝示範完（或跳過）會自己呼叫 go */
   let demoed = false, sd = null;
   function firstSp(go){
     const w = demoWord();
     if (demoed || !w.endsWith(SP) || Object.values(P.l2s).some(x => x.plays)) return true;
     demoed = true;
-    const end = () => { if (!sd) return; clearTimeout(sd.t); sd = null; shut(); setTimeout(go, 0); };   /* 等這一下按鍵過去再開始，Esc 才不會按到遊戲 */
-    modal(`<h2>先試一次：一聲怎麼按？</h2><div class="sd-row"><div class="target" id="sdWord"></div><p id="sdSay"></p></div><div class="kb-case"><div class="kb" id="sdKb"></div></div><button class="btn" type="button" id="sdSkip">跳過（Esc）</button>`, '示範：一聲按空白鍵', () => {}, end);
+    const end = () => { if (!sd) return; clearTimeout(sd.t); clearTimeout(sd.nudge); sd = null; shut(); setTimeout(go, 0); };
+    modal(`<h2>請伸出手，在鍵盤上跟著按一次！</h2>
+      <p class="sd-sub">沒有聲調記號就是<b>一聲</b>，最後要按<b>空白鍵</b></p>
+      <div class="sd-steps" id="sdSteps"></div>
+      <div class="sd-row"><div class="target" id="sdWord"></div><div class="sd-msg"><p id="sdSay"></p><small class="sd-nudge" id="sdNudge"></small></div></div>
+      <div class="kb-case"><div class="kb" id="sdKb"></div></div>
+      <div class="sd-foot"><button class="btn sd-skip" type="button" id="sdSkip">先跳過（Esc）</button></div>`, '示範：一聲按空白鍵', () => {}, end);
     buildKb($('#sdKb')); $('#sdKb').querySelectorAll('.k').forEach(x => x.classList.toggle('in', w.includes(x.dataset.k)));
-    $('#sdSkip').onclick = end; sd = {w, pos:0, end, t:0}; sdDraw(); return false;
+    /* 小孩拿滑鼠點虛擬鍵盤時友善提醒要按真實鍵盤 */
+    $('#sdKb').addEventListener('click', () => { const el = $('#sdNudge'); if (el){ el.textContent = '不用滑鼠點，直接伸手按桌上的鍵盤喔！'; el.classList.add('on'); Sound.bad(); } });
+    $('#sdSkip').onclick = end; sd = {w, pos:0, end, t:0, nudge:0}; sdDraw(); return false;
   }
   function sdDraw(){
-    const {w, pos} = sd, k = w[pos];
+    const {w, pos} = sd, a = [...w], k = a[pos], lbl = c => c === SP ? '空白鍵' : c;
+    const nums = ['①','②','③','④'];
+    $('#sdSteps').innerHTML = a.map((c, i) => `<span class="sd-st ${i < pos ? 'done' : i === pos ? 'now' : ''}">${i < pos ? '✓' : nums[i] || (i+1)} 按 ${lbl(c)}</span>`).join('<b class="sd-arr">→</b>');
     $('#sdWord').innerHTML = html(w, i => i < pos ? 'ok' : i === pos ? 'next' : '');
-    $('#sdSay').innerHTML = !k ? '答對了！就是這樣按。' : k === SP ? '旁邊沒有聲調記號，就是<b>一聲</b>。<br>最後按一下<b>空白鍵</b>！' : `${pos ? '再按' : '從上到下，先按'} <b>${k}</b>`;
+    $('#sdSay').innerHTML = !k ? '🎉 太棒了！你學會一聲怎麼按了！'
+      : k === SP ? '👉 最後一步！按鍵盤上的 <b>空白鍵</b>！'
+      : `👉 ${pos ? '很好！現在請按鍵盤上的' : '現在請按鍵盤上的'} <b>${k}</b>`;
+    const nu = $('#sdNudge'); if (nu){ nu.textContent = ''; nu.classList.remove('on'); }
+    clearTimeout(sd.nudge);
+    if (k) sd.nudge = setTimeout(() => { if (!sd || sd.pos !== pos) return; const el = $('#sdNudge'); if (el){ el.textContent = `伸出手，真的按一下桌上的「${lbl(k)}」喔！`; el.classList.add('on'); } }, 3000);
     $('#sdKb').querySelectorAll('.k').forEach(x => x.classList.toggle('glow', x.dataset.k === k));
   }
   function sdKey(k){
     const x = $(`#sdKb [data-k="${k}"]`), ok = sd.w[sd.pos] === k; if (sd.pos >= sd.w.length) return;
-    x.classList.add(ok ? 'down' : 'no'); setTimeout(() => x.classList.remove('down', 'no'), 350);
-    if (!ok) return Sound.bad();
+    if (x){ x.classList.add(ok ? 'down' : 'no'); setTimeout(() => x.classList.remove('down', 'no'), 350); }
+    if (!ok){ Sound.bad(); const nu = $('#sdNudge'); if (nu){ const want = sd.w[sd.pos]; nu.textContent = `不對喔，請找發亮的「${want === SP ? '空白鍵' : want}」按下去！`; nu.classList.add('on'); } return; }
     Sound.key(); sd.pos++; sdDraw(); if (sd.pos >= sd.w.length){ Sound.good(); sd.t = setTimeout(sd.end, 1100); }
   }
   function feed(k){
+    if (N && N.C.speedrun) N.lastKeyAt = performance.now();   /* 還在按鍵（打錯也算）就不算放著不動 */
     if (sd) return sdKey(k);
     if (egg) return eggKey(k);
     const before = tin.value, v = before + k;
@@ -222,7 +233,7 @@
       const n = N; if (!n || n.locked || n.rest) return;
       const ok = n.es.some(e => e.word.startsWith(v));
       /* 換目標：這個鍵剛好是另一個敵人的第一個注音。只換目標，不算連對、不算進亂敲偵測的「打對」 */
-      if (!ok && before && n.es.some(e => e.word.startsWith(k) && !e.word.startsWith(before))){ n.lastLen = 0; n.sw = true; tin.value = k; ninjaInput(k); n.sw = false; hintOff(n); panel(); if (n.es.some(e => e.word === before + SP)) tip(SP, k); return; }
+      if (!ok && before && n.es.some(e => e.word.startsWith(k) && !e.word.startsWith(before))){ n.lastLen = 0; n.sw = true; tin.value = k; ninjaInput(k); n.sw = false; panel(); if (n.es.some(e => e.word === before + SP)) tip(SP, k); return; }
       if (ok) goodKey(n);
       tin.value = v; ninjaInput(v);
       if (!ok){ no(k); if (N === n && !n.over && tin.value){ tin.value = before; n.lastLen = before.length; n.badLen = 0; drawWords(); } panel(); const t = N === n && n.es.find(e => e.word.startsWith(before)); if (before && t) tip(t.word[before.length], k); }
@@ -243,13 +254,13 @@
     if (paused != null) return;
     if (k) return feed(k);
     if (e.code === 'Backspace' || e.code === 'Escape') return clearTyped();
-    if (e.code === 'ArrowUp') return skill();
     if (/^Numpad\d/.test(e.code)) remind('請按鍵盤上面那一排的數字鍵');
   }
 
-  /* ---------- 夥伴（畫法同打字運動會：viewBox 100、黑線 4；咕嚕等 4 位的圖複製自 games/race/race.html，改角色要兩邊一起改） ----------
-     s:true＝運動會來的夥伴，有絕招（按對 SKILL_KEYS 個鍵，按 ↑ 用）；eyes＝亂敲警告畫面加生氣表情的位置 */
-  const INK = '#1B2836';
+  /* ---------- 夥伴（方案 B，老師 2026-12-28 定案：純造型＋關卡自動換裝＋木銅銀金裝備升階，不帶數值能力與 ↑ 絕招） ----------
+     固定班底 6 位對應課本 0-1～0-6（依網址課本自動加入，不跨週也不用重解）；
+     彩蛋 3 位（咕嚕、角角、忍者關限定影丸）每堂課最多遇見 1 位，避免第一週一次解鎖太多。 */
+  const INK = '#1B2836', PSTR = `stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
   const eyes = (x1, y1, x2, y2, r) => { const e = (x, y) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="${x + r * .35}" cy="${y + 1}" r="${(r * .45).toFixed(1)}" fill="${INK}"/>`; return e(x1, y1) + e(x2, y2); };
   function spikes(fill, n, r1, r2, cy){
     let s = '';
@@ -258,68 +269,140 @@
     return s;
   }
   const MATES = [
-    {id:'ya', name:'芽芽', ab:'長回來', d:`每按對 ${YA_KEYS} 個鍵，補 1 格生命`, dw:`每按對 ${YA_KEYS} 個鍵，多 ${YA_SEC} 秒`, eyes:[39,54,61,54], g:`
+    {id:'ya', ls:0, name:'芽芽', tag:'課本 0-1', bio:'頭頂小嫩芽，陪你開始學注音！', head:{cx:50, t:30, w:60}, eyes:[39,54,61,54], g:`
       <path d="M50 34 Q48 20 50 12" stroke="${INK}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M50 34 Q48 20 50 12" stroke="#4CAF50" stroke-width="3.5" fill="none" stroke-linecap="round"/>
       <path d="M50 14 Q30 0 18 14 Q34 28 50 14Z M50 14 Q70 -2 84 12 Q66 28 50 14Z" fill="#7BC96F" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
       <path d="M18 66 Q18 32 50 32 Q82 32 82 66 Q82 94 50 94 Q18 94 18 66Z" fill="#F3D9A4" stroke="${INK}" stroke-width="4"/>
       <path d="M19 70 Q34 80 50 71 Q66 80 81 70 Q80 94 50 94 Q20 94 19 70Z" fill="#B9794A" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
       ${eyes(39,54,61,54,6.5)}<path d="M45 64 Q50 68 55 64" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`},
-    {id:'pao', name:'泡泡', ab:'泡泡盾', d:'每一小關，幫你擋 1 次', dw:'每一小關，多 2 秒', eyes:[36,57,56,57], g:`
+    {id:'pao', ls:1, name:'泡泡', tag:'課本 0-2', bio:'愛吹透明泡泡的小魚夥伴！', head:{cx:49, t:30, w:52}, eyes:[36,57,56,57], g:`
       <circle cx="50" cy="54" r="42" fill="#CFF1FF" opacity=".55" stroke="${INK}" stroke-width="3"/><path d="M22 42 Q28 24 46 20" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>
       <path d="M78 60 L94 48 L92 72 Z" fill="#FF9F7A" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
       <ellipse cx="50" cy="60" rx="30" ry="24" fill="#FFB38F" stroke="${INK}" stroke-width="4"/><path d="M44 37 Q52 26 62 38" fill="#FF9F7A" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
       ${eyes(36,57,56,57,6.5)}<ellipse cx="45" cy="70" rx="4" ry="3" fill="#fff" stroke="${INK}" stroke-width="2.5"/>`},
-    {id:'ke', name:'殼殼', ab:'慢慢來', d:'大家都變慢一點', dw:'地鼠晚一點縮回去', eyes:[66,54,82,54], g:`
-      <ellipse cx="30" cy="88" rx="9" ry="7" fill="#9BD27F" stroke="${INK}" stroke-width="3.5"/><ellipse cx="66" cy="88" rx="9" ry="7" fill="#9BD27F" stroke="${INK}" stroke-width="3.5"/>
-      <circle cx="78" cy="58" r="17" fill="#B4E197" stroke="${INK}" stroke-width="4"/>
-      <path d="M10 82 Q10 34 44 34 Q76 34 76 82 Z" fill="#7A6BD6" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
-      <path d="M43 45 L56 54 L52 69 L34 69 L30 54Z" fill="#A79BEA" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M8 82 H78" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M9 82 H77" stroke="#F7E3A1" stroke-width="3" stroke-linecap="round"/>
-      <circle cx="80" cy="54" r="5.5" fill="#fff" stroke="${INK}" stroke-width="2.5"/><circle cx="82" cy="54" r="2.6" fill="${INK}"/><path d="M78 66 Q84 69 88 64" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`},
-    {id:'liang', name:'亮亮', ab:'小燈籠', d:'想不起來時，亮出那個鍵', eyes:[42,41,59,41], g:`
+    {id:'liang', ls:2, name:'亮亮', tag:'課本 0-3', bio:'提著暖黃小燈籠的螢火蟲！', head:{cx:50, t:19, w:46}, eyes:[42,41,59,41], g:`
       <circle cx="50" cy="76" r="24" fill="#FFF3A3" opacity=".8"/>
       <path d="M34 48 Q2 26 10 58 Q18 72 36 60Z M66 48 Q98 26 90 58 Q82 72 64 60Z" fill="#E6F6FF" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
       <path d="M40 22 Q34 8 24 10 M60 22 Q66 8 76 10" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="23" cy="10" r="4" fill="#FFE066" stroke="${INK}" stroke-width="2.5"/><circle cx="77" cy="10" r="4" fill="#FFE066" stroke="${INK}" stroke-width="2.5"/>
       <path d="M32 62 Q32 96 50 96 Q68 96 68 62Z" fill="#FFD84D" stroke="${INK}" stroke-width="4"/><path d="M34 76 H66 M38 87 H62" stroke="${INK}" stroke-width="3"/>
       <circle cx="50" cy="42" r="23" fill="#3E5C8A" stroke="${INK}" stroke-width="4"/>${eyes(42,41,59,41,6.5)}<path d="M45 53 Q50 57 56 53" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`},
-    {id:'goo', s:true, call:['ㄍㄨ','ㄌㄨ'], name:'咕嚕', ab:'果凍黏黏', d:`黏住全部，停 ${STICK_MS / 1000} 秒`, dw:`黏住地鼠 ${STICK_MS / 1000} 秒，不會縮回去`, eyes:[38,62,62,62], g:`
+    {id:'ke', ls:3, name:'殼殼', tag:'課本 0-4', bio:'背著紫色大殼、穩紮穩打的小烏龜！', head:{cx:76, t:39, w:34}, eyes:[66,54,82,54], g:`
+      <ellipse cx="30" cy="88" rx="9" ry="7" fill="#9BD27F" stroke="${INK}" stroke-width="3.5"/><ellipse cx="66" cy="88" rx="9" ry="7" fill="#9BD27F" stroke="${INK}" stroke-width="3.5"/>
+      <circle cx="78" cy="58" r="17" fill="#B4E197" stroke="${INK}" stroke-width="4"/>
+      <path d="M10 82 Q10 34 44 34 Q76 34 76 82 Z" fill="#7A6BD6" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M43 45 L56 54 L52 69 L34 69 L30 54Z" fill="#A79BEA" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M8 82 H78" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M9 82 H77" stroke="#F7E3A1" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="80" cy="54" r="5.5" fill="#fff" stroke="${INK}" stroke-width="2.5"/><circle cx="82" cy="54" r="2.6" fill="${INK}"/><path d="M78 66 Q84 69 88 64" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`},
+    {id:'spike', ls:4, name:'刺刺', tag:'課本 0-5', bio:'熱情滿滿的小太陽刺蝟！', head:{cx:50, t:30, w:58}, eyes:[40,58,60,58], g:`${spikes('#D97706', 12, 28, 42, 60)}
+      <circle cx="50" cy="62" r="30" fill="#F59E0B" stroke="${INK}" stroke-width="4"/>
+      ${eyes(40,58,60,58,7)}<path d="M40 74 Q50 80 60 74" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M54 76 L56 82 L58 75 Z" fill="#fff" stroke="${INK}" stroke-width="2"/>`},
+    {id:'tuan', ls:5, name:'糰糰', tag:'課本 0-6', bio:'軟綿綿的粉紅麻糬小糰子！', head:{cx:50, t:34, w:62}, eyes:[37,64,63,64], g:`
+      <path d="M10 78 Q8 36 50 34 Q92 36 90 78 Q88 95 50 95 Q12 95 10 78Z" fill="#FFC7D9" stroke="${INK}" stroke-width="4"/>
+      <path d="M24 56 Q30 44 44 42" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M50 36 Q30 34 28 20 Q46 14 54 30 Q62 18 76 24 Q74 38 50 36Z" fill="#7BC96F" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+      ${eyes(37,64,63,64,6.5)}<ellipse cx="25" cy="74" rx="6" ry="4" fill="#FF8FB1"/><ellipse cx="75" cy="74" rx="6" ry="4" fill="#FF8FB1"/>
+      <path d="M44 75 Q50 80 56 75" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`},
+    {id:'goo', egg:true, minL:0, call:['ㄍㄨ','ㄌㄨ'], name:'咕嚕', tag:'彩蛋夥伴', bio:'從打字運動會跑來玩的 Q 彈果凍！', head:{cx:50, t:28, w:56}, eyes:[38,62,62,62], g:`
       <path d="M14 94 Q10 48 50 30 Q90 48 86 94 Q68 88 50 94 Q32 88 14 94 Z" fill="#22C3A6" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
       <path d="M28 52 Q36 40 48 37" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>
       <path d="M50 30 Q46 18 54 10 Q58 22 50 30 Z" fill="#22C3A6" stroke="${INK}" stroke-width="3"/>
       ${eyes(38,62,62,62,9)}<path d="M42 78 Q50 85 58 78" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`},
-    {id:'horn', s:true, call:['ㄐㄧㄠˇ','ㄐㄧㄠˇ'], name:'角角', ab:'閃電推推', d:'把全部推回起點', dw:'全部地鼠重新算時間', eyes:[42,52,58,52], g:`
+    {id:'horn', egg:true, minL:1, call:['ㄐㄧㄠˇ','ㄐㄧㄠˇ'], name:'角角', tag:'彩蛋夥伴', bio:'從打字運動會跑來玩的小雷角！', head:{cx:50, t:28, w:58}, eyes:[42,52,58,52], g:`
       <ellipse cx="36" cy="90" rx="10" ry="6" fill="#9466EE" stroke="${INK}" stroke-width="3.5"/><ellipse cx="64" cy="90" rx="10" ry="6" fill="#9466EE" stroke="${INK}" stroke-width="3.5"/>
       <path d="M44 30 L50 6 L56 30 Z" fill="#FFE066" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
       <circle cx="50" cy="58" r="30" fill="#9466EE" stroke="${INK}" stroke-width="4"/>
       <circle cx="50" cy="54" r="14" fill="#fff" stroke="${INK}" stroke-width="3.5"/><circle cx="54" cy="55" r="6.5" fill="${INK}"/><circle cx="56" cy="52" r="2" fill="#fff"/>
       <path d="M38 76 Q50 72 62 76 L58 80 L54 76 L50 80 L46 76 L42 80 Z" fill="#fff" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`},
-    {id:'shadow', s:true, n:true, call:['ㄧㄥˇ','ㄨㄢˊ'], name:'影丸', ab:'影子分身', d:'打倒最前面 1 個，再幫你擋 1 次', dw:`分身幫你多 ${CLONE_SEC} 秒`, eyes:[42,65,60,65], g:`
+    {id:'shadow', egg:true, minL:0, n:true, call:['ㄧㄥˇ','ㄨㄢˊ'], name:'影丸', tag:'彩蛋夥伴', bio:'從打字運動會跑來玩的酷酷小忍者！', head:{cx:50, t:22, w:48}, eyes:[42,65,60,65], g:`
       <path d="M30 40 L6 30 L12 44 L2 52 L30 50 Z" fill="#E5484D" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
       <path d="M26 94 Q20 60 30 38 Q50 14 70 38 Q80 60 74 94 Z" fill="#2B3A55" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
       <rect x="28" y="40" width="46" height="14" rx="7" fill="#E5484D" stroke="${INK}" stroke-width="3"/>
       <path d="M36 62 L48 66 L36 68 Z M66 62 L54 66 L66 68 Z" fill="#FFE066" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M40 80 L46 77 L50 81 L54 77 L60 80" stroke="#8FA3BF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`},
-    {id:'spike', s:true, need:12, call:['ㄘˋ','ㄘˋ'], name:'刺刺', ab:'火球加倍', d:`接下來 ${DOUBLE_N} 個，分數加倍`, eyes:[40,58,60,58], g:`${spikes('#D97706', 12, 28, 42, 60)}
-      <circle cx="50" cy="62" r="30" fill="#F59E0B" stroke="${INK}" stroke-width="4"/>
-      ${eyes(40,58,60,58,7)}<path d="M40 74 Q50 80 60 74" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M54 76 L56 82 L58 75 Z" fill="#fff" stroke="${INK}" stroke-width="2"/>`}];
-  const needOf = o => o.need || SKILL_KEYS;
-  const by = id => MATES.find(m => m.id === id);
-  const pic = o => `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="96" rx="30" ry="4" fill="rgba(0,0,0,.22)"/>${o.g}</svg>`;
-  const abTxt = (o, mole) => (o.s ? `按對 ${needOf(o)} 個鍵，按 ↑：` : '') + (mole && o.dw ? o.dw : o.d);
+      <path d="M40 80 L46 77 L50 81 L54 77 L60 80" stroke="#8FA3BF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`}];
 
-  /* 紀錄（所有範圍共用一份）：got＝有誰、pick＝這次帶誰、eggs＝遇過幾次彩蛋。老師示範不存 */
-  let S = null; const SKEY = 'zhuyintype1_mates';
-  function st(){ if (S) return S; S = Object.assign({got:['ya'], pick:'ya', eggs:0}, DEMO ? {got:['ya','pao','ke','liang']} : store.get(SKEY, {}));
-    S.got = MATES.map(m => m.id).filter(id => id === 'ya' || (Array.isArray(S.got) && S.got.includes(id))); return S; }
-  const keep = () => { if (!DEMO) store.set(SKEY, S); };
-  const mine = () => MATES.filter(m => st().got.includes(m.id) && (!m.n || has('n')));   /* 影丸是忍者的樣子：老師有開打字忍者才出現 */
-  const cur = () => mine().find(m => m.id === st().pick) || by('ya');
-  /* 過關得到的夥伴（不看速度）：泡泡＝玩過 2-1；殼殼＝任一個遊戲過關；亮亮＝任一個遊戲打到勇者過關。關卡沒開時看別的關卡 */
-  function check(){
-    const cl = i => STAGES.some(x => has(x) && (MODES[x] || x === 'race') && NINJA_ORDER.slice(i).some(id => ((x === 'race' ? P.race : recOf(x))[id] || {}).cleared));
-    const add = [['pao', has('l2') ? P.l2s.a.plays > 0 : has('l1') ? P.l1.plays > 0 : cl(0)], ['ke', cl(0)], ['liang', cl(1)]].filter(([id, ok]) => ok && !st().got.includes(id)).map(x => by(x[0]));
-    if (!add.length) return; add.forEach(o => S.got.push(o.id)); keep();
-    setTimeout(() => { if (screen === 'result') join(add); }, 700);
+  const MAIN_IDS = MATES.filter(m => m.ls != null).map(m => m.id);
+  const by = id => MATES.find(m => m.id === id);
+  const METAL = {wood:['#C08A52','#8A5A2E','木階'], copper:['#E08A4F','#A4552A','銅階'], silver:['#DCE5EE','#94A3B8','銀階'], gold:['#FFD23F','#D99A00','金階']};
+
+  /* 依當堂課已過關的最高難度決定裝備色階（純造型，不存新鍵名） */
+  function gearRank(){
+    if (typeof P === 'undefined' || !P) return 'wood';
+    const clr = lv => (typeof STAGES !== 'undefined' ? STAGES : ['w','m','n','race']).some(x => (typeof has === 'function' && has(x)) && (x === 'race' ? P.race : (typeof MODES !== 'undefined' && MODES[x] ? recOf(x) : null))?.[lv]?.cleared);
+    if (clr('master')) return 'gold';
+    if (clr('brave')) return 'silver';
+    if (clr('novice')) return 'copper';
+    return 'wood';
   }
+  const rankLabel = r => (METAL[r] || METAL.wood)[2];
+
+  /* 換裝 SVG：kind＝'m'(流星雨披風＋可旋轉魔法棒)／'w'(草帽＋可揮舞木槌)／'n'(忍者頭巾)／'r'(賽車安全帽)／''(原貌) */
+  function pic(o, kind, rank){
+    const r = rank || gearRank(), [c, d] = METAL[r] || METAL.wood;
+    const {cx, t, w} = o.head || {cx:50, t:30, w:54}, h = w / 2;
+    const spark = r === 'gold' ? `<path d="M6 20 l3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3Z M98 4 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z" fill="#FFE066" stroke="${INK}" stroke-width="1.5"/>` : '';
+    let body = o.g, vb = '0 0 100 100';
+    if (kind === 'm'){
+      vb = '-14 -14 148 122';
+      /* 獨立可旋轉的魔法棒（支點在 (82, 66)，初始指向上右方約 -42 度；消除流星時轉向流星） */
+      const wand = `<g class="zy-wand" data-px="82" data-py="66" transform="rotate(0 82 66)">
+        <line x1="82" y1="66" x2="112" y2="26" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
+        <line x1="82" y1="66" x2="112" y2="26" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M114 11 l4 9 10 1 -7 7 2 10 -9 -5 -9 5 2 -10 -7 -7 10 -1Z" fill="${r === 'wood' ? '#FFE066' : c}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+      </g>`;
+      body = `<path d="M${cx - h + 4} ${t + 22} Q-6 74 2 97 Q50 86 98 97 Q106 74 ${cx + h - 4} ${t + 22}Z" fill="#4F6BD8" ${PSTR}/>${o.g}<path d="M${cx} 82 l3.5 7 8 1 -6 5.5 1.5 8 -7 -4.5 -7 4.5 1.5 -8 -6 -5.5 8 -1Z" fill="${c}" ${PSTR}/>${wand}${spark}`;
+    } else if (kind === 'w'){
+      vb = '-34 -18 148 124';
+      /* 角色在洞口右側面向左邊地鼠，木槌在角色左側舉起，往左下方揮敲（pivot 在角色手部 (22, 66)） */
+      const hammer = `<g class="zy-hammer" style="transform-origin:22px 66px">
+        <rect x="18" y="24" width="7" height="44" rx="3" fill="#B07A45" ${PSTR}/>
+        <rect x="6" y="10" width="31" height="19" rx="5" fill="${c}" ${PSTR}/>
+        <path d="M13 10 V29 M30 10 V29" stroke="${d}" stroke-width="3"/>
+      </g>`;
+      body = `${o.g}<path d="M${cx - h * .62} ${t + 8} Q${cx} ${t - 24} ${cx + h * .62} ${t + 8}Z" fill="#F5D98B" ${PSTR}/><path d="M${cx - h * .6} ${t + 4} Q${cx} ${t + 11} ${cx + h * .6} ${t + 4}" stroke="#E5484D" stroke-width="5" fill="none"/><ellipse cx="${cx}" cy="${t + 9}" rx="${h + 6}" ry="6" fill="#F5D98B" ${PSTR}/>${hammer}${spark}`;
+    } else if (kind === 'n'){
+      vb = '-8 -6 124 112';
+      body = o.id === 'shadow' ? `${o.g}${spark}`
+        : `<path d="M${cx + h - 6} ${t + 17} L${cx + h + 20} ${t + 6} L${cx + h + 15} ${t + 18} L${cx + h + 23} ${t + 27} L${cx + h - 4} ${t + 23}Z" fill="#E5484D" ${PSTR}/>${o.g}<path d="M${cx - h + 2} ${t + 14} Q${cx} ${t + 3} ${cx + h - 2} ${t + 14} L${cx + h} ${t + 24} Q${cx} ${t + 13} ${cx - h} ${t + 24}Z" fill="#E5484D" ${PSTR}/><rect x="${cx - 13}" y="${t + 5}" width="26" height="11" rx="3" fill="${c}" ${PSTR}/>${spark}`;
+    } else if (kind === 'r'){
+      vb = '-6 -16 112 120';
+      body = `${o.g}<path d="M${cx - h - 2} ${t + 22} Q${cx - h} ${t - 14} ${cx} ${t - 14} Q${cx + h} ${t - 14} ${cx + h + 2} ${t + 22} Q${cx} ${t + 8} ${cx - h - 2} ${t + 22}Z" fill="${c}" ${PSTR}/><path d="M${cx - 6} ${t - 13} Q${cx - 9} ${t + 2} ${cx - 7} ${t + 14} L${cx + 7} ${t + 14} Q${cx + 9} ${t + 2} ${cx + 6} ${t - 13}Z" fill="${d}" ${PSTR}/>${spark}`;
+    } else if (r !== 'wood'){
+      vb = '-6 -8 112 114';
+      body = `${o.g}${spark}`;
+    }
+    return `<svg viewBox="${vb}" aria-hidden="true"><ellipse cx="50" cy="96" rx="30" ry="4" fill="rgba(0,0,0,.22)"/>${body}</svg>`;
+  }
+  /* 影子賽車：玩家小車戴上安全帽夥伴 */
+  function raceCar(color){
+    const o = cur(), r = gearRank(), [c, d] = METAL[r] || METAL.wood;
+    const {cx, t, w} = o.head || {cx:50, t:30, w:54}, h = w / 2;
+    const rider = `<g transform="translate(36,-6) scale(.38)">${o.g}<path d="M${cx - h - 2} ${t + 22} Q${cx - h} ${t - 14} ${cx} ${t - 14} Q${cx + h} ${t - 14} ${cx + h + 2} ${t + 22} Q${cx} ${t + 8} ${cx - h - 2} ${t + 22}Z" fill="${c}" ${PSTR}/><path d="M${cx - 6} ${t - 13} Q${cx - 9} ${t + 2} ${cx - 7} ${t + 14} L${cx + 7} ${t + 14} Q${cx + 9} ${t + 2} ${cx + 6} ${t - 13}Z" fill="${d}" ${PSTR}/></g>`;
+    return `<svg viewBox="0 -10 120 74" aria-hidden="true">${rider}<path d="M12 44 L22 22 Q28 16 40 16 L76 16 Q88 16 96 26 L110 30 Q116 32 116 40 L116 48 L8 48 L8 44 Z" fill="${color}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><rect x="8" y="42" width="108" height="7" rx="3" fill="${INK}"/><circle cx="30" cy="50" r="10" fill="#2B3A55" stroke="${INK}" stroke-width="4"/><circle cx="30" cy="50" r="4" fill="#fff"/><circle cx="90" cy="50" r="10" fill="#2B3A55" stroke="${INK}" stroke-width="4"/><circle cx="90" cy="50" r="4" fill="#fff"/></svg>`;
+  }
+
+  /* ---------- 固定班底（依網址課本 0-1～本課）＋ 當堂限量彩蛋（最多 1 位） ---------- */
+  let S = null; const SKEY = 'zhuyintype1_mates';
+  function lessonIdx(){ return Math.max(0, lessonOf(typeof KEYS === 'function' ? KEYS() : 'ㄧㄨㄩㄐㄑㄒ')); }
+  function mainMateOf(keys){ const i = Math.max(0, lessonOf(keys)); return by(MAIN_IDS[i]) || by('ya'); }
+  function baseIds(){ const L = lessonIdx(); return MAIN_IDS.slice(0, L + 1); }
+  function st(){
+    if (S) return S;
+    S = Object.assign({got:[], pick:'', eggs:0}, DEMO ? {got:['goo'], pick:''} : store.get(SKEY, {}));
+    const eggIds = MATES.filter(m => m.egg).map(m => m.id);
+    S.got = Array.isArray(S.got) ? S.got.filter(id => eggIds.includes(id)) : [];
+    return S;
+  }
+  const keep = () => { if (!DEMO) store.set(SKEY, S); };
+  /* 目前擁有的夥伴＝本週固定班底（0-1～本課）＋ 當堂已加入的彩蛋（影丸只在有開忍者關時顯示） */
+  function mine(){
+    const base = baseIds(), extra = st().got;
+    return MATES.filter(m => (base.includes(m.id) || extra.includes(m.id)) && (!m.n || has('n')));
+  }
+  function cur(){
+    const list = mine(), p = st().pick;
+    return list.find(m => m.id === p) || by(MAIN_IDS[lessonIdx()]) || list[0] || by('ya');
+  }
+  /* 舊介面保留空函式（不再透過玩 2-1 或過關解鎖一堆基礎夥伴，避免第一週開光） */
+  function check(){}
 
   /* ---------- 夥伴的視窗：新夥伴加入、選要帶誰 ---------- */
   let wrap = null, wrapKey = null;
@@ -334,16 +417,14 @@
     wrap.hidden = false; wrapKey = {enter:onEnter, esc:onEsc}; wrap.querySelector('.x').onclick = () => wrapKey.esc();
   }
   const shut = () => { if (wrap) wrap.hidden = true; wrapKey = null; };
-  function join(list){
-    const o = list[0], go = () => { shut(); if (list.length > 1) join(list.slice(1)); };
-    modal(`<h2>新夥伴「${o.name}」加入了！</h2><div class="mate-big">${pic(o)}</div><p class="mate-ab"><b>${o.ab}</b>${abTxt(o)}</p><p>玩遊戲之前，可以選要帶誰一起去。</p><button class="btn primary" type="button" id="mateOk">太好了（Enter）</button>`, '新夥伴加入', go, go);
-    wrap.querySelector('#mateOk').onclick = go; wrap.querySelector('#mateOk').focus(); Sound.win();
-  }
-  function choose(title, btn, mole, info, done){
-    let sel = cur().id; const list = mine();
+  function choose(title, btn, kind, info, done){
+    let sel = cur().id; const list = mine(), r = gearRank();
     const draw = () => { wrap.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === sel)); };
-    const go = () => { S.pick = sel; keep(); shut(); done(); };
-    modal(`<h2>${title}</h2><div class="mate-grid">${list.map(o => `<button class="mate" type="button" data-m="${o.id}"><span class="mp">${pic(o)}</span><b>${o.name}</b><small><i>${o.ab}</i>${abTxt(o, mole)}</small></button>`).join('')}</div>${info ? `<p>${info}</p>` : ''}<button class="btn primary" type="button" id="mateGo">${btn}（Enter）</button>`, title, go, shut);
+    const go = () => { st().pick = sel; keep(); shut(); done(); };
+    modal(`<h2>${title}</h2>
+      <p class="gear-note">目前裝備：<b>${rankLabel(r)}</b>（新手過關→銅階・勇者→銀階・大師→金階，進遊戲自動換裝！）</p>
+      <div class="mate-grid">${list.map(o => `<button class="mate" type="button" data-m="${o.id}"><span class="mp">${pic(o, kind || '', r)}</span><b>${o.name}</b><small><i>${o.tag}</i>${o.bio}</small></button>`).join('')}</div>
+      ${info ? `<p>${info}</p>` : ''}<button class="btn primary" type="button" id="mateGo">${btn}（Enter）</button>`, title, go, shut);
     wrapKey.move = k => { const i = list.findIndex(o => o.id === sel), d = k === 'ArrowLeft' ? -1 : k === 'ArrowRight' ? 1 : k === 'ArrowUp' ? -4 : 4; if (list[i + d]){ sel = list[i + d].id; draw(); Sound.tick(); } };
     wrap.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { sel = b.dataset.m; draw(); Sound.tick(); });
     wrap.querySelector('#mateGo').onclick = go; draw(); wrap.querySelector('#mateGo').focus();
@@ -353,84 +434,120 @@
   function ready(id, md){
     if (okGo || mine().length < 2){ okGo = false; return true; }
     const C = id === 'crisis' ? crisisConf(md) : nConf(md, id);
-    choose('這一局要帶誰去？', '出發', md === 'w', C.secs ? '' : `這一級有 ${C.lives} 格生命。越後面的級數，生命越多。`, () => { okGo = true; startNinja(id, md); });
+    choose('這一局要帶誰去？', '出發', md, C.speedrun || C.secs ? '每一位夥伴都能帶上場，敲滿目標比最快秒數！' : `這一級有 ${C.lives} 格生命；每累計按對 ${HEAL_KEYS} 個鍵，自動補 1 格生命。`, () => { okGo = true; startNinja(id, md); });
     return false;
   }
-  const homeBar = () => `<div class="mates" style="grid-column:1/-1"><span>我的夥伴：</span>${mine().map(o => `<span class="mt${o.id === cur().id ? ' on' : ''}">${pic(o)}${o.name}</span>`).join('')}${mine().length > 1 ? '<button class="review-btn" type="button" id="mateBtn">換夥伴</button>' : ''}</div>`;
-  const homeBind = () => { const b = document.getElementById('mateBtn'); if (b) b.onclick = () => choose('選一位夥伴', '選好了', false, '', () => renderHome()); };
+  function homeBar(){
+    const r = gearRank(), list = mine();
+    return `<div class="mates" style="grid-column:1/-1"><span>我的夥伴：</span>${list.map(o => `<span class="mt${o.id === cur().id ? ' on' : ''}">${pic(o, '', r)}${o.name}</span>`).join('')}<span class="gear-pill" title="新手過關→銅階、勇者→銀階、大師→金階">裝備：${rankLabel(r)}</span>${list.length > 1 ? '<button class="review-btn" type="button" id="mateBtn">換夥伴</button>' : ''}</div>`;
+  }
+  const homeBind = () => { const b = document.getElementById('mateBtn'); if (b) b.onclick = () => choose('選一位夥伴', '選好了', '', '', () => renderHome()); };
 
-  /* ---------- 夥伴在遊戲裡 ---------- */
+  /* ---------- 夥伴上場換裝、通用自動補命、魔法棒瞄準與打地鼠移動揮槌 ---------- */
   const say2 = (t, k) => fx($('#nFx'), k || 'ok', t);
   function start(n){
-    n.mate = cur(); n.charge = 0; n.shield = n.mate.id === 'pao' ? 1 : 0; n.clone = 0; n.dbl = 0; n.re = 0; n.stScore = 0; n.keyAt = 0; n.tms = 0; n.okKeys = 0; n.medal = 0; n.bonus = 0;
-    $('#player').innerHTML = pic(n.mate); $('#player').classList.remove('bubble', 'clone'); panel();
+    n.mate = cur(); n.healCharge = 0; n.re = 0; n.stScore = 0; n.tms = 0; n.okKeys = 0; n.medal = 0;
+    const pl = $('#player');
+    pl.innerHTML = pic(n.mate, n.md, gearRank());
+    pl.classList.remove('bubble', 'clone', 'mole-run');
+    pl.style.left = ''; pl.style.top = ''; pl.style.bottom = '';
+    if (n.md === 'w') moleIdle();
+    panel();
   }
   function panel(){
-    const el = $('#nMate'), n = N; if (!n || !n.mate || screen !== 'ninja'){ el.hidden = true; return; }
-    const o = n.mate, dots = (a, m) => `<span class="dots">${Array.from({length:m}, (_, i) => `<i class="${i < a ? 'on' : ''}"></i>`).join('')}</span>`;
-    let t = '', d = '', on = false;
-    if (o.id === 'ya'){ const full = MOLE && n.bonus >= BONUS_MAX; on = n.charge >= YA_KEYS; t = full ? `已經加滿 ${BONUS_MAX} 秒` : on ? '存好 1 格生命' : `再對 ${YA_KEYS - n.charge} 個鍵，${MOLE ? `多 ${YA_SEC} 秒` : '補 1 格生命'}`; d = full ? '' : dots(n.charge, YA_KEYS); }
-    else if (o.id === 'pao'){ on = !MOLE && !!n.shield; t = MOLE ? '每一小關多 2 秒' : n.shield ? '泡泡盾準備好了' : '下一小關再有泡泡盾'; }
-    else if (o.id === 'ke') t = o.ab + '：' + (MOLE ? o.dw : o.d);
-    else if (o.id === 'liang') t = '想不起來時，會亮燈';
-    else if (n.charge >= needOf(o)){ on = true; t = `按 <kbd>↑</kbd> ${o.ab}`; }
-    else { t = n.clone ? '分身準備好了' : n.dbl ? `分數加倍：剩 ${n.dbl} 個` : o.ab; d = dots(n.charge, needOf(o)); }
-    $('#player').classList.toggle('bubble', o.id === 'pao' && !!n.shield && !MOLE); $('#player').classList.toggle('clone', !!n.clone);
-    el.hidden = false; el.className = 'nmate' + (on ? ' on' : ''); el.innerHTML = `<b>${o.name}</b><span>${t}</span>${d}`;
+    const el = $('#nMate'), n = N;
+    if (!n || screen !== 'ninja' || n.C.speedrun || n.C.secs){ if (el) el.hidden = true; return; }
+    const dots = (a, m) => `<span class="dots">${Array.from({length:m}, (_, i) => `<i class="${i < a ? 'on' : ''}"></i>`).join('')}</span>`;
+    const full = n.healCharge >= HEAL_KEYS;
+    const t = full ? '存好 1 格生命（扣生命時自動補）' : `再對 ${HEAL_KEYS - n.healCharge} 個鍵，自動補 1 格生命`;
+    el.hidden = false; el.className = 'nmate' + (full ? ' on' : ''); el.innerHTML = `<b>♥ 補命能量</b><span>${t}</span>${dots(n.healCharge, HEAL_KEYS)}`;
   }
-  /* 打地鼠加秒；回傳真的加了幾秒（到了 BONUS_MAX 就不再加） */
-  const addTime = (n, sec) => { const a = n.endAt ? Math.min(sec, BONUS_MAX - n.bonus) : 0; n.bonus += a; if (a){ n.endAt += a * 1000; n.lastSec = null; } return a; };
-  const plus = (n, sec, who) => { const a = addTime(n, sec); say2(a ? `${who}多 ${a} 秒！` : `這一局已經加滿 ${BONUS_MAX} 秒了`, a ? 'ok' : 'mid'); };
-  function heal(n){ if (n.lives >= n.C.lives) return; n.charge = 0; n.lives++; ninjaHud(); say2('芽芽補了 1 格生命！'); [659,784,988].forEach((c, i) => Sound.tone(c, .2, 'triangle', i*.1, .1)); hop(); }
-  const hop = () => { const p = $('#player'); if (p.animate) p.animate([{transform:'translateY(0) scale(1)'}, {transform:'translateY(-26%) scale(1.12)'}, {transform:'translateY(0) scale(1)'}], {duration:420}); };
-  const hintOff = n => { n.keyAt = performance.now(); if (n.hinted){ n.hinted = false; kb.clear(); } };
-  function goodKey(n){   /* 每按對一個鍵 */
-    hintOff(n); const o = n.mate;
-    if (o.id === 'ya'){ n.charge = Math.min(YA_KEYS, n.charge + 1);
-      if (n.charge >= YA_KEYS){ if (MOLE){ n.charge = 0; if (n.bonus < BONUS_MAX){ plus(n, YA_SEC, '芽芽：'); hop(); } } else heal(n); } }
-    else if (o.s && n.charge < needOf(o) && ++n.charge === needOf(o)){ say2(`按 ↑ 用「${o.ab}」！`); [784,1047].forEach((c, i) => Sound.tone(c, .15, 'triangle', i*.09, .08)); }
+  function heal(n){
+    if (n.lives >= n.C.lives) return;
+    n.healCharge = 0; n.lives++; ninjaHud(); say2('自動補了 1 格生命！');
+    [659,784,988].forEach((c, i) => Sound.tone(c, .2, 'triangle', i*.1, .1)); hop();
+  }
+  const hop = () => { const p = $('#player'); if (p && p.animate) p.animate([{transform:'translateY(0) scale(1)'}, {transform:'translateY(-22%) scale(1.1)'}, {transform:'translateY(0) scale(1)'}], {duration:380}); };
+  function goodKey(n){   /* 流星雨／忍者每按對 1 個鍵，累計通用補命能量 */
+    if (n.C.speedrun || n.C.secs) return;
+    n.healCharge = Math.min(HEAL_KEYS, (n.healCharge || 0) + 1);
+    if (n.healCharge >= HEAL_KEYS) heal(n);
     panel();
   }
-  function skill(){
-    const n = N; if (!n || egg || screen !== 'ninja' || !n.mate || !n.mate.s || n.locked || n.rest || n.charge < needOf(n.mate)) return;
-    MashGuard.ok();   /* 絕招存滿時按 ↑ 是對的鍵：就算現在還不能用，也不算亂敲 */
-    const foes = n.es.filter(e => !e.heart), now = performance.now(), id = n.mate.id;
-    if ((id === 'goo' || id === 'horn') && (!foes.length || n.frozenUntil)) return say2('等一下再用', 'mid');   /* 不會白白用掉 */
-    if (id === 'shadow' && MOLE && n.bonus >= BONUS_MAX) return say2(`這一局已經加滿 ${BONUS_MAX} 秒了`, 'mid');
-    if (id === 'shadow' && !MOLE && !foes.length && n.clone) return say2('分身已經在等了，等一下再用', 'mid');
-    n.charge = 0; hop(); [523,784,1175].forEach((c, i) => Sound.tone(c, .14, 'triangle', i*.07, .09));
-    if (id === 'goo'){ n.frozenAt = now; n.frozenUntil = now + STICK_MS; $('#enemyLayer').classList.add('sticky'); say2(`黏住了！停 ${STICK_MS / 1000} 秒`); }
-    else if (id === 'horn'){ foes.forEach(e => { e.start = now; e.el.classList.add('zap'); setTimeout(() => e.el.classList.remove('zap'), 500); }); say2(MOLE ? '地鼠重新算時間！' : '全部推回起點！'); }
-    else if (id === 'shadow'){
-      if (MOLE){ plus(n, CLONE_SEC, ''); }
-      else { n.clone = 1; say2('分身出擊！'); const f = foes.slice().sort((a, b) => progress(b) - progress(a))[0], v = tin.value;
-        if (f){ defeat(f, true); if (v && N === n && !n.over && n.es.some(e => e.word.startsWith(v))){ tin.value = v; n.lastLen = v.length; drawWords(); } } } }   /* 正在打別的敵人：打到一半的字留著 */
-    else { n.dbl = DOUBLE_N; say2(`接下來 ${DOUBLE_N} 個，分數加倍！`); }
-    panel();
-  }
-  /* 被敵人碰到：泡泡盾、分身先擋。回傳 true＝擋住了，不扣生命 */
-  function block(n){
-    if (!n.shield && !n.clone) return false;
-    const t = n.clone ? '分身幫你擋住了！' : '泡泡幫你擋住了！'; if (n.clone) n.clone = 0; else n.shield = 0;
-    say2(t); Sound.tone(420, .2, 'sine', 0, .12); Sound.tone(880, .2, 'sine', .08, .1); hop(); panel(); return true;
-  }
-  const mul = n => { if (!n.dbl) return 1; n.dbl--; panel(); return 2; };   /* 刺刺：分數加倍 */
-  function stage(n){   /* 換到下一小關 */
-    n.stScore = n.score; if (n.mate.id === 'pao'){ n.shield = 1; if (MOLE){ plus(n, 2, '泡泡：'); } } panel();
-  }
-  function tick(n, now){   /* 亮亮：想不起來時亮出那個鍵 */
-    if (n.mate.id !== 'liang' || n.hinted || n.C.glow || n.frozenUntil) return;
-    const foes = n.es.filter(e => !e.heart); if (!foes.length){ n.keyAt = now; return; }
-    if (!n.keyAt || now - n.keyAt < LIANG_WAIT){ n.keyAt = n.keyAt || now; return; }
-    const t = target(tin.value); if (!t) return; kb.clear(); kb.show(t.word[tin.value.length] || t.word[0]); n.hinted = true; hop();
-  }
-  function hurt(n){ if (n.mate.id === 'ya' && n.charge >= YA_KEYS) setTimeout(() => { if (N === n && !n.over && n.lives > 0) heal(n); }, 900); panel(); }
+  function hurt(n){ if (!n.C.speedrun && !n.C.secs && n.healCharge >= HEAL_KEYS) setTimeout(() => { if (N === n && !n.over && n.lives > 0) heal(n); }, 900); panel(); }
+  function stage(n){ n.stScore = n.score; panel(); }
+  function block(){ return false; }
+  function mul(){ return 1; }
+  function slow(){ return 1; }
+  function tick(){}
 
-  /* ---------- 這節課的進步（老師 2026-12-28）：比「平均每個鍵幾秒」，不受夥伴、分數加倍影響 ----------
-     只算場上有敵人的時間（倒數、換關、選道具、休息、彩蛋、暫停都不算）；鍵數＝自己打倒的敵人的鍵數 */
+  /* 流星雨魔法棒視角追蹤（老師 2026-12-28：偵測削掉流星的瞬間調整魔法棒方向並射出星光） */
+  let wandReset = 0;
+  function wandAim(e, burst){
+    if (!e || !e.el || !N || N.md !== 'm') return;
+    const wand = $('#player .zy-wand'), stg = $('#nStage');
+    if (!wand || !stg) return;
+    const sr = stg.getBoundingClientRect(), wr = wand.getBoundingClientRect(), er = (e.el.querySelector('svg') || e.el).getBoundingClientRect();
+    const px = wr.left + wr.width * .25, py = wr.top + wr.height * .75;
+    const ex = er.left + er.width / 2, ey = er.top + er.height * .55;
+    /* 魔法棒在 SVG 裡原本指向上右方約 -53°（dx=+30, dy=-40），差值即旋轉角度 */
+    const baseDeg = Math.atan2(-40, 30) * 180 / Math.PI;
+    const targetDeg = Math.atan2(ey - py, ex - px) * 180 / Math.PI;
+    const rot = Math.max(-85, Math.min(75, targetDeg - baseDeg));
+    wand.setAttribute('transform', `rotate(${rot.toFixed(1)} 82 66)`);
+    clearTimeout(wandReset);
+    wandReset = setTimeout(() => { const w = $('#player .zy-wand'); if (w) w.setAttribute('transform', 'rotate(0 82 66)'); }, 520);
+    if (burst){
+      const x1 = px - sr.left, y1 = py - sr.top, x2 = ex - sr.left, y2 = ey - sr.top;
+      const dist = Math.hypot(x2 - x1, y2 - y1), ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+      const b = document.createElement('div'); b.className = 'zy-beam';
+      b.style.left = x1 + 'px'; b.style.top = y1 + 'px'; b.style.width = dist + 'px'; b.style.transform = `translateY(-50%) rotate(${ang.toFixed(1)}deg)`;
+      stg.appendChild(b); setTimeout(() => b.remove(), 260);
+    }
+  }
+
+  /* 打地鼠：角色拿著木槌移動到地鼠洞口旁揮槌敲擊（老師 2026-12-28） */
+  function moleIdle(){
+    const pl = $('#player'), stg = $('#nStage'); if (!pl || !stg) return;
+    pl.classList.add('mole-run');
+    pl.style.left = Math.max(8, stg.clientWidth * .06) + 'px';
+    pl.style.bottom = '16%'; pl.style.top = '';
+  }
+  function moleAim(e){
+    if (!e || !e.el) return;
+    const pl = $('#player'), stg = $('#nStage'); if (!pl || !stg) return;
+    const sr = stg.getBoundingClientRect(), r = (e.el.querySelector('svg') || e.el).getBoundingClientRect();
+    const pw = pl.offsetWidth || 100;
+    /* 站在地鼠右側（絕不擋住頭上的直式注音字卡），超出右界時稍微往內貼齊 */
+    const left = Math.min(sr.width - pw - 6, Math.max(8, r.left - sr.left + r.width * .62));
+    const bot = Math.max(8, sr.bottom - r.bottom - 4);
+    pl.classList.add('mole-run');
+    pl.style.left = left + 'px'; pl.style.bottom = bot + 'px'; pl.style.top = '';
+  }
+  let swingT = 0;
+  function moleHit(e){
+    moleAim(e);
+    const pl = $('#player'); pl.classList.add('swing'); clearTimeout(swingT); swingT = setTimeout(() => pl.classList.remove('swing'), 300);   /* 揮槌時才站到最前面 */
+    const hm = $('#player .zy-hammer'), stg = $('#nStage'); if (!stg) return;
+    const sr = stg.getBoundingClientRect(), r = (e.el.querySelector('svg') || e.el).getBoundingClientRect();
+    const x = r.left - sr.left + r.width / 2, y = r.top - sr.top + r.height * .32;
+    let anim = null;
+    if (hm && hm.animate){
+      (hm.getAnimations ? hm.getAnimations() : []).forEach(a => a.cancel());
+      anim = hm.animate([{transform:'rotate(8deg)', easing:'ease-out'}, {transform:'rotate(26deg)', offset:.28, easing:'cubic-bezier(.6,0,1,1)'},
+        {transform:'rotate(-76deg)', offset:.54, easing:'ease-out'}, {transform:'rotate(-64deg)', offset:.7, easing:'ease-in-out'}, {transform:'rotate(8deg)'}], {duration:290});
+    }
+    const impact = () => {
+      e.el.classList.add('poof'); Sound.tone(150, .09, 'square', 0, .14); Sound.tone(70, .14, 'sine', 0, .2);
+      const w = document.createElement('div'); w.className = 'whack'; w.textContent = '✦'; w.style.left = x + 'px'; w.style.top = y + 'px';
+      stg.appendChild(w); setTimeout(() => w.remove(), 360);
+    };
+    if (anim && anim.ready) anim.ready.then(() => setTimeout(impact, 150)); else setTimeout(impact, 150);
+  }
+
+  /* ---------- 這節課的進步（老師 2026-12-28）：越短越快，不受分數影響 ---------- */
   function clock(n, now, on){ const d = now - (n.clkAt || now); n.clkAt = now; if (on && n.es.some(e => !e.heart)) n.tms += Math.min(250, d); }
   const r2 = x => Math.round(x * 100) / 100, perKey = (sec, keys) => keys > 0 ? r2(sec / keys) : null;
-  /* o：val＝秒數（沒有＝舊紀錄，不列）、ok＝算不算過關（沒過關的不能拿最快）、total＝整局的秒數（不是每個鍵） */
   function progList(hist, o){ return hist.map((h, i) => ({h, i, v:o.val(h), ok:o.ok ? !!o.ok(h) : true})).filter(x => x.v != null); }
   const secTxt = (v, o) => o.total ? `${v.toFixed(1)} 秒` : `每鍵 ${v.toFixed(1)} 秒`;
   function progHtml(hist, o){
@@ -442,24 +559,19 @@
       say = `<p class="gain">${nm} ${secTxt(a.v, o)} → 這次 ${secTxt(me.v, o)}${d > .04 ? `，快了 ${d.toFixed(1)} 秒！` : d < -.04 ? '，再練一次，會更快！' : '，一樣穩！'}</p>`; }
     return `<b>這節課的紀錄（${o.total ? '全部打完' : '平均每個鍵'}幾秒，越短越快）</b>${rows}${say}`;
   }
-  /* 結算畫面右上角的一句話：和長條圖比同一件事（速度），不看分數 */
   function progTrend(hist, o){
     const l = progList(hist, o).filter(x => x.ok), me = l[l.length-1]; if (!me || me.i !== hist.length-1) return null;
     const old = l.slice(0, -1); if (!old.length) return {cls:'first', text:'🚀 第一次挑戰！'};
     if (me.v < Math.min(...old.map(x => x.v))) return {cls:'best', text:'👍 最快的一次！'};
     const p = old[old.length-1].v; return me.v < p ? {cls:'up', text:'⬆ 比上一次快！'} : me.v <= p * 1.05 ? {cls:'flat', text:'💪 穩住了！'} : {cls:'again', text:'🔁 再挑戰一次？'};
   }
-  /* 打地鼠的三個目標：銅牌＝過關，接著還有銀牌、金牌（過關後才有下一個目標） */
-  const MEDAL = ['🥉 銅牌', '🥈 銀牌', '🥇 金牌'], medalOf = (C, k) => (C.medals || []).filter(x => k >= x).length;
-  function medalHud(n){
-    const M = n.C.medals, m = medalOf(n.C, n.kills);
-    if (m > n.medal){ n.medal = m; [784,988,1319].forEach((c, i) => Sound.tone(c, .16, 'triangle', i*.08, .09)); if (!n.over) remind(`${MEDAL[m-1]}達成！${M[m] ? `再敲 ${M[m] - n.kills} 隻拿${MEDAL[m].slice(3)}` : '全部拿到了，看你能敲幾隻！'}`); }
-    return m < M.length ? [`${m ? '下一個' : '過關'} ${MEDAL[m]}`, `${M[m]} 隻`] : ['獎牌', MEDAL[2]];
-  }
-  const medalTxt = C => `${C.medals[0]} 隻銅牌（過關）、${C.medals[1]} 隻銀牌、${C.medals[2]} 隻金牌`;
+  /* 打地鼠定額競速獎牌（敲完＝銅牌過關，銀／金牌看總秒數；tMedals＝[Infinity, silverSec, goldSec]） */
+  const MEDAL = ['🥉 銅牌', '🥈 銀牌', '🥇 金牌'];
+  const tMedalOf = (C, sec) => !C.tMedals ? 0 : sec <= C.tMedals[2] ? 3 : sec <= C.tMedals[1] ? 2 : 1;
+  const tMedalTxt = C => `敲滿 ${C.goal} 隻過關（🥈 ${C.tMedals[1]} 秒內・🥇 ${C.tMedals[2]} 秒內）`;
 
   /* 生命用完：可以從這一小關再試，過關一樣算 */
-  let retry = null;   /* 正在問「再試一次」的那一局 */
+  let retry = null;
   function outOf(n){
     retry = n;
     const el = $('#nCover'); let s = RETRY_WAIT, t = 0;
@@ -467,7 +579,7 @@
     const end = () => { stop(); ninjaEnd(false); };
     const go = () => { stop();
       n.es.forEach(e => e.el.remove()); n.es = []; n.kills = Math.min(n.kills, stageEvery(n.C) * (n.stage - 1)); n.score = n.stScore; n.lives = n.C.lives; n.re++;
-      n.heartDue = n.pickDue = false; n.first = null; n.charge = n.dbl = n.clone = 0; n.shield = n.mate.id === 'pao' ? 1 : 0; n.frozenUntil = 0; n.combo = 0; $('#enemyLayer').classList.remove('frozen', 'smoked', 'sticky');
+      n.heartDue = n.pickDue = false; n.first = null; n.healCharge = 0; n.frozenUntil = 0; n.combo = 0; $('#enemyLayer').classList.remove('frozen', 'smoked', 'sticky');
       tinReset(); kb.clear(); ninjaHud(); panel();
       countdown(el, `第 ${n.stage} 小關，再試一次`, '生命補滿了，慢慢來', () => { if (N !== n) return; n.locked = false; n.nextAt = 0; n.holdUntil0 = performance.now(); }); };
     const key = e => { if (N !== n){ stop(); return; } if (paused != null) return; if (e.key === 'Enter' || e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); if (!e.repeat) (e.key === 'Enter' ? go : end)(); } };
@@ -477,24 +589,22 @@
     t = setInterval(() => { if (N !== n) return stop(); if (paused == null && --s <= 0) end(); }, 1000);
   }
 
-  /* ---------- 彩蛋：打字運動會的角色跑來找你，打出牠的名字，牠就變成夥伴 ----------
-     不預告；沒有敵人、不扣生命、不限時（放著不動 EGG_WAIT 秒牠會先回去，之後還會再來）。
-     第一次固定在第一次打過「新手」之後，之後每一局換小關時偶爾出現，一局最多 1 次。名字有沒學過的注音時，改打正在練的注音 */
+  /* ---------- 彩蛋：每堂課最多遇見 1 位（避免第一週一次解鎖太多） ----------
+     第一次打過任一遊戲「新手」後出現；打出名字就加入隊伍（純造型＋自動換裝）。 */
   let egg = null;
-  const guests = () => MATES.filter(m => m.s && !st().got.includes(m.id) && (!m.n || has('n')));
-  const eggMid = n => !n.egged && st().eggs > 0 && guests().length > 0 && Math.random() < EGG_CHANCE;
-  /* 換小關時：等「第幾關」的大字過去，再看有沒有朋友來 */
-  const maybeEgg = n => { if (eggMid(n)) setTimeout(() => { if (N === n && !n.locked && !n.over && paused == null && !n.es.length) eggShow(n, () => {}); }, 1650); };
-  const slow = n => n.mate && n.mate.id === 'ke' ? KE_SLOW : 1;
-  /* 道具步驟圖用的字卡（兩個注音，直的） */
+  function guests(){
+    const L = lessonIdx();
+    return MATES.filter(m => m.egg && (m.minL || 0) <= L && !st().got.includes(m.id) && (!m.n || has('n')));
+  }
+  const maybeEgg = () => {};   /* 每堂課最多 1 位彩蛋，固定在第一次新手過關後送出，換小關不再連出 */
   const demoWord = () => pool('one', 2, 2)[0] || mix(3), demo = (a, b) => `<div class="d-word zyv"><span class="l1">${a}</span><span class="l2">${b}</span></div>`;
-  const eggWin = n => !n.egged && st().eggs === 0 && n.id === 'novice' && guests().length > 0;
+  const eggWin = n => !n.egged && st().eggs < EGG_MAX && n.id === 'novice' && guests().length > 0;
   function eggShow(n, done){
     const o = rnd(guests()), ks = KEYS(), own = o.call.every(w => [...w].every(c => ks.includes(c)));
     const el = document.createElement('div'); el.id = 'nEgg'; $('#nStage').appendChild(el);
-    document.querySelectorAll('#kb .down').forEach(x => x.classList.remove('down')); n.egged = true; n.locked = true; S.eggs++; keep(); tinReset(); kb.clear();
+    document.querySelectorAll('#kb .down').forEach(x => x.classList.remove('down')); n.egged = true; n.locked = true; tinReset(); kb.clear();
     egg = {n, o, el, done, ws:own ? o.call.map(seal) : [word(3), word(3)], i:0, pos:0, at:performance.now(), left:EGG_WAIT, own};
-    el.innerHTML = `<h2>咦？牠怎麼在這裡！</h2><p>${own ? `打字運動會的「${o.name}」來找你了。打出牠的名字，跟牠做朋友！` : '打字運動會的朋友來找你了。打出下面的注音，跟牠做朋友！'}</p><div class="eg-row"><div class="eg-me">${pic(n.mate)}</div><div class="eg-ws"></div><div class="eg-new">${pic(o)}</div></div><small>現在不會扣生命，慢慢打</small>`;
+    el.innerHTML = `<h2>咦？牠怎麼在這裡！</h2><p>${own ? `打字運動會的「${o.name}」來找你了。打出牠的名字，跟牠做朋友！` : '打字運動會的朋友來找你了。打出下面的注音，跟牠做朋友！'}</p><div class="eg-row"><div class="eg-me">${pic(n.mate, '', gearRank())}</div><div class="eg-ws"></div><div class="eg-new">${pic(o, '', gearRank())}</div></div><small>現在不會扣生命，慢慢打</small>`;
     [523,659,880,1319].forEach((c, i) => Sound.tone(c, .2, 'sine', i*.13, .09)); eggDraw();
     egg.t = setInterval(() => { if (!egg || egg.n !== n || N !== n) return stop(); if (paused == null && !egg.won && --egg.left <= 0) eggDone(false); }, 1000);
   }
@@ -511,21 +621,24 @@
   }
   function eggDone(won){
     const g = egg, n = g.n; g.won = true; clearInterval(g.t); kb.clear();
-    if (won){ S.got.push(g.o.id); S.got = MATES.map(m => m.id).filter(id => S.got.includes(id)); keep(); Sound.win(); g.el.classList.add('won');
-      g.el.querySelector('h2').textContent = `「${g.o.name}」加入了！`; g.el.querySelector('p').textContent = `下一局可以帶牠去。${g.o.ab}：${abTxt(g.o)}`; g.el.querySelector('small').textContent = ''; }
+    if (won){ st().eggs++;   /* 加入了才算用掉這堂課的名額；沒打完，下次過新手還會再來 */ if (!S.got.includes(g.o.id)) S.got.push(g.o.id); keep(); Sound.win(); g.el.classList.add('won');
+      g.el.querySelector('h2').textContent = `「${g.o.name}」加入了！`; g.el.querySelector('p').textContent = `下一局可以換帶牠出場！${g.o.bio}`; g.el.querySelector('small').textContent = ''; }
     else { g.el.querySelector('h2').textContent = '牠先回去了，下次再來找你玩！'; g.el.querySelector('p').textContent = ''; g.el.classList.add('bye'); }
     setTimeout(() => { if (egg !== g) return; const d = performance.now() - g.at; stop(); if (N !== n) return;
       n.es.forEach(e => e.start += d); n.nextAt += d; n.holdUntil0 = performance.now() + 400; if (n.frozenUntil){ n.frozenAt += d; n.frozenUntil += d; }
-      if (!n.over) n.locked = false; g.done(); }, won ? 3800 : 1800);
+      if (!n.over) n.locked = false; g.done(); }, won ? 3200 : 1800);
   }
   function stop(){ if (egg){ clearInterval(egg.t); egg.el.remove(); egg = null; } }
-  /* 贏了之後：先看有沒有彩蛋，再到成績畫面 */
   const winThen = (n, win, f) => { if (win && N === n && eggWin(n)) eggShow(n, f); else f(); };
 
-  window.ZYX = {CODE, TONE, ROWS, ALL, SP, LESSONS, lessonOf, subsOf, units, l1Queue, clock, perKey, progHtml, progTrend, MEDAL, medalOf, medalHud, medalTxt, needOf, buildKb, how, html, word, mix, drill, PAT, raceChunks, say, onKey, start, panel, block, mul, stage, tick, hurt, outOf, ready, check, homeBar, homeBind, maybeEgg, eggShow, slow, skipMate:() => { okGo = demoed = true; }, firstSp, demo, demoWord, winThen, stop,
+  window.ZYX = {CODE, TONE, ROWS, ALL, SP, LESSONS, lessonOf, mainMateOf, subsOf, units, l1Queue, clock, perKey, progHtml, progTrend,
+    MEDAL, tMedalOf, tMedalTxt, HEAL_KEYS, buildKb, how, html, word, mix, drill, PAT, raceChunks, say, onKey,
+    start, panel, block, mul, stage, tick, hurt, outOf, ready, check, homeBar, homeBind, maybeEgg, eggShow, slow,
+    wandAim, moleAim, moleHit, moleIdle, pic, raceCar, gearRank, rankLabel, mine, cur,
+    skipMate:() => { okGo = demoed = true; }, firstSp, demo, demoWord, winThen, stop,
     pool, isSyl, MATES, mates:() => st(), reset(){ S = null; }, get egg(){ return egg; },
     get trying(){ return !!sd; },
-    get calm(){ return !!sd || !!egg || (!!retry && retry === N); },   /* 彩蛋、「再試一次」畫面：沒有在打敵人，不算亂敲 */
+    get calm(){ return !!sd || !!egg || (!!retry && retry === N); },
     eggNext:() => egg && !egg.won ? egg.ws[egg.i][egg.pos] : '',
-    face(){ const o = screen === 'ninja' && N && N.mate ? N.mate : cur(); return {svg:pic(o), eyes:o.eyes}; }};
+    face(){ const o = screen === 'ninja' && N && N.mate ? N.mate : cur(); return {svg:pic(o, '', gearRank()), eyes:o.eyes}; }};
 })();

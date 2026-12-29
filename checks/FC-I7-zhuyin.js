@@ -61,10 +61,19 @@ const SETS = ['ㄐㄑㄒㄧㄨㄩ', 'ㄐㄑㄒㄧㄨㄩㄍㄎㄏㄚㄛㄜㄝˊˇ
       if (l1Queue().join('') !== 'ㄑㄨㄐㄑㄒㄧㄨㄩㄑㄨ') out.push('第一關第 1 次沒有照手指順序：' + l1Queue().join(''));
       P.l1.plays = 1; const L = 'ㄐㄑㄒ'; if (l1Queue().some((c, i) => L.includes(c) !== (i % 2 === 0))) out.push('第一關第 2 次沒有左右手輪流：' + l1Queue().join(''));
       ['novice', 'brave'].forEach(id => ['w', 'm', 'n'].forEach(md => { const C = nConf(md, id); if (C.items || C.ice || C.pill) out.push(md + ' ' + id + ' 還有道具'); }));
-      ['w', 'm', 'n'].forEach(md => { stopAll(); ZYX.skipMate(); startNinja('master', md); const c = document.getElementById('nCover');
-        for (let i = 0; i < 6 && document.getElementById('gNext'); i++) { if (c.scrollHeight > c.clientHeight + 1) out.push(md + ' 道具說明第 ' + (i + 1) + ' 頁超出畫面'); if (/空白鍵/.test(c.textContent)) out.push(md + ' 道具說明還寫空白鍵'); document.getElementById('gNext').click(); }
-        if (!c.querySelector('.count')) out.push(md + ' 道具說明按完沒有倒數'); if (/空白鍵/.test(c.textContent)) out.push(md + ' 倒數說明還寫按空白鍵：' + c.textContent); });
-      stopAll(); ZYX.skipMate(); startNinja('master', 'm'); clearInterval(cdTimer); document.getElementById('nCover').hidden = true; N.locked = false; N.stock = 2;
+      if (!nConf('w', 'novice').speedrun || nConf('w', 'master').items || nConf('w', 'master').ice || nConf('w', 'master').pill) out.push('注音打地鼠不是零道具定額競速制');
+      ['m', 'n'].forEach(md => { stopAll(); ZYX.skipMate(); startNinja('master', md); const c = document.getElementById('nCover');
+        for (let i = 0; i < 6 && document.getElementById('gNext'); i++) {
+          if (c.scrollHeight > c.clientHeight + 1) out.push(md + ' 道具說明第 ' + (i + 1) + ' 頁超出畫面');
+          if (/空白鍵/.test(c.textContent)) out.push(md + ' 道具說明還寫空白鍵');
+          if (/字母|條命/.test(c.textContent)) out.push(md + ' 道具說明殘留英文用詞（字母／條命）：' + c.textContent);
+          document.getElementById('gNext').click();
+        }
+        if (!c.querySelector('.count')) out.push(md + ' 道具說明按完沒有倒數'); if (/空白鍵|字母|條命/.test(c.textContent)) out.push(md + ' 倒數說明用詞不對：' + c.textContent); });
+      stopAll(); ZYX.skipMate(); startNinja('master', 'm'); clearInterval(cdTimer); document.getElementById('nCover').hidden = true; N.locked = false; N.stock = 2; N.bombs = 1; stockDraw();
+      for (let i = 0; i < 10 && N.es.length < 2; i++) spawn();
+      itemTipTick();
+      if (document.getElementById('nItemTip').hidden || !document.querySelector('#nStock .s-b.ready')) out.push('場上有 2 顆流星與大絕招時，沒有顯示場中道具即時提醒');
       press('Space'); if (N.stock !== 2) out.push('打一聲的空白鍵把冰凍星用掉了');
       press('ArrowDown'); if (N.stock !== 1) out.push('按 ↓ 沒有用冰凍星');
       restStop(); N.rest.ready = true; press('Space'); if (!N.rest) out.push('休息站按空白鍵就跳過了'); press('Enter'); if (N.rest) out.push('休息站按 Enter 沒有繼續');
@@ -78,7 +87,7 @@ const SETS = ['ㄐㄑㄒㄧㄨㄩ', 'ㄐㄑㄒㄧㄨㄩㄍㄎㄏㄚㄛㄜㄝˊˇ
     if (t[0] !== 1 || !/影子賽車/.test(t[1]) || t[2] !== 4) L.fail('只開影子賽車時拿不到稱號：' + JSON.stringify(t));
     await pg.close();
   }
-  // 一聲按空白鍵的教法：題目旁邊不畫 ␣；第一次先示範（按完或跳過都會開始，只出現一次）；第二關、新手等空白鍵時亮燈並提醒，勇者不亮
+  // 一聲按空白鍵的教法：題目旁邊不畫 ␣；第一次先示範（含 3 步進度卡，按完或跳過都會開始，只出現一次）；第二關、新手等空白鍵時亮燈並提醒，勇者不亮
   await Promise.all(['play', 'skip'].map(async function (how) {
     const pg = await b.newPage({viewport: {width: 1280, height: 600}}); await pg.route(/^https?:/, function (r) { r.abort(); });
     pg.on('pageerror', function (e) { if (!/aborted a request/.test(e.message)) L.fail('一聲示範 程式錯誤：' + e.message); });
@@ -86,8 +95,12 @@ const SETS = ['ㄐㄑㄒㄧㄨㄩ', 'ㄐㄑㄒㄧㄨㄩㄍㄎㄏㄚㄛㄜㄝˊˇ
     const press = function (c) { return pg.evaluate(function (c) { document.body.dispatchEvent(new KeyboardEvent('keydown', {code: c, key: c, bubbles: true, cancelable: true})); }, c); };
     await pg.evaluate(function () { document.getElementById('signWrap').hidden = true; loadSet('cus'); P.unlock = true; startDrill(2, 0); });
     const bad = await pg.evaluate(function () { const c = document.querySelector('.mate-card'), out = []; if (!c || !document.getElementById('sdKb')) return ['第一次進第二關沒有示範'];
+      if (document.querySelectorAll('#sdSteps .sd-st').length < 3) out.push('一聲示範缺少 3 步進度卡');
       if (c.scrollHeight > c.clientHeight + 1 || c.getBoundingClientRect().bottom > innerHeight) out.push('示範畫面在 1280×600 沒有完整顯示');
-      if (!vis2('#sdKb .space') || !vis2('#sdSkip')) out.push('示範看不到空白鍵或跳過'); return out; function vis2(s) { const r = document.querySelector(s).getBoundingClientRect(); return r.width > 20 && r.bottom <= innerHeight; } });
+      if (!vis2('#sdKb .space') || !vis2('#sdSkip')) out.push('示範看不到空白鍵或跳過');
+      document.getElementById('sdKb').click();
+      if (!/不用滑鼠點/.test(document.getElementById('sdNudge').textContent)) out.push('滑鼠點示範鍵盤沒有提醒按真實鍵盤');
+      return out; function vis2(s) { const r = document.querySelector(s).getBoundingClientRect(); return r.width > 20 && r.bottom <= innerHeight; } });
     bad.forEach(function (m) { L.fail(m); }); if (bad.length) return pg.close();
     if (how === 'skip') await pg.click('#sdSkip');
     else { await press('KeyP'); for (let i = 0; i < 3; i++) await press(await pg.evaluate(function () { const g = document.querySelector('#sdKb .glow').dataset.k; return Object.keys(ZYX.CODE).find(c => ZYX.CODE[c] === g); })); }
@@ -107,14 +120,34 @@ const SETS = ['ㄐㄑㄒㄧㄨㄩ', 'ㄐㄑㄒㄧㄨㄩㄍㄎㄏㄚㄛㄜㄝˊˇ
       await press('KeyR'); await press('KeyU'); await pg.waitForTimeout(400);
       if (await pg.evaluate(function () { return !!document.querySelector('#kb .space.wait'); }) !== (id === 'novice')) L.fail('流星雨' + id + '等空白鍵時，亮燈的規則不對');
     }
-    // 影丸、芽芽：沒有用的時候不能白白用掉能量
-    (await pg.evaluate(function () { const out = [], up = () => document.body.dispatchEvent(new KeyboardEvent('keydown', {code: 'ArrowUp', key: 'ArrowUp', bubbles: true, cancelable: true})), mate = i => ZYX.MATES.find(m => m.id === i);
-      const go = md => { stopAll(); ZYX.skipMate(); startNinja('novice', md); clearInterval(cdTimer); document.getElementById('nCover').hidden = true; N.locked = false; N.endAt = performance.now() + 60000; };
-      go('w'); N.mate = mate('shadow'); N.charge = 10; N.bonus = 12; up(); if (N.charge !== 10) out.push('打地鼠加滿 12 秒後，影丸的能量被白白用掉');
-      N.bonus = 0; up(); if (N.charge !== 0 || N.bonus !== 4) out.push('影丸在打地鼠沒有加 4 秒');
-      N.mate = mate('ya'); N.bonus = 12; N.charge = 3; ZYX.panel(); if (document.querySelector('#nMate .dots')) out.push('芽芽加滿 12 秒後，點點還在');
-      go('m'); N.mate = mate('shadow'); N.charge = 10; N.clone = 1; up(); if (N.charge !== 10) out.push('場上沒有敵人、已有分身時，影丸的能量被白白用掉');
-      N.clone = 0; up(); if (!N.clone || N.charge !== 0) out.push('影丸沒有叫出分身'); return out; })).forEach(function (m) { L.fail(m); });
+    // 方案 B：第 1 週只有芽芽（固定班底不爆量）；通用補命；打地鼠角色移位揮槌；流星雨魔法棒視角追蹤與星光束
+    (await pg.evaluate(function () {
+      const out = [];
+      if (ZYX.mine().map(m => m.id).join(',') !== 'ya') out.push('第 1 週固定班底不是只有芽芽：' + ZYX.mine().map(m => m.id).join(','));
+      stopAll(); ZYX.skipMate(); startNinja('novice', 'w'); clearInterval(cdTimer); document.getElementById('nCover').hidden = true; N.locked = false;
+      const pl = document.getElementById('player');
+      if (getComputedStyle(pl).display === 'none' || !pl.querySelector('.zy-hammer')) out.push('注音打地鼠沒有顯示戴草帽拿木槌的角色');
+      spawn(); const left0 = pl.style.left; ZYX.moleAim(N.es[0]);
+      if (pl.style.left === left0) out.push('注音打地鼠角色沒有移動到地鼠旁');
+      if (+getComputedStyle(pl).zIndex >= +getComputedStyle(N.es[0].el).zIndex) out.push('注音打地鼠角色站在字卡前面，會擋住旁邊的注音');
+      const t = performance.now(); N.t0 = N.lastKeyAt = t - 26000;
+      document.body.dispatchEvent(new KeyboardEvent('keydown', {code: 'KeyV', key: 'v', bubbles: true, cancelable: true})); ninjaTick(performance.now());
+      if (N.over) out.push('競速打地鼠：26 秒沒敲到但還在按鍵，被當成放著不動');
+      N.lastKeyAt = t - 26000; ninjaTick(performance.now()); if (!N.over) out.push('競速打地鼠：26 秒完全沒按鍵，沒有結束');
+      stopAll(); ZYX.skipMate(); startNinja('crisis', 'w'); clearInterval(cdTimer); const hd = document.getElementById('hud').textContent;
+      if (N.C.speedrun || !/剩下.*第幾波/.test(hd) || /Infinity/.test(hd)) out.push('注音打地鼠隱藏關的資訊列不對：' + hd);
+      stopAll(); ZYX.skipMate(); startNinja('novice', 'm'); clearInterval(cdTimer); document.getElementById('nCover').hidden = true; N.locked = false;
+      const eg = ZYX.mates().eggs; ZYX.eggShow(N, () => {}); ZYX.stop(); if (ZYX.mates().eggs !== eg) out.push('彩蛋沒打完就算用掉名額，之後不會再來');
+      N.locked = false;
+      if (!pl.querySelector('.zy-wand')) out.push('注音流星雨角色缺少魔法棒');
+      spawn(); ZYX.wandAim(N.es[0], true);
+      if (!document.querySelector('.zy-beam')) out.push('注音流星雨消除時沒有發射魔法棒星光束');
+      N.lives = 2; N.healCharge = ZYX.HEAL_KEYS - 1;
+      const e = N.es[0]; e.word = 'ㄐ'; drawWords();
+      document.body.dispatchEvent(new KeyboardEvent('keydown', {code: 'KeyR', key: 'r', bubbles: true, cancelable: true}));
+      if (N.lives !== 3) out.push('流星雨通用自動補命沒有在累計對鍵後補 1 格生命');
+      return out;
+    })).forEach(function (m) { L.fail(m); });
     await pg.close();
   }));
   // 彩蛋、「再試一次」畫面按很多錯的鍵：不能跳出「不可以亂敲鍵盤」；真的在打敵人時亂敲還是要擋
