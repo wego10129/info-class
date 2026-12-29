@@ -129,7 +129,16 @@ const SETS = ['ㄐㄑㄒㄧㄨㄩ', 'ㄐㄑㄒㄧㄨㄩㄍㄎㄏㄚㄛㄜㄝˊˇ
       if (getComputedStyle(pl).display === 'none' || !pl.querySelector('.zy-hammer')) out.push('注音打地鼠沒有顯示戴草帽拿木槌的角色');
       spawn(); const left0 = pl.style.left; ZYX.moleAim(N.es[0]);
       if (pl.style.left === left0) out.push('注音打地鼠角色沒有移動到地鼠旁');
+      if (+getComputedStyle(pl).zIndex >= +getComputedStyle(N.es[0].el).zIndex) out.push('注音打地鼠角色站在字卡前面，會擋住旁邊的注音');
+      const t = performance.now(); N.t0 = N.lastKeyAt = t - 26000;
+      document.body.dispatchEvent(new KeyboardEvent('keydown', {code: 'KeyV', key: 'v', bubbles: true, cancelable: true})); ninjaTick(performance.now());
+      if (N.over) out.push('競速打地鼠：26 秒沒敲到但還在按鍵，被當成放著不動');
+      N.lastKeyAt = t - 26000; ninjaTick(performance.now()); if (!N.over) out.push('競速打地鼠：26 秒完全沒按鍵，沒有結束');
+      stopAll(); ZYX.skipMate(); startNinja('crisis', 'w'); clearInterval(cdTimer); const hd = document.getElementById('hud').textContent;
+      if (N.C.speedrun || !/剩下.*第幾波/.test(hd) || /Infinity/.test(hd)) out.push('注音打地鼠隱藏關的資訊列不對：' + hd);
       stopAll(); ZYX.skipMate(); startNinja('novice', 'm'); clearInterval(cdTimer); document.getElementById('nCover').hidden = true; N.locked = false;
+      const eg = ZYX.mates().eggs; ZYX.eggShow(N, () => {}); ZYX.stop(); if (ZYX.mates().eggs !== eg) out.push('彩蛋沒打完就算用掉名額，之後不會再來');
+      N.locked = false;
       if (!pl.querySelector('.zy-wand')) out.push('注音流星雨角色缺少魔法棒');
       spawn(); ZYX.wandAim(N.es[0], true);
       if (!document.querySelector('.zy-beam')) out.push('注音流星雨消除時沒有發射魔法棒星光束');

@@ -216,6 +216,7 @@
     Sound.key(); sd.pos++; sdDraw(); if (sd.pos >= sd.w.length){ Sound.good(); sd.t = setTimeout(sd.end, 1100); }
   }
   function feed(k){
+    if (N && N.C.speedrun) N.lastKeyAt = performance.now();   /* 還在按鍵（打錯也算）就不算放著不動 */
     if (sd) return sdKey(k);
     if (egg) return eggKey(k);
     const before = tin.value, v = before + k;
@@ -523,8 +524,10 @@
     pl.classList.add('mole-run');
     pl.style.left = left + 'px'; pl.style.bottom = bot + 'px'; pl.style.top = '';
   }
+  let swingT = 0;
   function moleHit(e){
     moleAim(e);
+    const pl = $('#player'); pl.classList.add('swing'); clearTimeout(swingT); swingT = setTimeout(() => pl.classList.remove('swing'), 300);   /* 揮槌時才站到最前面 */
     const hm = $('#player .zy-hammer'), stg = $('#nStage'); if (!stg) return;
     const sr = stg.getBoundingClientRect(), r = (e.el.querySelector('svg') || e.el).getBoundingClientRect();
     const x = r.left - sr.left + r.width / 2, y = r.top - sr.top + r.height * .32;
@@ -599,7 +602,7 @@
   function eggShow(n, done){
     const o = rnd(guests()), ks = KEYS(), own = o.call.every(w => [...w].every(c => ks.includes(c)));
     const el = document.createElement('div'); el.id = 'nEgg'; $('#nStage').appendChild(el);
-    document.querySelectorAll('#kb .down').forEach(x => x.classList.remove('down')); n.egged = true; n.locked = true; st().eggs++; keep(); tinReset(); kb.clear();
+    document.querySelectorAll('#kb .down').forEach(x => x.classList.remove('down')); n.egged = true; n.locked = true; tinReset(); kb.clear();
     egg = {n, o, el, done, ws:own ? o.call.map(seal) : [word(3), word(3)], i:0, pos:0, at:performance.now(), left:EGG_WAIT, own};
     el.innerHTML = `<h2>咦？牠怎麼在這裡！</h2><p>${own ? `打字運動會的「${o.name}」來找你了。打出牠的名字，跟牠做朋友！` : '打字運動會的朋友來找你了。打出下面的注音，跟牠做朋友！'}</p><div class="eg-row"><div class="eg-me">${pic(n.mate, '', gearRank())}</div><div class="eg-ws"></div><div class="eg-new">${pic(o, '', gearRank())}</div></div><small>現在不會扣生命，慢慢打</small>`;
     [523,659,880,1319].forEach((c, i) => Sound.tone(c, .2, 'sine', i*.13, .09)); eggDraw();
@@ -618,7 +621,7 @@
   }
   function eggDone(won){
     const g = egg, n = g.n; g.won = true; clearInterval(g.t); kb.clear();
-    if (won){ if (!st().got.includes(g.o.id)) S.got.push(g.o.id); keep(); Sound.win(); g.el.classList.add('won');
+    if (won){ st().eggs++;   /* 加入了才算用掉這堂課的名額；沒打完，下次過新手還會再來 */ if (!S.got.includes(g.o.id)) S.got.push(g.o.id); keep(); Sound.win(); g.el.classList.add('won');
       g.el.querySelector('h2').textContent = `「${g.o.name}」加入了！`; g.el.querySelector('p').textContent = `下一局可以換帶牠出場！${g.o.bio}`; g.el.querySelector('small').textContent = ''; }
     else { g.el.querySelector('h2').textContent = '牠先回去了，下次再來找你玩！'; g.el.querySelector('p').textContent = ''; g.el.classList.add('bye'); }
     setTimeout(() => { if (egg !== g) return; const d = performance.now() - g.at; stop(); if (N !== n) return;

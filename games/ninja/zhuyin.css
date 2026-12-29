@@ -60,7 +60,8 @@ html[data-kind=zy] .kb-case{width:min(100%,calc(clamp(150px,29vh,280px)*2.44));p
 html.mole .nmate{bottom:auto;top:66px}
 html[data-kind=zy] .player svg{display:block;width:100%}
 /* 注音打地鼠：角色親自戴草帽、拿裝備木槌移動到地鼠洞旁揮槌敲擊（取代獨立浮空木槌） */
-html[data-kind=zy].mole .player{display:block!important;width:clamp(92px,19vh,152px);z-index:7;pointer-events:none;transition:left .14s ease-out,bottom .14s ease-out,transform .12s}
+html[data-kind=zy].mole .player{display:block!important;width:clamp(92px,19vh,152px);z-index:3;pointer-events:none;transition:left .14s ease-out,bottom .14s ease-out,transform .12s}
+html[data-kind=zy].mole .player.swing{z-index:7}   /* 平常站在地鼠和字卡後面，才不會擋住旁邊的注音 */
 html[data-kind=zy].mole .player.dash{transform:scale(1.06)}
 html[data-kind=zy].mole #hammer{display:none!important}
 /* 流星雨魔法棒追蹤與星光束 */

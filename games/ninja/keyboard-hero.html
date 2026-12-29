@@ -1172,6 +1172,7 @@ const NCRISIS = {name:'危機！忍者大軍來襲'};
    接著倒數暫停、出現選道具字卡（❄ 冰凍槌／💊 放大丸二選一，老師 2026-11-18） */
 const WCRISIS = {name:'地鼠大暴動', endless:true, secs:30, goal:Infinity, pass:Infinity, glow:false, blank:true, twin:false,
   len:[[1,1],[1,2],[1,2],[1,2],[1,2]], multi:[2,2,3,3,4], gap:2, wave:8, pill:true, ice:true, heal:true, items:true};
+if (ZY) Object.assign(WCRISIS, {speedrun:false, tMedals:null, time:NINJA.master.time});   /* 注音隱藏關照舊是 30 秒生存賽，不跟著大師改成競速 */
 const TIME_ADD = 5;
 const crisisConf = (md = 'm') => md === 'n' ? Object.assign({}, NINJA.master, CRISIS, NCRISIS) : md === 'w' ? Object.assign({}, NINJA.master, MOLE_TUNE.master, WCRISIS) : Object.assign({}, NINJA.master, METEOR_TUNE.master, CRISIS);
 const crisisOpen = (md = 'm') => GM && !!P && (md === 'm' || md === 'n' || md === 'w') && has(md) && (P.unlock || recOf(md).master.cleared);
@@ -2351,7 +2352,7 @@ function startNinja(id, md){
   (C.items || C.ice || (MOLE && C.pill) ? itemGuide : countdown)($('#nCover'), `${PK.ninjaName}・${C.name}`, ZY ? ZYX.say(sub) : sub, () => {
     if (N!==d) return; N.locked = false; N.nextAt = 0;
     if (C.secs){ N.t0 = performance.now(); N.endAt = N.t0 + C.secs*1000; ninjaHud(); }
-    else if (C.speedrun){ N.t0 = performance.now(); N.lastHitAt = N.t0; N.hudAt = 0; ninjaHud(); }
+    else if (C.speedrun){ N.t0 = performance.now(); N.lastKeyAt = N.t0; N.hudAt = 0; ninjaHud(); }
     focusTin(); cancelAnimationFrame(loop); loop = requestAnimationFrame(ninjaTick); });
   if (MOLE){ if (ZY) ZYX.moleIdle(); else hammerIdle(); }
 }
@@ -2410,6 +2411,7 @@ function markFirst(){
     t = (c.length ? c : foes).reduce((a, b) => progress(b) > progress(a) ? b : a); }
   if (t !== N.first){ if (N.first) N.first.el.classList.remove('first'); if (t) t.el.classList.add('first'); N.first = t; }
 }   /* 敵人從右邊（96%）走到忍者前面（22%） */
+const SPEEDRUN_IDLE = 25, SPEEDRUN_MAX = 300;   /* 競速打地鼠：幾秒完全沒按鍵、或整局超過幾秒才溫和結束（估）；還在打就不打斷 */
 function speedrunTimeout(){
   const n = N; if (!n || n.over) return;
   n.over = true; n.locked = true; tinReset(); kb.clear();
@@ -2426,7 +2428,7 @@ function ninjaTick(now){
     if (N.C.secs && moleClock(now)) return;
     if (N.C.speedrun && N.t0){
       if (now - (N.hudAt || 0) >= 100){ N.hudAt = now; ninjaHud(); }
-      if (now - (N.lastHitAt || N.t0) >= 25000 || now - N.t0 >= 180000){ speedrunTimeout(); return; }
+      if (now - (N.lastKeyAt || N.t0) >= SPEEDRUN_IDLE*1000 || now - N.t0 >= SPEEDRUN_MAX*1000){ speedrunTimeout(); return; }
     }
     const foes = N.es.filter(e => !e.heart).length;
     /* 暫停道具：敵人、道具全部停住，時間到再一起往後挪 */
@@ -2496,7 +2498,6 @@ function defeat(e, auto){   /* auto＝放大丸自動敲到的（不算進學生
   const k = e.twin ? 2 : 1, prevKills = N.kills;   /* 兩顆黏在一起：算 2 顆、分數雙倍 */
   const pts = (SCORE.base + Math.round(SCORE.speed * remFrac)) * k * (ZY ? ZYX.mul(N) : 1);
   N.score += pts; N.kills += k; N.combo++; N.maxCombo = Math.max(N.maxCombo, N.combo);
-  if (N.C.speedrun) N.lastHitAt = now;
   if (!auto){ N.rts.push(rt); if (ZY) N.okKeys += e.word.length; e.word.split('').forEach(c => { if (learn(c, remFrac > .5 ? 'good' : 'ok', rt/e.word.length)) N.weak.add(c); }); save(); }
   e.w.innerHTML = ZY ? ZYX.html(e.word, () => 'ok') : [...e.word].map(c => `<span class="ok">${H(FOE_LBL(c, N.C))}</span>`).join('');
   if (ZY && METEOR) ZYX.wandAim(e, true);   /* 消除流星瞬間：調整魔法棒方向並射出星光束 */
@@ -3681,7 +3682,7 @@ document.querySelector('[data-screen=drill] .stage').addEventListener('click', f
 
 /* ---------- 暫停後接著玩：把暫停的時間加回去 ---------- */
 function resumeGame(){ if (paused == null) return; const d = performance.now() - paused; paused = null;
-  if (D){ D.start += d; D.deadline += d; } if (N){ N.es.forEach(x => x.start += d); N.nextAt += d; N.holdUntil0 += d; if (N.rest) N.restAt += d; if (N.endAt) N.endAt += d; if (N.t0) N.t0 += d; if (N.lastHitAt) N.lastHitAt += d;   /* t0＝打地鼠換小關／競速的起點，要一起往後延，否則暫停回來會跳關或超時 */ if (N.smashAt) N.smashAt += d; if (N.frozenUntil){ N.frozenAt += d; N.frozenUntil += d; } } if (B && B.t0) B.t0 += d; if (RC && RC.t0) RC.t0 += d; }
+  if (D){ D.start += d; D.deadline += d; } if (N){ N.es.forEach(x => x.start += d); N.nextAt += d; N.holdUntil0 += d; if (N.rest) N.restAt += d; if (N.endAt) N.endAt += d; if (N.t0) N.t0 += d; if (N.lastKeyAt) N.lastKeyAt += d;   /* t0＝打地鼠換小關／競速的起點，要一起往後延，否則暫停回來會跳關或超時 */ if (N.smashAt) N.smashAt += d; if (N.frozenUntil){ N.frozenAt += d; N.frozenUntil += d; } } if (B && B.t0) B.t0 += d; if (RC && RC.t0) RC.t0 += d; }
 /* ---------- 亂敲鍵盤（老師 2026-12-22）：偵測和警告畫面在 ../mash-guard.js ---------- */
 (function(){
   const cur = () => D || N || B || RC;
