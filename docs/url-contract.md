@@ -316,6 +316,7 @@ localStorage、sessionStorage 是依網站（`wego10129.github.io`）分開存�
 | keyboard.html | 重要按鍵練習・教師設定 | keyboard-hero.html | `setup_key`、`lvsel_key` |
 | zhuyin-setup.html | 注音打字・教師設定 | zhuyin.html | `setup_zy`、`lvsel_zy` |
 | zhuyin-keytest.html | 注音按鍵測試（老師用） | 不產生網址；老師在教室測 41 個鍵 | 沒有 |
+| hanzi-wordtest.html | 雙字詞驗詞工具（老師用） | 不產生網址；老師在教室驗哪些詞免選字 | `wordtest_hz`（驗詞結果，關掉分頁就清掉） |
 | words-setup.html | 重要語詞訓練・教師設定 | words.html | `setup_words` |
 
 localStorage：這四頁都沒有用。
@@ -339,4 +340,5 @@ localStorage：這四頁都沒有用。
 不是頁面，但頁面靠它們解讀網址參數，改的時候要注意：
 - **levels-data.js**（window.LEVELS）：`lv` 參數的關卡代號、級數代號。改代號會讓舊的 `lv=` 連結失效。
 - **zhuyin-data.js**（window.ZHUYIN，2026-12-28）：注音題庫，只影響出題，不影響網址和紀錄。
+- **hanzi-data.js**（window.HANZI，2026-12-29）：國字打字起步的雙字詞，目前是候選（`checked:false`），只有驗詞工具使用，不影響網址和紀錄。
 - **words-data.js**（window.WBANK、WORDER）：`sets` 參數的題庫代號。改代號會讓舊的 `sets=` 連結失效，也會讓 `words1_` 開頭的紀錄對不上。

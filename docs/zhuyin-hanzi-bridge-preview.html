@@ -129,13 +129,10 @@ p{margin:0}
       </div>
     </div>
 
-    <h3>📝 預計放入驗詞工具的 56 個候選雙字詞（可先幫我們刪改）</h3>
-    <div class="bank-grid">
-      <div class="bank-card"><b>🐾 動物朋友（14 詞）</b>烏鴉、獅子、老虎、兔子、大象、企鵝、松鼠、青蛙、蝴蝶、恐龍、海豚、熊貓、猴子、金魚</div>
-      <div class="bank-card"><b>🍎 好吃食物（14 詞）</b>蘋果、香蕉、西瓜、草莓、麵包、蛋糕、餅乾、牛奶、水餃、壽司、漢堡、布丁、拉麵、包子</div>
-      <div class="bank-card"><b>🏫 校園生活（14 詞）</b>老師、同學、學校、教室、黑板、鉛筆、書包、課本、下課、操場、聯絡、作業、圖書、運動</div>
-      <div class="bank-card"><b>🌤 自然生活（14 詞）</b>太陽、月亮、星星、下雨、彩虹、公園、醫院、汽車、飛機、電腦、電話、雨傘、時鐘、積木</div>
-    </div>
+    <p><a class="btn pri" style="text-decoration:none" href="../teacher/hanzi-wordtest.html">打開真的驗詞工具（2026-12-29 已做好）</a></p>
+    <h3>分週候選雙字詞（<span id="bankN"></span> 個，程式已檢查：沒有用到還沒學的按鍵）</h3>
+    <p style="font-size:14px;color:var(--soft)">黃底＝用新酷音輸入法試打時，自動出現的是別的寫法或同音詞，到教室要特別看。微軟注音的結果以教室實測為準。</p>
+    <div class="bank-grid" id="bank"></div>
   </section>
 
   <!-- 區塊二：學生端三大關卡畫面預覽 -->
@@ -233,7 +230,10 @@ p{margin:0}
   </section>
 </main>
 
+<script src="../data/hanzi-data.js"></script>
 <script>
+document.getElementById('bankN').textContent = HANZI.words.length;
+document.getElementById('bank').innerHTML = HANZI.lessons.map((k, i) => { const a = HANZI.words.filter(x => x.ls === i); return `<div class="bank-card"><b>第 ${i + 1} 週（0-${i + 1}）新學 ${[...k].join(' ')}｜${a.length} 個詞</b><div class="chips">${a.map(x => `<span class="chip ${x.warn ? 'mid' : ''}">${x.w}</span>`).join('')}</div></div>`; }).join('');
 const SAMPLES = [
   {w:'烏鴉', zy:[['ㄨ',''],['ㄧㄚ','']], gotBad:'屋丫'},
   {w:'蘋果', zy:[['ㄆㄧㄥ','ˊ'],['ㄍㄨㄛ','ˇ']], gotBad:'平果'},

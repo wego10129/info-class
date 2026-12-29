@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雙字詞驗詞工具（老師用）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../site.css">
+<style>
+body{padding-top:16px}
+.wrap{gap:14px}
+.brand h1{font-size:30px}
+.how{margin:0;padding-left:1.3em;display:grid;gap:2px}
+.weeks{display:flex;gap:8px;flex-wrap:wrap}
+.weeks .btn{flex:1 1 118px;flex-direction:column;gap:0;justify-content:center;line-height:1.35;padding:5px 8px}
+.weeks small{font-weight:400;font-size:14px;color:var(--soft)}
+.btn[aria-pressed=true]{background:var(--hl)}
+.btn[aria-pressed=true] small{color:var(--ink)}
+.scope{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center}
+.scope label{display:inline-flex;gap:6px;align-items:center;min-height:32px;cursor:pointer}
+.scope input{width:20px;height:20px;margin:0;accent-color:var(--ink)}
+.keys{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.keys b{min-width:28px;text-align:center;border:1.5px solid var(--edge);border-radius:6px;background:#fff;font-weight:400;line-height:26px}
+.keys b.new{background:var(--hl);border-color:#C79A00;font-weight:700}
+
+/* 驗詞區：下面留白給輸入法的選字視窗 */
+.main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.stage{justify-items:center;text-align:center;align-content:start;min-height:400px}
+.top{width:100%;display:flex;justify-content:space-between;gap:10px;color:var(--soft)}
+.word{display:flex;gap:26px;justify-content:center;font:700 72px/1.1 'LXGW WenKai TC','Noto Sans TC',sans-serif}
+.han{display:inline-flex;align-items:center;gap:8px}
+.zy{position:relative;display:grid;justify-items:center;font:700 23px/1.12 'Noto Sans TC','Microsoft JhengHei',sans-serif;padding-right:20px}
+.zy .t{position:absolute;right:0;bottom:.55em;line-height:1}
+.zy .n{line-height:.6}
+#inp{width:min(340px,100%);min-height:60px;font:700 32px 'Noto Sans TC',sans-serif;text-align:center;border:4px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink)}
+#inp:focus{outline:none;border-color:var(--c1);box-shadow:0 0 0 5px rgba(58,159,239,.25)}
+#inp.composing{border-color:#F28C38}
+#msg{min-height:1.7em;font-weight:700}
+#msg.ok{color:#137A46}#msg.bad{color:#B3262C}
+.ask{display:grid;gap:10px;width:100%}
+.ask .row{justify-content:center}
+[hidden]{display:none!important}
+
+/* 詞表＝結果：顏色＋符號 */
+.list{align-content:start}
+.list h3{font-size:16px;margin:8px 0 8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:400 16px/1.3 'Noto Sans TC','Microsoft JhengHei',sans-serif;min-height:32px;padding:3px 9px;border:1.5px solid var(--edge);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
+.chip:hover{background:var(--wash)}
+.chip:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
+.chip.warn{border-style:dashed;border-color:#B45309}
+.chip.ok{background:#DDF5E7;border:1.5px solid #137A46}
+.chip.pick{background:#FFF1C2;border:1.5px solid #9A6700}
+.chip.drop{background:#FCE0E1;border:1.5px solid #B3262C}
+.chip.cur{box-shadow:0 0 0 3px var(--ink)}
+.legend{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:14px;color:var(--soft)}
+#out{width:100%;height:190px;font:15px/1.6 'Noto Sans TC','Microsoft JhengHei',sans-serif;border:2px solid var(--edge);border-radius:10px;padding:10px;background:var(--wash);color:var(--ink);resize:vertical}
+@media (max-width:760px){.main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="brand"><h1>雙字詞驗詞工具</h1><span class="sub">找出「連打注音就會出現正確國字」的詞</span></div>
+
+  <section class="card">
+    <ol class="how">
+      <li>用<b>學生的電腦</b>測，輸入法切到微軟注音的「中」。老師自己的電腦可能記住了以前選過的字，結果會不準。</li>
+      <li>照注音連打兩個字，再按 <b>Enter</b>。<b>不要選字。</b></li>
+      <li>打對會自動換下一個詞。如果跳出別的字，再選這個詞要不要留。</li>
+    </ol>
+    <div class="weeks" id="weeks"></div>
+    <div class="scope"><label><input type="radio" name="sc" value="new" checked>只驗這週新的詞</label><label><input type="radio" name="sc" value="all">從第 1 週累計到這週</label></div>
+    <div class="keys" id="keys"></div>
+  </section>
+
+  <div class="main">
+    <section class="card stage" id="stage">
+      <div class="top"><span id="where"></span><span id="prog"></span></div>
+      <div class="word" id="word"></div>
+      <input id="inp" aria-label="在這裡打注音" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div id="msg" aria-live="polite"></div>
+      <div class="ask" id="ask" hidden>
+        <div class="row"><button class="btn primary" type="button" id="again">重打一次</button></div>
+        <div class="row"><button class="btn" type="button" id="pick">按 ↓ 選得到，放第三關</button><button class="btn" type="button" id="drop">太難選，不要這個詞</button></div>
+      </div>
+      <button class="btn" type="button" id="skip">先跳過</button>
+    </section>
+    <section class="card list">
+      <div class="legend"><span>✓ 免選字</span><span>↓ 要選字</span><span>✕ 不要</span><span>虛線框＝可能會出現別的同音詞</span></div>
+      <div id="list"></div>
+      <p class="note">點任何一個詞，可以重新驗。</p>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>結果</h2>
+    <textarea id="out" readonly aria-label="驗詞結果"></textarea>
+    <div class="row"><button class="btn primary" type="button" id="copy">複製結果</button><button class="btn" type="button" id="reset">清掉全部結果</button><span id="cmsg" aria-live="polite"></span></div>
+    <p class="note">複製後貼到聊天室給 AI。結果只暫時留在這個分頁，關掉就不見，請先複製。</p>
+  </section>
+  <nav class="footnav"><a class="btn" href="zhuyin-setup.html">回到注音打字・教師設定</a></nav>
+</main>
+<script src="../data/hanzi-data.js"></script>
+<script>
+const $ = s => document.querySelector(s), inp = $('#inp'), SKEY = 'wordtest_hz';
+const {words, lessons} = HANZI, MARK = {ok:'✓ ', pick:'↓ ', drop:'✕ '};
+let R = {}, week = 0, scope = 'new', cur = null, composing = false, arrow = false, got = '', timer = 0, resetAt = 0;
+try { R = JSON.parse(sessionStorage.getItem(SKEY)) || {}; } catch (e) { R = {}; }
+const save = () => { try { sessionStorage.setItem(SKEY, JSON.stringify(R)); } catch (e) {} };
+
+const inScope = w => scope === 'all' ? w.ls <= week : w.ls === week;
+const nextOf = from => { const a = words.filter(inScope), i = a.indexOf(from), b = a.slice(i + 1).concat(a.slice(0, i + 1)); return b.find(x => !R[x.w] && x !== from) || (from && !R[from.w] ? from : null); };
+const zyHtml = z => { const t = 'ˊˇˋ˙'.includes(z.slice(-1)) ? z.slice(-1) : '', b = t ? z.slice(0, -1) : z;
+  return `<span class="zy">${t === '˙' ? '<span class="n">˙</span>' : ''}${[...b].map(c => `<span>${c}</span>`).join('')}${t && t !== '˙' ? `<span class="t">${t}</span>` : ''}</span>`; };
+
+function say(text, cls){ $('#msg').textContent = text; $('#msg').className = cls || ''; }
+function go(w){
+  clearTimeout(timer); timer = 0; cur = w; got = ''; arrow = false; inp.value = ''; inp.readOnly = false; $('#ask').hidden = true; say('');
+  draw(); if (w) inp.focus({preventScroll:true});
+}
+function draw(){
+  const a = words.filter(inScope), done = a.filter(x => R[x.w]).length;
+  $('#weeks').innerHTML = lessons.map((k, i) => { const n = words.filter(x => x.ls === i); return `<button class="btn" type="button" data-w="${i}" aria-pressed="${i === week}">第 ${i + 1} 週（0-${i + 1}）<small>驗了 ${n.filter(x => R[x.w]).length}／${n.length}</small></button>`; }).join('');
+  $('#keys').innerHTML = '<span>學過的按鍵：</span>' + lessons.slice(0, week + 1).map((k, i) => [...k].map(c => `<b${i === week ? ' class="new"' : ''}>${c}</b>`).join('')).join('') + '<b>ˊ</b><b>ˇ</b><b>ˋ</b><b>˙</b><span class="note">黃色＝這週新學</span>';
+  $('#prog').textContent = `驗了 ${done}／${a.length}`;
+  $('#where').textContent = cur ? `第 ${cur.ls + 1} 週・${cur.tag}` : '';
+  $('#word').innerHTML = cur ? [...cur.w].map((c, i) => `<span class="han">${c}${zyHtml(cur.z[i])}</span>`).join('') : '這一批都驗完了';
+  inp.hidden = $('#skip').hidden = !cur;
+  if (!cur) say('換下一週，或到下面複製結果。');
+  $('#list').innerHTML = lessons.map((k, i) => !(scope === 'all' ? i <= week : i === week) ? '' : `<h3>第 ${i + 1} 週（0-${i + 1}）</h3><div class="chips">${words.filter(x => x.ls === i).map(x => `<button type="button" data-t="${x.w}" class="chip ${R[x.w] ? R[x.w].r : x.warn ? 'warn' : ''}${x === cur ? ' cur' : ''}">${R[x.w] ? MARK[R[x.w].r] : ''}${x.w}</button>`).join('')}</div>`).join('');
+  $('#out').value = report();
+}
+function report(){
+  const ver = (navigator.userAgent.match(/Chrome\/\d+/) || ['不是 Chrome'])[0], L = [`雙字詞驗詞結果（${ver}）`];
+  lessons.forEach((k, i) => { const a = words.filter(x => x.ls === i); if (!a.some(x => R[x.w])) return;
+    const f = r => a.filter(x => R[x.w] && R[x.w].r === r).map(x => x.w + (r !== 'ok' && R[x.w].got ? `（出現${R[x.w].got}）` : '')).join('、') || '無';
+    L.push(`0-${i + 1} 免選字：${f('ok')}`, `0-${i + 1} 要選字：${f('pick')}`, `0-${i + 1} 不要：${f('drop')}`);
+    const n = a.filter(x => !R[x.w]); if (n.length) L.push(`0-${i + 1} 還沒驗：${n.map(x => x.w).join('、')}`); });
+  return L.length > 1 ? L.join('\n') : '還沒有結果';
+}
+function record(r){
+  const w = cur; R[w.w] = {r, got}; save(); inp.readOnly = true; $('#ask').hidden = true;
+  say(r === 'ok' ? `✓ ${w.w}，免選字` : r === 'pick' ? `↓ ${w.w}，放第三關` : `✕ ${w.w}，不要`, r === 'ok' ? 'ok' : '');
+  timer = setTimeout(() => go(nextOf(w)), 450);
+}
+/* 看打出來的字。enter＝有按 Enter（只有一個字時，沒按 Enter 就先等） */
+function judge(enter){
+  if (!cur || composing || timer || !$('#ask').hidden) return;
+  const v = inp.value.trim(); if (!v) return;
+  const redo = t => { inp.value = ''; arrow = false; say(t, 'bad'); };
+  if (/[ㄅ-ㄩˊˇˋ˙]/.test(v)) return redo('注音還沒變成國字，請重打一次。一聲要按空白鍵。');
+  if (/[!-~]/.test(v)) return redo('現在是英文。請按一下 Shift，切到「中」再打。');
+  if (v === cur.w) return record(arrow ? 'pick' : 'ok');   /* 有按 ↓ 選字才對的，不算免選字 */
+  if ([...v].length < 2 && !enter) return;
+  got = v; inp.readOnly = true; $('#ask').hidden = false; $('#skip').hidden = true; say(`出現的是「${v}」，不是「${cur.w}」`, 'bad');
+}
+inp.addEventListener('compositionstart', () => { composing = true; inp.classList.add('composing'); });
+inp.addEventListener('compositionend', () => { composing = false; inp.classList.remove('composing'); setTimeout(() => judge(false), 0); });
+inp.addEventListener('input', () => { if (!composing) judge(false); });
+inp.addEventListener('keydown', e => {
+  if (e.code === 'ArrowDown') arrow = true;
+  if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
+  e.preventDefault(); judge(true);
+});
+$('#again').onclick = () => { const g = got; go(cur); got = g; };   /* 留著第一次出現的字，選字後一起寫進結果 */
+$('#pick').onclick = () => record('pick');
+$('#drop').onclick = () => record('drop');
+$('#skip').onclick = () => { if (!timer) go(nextOf(cur)); };
+document.addEventListener('click', e => { const b = e.target.closest('[data-w],[data-t]'); if (!b) return;
+  if (b.dataset.t){ const w = words.find(x => x.w === b.dataset.t); delete R[w.w]; save(); go(w); }
+  else { week = +b.dataset.w; go(nextOf(null)); } });
+document.querySelectorAll('[name=sc]').forEach(r => r.onchange = () => { scope = r.value; go(nextOf(null)); });
+$('#copy').onclick = () => { $('#out').select(); $('#cmsg').textContent = document.execCommand('copy') ? '複製好了' : '複製不了，請自己選取文字再按 Ctrl+C'; };
+$('#reset').onclick = () => { const b = $('#reset');
+  if (Date.now() - resetAt > 3000){ resetAt = Date.now(); b.textContent = '再按一次就清掉'; setTimeout(() => { b.textContent = '清掉全部結果'; }, 3000); return; }
+  resetAt = 0; b.textContent = '清掉全部結果'; R = {}; save(); go(nextOf(null)); };
+go(nextOf(null));
+</script>
+</body>
+</html>
