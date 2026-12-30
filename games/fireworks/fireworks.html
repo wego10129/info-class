@@ -255,9 +255,10 @@ const CAT_NAME = {'1':'1 個字', '2':'2 個字', '3':'3 個字', '4':'4 個字'
 const WORDS = {
   3:[['apple','蘋果'],['banana','香蕉'],['peach','桃子'],['carrot','紅蘿蔔'],['onion','洋蔥'],['potato','馬鈴薯'],['tomato','番茄'],['egg','蛋'],['cookie','餅乾'],['bag','袋子'],['desk','書桌'],['chair','椅子'],['map','地圖'],['ruler','尺'],['pencil','鉛筆'],['eraser','橡皮擦'],['crayon','蠟筆'],['bike','腳踏車'],['doll','娃娃'],['robot','機器人'],['train','火車'],['puzzle','拼圖'],['black','黑色'],['brown','棕色'],['pink','粉紅色'],['purple','紫色'],['white','白色'],['orange','橘色'],['big','大的'],['small','小的'],['long','長的'],['short','短的'],['new','新的'],['old','舊的'],['father','爸爸'],['mother','媽媽'],['sister','姊妹'],['head','頭'],['eyes','眼睛'],['ears','耳朵'],['nose','鼻子'],['mouth','嘴巴'],['neck','脖子'],['hands','手'],['legs','腿'],['feet','腳'],['read','閱讀'],['swim','游泳'],['drive','開車'],['cook','煮飯'],['wink','眨眼']],
   4:[['bat','球棒'],['boat','小船'],['bed','床'],['sofa','沙發'],['lamp','檯燈'],['mirror','鏡子'],['attic','閣樓'],['garage','車庫'],['juice','果汁'],['soup','湯'],['steak','牛排'],['pizza','披薩'],['fish','魚'],['duck','鴨子'],['goat','山羊'],['cow','母牛'],['horse','馬'],['rabbit','兔子'],['turkey','火雞'],['fox','狐狸'],['owl','貓頭鷹'],['skunk','臭鼬'],['snake','蛇'],['doctor','醫生'],['nurse','護理師'],['cook','廚師'],['eat','吃'],['drink','喝'],['draw','畫圖'],['write','寫字'],['study','讀書'],['talk','說話'],['walk','走路'],['run','跑步'],['jump','跳'],['dance','跳舞'],['sing','唱歌'],['laugh','大笑'],['drums','鼓'],['flute','長笛'],['cello','大提琴'],['violin','小提琴'],['guitar','吉他'],['piano','鋼琴'],['soccer','足球'],['glove','手套']]};
-/* 獎牌秒數＝平均每個字母幾秒 × 字母總數：[銀、金]要跑進秒數；第一個數字是舊的銅牌標準（現在打完就給銅牌） */
-const PER = {'1':[1.6, 1.2, 0.85], '2':[1.8, 1.35, 1.0], '3':[2.0, 1.5, 1.1], '4':[2.2, 1.65, 1.2], w:[2.0, 1.5, 1.1]};
-const medalSec = (letters, n, k) => Math.round(PER[n][k] * letters);
+/* 獎牌秒數＝平均每個字母幾秒 × 字母總數：[銀、金]要跑進秒數；第一個數字是舊的銅牌標準（現在打完就給銅牌）。
+   2026-12-30 依老師教室回饋放寬（原本連四年級都只有 1 人拿金；單字改分三、四年級計算：三年級約銀 150 秒／金 120 秒、四年級約銀 120 秒／金 90 秒，估計值） */
+const PER = {'1':[2.0, 1.6, 1.15], '2':[2.2, 1.8, 1.3], '3':[2.4, 2.0, 1.45], '4':[2.6, 2.2, 1.6], w3:[3.8, 3.2, 2.55], w4:[3.2, 2.7, 2.0]};
+const medalSec = (letters, n, k, grade) => Math.round(PER[n === 'w' ? 'w' + (grade || P.grade) : n][k] * letters);
 /* 路線：台北出發往西繞一圈。pal＝限定角色、gold＝金牌造型煙火 */
 const ROUTE = [
   {id:'tpe', pal:'bao',   gold:'天燈煙火', c:'#FFB45B', shape:'M-30 40C-62 8-74-78 0-80C74-78 62 8 30 40ZM-30 40H30M0 50Q-20 72 0 84Q20 72 0 50'},
@@ -645,13 +646,13 @@ function focusTin(){ if (screen === 'game') tin.focus({preventScroll:true}); }
 function finish(){
   const r = R, ms = elapsed(), i = r.i, s = ROUTE[i], n = r.len, letters = r.qs.join('').length;
   r.done = true; r.locked = true; cancelAnimationFrame(raf); $('#watch').textContent = fmt(ms); drawQ();
-  const first = !isLit(i), prev = med(i, n), wasAll = allLit();
-  let k = 0; [1, 2].forEach(j => { if (ms <= medalSec(letters, n, j) * 1000) k = j; });
+  const first = !isLit(i), prev = med(i, n), wasAll = allLit(), grade = P.grade;
+  let k = 0; [1, 2].forEach(j => { if (ms <= medalSec(letters, n, j, grade) * 1000) k = j; });
   const d = P.done[s.id] || {}; d[n] = 1; P.done[s.id] = d;
   const m = P.m[s.id] || {}; m[n] = Math.max(k, prev); P.m[s.id] = m;
   const news = []; for (let j = prev + 1; j <= k; j++){ const name = reward(i, n, j); if (name) news.push({k:j, name}); }
   if (first && n !== '1') news.unshift({k:0, cat:'1', name:`新夥伴「${NEW[s.pal].name}」`});
-  const key = `${KEYS}|${s.id}|${n}${n === 'w' && P.grade === '4' ? '4' : ''}`, old = P.runs[key];   /* 四年級單字不同，時間分開比 */
+  const key = `${KEYS}|${s.id}|${n}${n === 'w' && grade === '4' ? '4' : ''}`, old = P.runs[key];   /* 四年級單字不同，時間分開比 */
   P.runs[key] = {last:Math.round(ms), best:old ? Math.min(old.best, Math.round(ms)) : Math.round(ms)};
   P.day = {d:today(), n:played() + 1};
   /* 回放：只記做法，每站留最近 3 場 */
@@ -664,7 +665,7 @@ function finish(){
   const alive = () => R === r;
   let wait = finale($('#sky'), n === 'w' ? 5 : +n, r.medal, alive);
   if (r.f.includes('w')) wait = Math.max(wait, signature($('#sky'), s.id, alive));
-  setTimeout(() => { if (R === r) result({ms, i, n, k, old, first, news, letters, qs:r.qs, zh:r.zh, world:!wasAll && allLit()}); }, wait);
+  setTimeout(() => { if (R === r) result({ms, i, n, k, old, first, news, letters, grade, qs:r.qs, zh:r.zh, world:!wasAll && allLit()}); }, wait);
 }
 /* 「2027」點陣（全部點亮時，放在結果卡片最上面，不會被卡片擋住） */
 function year(){
@@ -710,12 +711,12 @@ function result(o){
   $('#resSky').innerHTML = '';
   const faster = o.old && Math.round(o.ms / 100) < Math.round(o.old.last / 100) ? `　比上次快 ${((Math.round(o.old.last / 100) - Math.round(o.ms / 100)) / 10).toFixed(1)} 秒！` : '';
   let tip = '這一類的金牌拿到了！';
-  if (got < 2){ const nk = got + 1, name = reward(o.i, o.n, nk), over = Math.max(.1, Math.ceil((o.ms - medalSec(o.letters, o.n, nk) * 1000) / 100) / 10);
+  if (got < 2){ const nk = got + 1, name = reward(o.i, o.n, nk), over = Math.max(.1, Math.ceil((o.ms - medalSec(o.letters, o.n, nk, o.grade) * 1000) / 100) / 10);
     tip = `再快 ${over.toFixed(1)} 秒拿${['銅', '銀', '金'][nk]}牌${name ? `，可以拿到${name}` : ''}！`; }
   $('#res').innerHTML = `${o.world ? year() : ''}<h1>${o.world ? '9 站全部點亮了！' : o.first ? city + '點亮了！' : city + '，放完了！'}</h1>
     <div class="new">${figure(myPick())}</div>
     <div class="big">${CAT_NAME[o.n]}　這次 <span class="k">${fmt(o.ms)}</span> 秒${faster}</div>
-    <div class="medals">${[0, 1, 2].map(j => `<div class="${o.k >= j ? '' : 'no'}">${medalIcon(j, 52)}${['銅', '銀', '金'][j]} ${j ? medalSec(o.letters, o.n, j) + ' 秒' : '打完就給'}</div>`).join('')}</div>
+    <div class="medals">${[0, 1, 2].map(j => `<div class="${o.k >= j ? '' : 'no'}">${medalIcon(j, 52)}${['銅', '銀', '金'][j]} ${j ? medalSec(o.letters, o.n, j, o.grade) + ' 秒' : '打完就給'}</div>`).join('')}</div>
     <p class="note">${tip}</p>${o.zh ? `<div class="words">${o.qs.map((w, j) => `<span>${w}　${o.zh[j]}</span>`).join('')}</div>` : ''}${DEMO ? '<p class="note">老師示範：成績沒有保存</p>' : ''}
     <div class="btns">${nextI >= 0 ? '<button type="button" class="btn primary" data-go="next">到下一個地點 ▶</button>' : ''}<button type="button" class="btn" data-go="again">再挑戰一次</button><button type="button" class="btn" data-go="menu">回到主選單</button></div>`;
   $('#res').onclick = e => { const b = e.target.closest('button'); if (!b || MashGuard.busy) return;
