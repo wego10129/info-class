@@ -647,7 +647,8 @@ function finish(){
   const r = R, ms = elapsed(), i = r.i, s = ROUTE[i], n = r.len, letters = r.qs.join('').length;
   r.done = true; r.locked = true; cancelAnimationFrame(raf); $('#watch').textContent = fmt(ms); drawQ();
   const first = !isLit(i), prev = med(i, n), wasAll = allLit(), grade = P.grade;
-  let k = 0; [1, 2].forEach(j => { if (ms <= medalSec(letters, n, j, grade) * 1000) k = j; });
+  let k = 0;   /* 用畫面上看到的秒數判定：顯示 12.0 秒，就算在 12 秒內 */
+  [1, 2].forEach(j => { if (+fmt(ms) <= medalSec(letters, n, j, grade)) k = j; });
   const d = P.done[s.id] || {}; d[n] = 1; P.done[s.id] = d;
   const m = P.m[s.id] || {}; m[n] = Math.max(k, prev); P.m[s.id] = m;
   const news = []; for (let j = prev + 1; j <= k; j++){ const name = reward(i, n, j); if (name) news.push({k:j, name}); }
@@ -711,7 +712,7 @@ function result(o){
   $('#resSky').innerHTML = '';
   const faster = o.old && Math.round(o.ms / 100) < Math.round(o.old.last / 100) ? `　比上次快 ${((Math.round(o.old.last / 100) - Math.round(o.ms / 100)) / 10).toFixed(1)} 秒！` : '';
   let tip = '這一類的金牌拿到了！';
-  if (got < 2){ const nk = got + 1, name = reward(o.i, o.n, nk), over = Math.max(.1, Math.ceil((o.ms - medalSec(o.letters, o.n, nk, o.grade) * 1000) / 100) / 10);
+  if (got < 2){ const nk = got + 1, name = reward(o.i, o.n, nk), over = Math.max(.1, fmt(o.ms) - medalSec(o.letters, o.n, nk, o.grade));
     tip = `再快 ${over.toFixed(1)} 秒拿${['銅', '銀', '金'][nk]}牌${name ? `，可以拿到${name}` : ''}！`; }
   $('#res').innerHTML = `${o.world ? year() : ''}<h1>${o.world ? '9 站全部點亮了！' : o.first ? city + '點亮了！' : city + '，放完了！'}</h1>
     <div class="new">${figure(myPick())}</div>
