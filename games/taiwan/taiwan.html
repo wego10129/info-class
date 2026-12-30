@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>環遊台灣打字列車</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../../site.css">
+<style>
+/* 環遊台灣打字列車（老師 2026-12-30）：打完一題，火車往下一站。單字計時（標準放寬）、句子不計時；不存任何紀錄 */
+[hidden]{display:none!important}
+body{padding:14px 18px}
+.page{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;min-height:calc(100vh - 28px)}
+.mapbox{background:#CFE8F5;border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);overflow:hidden;display:grid;place-items:center;max-height:calc(100vh - 28px);position:sticky;top:14px}
+.mapbox svg{width:100%;height:100%;max-height:calc(100vh - 40px)}
+.mapbox text{font:700 11px 'Noto Sans TC','Microsoft JhengHei',sans-serif;fill:var(--ink);paint-order:stroke;stroke:#F3F7FA;stroke-width:3px;stroke-linejoin:round}
+.mapbox text.now{font-size:14px;font-weight:900}
+#train{transition:transform .8s ease-in-out}
+main{display:grid;gap:14px;align-content:start}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:34px}
+.chip{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 14px;font-weight:700;white-space:nowrap}
+.k{font-family:'Fredoka','Noto Sans TC',sans-serif;font-variant-numeric:tabular-nums}
+.card h2{font-size:26px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.step{background:var(--wash);border:2px solid var(--edge);border-radius:14px;padding:14px;display:grid;gap:8px;align-content:space-between}
+.step b{font-size:20px}
+.step .btn{justify-content:center}
+.big{font-size:20px;min-height:56px;padding:8px 26px}
+#play{gap:16px;padding:22px}
+#zh{font:700 34px/1.3 'LXGW WenKai TC','Noto Sans TC',sans-serif}
+#line{min-height:96px;background:var(--wash);border:3px solid var(--edge);border-radius:14px;padding:12px 18px;font:600 clamp(34px,4vw,48px)/1.4 'Fredoka',sans-serif;letter-spacing:.03em;white-space:pre-wrap;overflow-wrap:break-word;cursor:text}
+#line.no{border-color:var(--bad);animation:no .3s}
+#line .sp{border-bottom:5px solid var(--c1)}
+#line .ghost{color:#8494A4}
+#line .given{color:var(--soft)}
+#line .cur{display:inline-block;width:4px;height:1em;background:var(--c2);vertical-align:-.12em;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+@keyframes no{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#tiles{display:flex;flex-wrap:wrap;gap:10px}
+#tiles span{border:2px solid var(--ink);border-radius:12px;background:#fff;padding:2px 16px;font:600 26px 'Fredoka',sans-serif}
+#tiles .used{opacity:.3}
+#tiles .hot{background:var(--hl)}
+#keys{display:flex;align-items:center;gap:10px;font-weight:700}
+#keys kbd{font:700 18px 'Noto Sans TC',sans-serif;border:3px solid var(--ink);border-bottom-width:6px;border-radius:10px;background:var(--hl);padding:6px 18px}
+#keys kbd.wide{padding:6px 80px}
+#tip{min-height:32px;font-size:20px;font-weight:700}
+#tip.warn{color:#B4232A}
+#tin{position:absolute;opacity:0;width:1px;height:1px;border:0;padding:0}
+.res{text-align:center;justify-items:center;padding:28px}
+.res .num{font-size:20px}
+.cover{position:fixed;inset:0;z-index:40;background:#1B2836;color:#fff;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;font-size:22px;cursor:pointer}
+.cover .n{font:600 130px/1 'Fredoka',sans-serif;color:var(--hl)}
+#err{position:fixed;left:12px;bottom:12px;z-index:70;background:#fff;border:3px solid var(--bad);border-radius:12px;padding:8px 14px}
+@media (prefers-reduced-motion:reduce){#train{transition:none}#line.no,#line .cur{animation:none}}
+</style>
+</head>
+<body>
+<div id="err" role="alert" hidden></div>
+<div class="page">
+  <aside class="mapbox" id="map"></aside>
+  <main>
+    <div class="top"><h1 id="head">環遊台灣打字列車</h1>
+      <span class="row"><span class="chip" id="hudT" hidden>時間 <span class="k" id="watch">0</span> 秒</span><span class="chip k" id="hudQ" hidden></span>
+      <button type="button" class="btn" id="leave" hidden>回到選單</button><a class="btn" id="back" href="../../typing.html">← 回上一頁</a></span></div>
+
+    <section id="menu" class="card">
+      <h2>第一步：選年級</h2>
+      <div class="row" id="grades"><button type="button" class="btn big" data-g="3">三年級</button><button type="button" class="btn big" data-g="4">四年級</button></div>
+      <h2>第二步：上車</h2>
+      <p>打完一題，火車就開到下一站。從台北出發，繞台灣一圈再回到台北。</p>
+      <div class="row"><button type="button" class="btn primary big" data-go="warm">從台北出發</button></div>
+      <div class="steps">
+        <div class="step"><b>1 熱身</b><span>大寫、空白鍵、句點</span><button type="button" class="btn" data-go="warm">只做熱身</button></div>
+        <div class="step"><b>2 單字</b><span>看中文打英文，8 題，會計時</span><button type="button" class="btn" data-go="word">從單字開始</button></div>
+        <div class="step"><b>3 句子</b><span>填空和中翻英，5 題，不計時</span><button type="button" class="btn" data-go="sent">從句子開始</button></div>
+      </div>
+    </section>
+
+    <section id="play" class="card" hidden>
+      <div id="zh"></div>
+      <div id="keys" hidden></div>
+      <div id="tiles" hidden></div>
+      <div id="line"></div>
+      <input id="tin" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="打字欄" aria-describedby="tip">
+      <p id="tip" aria-live="polite"></p>
+      <div class="row"><button type="button" class="btn" id="help">看提示</button></div>
+    </section>
+
+    <section id="res" class="card res" hidden></section>
+  </main>
+</div>
+<div class="cover" id="cover" role="button" tabindex="-1" hidden></div>
+<script>
+window.addEventListener('error', function (e) { var b = document.getElementById('err'); b.hidden = false; b.textContent = '程式出錯了，請告訴老師：' + (e.message || '不明的錯誤'); });
+</script>
+<script src="../mash-guard.js"></script>
+<script>
+(function(){
+/* ---------- 題目：改題目、秒數只要改這裡 ---------- */
+/* 單字和 games/fireworks 的課本單字表相同（老師 2026-12-24 提供），每次隨機抽 8 個 */
+const WORDS = {
+  3:[['apple','蘋果'],['banana','香蕉'],['peach','桃子'],['carrot','紅蘿蔔'],['onion','洋蔥'],['potato','馬鈴薯'],['tomato','番茄'],['egg','蛋'],['cookie','餅乾'],['bag','袋子'],['desk','書桌'],['chair','椅子'],['map','地圖'],['ruler','尺'],['pencil','鉛筆'],['eraser','橡皮擦'],['crayon','蠟筆'],['bike','腳踏車'],['doll','娃娃'],['robot','機器人'],['train','火車'],['puzzle','拼圖'],['black','黑色'],['brown','棕色'],['pink','粉紅色'],['purple','紫色'],['white','白色'],['orange','橘色'],['big','大的'],['small','小的'],['long','長的'],['short','短的'],['new','新的'],['old','舊的'],['father','爸爸'],['mother','媽媽'],['sister','姊妹'],['head','頭'],['eyes','眼睛'],['ears','耳朵'],['nose','鼻子'],['mouth','嘴巴'],['neck','脖子'],['hands','手'],['legs','腿'],['feet','腳'],['read','閱讀'],['swim','游泳'],['drive','開車'],['cook','煮飯'],['wink','眨眼']],
+  4:[['bat','球棒'],['boat','小船'],['bed','床'],['sofa','沙發'],['lamp','檯燈'],['mirror','鏡子'],['attic','閣樓'],['garage','車庫'],['juice','果汁'],['soup','湯'],['steak','牛排'],['pizza','披薩'],['fish','魚'],['duck','鴨子'],['goat','山羊'],['cow','母牛'],['horse','馬'],['rabbit','兔子'],['turkey','火雞'],['fox','狐狸'],['owl','貓頭鷹'],['skunk','臭鼬'],['snake','蛇'],['doctor','醫生'],['nurse','護理師'],['cook','廚師'],['eat','吃'],['drink','喝'],['draw','畫圖'],['write','寫字'],['study','讀書'],['talk','說話'],['walk','走路'],['run','跑步'],['jump','跳'],['dance','跳舞'],['sing','唱歌'],['laugh','大笑'],['drums','鼓'],['flute','長笛'],['cello','大提琴'],['violin','小提琴'],['guitar','吉他'],['piano','鋼琴'],['soccer','足球'],['glove','手套']]
+};
+/* 句子：fill＝[句子前段, 要打的單字, 句子後段, 中文]；tran＝[中文, 英文]。第一輪固定用前 3 題填空、前 2 題中翻英，再玩一次才從全部裡抽 */
+const SENT = {
+  3:{fill:[['It is an ', 'apple', '.', '這是一顆蘋果。'], ['The bag is ', 'black', '.', '這個袋子是黑色的。'], ['I can ', 'swim', '.', '我會游泳。'],
+           ['My ', 'nose', ' is big.', '我的鼻子很大。'], ['It is a ', 'train', '.', '這是一列火車。'], ['I have a ', 'ruler', '.', '我有一把尺。']],
+     tran:[['這是一把椅子。', 'This is a chair.'], ['她是我的媽媽。', 'She is my mother.'], ['這是一顆蛋。', 'This is an egg.'], ['他是我的爸爸。', 'He is my father.'], ['這個袋子是新的。', 'The bag is new.']]},
+  4:{fill:[['I like ', 'pizza', '.', '我喜歡披薩。'], ['He is a ', 'doctor', '.', '他是一位醫生。'], ['She can play the ', 'piano', '.', '她會彈鋼琴。'],
+           ['It is a ', 'rabbit', '.', '這是一隻兔子。'], ['I can ', 'jump', '.', '我會跳。'], ['He is in the ', 'garage', '.', '他在車庫裡。']],
+     tran:[['我會跳舞。', 'I can dance.'], ['兔子在床上。', 'The rabbit is on the bed.'], ['她是一位護理師。', 'She is a nurse.'], ['我喜歡果汁。', 'I like juice.'], ['他會彈吉他。', 'He can play the guitar.']]}
+};
+const WARM = [
+  {zh:'按住 Shift 不放，再按 T，就是大寫', keys:['Shift', 'T'], ans:'T'},
+  {zh:'兩個單字中間，按一次空白鍵', keys:['空白鍵'], ans:'I can'},
+  {zh:'句子最後，要打句點', keys:['.'], ans:'I can run.'}
+];
+const SEC = {3:[3.5, 2.5], 4:[2.5, 1.8]};   /* 單字 [銀, 金]：平均每個字母幾秒。估計值，教室試玩後再調 */
+const IDLE = {word:5000, sent:8000};        /* 停住多久自動出現提示（毫秒） */
+/* 車站 [站名, 經度, 緯度, 標籤方向]：單字走西部 8 段、句子走南部和東部 5 段回到台北 */
+const STOPS = [['台北', 121.52, 25.05, 'b'], ['桃園', 121.25, 24.95, 'l'], ['新竹', 120.98, 24.78, 'l'], ['苗栗', 120.82, 24.54, 'l'], ['台中', 120.70, 24.18, 'r'], ['彰化', 120.51, 23.99, 'l'], ['嘉義', 120.45, 23.48, 'r'], ['台南', 120.22, 23.02, 'r'], ['高雄', 120.33, 22.68, 'l'], ['屏東', 120.55, 22.58, 'r'], ['台東', 121.10, 22.79, 'l'], ['花蓮', 121.57, 23.98, 'l'], ['宜蘭', 121.75, 24.73, 'l']];
+const COAST = [[121.53,25.30],[121.78,25.15],[122.00,25.01],[121.83,24.87],[121.87,24.59],[121.80,24.43],[121.70,24.20],[121.63,23.97],[121.53,23.60],[121.46,23.33],[121.38,23.10],[121.17,22.75],[121.00,22.60],[120.90,22.34],[120.89,22.18],[120.86,21.90],[120.73,21.92],[120.70,22.08],[120.59,22.36],[120.44,22.46],[120.26,22.61],[120.17,22.90],[120.05,23.12],[120.13,23.38],[120.14,23.58],[120.16,23.80],[120.38,24.07],[120.51,24.26],[120.62,24.44],[120.74,24.65],[120.92,24.85],[121.06,25.04],[121.24,25.12],[121.41,25.18]];
+
+const $ = s => document.querySelector(s);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const xy = (lon, lat) => [(lon - 119.9) * 137, (25.45 - lat) * 150];
+
+/* ---------- 地圖 ---------- */
+let pos = 0;   /* 已經走了幾段（0～13，13＝繞完一圈回到台北） */
+function drawMap(){
+  const p = STOPS.map(s => xy(s[1], s[2])), pts = a => a.map(q => q.map(n => n.toFixed(1)).join(',')).join(' '), now = pos % STOPS.length;
+  $('#map').innerHTML = `<svg viewBox="0 0 300 545" role="img" aria-label="台灣地圖，火車在${STOPS[now][0]}">
+    <polygon points="${pts(COAST.map(c => xy(c[0], c[1])))}" fill="#BFE3B4" stroke="#1B2836" stroke-width="3" stroke-linejoin="round"/>
+    <polyline points="${pts([...p, p[0]])}" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+    <polyline points="${pts([...p, p[0]])}" fill="none" stroke="#7B8A99" stroke-width="3" stroke-dasharray="5 4" stroke-linejoin="round"/>
+    <polyline points="${pts([...p, p[0]].slice(0, pos + 1))}" fill="none" stroke="#E5484D" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${STOPS.map((s, i) => { const [x, y] = p[i], d = s[3]; return `<circle cx="${x}" cy="${y}" r="5" fill="${i <= pos ? '#FFE066' : '#fff'}" stroke="#1B2836" stroke-width="2"/>
+      <text x="${d === 'l' ? x - (i === now ? 18 : 9) : d === 'r' ? x + (i === now ? 18 : 9) : x}" y="${d === 'b' ? y + 20 : y + 4}" text-anchor="${d === 'l' ? 'end' : d === 'r' ? 'start' : 'middle'}"${i === now ? ' class="now"' : ''}>${s[0]}</text>`; }).join('')}
+    <g id="train"><g transform="translate(-15 -26)" stroke="#1B2836" stroke-width="2" stroke-linejoin="round"><rect x="1" y="2" width="28" height="18" rx="5" fill="#3A9FEF"/><rect x="5" y="6" width="8" height="6" rx="1" fill="#fff"/><rect x="17" y="6" width="8" height="6" rx="1" fill="#fff"/><path d="M1 15H29" stroke="#FFE066" stroke-width="3"/><circle cx="8" cy="21" r="3.5" fill="#fff"/><circle cx="22" cy="21" r="3.5" fill="#fff"/></g></g></svg>`;
+  return p;
+}
+function moveTo(n){
+  const from = xy(STOPS[pos % 13][1], STOPS[pos % 13][2]); pos = n;
+  const to = drawMap()[n % 13], t = $('#train');
+  t.style.transform = `translate(${from[0]}px,${from[1]}px)`; t.getBoundingClientRect();
+  t.style.transform = `translate(${to[0]}px,${to[1]}px)`;
+}
+
+/* ---------- 聲音 ---------- */
+let ac = null;
+function tone(f, d, when){ try{ ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + (when || 0);
+  o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.08, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d); }catch(e){} }
+
+/* ---------- 流程 ---------- */
+let grade = '', R = null, screen = 'menu', paused = null, armT = 0, idleT = 0, cdT = 0;
+const total = {medal:'', own:-1}, rounds = {3:0, 4:0};   /* 只放記憶體：這次開著網頁的成績 */
+const PART = {warm:'熱身', word:'單字', sent:'句子'};
+function show(s){ screen = s; $('#menu').hidden = s !== 'menu'; $('#play').hidden = s !== 'play'; $('#res').hidden = s !== 'res';
+  $('#leave').hidden = s === 'menu'; $('#back').hidden = s !== 'menu'; $('#hudQ').hidden = s !== 'play'; $('#hudT').hidden = !(s === 'play' && R.part === 'word');
+  $('#head').textContent = s === 'menu' ? '環遊台灣打字列車' : `${grade} 年級・${PART[R.part]}`.replace('3 年級', '三年級').replace('4 年級', '四年級'); }
+
+function questions(part){
+  if (part === 'warm') return WARM.map(w => ({kind:'warm', ...w}));
+  if (part === 'word') return shuffle(WORDS[grade]).slice(0, 8).map(w => ({kind:'word', zh:w[1], ans:w[0]}));
+  const S = SENT[grade], pick = (a, n) => (rounds[grade] ? shuffle(a) : a).slice(0, n);
+  const q = [...pick(S.fill, 3).map(f => ({kind:'fill', zh:f[3], pre:f[0], ans:f[1], post:f[2]})),
+    ...pick(S.tran, 2).map(t => ({kind:'tran', zh:t[0], ans:t[1], tiles:scramble(t[1].replace('.', '').split(' '))}))];
+  rounds[grade]++;
+  return q;
+}
+/* 打散後不能剛好是正確順序 */
+function scramble(a){ let b; do b = shuffle(a.map((w, i) => ({w, i}))); while (b.every((x, i) => x.i === i)); return b; }
+
+function start(part){
+  if (part === 'word') moveTo(0); else if (part === 'sent') moveTo(8); else moveTo(0);
+  R = {part, qs:questions(part), qi:0, typed:'', hint:false, own:0, t0:0, off:0, locked:false, done:false};
+  MashGuard.round(); paused = null; show('play'); $('#watch').textContent = '0'; draw();
+  if (part === 'word'){ R.locked = true; countdown(() => { R.locked = false; R.t0 = performance.now(); focusIn(); }); }
+  else focusIn();
+}
+function countdown(then){
+  const c = $('#cover'); let n = 3; const d = () => { c.innerHTML = `<p>準備好，要開車囉！</p><div class="n">${n}</div>`; tone(660, .1); };
+  c.hidden = false; clearInterval(cdT); d();
+  cdT = setInterval(() => { if (--n > 0) return d(); clearInterval(cdT); cdT = 0; c.hidden = true; then(); }, 1000);
+}
+const elapsed = () => (paused != null ? paused : performance.now()) - R.t0 - R.off;
+setInterval(() => { if (R && R.part === 'word' && !R.done && !R.locked && screen === 'play') $('#watch').textContent = Math.floor(elapsed() / 1000); }, 250);
+function focusIn(){ $('#tin').value = R.typed; $('#tin').focus({preventScroll:true}); idle(); }
+function idle(){ clearTimeout(idleT); const ms = R && IDLE[R.part]; if (ms && !R.done) idleT = setTimeout(() => { if (R && !R.locked && paused == null && screen === 'play') hint(); }, ms); }
+
+const exact = q => q.kind === 'warm' || q.kind === 'tran';   /* 要分大小寫的題目；單字和填空大小寫都算對 */
+function tipFor(q, wrong){
+  const c = q.ans[R.typed.length];
+  if (c === ' ') return '單字和單字中間，要按空白鍵';
+  if (c === '.') return '句子最後要打句點，在 M 右邊第 2 個鍵';
+  if (exact(q) && /[A-Z]/.test(c)) return `第一個字母要大寫：按住 Shift 不放，再按 ${c}`;
+  if (exact(q) && wrong === c.toUpperCase()) return '這裡要打小寫。看看 Caps Lock 的燈有沒有亮，亮了就按一下關掉';
+  return q.kind === 'tran' ? '黃色的單字就是下一個，照著打' : '照著灰色的字打打看';
+}
+function hint(wrong){ R.hint = true; draw(tipFor(R.qs[R.qi], wrong), !!wrong); $('#tin').focus({preventScroll:true}); }
+function draw(tip, warn){
+  $('#line').classList.remove('no');
+  const q = R.qs[R.qi], n = R.typed.length, esc = s => s.replace(/ /g, '<span class="sp"> </span>');
+  $('#hudQ').textContent = `第 ${R.qi + 1} / ${R.qs.length} 題`;
+  $('#zh').textContent = q.zh;
+  $('#keys').hidden = !q.keys; if (q.keys) $('#keys').innerHTML = q.keys.map(k => `<kbd${k === '空白鍵' ? ' class="wide"' : ''}>${k}</kbd>`).join('＋');
+  /* 提示：熱身一直看得到答案；單字、填空看提示後出現整個字；中翻英只出現下一個字母 */
+  const rest = q.ans.slice(n), ghost = q.kind === 'warm' || (R.hint && q.kind !== 'tran') ? rest : '';
+  $('#line').innerHTML = `<span class="given">${q.pre || ''}</span>${esc(q.ans.slice(0, n))}<span class="cur"></span><span class="ghost">${ghost ? esc(ghost) : q.kind === 'fill' ? '____' : ''}</span><span class="given">${q.post || ''}</span>`;
+  const wi = q.ans.slice(0, n).split(' ').length - 1, onSpace = q.ans[n] === ' ';
+  $('#tiles').hidden = !q.tiles; if (q.tiles) $('#tiles').innerHTML = q.tiles.map(t => `<span class="${t.i < wi || (t.i === wi && (onSpace || q.ans[n] === '.')) ? 'used' : R.hint && t.i === wi ? 'hot' : ''}">${t.w}</span>`).join('');
+  $('#help').hidden = q.kind === 'warm';
+  $('#tip').textContent = tip || ({warm:'照著灰色的字打', word:'把英文單字打出來', fill:'空格裡是哪個單字？打出來', tran:'把下面的單字排好，打成一句話'})[q.kind];
+  $('#tip').className = warn ? 'warn' : '';
+}
+$('#tin').addEventListener('compositionstart', () => { $('#tin').blur(); setTimeout(() => { if (R && screen === 'play'){ focusIn(); ime(); } }, 50); });
+function ime(){ draw('現在是中文輸入法：按一下 Shift 放開，切換成英文', true); }
+$('#tin').addEventListener('input', e => {
+  const tin = $('#tin');
+  if (!R || R.done || R.locked || paused != null || e.isComposing){ if (R) tin.value = R.typed; return; }
+  const q = R.qs[R.qi], v = tin.value.normalize('NFKC');   /* 全形英文也算 */
+  let bad = '';
+  if (v.startsWith(R.typed)) for (const c of v.slice(R.typed.length)){
+    const want = q.ans[R.typed.length];
+    if (want && (exact(q) ? c === want : c.toLowerCase() === want.toLowerCase())){ R.typed += want; MashGuard.ok(); } else { bad = c; break; }
+  }
+  tin.value = R.typed; idle();
+  if (R.typed === q.ans) return next();
+  if (bad){ tone(170, .2); if (/[^\x20-\x7e]/.test(bad)) ime(); else hint(bad); const l = $('#line'); l.classList.remove('no'); void l.offsetWidth; l.classList.add('no'); }
+  else { tone(700, .06); draw(); }
+});
+function next(){
+  if (!R.hint) R.own++;
+  [660, 880, 1100].forEach((f, i) => tone(f, .15, i * .07));
+  R.qi++; R.typed = ''; R.hint = false; $('#tin').value = '';
+  if (R.part !== 'warm') moveTo(pos + 1);
+  if (R.qi >= R.qs.length) return finish();
+  draw(R.part === 'warm' ? '' : `到${STOPS[pos % 13][0]}了！下一題`);
+}
+function finish(){
+  R.done = true; clearTimeout(idleT); let h = '';
+  const btn = (go, t, main) => `<button type="button" class="btn big${main ? ' primary' : ''}" data-go="${go}">${t}</button>`;
+  if (R.part === 'warm') h = `<h2>熱身完成！</h2><p>大寫、空白鍵、句點都會了。</p><div class="row">${btn('word', '開車，去打單字', 1)}</div>`;
+  else if (R.part === 'word'){
+    const letters = R.qs.reduce((n, q) => n + q.ans.length, 0), sec = elapsed() / 1000, lim = SEC[grade].map(s => Math.round(s * letters));
+    const k = sec <= lim[1] ? 2 : sec <= lim[0] ? 1 : 0, name = ['銅牌', '銀牌', '金牌'][k]; total.medal = name;
+    h = `<svg width="92" height="92" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="25" fill="${['#C07A45', '#A9B4C2', '#F5B800'][k]}" stroke="#1B2836" stroke-width="4"/><path d="M29 14l4.5 9.5l10 1.3l-7.4 7l2 10.2L29 37l-9.1 5l2-10.2l-7.4-7l10-1.3z" fill="#fff"/></svg>
+      <h2>到高雄了！拿到${name}</h2><p class="num">花了 ${Math.round(sec)} 秒，其中 ${R.own} 個單字沒看提示</p><p class="note">銀牌 ${lim[0]} 秒以內，金牌 ${lim[1]} 秒以內</p>
+      <div class="row">${btn('sent', '繼續往屏東，打句子', 1)}${btn('word', '再挑戰一次單字')}</div>`;
+  } else { total.own = R.own;
+    h = `<h2>環島完成，回到台北了！</h2><p class="num">${R.qs.length} 題全部打完，其中 ${total.own} 題沒看提示</p>${total.medal ? `<p class="num">單字：${total.medal}</p>` : ''}<p>你會用大寫、空白鍵和句點打英文句子了。</p>
+      <div class="row">${btn('sent', '換題目，再打句子', 1)}${btn('word', '再挑戰單字')}</div>`; }
+  $('#res').innerHTML = h; show('res'); const b = $('#res .primary'); if (b) b.focus({preventScroll:true});
+}
+function menu(){ if (R) R.done = true; clearTimeout(idleT); clearInterval(cdT); cdT = 0; $('#cover').hidden = true; disarm(); paused = null; moveTo(0); show('menu'); }
+function disarm(){ clearTimeout(armT); armT = 0; $('#leave').textContent = '回到選單'; $('#leave').classList.remove('primary'); }
+
+function pickGrade(g){ grade = g; document.querySelectorAll('[data-g]').forEach(b => { b.classList.toggle('primary', b.dataset.g === g); b.setAttribute('aria-pressed', b.dataset.g === g); });
+  document.querySelectorAll('#menu [data-go]').forEach(b => { b.disabled = !g; }); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (MashGuard.busy) return;
+  if (!b){ if (screen === 'play' && !R.locked && paused == null) $('#tin').focus({preventScroll:true}); return; }
+  if (b.dataset.g) pickGrade(b.dataset.g);
+  else if (b.dataset.go) start(b.dataset.go);
+  else if (b.id === 'help') hint();
+  else if (b.id === 'leave'){ if (screen === 'res' || armT) return menu(); b.textContent = '再按一次離開'; b.classList.add('primary'); armT = setTimeout(disarm, 3000); $('#tin').focus({preventScroll:true}); }
+});
+/* 切到別的視窗：只有計時的單字關要暫停，蓋住題目，回來先倒數 3 秒 */
+const stopClock = () => { if (paused == null) paused = performance.now(); };
+const goClock = () => { if (paused != null){ R.off += performance.now() - paused; paused = null; } focusIn(); };
+window.addEventListener('blur', () => { if (screen !== 'play' || R.part !== 'word' || R.done || MashGuard.busy) return;
+  if (R.locked) return;
+  stopClock(); clearInterval(cdT); cdT = 0; $('#cover').innerHTML = '<h2>暫停中</h2><p>時間停住了。點一下這裡繼續</p>'; $('#cover').hidden = false; });
+$('#cover').addEventListener('click', () => { if (paused != null && !cdT && !MashGuard.busy) countdown(goClock); });
+MashGuard.init({ active:() => screen === 'play' && !!R && !R.done, ready:() => paused == null && !R.locked, pause:stopClock, resume:goClock, quit:menu });
+
+pickGrade(''); menu();
+window.TW_TEST = () => screen === 'play' && !R.locked && paused == null ? R.qs[R.qi].ans[R.typed.length] : '';   /* 自動檢查用：下一個要打的字 */
+})();
+</script>
+</body>
+</html>
