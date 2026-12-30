@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>咕嚕小隊 Claude 版預覽</title>
+<meta name="claude:search" content="三年級英文打字遊戲「咕嚕小隊・果凍大救援」的 Claude 版美術與玩法預覽。可以切換救援進度、隊員剪影與裝備、金冠王的星星，播放開場大風和黏呼呼手臂動畫，並和 Antigravity 版對照。夕陽海島、果凍角色的插畫風格。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+:root{--ink:#3A1F3F;--soft:#6B4A66;--peach:#FFE1CF;--sea:#0E5A66;--deep:#0A3F4B;--coral:#D9365E;--sun:#FFD166;--line:#E9C3AE}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--peach);color:var(--ink);color-scheme:light;font:16px/1.65 'Noto Sans TC','Microsoft JhengHei','PingFang TC',sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Huninn,'Noto Sans TC','Microsoft JhengHei',sans-serif;line-height:1.2;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(25px,3.2vw,34px)}h3{font-size:20px}
+p{margin:0;max-width:44em}
+svg{display:block;width:100%;height:auto}
+.band{padding:clamp(30px,4.5vw,60px) max(5vw,16px)}
+.in{max-width:1200px;margin:auto;display:grid;gap:20px}
+.sea{background:var(--sea);color:#fff}.deep{background:var(--deep);color:#fff}.white{background:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{min-height:46px;padding:8px 18px;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-family:inherit;font-weight:700;font-size:16px;line-height:1.2;cursor:pointer}
+button:hover{background:#FFF3DC}button:active{transform:translateY(2px)}
+button[aria-pressed=true]{background:var(--sun)}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+.go{background:var(--coral);border-color:var(--coral);color:#fff}.go:hover{background:#B9274B}
+.hero .txt{padding:22px max(5vw,16px);background:var(--deep);color:#fff}
+.hero .txt>div{max-width:1200px;margin:auto;display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-content:space-between}
+.hero svg{max-height:74vh}
+.squad{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px 22px}
+.m{display:grid;gap:4px;align-content:start}
+.m .pic{border-radius:26px;padding:14px 14px 0;background:var(--b)}
+.m .pic svg{max-width:220px;margin:auto}
+.m p{font-size:15px}
+.vs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;background:#fff;border-radius:18px;padding:14px;color:var(--ink)}
+.vs small{font-size:13px;text-align:center;display:block}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px;align-items:start}
+.four{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+figure{margin:0}figure svg,.stage svg{border-radius:16px}figcaption{padding-top:8px;font-size:15px}
+.stage{position:relative;overflow:hidden;border-radius:16px}
+@keyframes sh{0%,100%{transform:none}15%{transform:translate(-14px,8px)}35%{transform:translate(13px,-9px)}55%{transform:translate(-9px,-5px)}78%{transform:translate(6px,4px)}}
+.boom{animation:sh .45s}
+.bars{display:grid;gap:14px}
+.bar{display:grid;grid-template-columns:8.5em 1fr;gap:4px 12px;align-items:center}
+.bar>div{position:relative;height:34px;background:#F6E6DD;border-radius:8px}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:8px;background:#C9D3DE}
+.bar i.g{background:#F7C948}
+.bar span{position:absolute;top:4px;font-size:15px;font-weight:700;white-space:nowrap;transform:translateX(calc(-100% - 8px))}
+.bar small{grid-column:2;font-size:14px;color:var(--soft)}
+ol.find{list-style:none;margin:0;padding:0;display:grid;gap:0}
+ol.find li{display:grid;grid-template-columns:5.2em 1fr 1fr;gap:6px 22px;padding:16px 0;border-top:1px solid var(--line)}
+.tag{justify-self:start;align-self:start;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700;background:#FFE3E8;color:#9B1237}
+.tag.b{background:#FFF0C2;color:#6E4A00}.tag.c{background:#E3F2F2;color:#0B4F59}
+.find p{font-size:16px}.find b{display:block}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid var(--line)}
+.ask{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:22px 30px}
+footer{font-size:14px}
+a{color:inherit}
+@media(max-width:700px){ol.find li{grid-template-columns:1fr}.bar{grid-template-columns:1fr}.bar small{grid-column:1}
+table.stack thead{display:none}.stack tr{display:grid;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td::before{content:attr(data-l) "：";font-weight:700}}
+@media(prefers-reduced-motion:reduce){.boom{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+
+<header class="hero">
+  <svg id="camp" viewBox="0 0 1200 560" role="img" aria-label="夕陽下的咕嚕營地和五座小島"></svg>
+  <div class="txt"><div>
+    <div><h1>咕嚕小隊・果凍大救援</h1><p>Claude 版美術與玩法預覽，給三年級英文打字。每打對一個單字，黏呼呼手臂就長一截，最後用一句英文把夥伴拉回家。</p></div>
+    <div class="row" id="campBtns"><button type="button" data-n="0">剛開始</button><button type="button" data-n="3">救回 3 位</button><button type="button" data-n="5">全員到齊</button></div>
+  </div></div>
+</header>
+
+<section class="band white"><div class="in">
+  <h2>兩版差在哪裡</h2>
+  <table class="stack"><thead><tr><th style="width:17%">項目</th><th>Antigravity 版</th><th>Claude 版</th></tr></thead><tbody id="diff"></tbody></table>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>一眼看得出是咕嚕，也分得出是誰</h2>
+  <p>六位都留著咕嚕的圓頂、尖頭和波浪裙擺，再用高矮胖瘦和一個大特徵分出差別。銀牌裝備拿在身體外側，不碰臉。</p>
+  <div class="row" id="sqBtns"><button type="button" data-s="0">還沒救出</button><button type="button" data-s="1">救回來</button><button type="button" data-s="2">銀牌裝備</button></div>
+  <div class="squad" id="squad"></div>
+  <h3>同樣五位隊員，兩版的剪影</h3>
+  <div class="two">
+    <div><p>Antigravity 版：身體相同，只有頭頂不同</p><div class="vs" id="vsA"></div></div>
+    <div><p>Claude 版：都是咕嚕，體型和大特徵不同</p><div class="vs" id="vsC"></div></div>
+  </div>
+</div></section>
+
+<section class="band sea"><div class="in">
+  <h2>金冠王：三顆格式星，一顆換一樣東西</h2>
+  <div class="two">
+    <svg id="king" viewBox="0 0 520 400" role="img" aria-label="金冠王"></svg>
+    <div class="in" style="gap:14px">
+      <p>救回 3 位隊員後，金冠王才第一次出現，在那之前畫面上完全不提他。按下面的星星看變化。</p>
+      <div class="row" id="stars"><button type="button" data-k="cap">大寫星</button><button type="button" data-k="sp">空白星</button><button type="button" data-k="dot">標點星</button></div>
+      <p id="kingTxt" aria-live="polite"></p>
+      <p>句子試煉一次 5 句，不計時。同一種格式有 4 句自己打對就得星（估計值），拿到的星不會收回。拼錯字母馬上改對，不影響星星。</p>
+      <p>沒有放紅披風：打字運動會的彩蛋造型已經有披風，再加上權杖和雲朵會太擠。</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band deep"><div class="in">
+  <div class="row" style="justify-content:space-between"><h2>開場：大風把帳篷吹走了</h2><button class="go" type="button" id="playI">播放開場（4 秒）</button></div>
+  <p>隊員一開始就在發光的帳篷裡，只看得到影子。Antigravity 版開場先讓五位隊員全彩亮相，之後才變剪影，神秘感會先用掉。</p>
+  <div class="stage"><svg id="intro" viewBox="0 0 800 400" role="img" aria-label="開場動畫"></svg></div>
+  <div class="four" id="introF"></div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>打字畫面：手臂就是進度條</h2>
+  <p>不另外畫能量條。學生看手臂離小島多遠，就知道還剩幾題。第二次玩同一座島，會多一隻半透明的手，那是上一次的自己。</p>
+  <div class="row" id="scr"><button type="button" data-p="w">單字（計時）</button><button type="button" data-p="g">第二次玩，和自己比</button><button type="button" data-p="s">救人句子（不計時）</button><button type="button" data-p="h">按了「看提示」</button></div>
+  <div class="stage"><svg id="screen" viewBox="0 0 1366 768" role="img" aria-label="遊戲畫面示意"></svg></div>
+  <p>句子「I can swim.」只是示意，正式題目要等英文老師提供。</p>
+</div></section>
+
+<section class="band sea"><div class="in">
+  <div class="row" style="justify-content:space-between"><h2>大招：啪一聲，剪影變成彩色</h2><div class="row" id="ultWho"></div></div>
+  <div class="stage" id="ultStage"><svg id="ult" viewBox="0 0 800 400" role="img" aria-label="黏呼呼手臂大招"></svg></div>
+  <div class="row"><button class="go" type="button" id="playU">播放大招（3.4 秒）</button><button type="button" id="gold" aria-pressed="false">換成金牌花紋手臂</button></div>
+  <div class="four" id="ultF"></div>
+</div></section>
+
+<section class="band white"><div class="in">
+  <h2>獎牌秒數照字母數算，五座島一樣公平</h2>
+  <p>每座島 8 題，總字母數卻差很多。全部用 120／96 秒，果醬島會比浪花島難約 27%。這裡沿用煙火大會老師核可的三年級標準：平均每個字母銀牌 3.2 秒、金牌 2.55 秒。以下都是估計值。</p>
+  <div class="bars" id="bars"></div>
+  <p>打完 8 題就有銅牌。</p>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>檢查 Antigravity 版的結果</h2>
+  <p>整體架構可以用：單字計時、句子不計時、停錶後才進句子、六個字母以內的 51 個課本單字，都和老師定案一致。下面是動工前要先補的地方。</p>
+  <ol class="find" id="find"></ol>
+</div></section>
+
+<section class="band deep"><div class="in">
+  <h2>請老師決定</h2>
+  <div class="ask" id="ask"></div>
+</div></section>
+
+<footer class="band white"><div class="in" style="gap:6px">
+  <strong>參考資料與靈感來源</strong>
+  <span>製作：資訊課老師與 Claude。角色「咕嚕」「金冠王」來自本站打字運動會；劇情、小島名稱與隊員名稱來自 Antigravity 版規劃書（2026-12-30）。</span>
+  <span>單字：世界煙火大會三年級題庫（老師提供的課本單字表）。圖都是程式畫的向量圖；標題字型 Huninn（Google Fonts）。</span>
+</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i), INK='#3A1F3F';
+/* ---------- 角色：viewBox 0 0 120 130，腳在 y=118 ---------- */
+const M={
+ goo:{n:'原味咕嚕',c:'#2FC9A8',l:'#B4F7E2',d:'#0B5F55',b:'#CFF3E6',isle:'營地',gear:'探險指南針',desc:'隊長。水滴形，頭上一根小芽，和打字運動會同一位。',
+  p:'M18 118Q12 62 60 38Q108 62 102 118Q81 110 60 118Q39 110 18 118Z',eye:[43,77,78],
+  top:'<path class="t" d="M60 40Q52 24 64 12Q74 28 60 40Z"/>',ins:''},
+ wave:{n:'浪花咕嚕',c:'#1F9BD1',l:'#B5ECFC',d:'#0A4766',b:'#CDEBF6',isle:'浪花島',gear:'衝浪板',desc:'頭髮是一道捲起來的浪，身體裡有泡泡。',
+  p:'M16 118C6 76 24 26 66 18C90 14 108 28 104 44C100 56 86 54 84 45C74 54 96 70 102 92Q106 106 102 118Q81 110 60 118Q38 110 16 118Z',eye:[42,74,80],top:'',
+  ins:'<g fill="#fff" opacity=".6"><circle cx="30" cy="100" r="5"/><circle cx="88" cy="98" r="4"/><circle cx="50" cy="40" r="4"/><circle cx="66" cy="30" r="3"/></g>'},
+ rainbow:{n:'彩虹咕嚕',c:'#B57BF0',l:'#EAD6FF',d:'#512089',b:'#E9DBF8',isle:'彩虹島',gear:'風箏',desc:'矮矮胖胖，背後扛著一道大彩虹，兩端各有一朵雲。',
+  p:'M20 118C16 82 34 58 60 50C86 58 104 82 100 118Q80 110 60 118Q40 110 20 118Z',eye:[45,75,84],
+  top:'<path class="t" d="M0 78A60 62 0 0 1 120 78L100 78A40 42 0 0 0 20 78Z"/><path class="t" d="M60 51Q54 41 62 35Q69 44 60 51Z"/><path class="t" style="fill:#fff" d="M-8 90Q-16 76-2 72Q8 60 20 70Q32 74 26 88Q10 98-8 90Z"/><path class="t" style="fill:#fff" d="M128 90Q136 76 122 72Q112 60 100 70Q88 74 94 88Q110 98 128 90Z"/>',
+  ov:'<g fill="none" stroke-width="5.5"><path stroke="#FF6B7D" d="M5 68A56 56 0 0 1 115 68"/><path stroke="#FFD84D" d="M11 68A50 50 0 0 1 109 68"/><path stroke="#5FD6F2" d="M17 68A44 44 0 0 1 103 68"/></g>',ins:''},
+ crayon:{n:'蠟筆咕嚕',c:'#9BD13C',l:'#ECFAB8',d:'#44620C',b:'#E8F3C9',isle:'蠟筆島',gear:'調色盤',desc:'被拉得又高又瘦的咕嚕，頭頂是蠟筆尖，全隊最高。',
+  p:'M30 118C27 84 31 60 45 34L55 8Q60-2 65 8L75 34C89 60 93 84 90 118Q75 110 60 118Q45 110 30 118Z',eye:[47,73,74],top:'',
+  ins:'<path d="M42 0H78V26Q60 34 42 26Z" fill="#5E8A12" opacity=".6"/><path d="M26 98l11-7 12 7 11-7 11 7 12-7 11 7v22H26Z" fill="#5E8A12" opacity=".5"/>'},
+ block:{n:'積木咕嚕',c:'#FF9238',l:'#FFDDB3',d:'#87390A',b:'#FFE3C7',isle:'積木島',gear:'扳手',desc:'用積木一塊一塊疊出來的咕嚕，邊緣像樓梯。',
+  p:'M14 118V74H23V57H35V44H49V28H71V44H85V57H97V74H106V118Q83 110 60 118Q37 110 14 118Z',eye:[43,77,79],top:'',
+  ins:'<g stroke="#87390A" stroke-width="2.5" opacity=".35"><path d="M49 44H71M35 57H85M14 99H106M60 44V57M37 99V118M83 99V118"/></g><rect x="14" y="99" width="23" height="20" fill="#FFD84D" opacity=".75"/><rect x="83" y="99" width="23" height="20" fill="#E8476A" opacity=".6"/>'},
+ jam:{n:'果醬咕嚕',c:'#F2486B',l:'#FFC2CD',d:'#7D1135',b:'#FFD6DC',isle:'果醬島',gear:'大湯匙',desc:'圓滾滾的草莓胖咕嚕，頭上一大片葉子，身上有籽。',
+  p:'M12 112C-4 82 12 50 60 40C108 50 124 82 108 112Q100 124 84 114Q72 108 60 117Q48 108 36 114Q20 124 12 112Z',eye:[43,77,80],
+  top:'<path class="t" style="fill:#4FB54A" d="M60 52Q38 64 14 46Q30 32 46 36Q42 20 60 8Q78 20 74 36Q90 32 106 46Q82 64 60 52Z"/>',
+  ins:'<g fill="#FFE08A"><ellipse cx="20" cy="84" rx="2.4" ry="3.6"/><ellipse cx="100" cy="84" rx="2.4" ry="3.6"/><ellipse cx="36" cy="106" rx="2.4" ry="3.6"/><ellipse cx="84" cy="106" rx="2.4" ry="3.6"/></g>'},
+ king:{n:'金冠王',c:'#FFC928',l:'#FFF4B8',d:'#8A5200',b:'#FFE9A8',p:'M18 118Q12 66 60 42Q108 66 102 118Q81 110 60 118Q39 110 18 118Z',eye:[43,77,80],top:'',ins:''}
+};
+const ORDER=['wave','rainbow','crayon','block','jam'];
+$('defs').innerHTML=Object.entries(M).map(([k,m])=>`<linearGradient id="g-${k}" x1=".2" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="${m.l}"/><stop offset=".42" stop-color="${m.c}"/><stop offset="1" stop-color="${m.c}"/></linearGradient><clipPath id="c-${k}"><path d="${m.p}"/></clipPath>`).join('')+
+ `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F58C7B"/><stop offset=".55" stop-color="#FFC08A"/><stop offset="1" stop-color="#FFE9B0"/></linearGradient>
+ <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B3A78"/><stop offset=".6" stop-color="#D96C82"/><stop offset="1" stop-color="#FFB98A"/></linearGradient>
+ <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#58B7B4"/><stop offset="1" stop-color="#126873"/></linearGradient>
+ <linearGradient id="tent" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB454"/><stop offset="1" stop-color="#FFF0B3"/></linearGradient>
+ <radialGradient id="glow"><stop offset="0" stop-color="#FFF6C9"/><stop offset="1" stop-color="#FFF6C9" stop-opacity="0"/></radialGradient>`;
+const GEAR={
+ goo:'<g transform="translate(113 92)"><circle r="14" fill="#fff" stroke="#3A1F3F" stroke-width="4"/><path d="M0-9L4 0L-4 0Z" fill="#E8476A"/><path d="M0 9L4 0L-4 0Z" fill="#8FA3BF"/></g>',
+ wave:'<g transform="translate(118 72) rotate(8)"><ellipse rx="12" ry="46" fill="#FFF3DC" stroke="#0A4766" stroke-width="4"/><path d="M0-42V42" stroke="#E8476A" stroke-width="5"/></g>',
+ rainbow:'<g transform="translate(142 22)"><path d="M0 22Q-14 52-24 84" fill="none" stroke="#512089" stroke-width="3"/><path d="M0-22L16 0L0 24L-16 0Z" fill="#FFD84D" stroke="#512089" stroke-width="4"/><path d="M0-22V24M-16 0H16" stroke="#512089" stroke-width="2.5"/></g>',
+ crayon:'<g transform="translate(108 88)"><path d="M-20 0C-20-20 20-24 22-2C23 8 8 4 8 11C8 20-20 20-20 0Z" fill="#FFF3DC" stroke="#44620C" stroke-width="4"/><circle cx="-10" cy="-3" r="4" fill="#E8476A"/><circle cx="1" cy="-10" r="4" fill="#1F9BD1"/><circle cx="12" cy="-6" r="4" fill="#FFC928"/></g>',
+ block:'<g transform="translate(119 82) rotate(18)"><path d="M-5 32V-8Q-15-15-11-30L-3-22H4L11-30Q15-15 5-8V32Z" fill="#D7DEE8" stroke="#87390A" stroke-width="4" stroke-linejoin="round"/></g>',
+ jam:'<g transform="translate(120 76) rotate(12)"><path d="M0-4V38" stroke="#7D1135" stroke-width="10" stroke-linecap="round"/><path d="M0-4V38" stroke="#E8EDF4" stroke-width="4" stroke-linecap="round"/><ellipse cy="-20" rx="12" ry="16" fill="#E8EDF4" stroke="#7D1135" stroke-width="4"/><ellipse cy="-18" rx="7" ry="9" fill="#F2486B"/></g>'};
+/* st：0 剪影、1 原貌、2 銀牌裝備；mood：''、joy、scare */
+function body(k,st=1,mood=''){
+  const m=M[k],[a,b,y]=m.eye;
+  if(!st)return `<circle cx="60" cy="74" r="66" fill="url(#glow)"/><g fill="#432A55">${m.top.replace(/style="[^"]*"/g,'')}<path d="${m.p}"/></g><text x="60" y="${y+18}" text-anchor="middle" font-size="36" font-weight="900" fill="#FFE9A8">?</text>`;
+  const eye=x=>mood==='joy'?`<path d="M${x-9} ${y+3}Q${x} ${y-11} ${x+9} ${y+3}" fill="none" stroke="${m.d}" stroke-width="5" stroke-linecap="round"/>`
+    :`<circle cx="${x}" cy="${y}" r="10.5" fill="#fff" stroke="${m.d}" stroke-width="3"/><circle cx="${x+2}" cy="${y+1}" r="${mood==='scare'?3:6}" fill="${INK}"/><circle cx="${x+4}" cy="${y-2}" r="2" fill="#fff"/>`;
+  const my=y+15,mouth=mood==='scare'?`<ellipse cx="60" cy="${my+2}" rx="5" ry="6" fill="${m.d}"/>`:mood==='joy'?`<path d="M50 ${my-2}H70Q68 ${my+11} 60 ${my+11}T50 ${my-2}Z" fill="${m.d}"/>`:`<path d="M52 ${my}Q60 ${my+8} 68 ${my}" fill="none" stroke="${m.d}" stroke-width="4" stroke-linecap="round"/>`;
+  return `<style>.t{stroke-width:4;stroke-linejoin:round}</style><g fill="${m.c}" stroke="${m.d}">${m.top}</g>${m.ov||''}
+   <path d="${m.p}" fill="url(#g-${k})"/><g clip-path="url(#c-${k})">${m.ins}<path d="M0 100Q60 134 120 96V130H0Z" fill="${m.d}" opacity=".18"/><path d="M${a-11} ${y-15}Q${a-6} ${y-25} ${a+3} ${y-29}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".85"/></g>
+   <path d="${m.p}" fill="none" stroke="${m.d}" stroke-width="4.5" stroke-linejoin="round"/>
+   ${k==='jam'?`<g fill="${m.c}" stroke="${m.d}">${m.top}</g>`:''}
+   
+   ${eye(a)}${eye(b)}<ellipse cx="${a-11}" cy="${y+13}" rx="5" ry="3" fill="#FF7A90" opacity=".6"/><ellipse cx="${b+11}" cy="${y+13}" rx="5" ry="3" fill="#FF7A90" opacity=".6"/>${mouth}${st>1?GEAR[k]:''}`;
+}
+/* 腳站在 (x,y) */
+const at=(k,x,y,s,st,mood,rot=0,sx=1,sy=1)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s*sx} ${s*sy}) translate(-60 -118)">${body(k,st,mood)}</g>`;
+/* ---------- 小島 ---------- */
+const PROP={
+ wave:'<path d="M-92 0C-104-40-70-76-32-66C-10-60-14-34-32-38C-44-20-24-6-14 0Z" fill="#7FD9EE" stroke="#0A4766" stroke-width="4"/><path d="M-82-4C-86-34-64-58-42-54" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>',
+ rainbow:'<g fill="none" stroke-width="11"><path stroke="#FF6B7D" d="M-84 0A72 72 0 0 1 60 0"/><path stroke="#FFD84D" d="M-73 0A61 61 0 0 1 49 0"/><path stroke="#5FD6F2" d="M-62 0A50 50 0 0 1 38 0"/></g>',
+ crayon:'<g stroke="#3A1F3F" stroke-width="3.5" stroke-linejoin="round"><path d="M-84 2V-52L-73-76L-62-52V2Z" fill="#E8476A"/><path d="M-58 2V-34L-48-56L-38-34V2Z" fill="#FFC928"/><path d="M58 2V-40L69-64L80-40V2Z" fill="#1F9BD1"/></g>',
+ block:'<g stroke="#3A1F3F" stroke-width="3.5"><path d="M-88 2V-26H-44V2ZM-80-26v-8h12v8M-64-26v-8h12v8" fill="#E8476A"/><path d="M-76-34V-60H-46V-34ZM-68-60v-8h12v8" fill="#1F9BD1"/><path d="M50 2V-24H88V2ZM62-24v-8h12v8" fill="#FFC928"/></g>',
+ jam:'<g stroke="#7D1135" stroke-width="4"><path d="M-90-2V-46Q-90-56-80-56H-46Q-36-56-36-46V-2Z" fill="#F2486B"/><path d="M-90-28H-36V-12H-90Z" fill="#FFF3DC"/><path d="M-86-56V-68H-40V-56Z" fill="#FFF3DC"/></g><path d="M52 2V-28Q46-44 64-42Q92-48 88-28V2Z" fill="#E8A85B" stroke="#7A3E0A" stroke-width="4"/>'};
+const isle=(k,x,y,s,o={})=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="26" rx="142" ry="20" fill="#0A3F4B" opacity=".25"/><path d="M-128 14Q-110-10-60-8Q0-22 62-8Q112-10 128 14Q92 36 0 36T-128 14Z" fill="#F6CE8E"/><path d="M-108 6Q-88-14-50-10Q0-24 56-10Q92-14 108 6Q60 20 0 20T-108 6Z" fill="${M[k].l}"/>${PROP[k]}${o.st==null?`<g transform="translate(4 0)"><path d="M0 0V-62" stroke="${INK}" stroke-width="5"/><path d="M0-62L40-50L0-36Z" fill="${M[k].c}" stroke="${INK}" stroke-width="3.5"/></g>`:at(k,6,4,.86,o.st,o.mood)}</g>`;
+const label=(t,x,y,z=17)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${z}" font-weight="700" fill="#fff" stroke="#0A3F4B" stroke-width="5" paint-order="stroke">${t}</text>`;
+const cloud=(x,y,s,o=.7)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M-70 14Q-84-12-46-14Q-34-42 0-32Q32-46 46-16Q84-18 74 14Z" fill="#fff" opacity="${o}"/>`;
+const camptent=(x,y,s,in_='',rot=0)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><ellipse rx="96" ry="13" cy="4" fill="#3A1F3F" opacity=".2"/><path d="M-84 0Q-54-40-12-128Q0-142 12-128Q54-40 84 0Q0 16-84 0Z" fill="url(#tent)" stroke="#8A3B2C" stroke-width="5" stroke-linejoin="round"/>${in_}<path d="M0-134V-112" stroke="#8A3B2C" stroke-width="5"/></g>`;
+const sil=(k,s=.72)=>`<g fill="#6A3A56" opacity=".88" transform="scale(${s}) translate(-60 -118)">${M[k].top.replace(/style="[^"]*"/g,'')}<path d="${M[k].p}"/></g>`;
+/* 手臂 */
+const PAT={goo:['#fff','2 26',7],wave:['#fff','1 20',9],rainbow:['#FFD84D','22 22',10],crayon:['#E8476A','16 12',7],block:['#FFD84D','18 20',16],jam:['#FFE08A','3 18',6]};
+function arm(x1,y1,x2,y2,k='goo',gold=0,op=1,w=22,bend=70){
+  const m=M[k],cx=(x1+x2)/2,cy=Math.min(y1,y2)-bend,d=`M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}`,a=Math.atan2(y2-cy,x2-cx)*180/Math.PI,p=PAT[k],s=w/22,c=gold?'#FFC928':m.c,dk=gold?'#8A5200':m.d;
+  const fing='<path d="M-6-16Q14-26 26-16Q32-8 22-6Q38-8 38 1Q38 9 22 7Q32 10 26 18Q14 27-6 17Q-16 0-6-16Z"';
+  return `<g opacity="${op}" stroke-linecap="round" fill="none"><path d="${d}" stroke="${dk}" stroke-width="${w+8}"/><g transform="translate(${x2} ${y2}) rotate(${a}) scale(${s*1.15})">${fing} fill="${c}" stroke="${dk}" stroke-width="4"/></g><path d="${d}" stroke="${c}" stroke-width="${w}"/>${gold?`<path d="${d}" stroke="${k==='goo'?'#fff':m.c}" stroke-width="${p[2]*s}" stroke-dasharray="${p[1]}"/>`:`<path d="${d}" stroke="${m.l}" stroke-width="${w*.25}" transform="translate(0 ${-w*.22})"/>`}</g>`;
+}
+/* ---------- 營地主畫面 ---------- */
+const POS={wave:[640,372,.86],rainbow:[925,398,.8],crayon:[1095,296,.6],block:[800,272,.5],jam:[600,248,.4]};
+function camp(n){
+  const saved=ORDER.slice(0,n);
+  let s=`<rect width="1200" height="560" fill="url(#sky)"/><circle cx="800" cy="196" r="150" fill="url(#glow)"/><circle cx="800" cy="196" r="58" fill="#FFF3C4"/>${cloud(230,86,1.1)}${cloud(1040,96,1)}${cloud(560,64,.7)}
+  <path d="M0 214Q150 186 300 214T640 214T1200 214V232H0Z" fill="#D98A8C" opacity=".5"/><rect y="222" width="1200" height="338" fill="url(#sea)"/>
+  <g stroke="#FFF3C4" stroke-width="5" stroke-linecap="round" opacity=".65"><path d="M746 236H856M762 322H846M720 344H770M900 330H930M740 460H880M790 488H840"/></g><g stroke="#B9E6DF" stroke-width="4" stroke-linecap="round" opacity=".5"><path d="M470 300H520M990 450H1070M1010 470H1050M560 500H640M1100 380H1160"/></g>`;
+  for(const k of ['jam','block','crayon','wave','rainbow']){const [x,y,z]=POS[k];s+=isle(k,x,y,z,saved.includes(k)?{}:{st:0})+label(M[k].isle,x,y+z*36+20);}
+  s+=`<path d="M0 316Q120 292 270 318Q430 346 486 430Q512 490 470 560H0Z" fill="#0A3F4B" opacity=".3" transform="translate(12 10)"/><path d="M0 316Q120 292 270 318Q430 346 486 430Q512 490 470 560H0Z" fill="#8FBF6A"/><path d="M0 316Q120 292 270 318Q430 346 486 430" fill="none" stroke="#C9E39A" stroke-width="10"/>
+  ${camptent(92,392,1.05)}`;
+  if(saved.includes('rainbow'))s+=`<g transform="translate(300 372) scale(.7)">${PROP.rainbow}</g>`;
+  if(saved.includes('wave'))s+=`<g transform="translate(395 466)"><ellipse rx="62" ry="22" fill="#fff" stroke="#0A4766" stroke-width="4"/><ellipse rx="48" ry="14" fill="#7FD9EE"/></g>`;
+  if(saved.includes('crayon'))s+=`<g transform="translate(212 384) scale(.72)"><path d="M0 0V-50" stroke="#7A3E0A" stroke-width="9"/><path d="M-46-86H46V-44H-46Z" fill="#FFF3DC" stroke="#7A3E0A" stroke-width="5"/><path d="M-32-64q10-14 20 0t20 0t20 0" fill="none" stroke="#E8476A" stroke-width="6"/></g>`;
+  if(saved.includes('jam'))s+=`<g transform="translate(252 556) scale(.8)"><path d="M-70-34H70M-48-34L-60 6M48-34L60 6" stroke="#7A3E0A" stroke-width="10" stroke-linecap="round"/><path d="M-20-40V-70H16V-40Z" fill="#F2486B" stroke="#7D1135" stroke-width="4"/></g>`;
+  if(saved.includes('block'))s+=`<g transform="translate(66 540) scale(.8)" stroke="#3A1F3F" stroke-width="4"><path d="M-50-14V-40H-12V-60H22V-14Z" fill="#E8476A"/><path d="M34-14V-36H74V-14Z" fill="#FFC928"/><circle cx="-34" cy="-8" r="11" fill="#fff"/><circle cx="6" cy="-8" r="11" fill="#fff"/><circle cx="54" cy="-8" r="10" fill="#fff"/></g>`;
+  const spot={wave:[392,456,.82],rainbow:[300,404,.8],crayon:[338,520,.86],block:[136,474,.86],jam:[424,540,.84]};
+  if(n>=3)s+=king(3-(n<5?3:0),n>=5?200:120,n>=5?346:476,.62,n>=5);
+  s+=at('goo',n?240:250,n?474:470,n?1.08:1.5,1,n?'joy':'');
+  for(const k of ['rainbow','wave','block','crayon','jam'])if(saved.includes(k))s+=at(k,...spot[k],1,'joy');
+  $('camp').innerHTML=s; press('campBtns',b=>+b.dataset.n===n);
+}
+const press=(id,f)=>[...$(id).children].forEach(b=>b.setAttribute('aria-pressed',!!f(b)));
+/* ---------- 金冠王 ---------- */
+const star=(x,y,r,on)=>{let p='';for(let i=0;i<10;i++){const q=i%2?r*.48:r,a=Math.PI*(i/5-.5);p+=`${x+q*Math.cos(a)},${y+q*Math.sin(a)} `}return `<polygon points="${p}" fill="${on?'#FFF9D6':'#B5700C'}" stroke="${on?'#E8476A':'#8A5200'}" stroke-width="2.5" stroke-linejoin="round"/>`};
+function king(n,x,y,s,ride=n>=3,set){
+  const on=set||[n>0,n>1,n>2];
+  return `<g transform="translate(${x} ${y}) scale(${s})">${ride?'<path d="M-92 26Q-122 20-108-8Q-96-30-66-20Q-46-46-8-32Q32-50 54-24Q92-34 106-6Q118 22 88 26Z" fill="#fff" stroke="#8FB9C9" stroke-width="4"/><g fill="none" stroke-width="7" stroke-linecap="round"><path stroke="#FF6B7D" d="M-76 34Q0 48 76 34"/><path stroke="#FFD84D" d="M-62 43Q0 56 62 43"/><path stroke="#5FD6F2" d="M-46 52Q0 62 46 52"/></g>':''}
+  <g transform="translate(-60 -118)">${body('king',1,n>=3?'joy':'')}<path d="M26 58L18 16L42 34L60 6L78 34L102 16L94 58Q60 44 26 58Z" fill="#FFAE1A" stroke="#8A5200" stroke-width="4.5" stroke-linejoin="round"/>${star(39,43,8.5,on[0])}${star(60,35,9.5,on[1])}${star(81,43,8.5,on[2])}
+  ${n>=2?'<g transform="translate(122 62) rotate(10)"><path d="M0 0V54" stroke="#8A5200" stroke-width="12" stroke-linecap="round"/><path d="M0 0V54" stroke="#FFC928" stroke-width="5" stroke-linecap="round"/><path d="M-15 0Q-17-24 0-32Q17-24 15 0Q0 7-15 0Z" fill="#2FC9A8" stroke="#0B5F55" stroke-width="4"/><path d="M-7-10Q-6-19 1-23" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/></g>':''}</g></g>`;
+}
+const KS={cap:1,sp:1,dot:0};
+function drawKing(){
+  const v=[KS.cap,KS.sp,KS.dot],n=v.filter(Boolean).length;
+  $('king').innerHTML=`<rect width="520" height="400" rx="26" fill="url(#dusk)"/><circle cx="260" cy="190" r="${150+n*18}" fill="url(#glow)" opacity="${.35+n*.2}"/>${cloud(80,80,.6,.35)}${cloud(450,120,.5,.35)}${n<3?'<path d="M0 340Q260 300 520 340V400H0Z" fill="#8FBF6A"/>':'<path d="M0 372Q260 340 520 372V400H0Z" fill="#8FBF6A"/>'}`+king(n,250,n<3?346:300,2.1,n>=3,v);
+  [...$('stars').children].forEach(b=>{b.setAttribute('aria-pressed',!!KS[b.dataset.k]);b.textContent=(KS[b.dataset.k]?'★ ':'☆ ')+b.textContent.replace(/^[★☆] /,'')});
+  $('kingTxt').textContent=['還沒有星：王冠上三個空洞，等學生來填。','1 顆星：王冠亮起來。','2 顆星：拿到果凍權杖，握在身體外側。','3 顆星：坐上彩虹雲朵，在營地上空飄。'][n];
+}
+/* ---------- 隊員卡 ---------- */
+function squad(st){
+  $('squad').innerHTML=['goo',...ORDER].map(k=>{const m=M[k],lock=!st&&k!=='goo',v=lock?0:Math.max(1,st);
+   return `<div class="m" style="--b:${lock?'#C9A9BC':m.b}"><div class="pic"><svg viewBox="-34 -10 204 132" aria-hidden="true"><g transform="translate(8 0)">${body(k,v,st===2?'joy':'')}</g></svg></div><h3>${lock?'？？？':m.n}</h3><p>${m.isle}${v===2?`・${m.gear}`:''}</p><p>${lock?'帳篷吹到這座島了，把他救回來就知道是誰。':m.desc}</p></div>`}).join('');
+  press('sqBtns',b=>+b.dataset.s===st);
+}
+const AT={wave:'M36 33Q42 12 58 18Q50 22 58 28Q48 33 36 33Z',rainbow:'M27 37A23 21 0 0 1 73 37L66 37A16 13 0 0 0 34 37Z',crayon:'M40 32L50 10L60 32Z',block:'M36 22H48V33H36ZM52 22H64V33H52Z',jam:'M36 33Q42 20 50 28Q58 20 64 33Q50 37 36 33Z'};
+$('vsA').innerHTML=ORDER.map(k=>`<div><svg viewBox="0 0 100 100"><g fill="#2A2A2E" stroke="#2A2A2E" stroke-width="3"><path d="M14 94Q10 48 50 30Q90 48 86 94Q68 88 50 94Q32 88 14 94Z"/><path d="${AT[k]}"/></g></svg><small>${M[k].n.slice(0,2)}</small></div>`).join('');
+$('vsC').innerHTML=ORDER.map(k=>`<div><svg viewBox="-12 -8 144 132"><g fill="#432A55">${M[k].top.replace(/style="[^"]*"/g,'')}<path d="${M[k].p}"/></g></svg><small>${M[k].n.slice(0,2)}</small></div>`).join('');
+/* ---------- 開場 t：0～4 秒 ---------- */
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>t<.5?2*t*t:1-(2-2*t)**2/2,mix=(a,b,t)=>a+(b-a)*t;
+const TENT={jam:[70,262,.52],block:[170,300,.6],crayon:[262,250,.5],rainbow:[372,304,.6],wave:[440,256,.5]},FAR={wave:[500,268,.42],rainbow:[690,292,.44],crayon:[745,226,.3],block:[612,218,.27],jam:[528,206,.22]};
+function intro(t){
+  const w=cl((t-.9)/1.7);
+  let s=`<rect width="800" height="400" fill="url(#dusk)"/><circle cx="640" cy="176" r="110" fill="url(#glow)" opacity=".8"/><circle cx="640" cy="176" r="34" fill="#FFF3C4"/>${cloud(150,60,.8,.3)}${cloud(470,80,.6,.3)}<rect y="196" width="800" height="204" fill="url(#sea)"/><path d="M596 210H684M606 246H650" stroke="#FFF3C4" stroke-width="4" stroke-linecap="round" opacity=".6"/>`;
+  for(const k of ['jam','block','crayon','wave','rainbow']){const [x,y,z]=FAR[k];s+=isle(k,x,y,z).replace(/<g transform="translate\(4 0\)">.*?<\/g>/s,'')}
+  s+=`<path d="M0 236Q240 206 430 258Q520 300 486 400H0Z" fill="#5E8F5A"/><path d="M0 236Q240 206 430 258Q506 290 500 340" fill="none" stroke="#A9CF85" stroke-width="7"/>`;
+  Object.keys(TENT).forEach((k,i)=>{const u=ease(cl((t-1-i*.1)/1.35)),[x,y,z]=TENT[k],[fx,fy,fz]=FAR[k],sway=t<1?Math.sin(t*9+i)*1.5:0;
+    s+=camptent(mix(x,fx,u),mix(y,fy+2,u)-Math.sin(u*Math.PI)*130,mix(z,fz*.78,u),sil(k),u>0&&u<1?u*720:sway)});
+  const hold=t>1&&t<2.5;
+  if(hold)s+=`<g stroke="#5E8F5A" stroke-width="7" stroke-linecap="round"><path d="M206 362l-12-20M218 362l-2-24"/></g>`;
+  s+=hold?at('goo',250,372,.95,1,'scare',28+Math.sin(t*30)*4,1.15,.88):at('goo',240,376,1.02,1,t>=2.7?'joy':'',0,1,1+Math.sin(t*7)*.03);
+  if(t>.8&&t<2.6){const g=(t-.8)/1.8;s+=`<g transform="translate(${-700+g*1500} 0)" fill="none" stroke="#fff" stroke-linecap="round" opacity=".85"><path stroke-width="11" d="M0 150Q160 100 330 150T560 130q50-30 20-54t-48 14"/><path stroke-width="8" d="M60 232Q220 190 380 232T640 214q36-22 12-40t-34 12"/><path stroke-width="7" d="M-40 312Q140 274 300 312T540 300"/></g>`}
+  if(t>=2.8)s+=`<g transform="translate(312 296)"><path d="M0 18Q0 0 18 0H312Q330 0 330 18V56Q330 74 312 74H18Q0 74 0 56V48L-22 52L0 34Z" fill="#fff"/><text x="165" y="32" text-anchor="middle" font-size="20" font-weight="700" fill="${INK}">抓緊囉！我的手臂很黏，</text><text x="165" y="59" text-anchor="middle" font-size="20" font-weight="700" fill="${INK}">一個一個拉你們回家！</text></g>`;
+  return s+`<g transform="translate(694 352)"><rect width="92" height="36" rx="18" fill="#fff" opacity=".94"/><text x="46" y="24" text-anchor="middle" font-size="17" font-weight="700" fill="${INK}">跳過</text></g>`;
+}
+/* ---------- 大招 t：0～3.4 秒 ---------- */
+let who='wave',gold=0;
+function ult(t){
+  const S=[196,278],E=[600,226],sm=t>1.05,pull=ease(cl((t-1.55)/.75)),done=t>2.3;
+  let s=`<rect width="800" height="400" fill="url(#sky)"/><circle cx="430" cy="120" r="120" fill="url(#glow)"/><circle cx="430" cy="120" r="40" fill="#FFF3C4"/>${cloud(120,70,.7)}${cloud(690,76,.8)}<rect y="182" width="800" height="218" fill="url(#sea)"/><path d="M380 200H486M396 236H470M410 290H452" stroke="#FFF3C4" stroke-width="5" stroke-linecap="round" opacity=".6"/>`;
+  s+=isle(who,640,276,1.02).replace(/<g transform="translate\(4 0\)">.*?<\/g>/s,'')+label(M[who].isle,640,342,20);
+  s+=`<path d="M0 282Q150 256 280 296Q340 330 322 400H0Z" fill="#8FBF6A"/><path d="M0 282Q150 256 280 296Q334 322 330 360" fill="none" stroke="#C9E39A" stroke-width="8"/>`;
+  if(t<.55)s+=`<circle cx="130" cy="290" r="${90+t*70}" fill="url(#glow)"/>`;
+  const reach=t<.55?.74-t*.2:mix(.63,1,ease(cl((t-.55)/.5))),hx=mix(S[0],E[0],reach),hy=S[1]+(E[1]-S[1])*reach;
+  let mx=mix(646,300,pull),my=mix(280,352,pull)-Math.sin(pull*Math.PI)*120;
+  const hop=done?Math.abs(Math.sin((t-2.3)*7))*22:0;
+  if(!done)s+=sm?arm(...S,mx-40,my-62,'goo',gold,1,24,mix(70,40,pull)):arm(...S,hx,hy,'goo',gold,1,24,70);
+  s+=at('goo',150,348-hop,1.18,1,done?'joy':'',sm&&!done?-10:0,t<.55?1.1:1,t<.55?.88:1);
+  s+=done||!sm?at(who,done?272:mx,done?352-hop:my,1.05,sm?1:0,done?'joy':''):`<g transform="translate(${mx} ${my-58}) rotate(${pull*350}) scale(1.05) translate(-60 -64)">${body(who,1,pull>.05?'joy':'')}</g>`;
+  if(t>1.02&&t<1.5){const r=(t-1.02)/.48;s+=`<g stroke="#FFF9D6" stroke-width="9" stroke-linecap="round" opacity="${1-r*.6}">${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,q=78+r*30;return `<path d="M${640+q*Math.cos(a)} ${212+q*Math.sin(a)}L${640+(q+34)*Math.cos(a)} ${212+(q+34)*Math.sin(a)}"/>`}).join('')}</g><text x="560" y="96" font-family="Huninn,sans-serif" font-size="66" font-weight="700" fill="#D9365E" stroke="#fff" stroke-width="12" paint-order="stroke">啪！</text>`}
+  if(t>1.02&&t<1.14)s+='<rect width="800" height="400" fill="#fff" opacity=".6"/>';
+  if(done){const u=t-2.3;s+=`<g>${Array.from({length:26},(_,i)=>`<rect x="${20+i*31%420}" y="${(i*47%190)+u*90}" width="9" height="14" rx="3" fill="${['#F2486B','#FFC928','#1F9BD1','#B57BF0','#2FC9A8'][i%5]}" transform="rotate(${i*40+u*200} ${20+i*31%420} ${(i*47%190)+u*90})"/>`).join('')}</g><text x="560" y="110" text-anchor="middle" font-family="Huninn,sans-serif" font-size="38" font-weight="700" fill="${M[who].d}" stroke="#fff" stroke-width="10" paint-order="stroke">${M[who].n}回家了！</text>`}
+  return s;
+}
+let raf=0;
+function play(id,f,len,hit){
+  cancelAnimationFrame(raf);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){$(id).innerHTML=f(len);return}
+  const t0=performance.now();let b=0;
+  const go=n=>{const t=Math.min(len,(n-t0)/1000);$(id).innerHTML=f(Math.max(0,t));if(hit&&t>1.05&&!b){b=1;const e=$(id);e.classList.remove('boom');void e.getBoundingClientRect();e.classList.add('boom')}if(t<len)raf=requestAnimationFrame(go)};
+  raf=requestAnimationFrame(go);
+}
+const frames=(id,f,list)=>$(id).innerHTML=list.map(([t,c])=>`<figure><svg viewBox="0 0 800 400" aria-hidden="true">${f(t)}</svg><figcaption>${c}</figcaption></figure>`).join('');
+function ultAll(){
+  $('ult').innerHTML=ult(1.3);
+  frames('ultF',ult,[[.3,'句子打完，咕嚕蓄力往下壓'],[1.3,'啪！黏住的瞬間現出真面目，閃光加大震動一次'],[1.9,'夥伴翻著跟斗飛過海面'],[2.6,'兩隻一起跳，彩帶落下']]);
+  $('ultWho').innerHTML=ORDER.map(k=>`<button type="button" data-w="${k}" aria-pressed="${k===who}">${M[k].isle}</button>`).join('');
+}
+/* ---------- 打字畫面 ---------- */
+function screen(p){
+  const sen=p==='s'||p==='h',done=sen?8:5,S=[318,440],E=[1010,392],f=done/8*.92,pt=q=>[mix(S[0],E[0],q),mix(S[1],E[1],q)];
+  let s=`<rect width="1366" height="768" fill="url(#sky)"/><circle cx="690" cy="196" r="170" fill="url(#glow)"/><circle cx="690" cy="196" r="58" fill="#FFF3C4"/>${cloud(240,130,1.1)}${cloud(1130,110,1.2)}<rect y="300" width="1366" height="468" fill="url(#sea)"/>${isle('wave',1105,452,1.35,{st:0})}
+  <path d="M0 470Q200 430 380 490Q460 530 440 768H0Z" fill="#8FBF6A"/><path d="M0 470Q200 430 380 490Q446 524 446 600" fill="none" stroke="#C9E39A" stroke-width="10"/>`;
+  if(p==='g')s+=arm(...S,...pt(4/8*.92),'goo',0,.38,24,150)+`<g transform="translate(${pt(.46)[0]} 300)"><rect x="-74" y="-24" width="148" height="40" rx="20" fill="#fff" opacity=".92"/><text y="4" text-anchor="middle" font-size="20" font-weight="700" fill="${INK}">上一次的你</text></g>`;
+  s+=arm(...S,...pt(f),'goo',0,1,32,90)+at('goo',240,534,1.6,1,p==='g'?'joy':'');
+  const box=(x,w,a,b)=>`<g transform="translate(${x} 24)"><rect width="${w}" height="56" rx="28" fill="#fff" opacity=".94"/><text x="${w/2}" y="36" text-anchor="middle" font-size="24" font-weight="700" fill="${INK}">${a}${b?`<tspan fill="#6B4A66" font-weight="400"> ${b}</tspan>`:''}</text></g>`;
+  s+=box(24,190,'浪花島')+(sen?box(1000,342,'碼錶停了','慢慢打，不計時'):box(1050,292,'第 6 題','共 8 題　52 秒'));
+  s+=`<g transform="translate(233 548)"><rect width="900" height="196" rx="30" fill="#3A1F3F" opacity=".25" y="8"/><rect width="900" height="196" rx="30" fill="#fff"/>`;
+  if(!sen)s+=`<text x="450" y="104" text-anchor="middle" font-family="Consolas,'DejaVu Sans Mono',monospace" font-size="92" font-weight="700" letter-spacing="10"><tspan fill="#0B8F75">re</tspan><tspan fill="${INK}" text-decoration="underline">a</tspan><tspan fill="#A58AA2">d</tspan></text><text x="450" y="164" text-anchor="middle" font-size="36" fill="${INK}">閱讀</text>`;
+  else{s+=`<text x="${p==='h'?330:400}" y="96" text-anchor="middle" font-family="Consolas,'DejaVu Sans Mono',monospace" font-size="66" font-weight="700" xml:space="preserve"><tspan fill="${p==='h'?INK:'#0B8F75'}" ${p==='h'?'text-decoration="underline"':''}>I</tspan><tspan fill="${p==='h'?'#A58AA2':INK}"> can swim.</tspan></text><text x="${p==='h'?330:400}" y="156" text-anchor="middle" font-size="32" fill="${INK}">我會游泳。</text>`;
+   s+=p==='h'?`<g transform="translate(610 28)"><text x="125" y="20" text-anchor="middle" font-size="22" font-weight="700" fill="${INK}">按住 Shift，再按 I</text><rect y="38" width="140" height="72" rx="12" fill="#FFD166" stroke="${INK}" stroke-width="4"/><text x="70" y="83" text-anchor="middle" font-size="26" font-weight="700" fill="${INK}">Shift</text><text x="164" y="84" text-anchor="middle" font-size="32" fill="${INK}">+</text><rect x="186" y="38" width="72" height="72" rx="12" fill="#FFD166" stroke="${INK}" stroke-width="4"/><text x="222" y="86" text-anchor="middle" font-size="34" font-weight="700" fill="${INK}">I</text><text x="125" y="142" text-anchor="middle" font-size="20" fill="#6B4A66">這句用了提示，下一句再試</text></g>`
+   :`<g transform="translate(692 70)"><rect width="170" height="56" rx="28" fill="#FFF3DC" stroke="${INK}" stroke-width="3"/><text x="85" y="36" text-anchor="middle" font-size="24" font-weight="700" fill="${INK}">看提示</text></g>`}
+  $('screen').innerHTML=s+'</g>'; press('scr',b=>b.dataset.p===p);
+}
+/* ---------- 秒數（和煙火大會同一套每字母秒數） ---------- */
+const SET={wave:'eyes nose neck hands legs read swim cook',rainbow:'big small long short new father mother sister',crayon:'bag desk chair map ruler pencil eraser crayon',block:'bike doll robot train puzzle black pink purple',jam:'apple banana peach carrot onion potato tomato egg'};
+$('bars').innerHTML=ORDER.map(k=>{const n=SET[k].replace(/ /g,'').length,a=Math.round(n*3.2),g=Math.round(n*2.55),W=145;return `<div class="bar"><strong>${M[k].isle}　${n} 字母</strong><div><i style="width:${a/W*100}%"></i><i class="g" style="width:${g/W*100}%"></i><span style="left:10px;transform:none">金 ${g} 秒</span><span style="left:${a/W*100}%">銀 ${a} 秒</span></div><small>${SET[k].split(' ').join('、')}</small></div>`}).join('');
+/* ---------- 文字資料 ---------- */
+$('diff').innerHTML=[
+ ['美術','黑粗框卡通、藍天海面，和現有遊戲最像','夕陽海島、半透明果凍、同色深框，每座島有自己的造景'],
+ ['隊員造型','同一個身體，換頭飾和顏色','都留咕嚕的圓頂、尖頭、波浪裙擺，體型和大特徵不同'],
+ ['剪影','開場先全彩亮相，之後變剪影','從頭到尾只看得到帳篷裡的影子，黏住那一刻才揭曉'],
+ ['進度','8 格能量條','手臂一題長一截，越來越靠近小島'],
+ ['和自己比','結算時顯示秒數差','結算加上打字時的半透明手臂'],
+ ['獎牌秒數','每座島都是 120／96 秒','照字母數算，106～134／84～107 秒'],
+ ['句子提示','停 8 秒自動出現','停 8 秒按鈕亮起來，學生自己按才出現'],
+ ['金冠王配件','寶石 → 權杖 → 雲朵＋披風','星星 → 權杖 → 雲朵，不加披風'],
+ ['製作成本','較低，一個身體共用','較高，六種體型和五座島都要畫（這頁的圖可直接搬去用）']
+].map(r=>`<tr><td data-l="項目"><strong>${r[0]}</strong></td><td data-l="Antigravity">${r[1]}</td><td data-l="Claude">${r[2]}</td></tr>`).join('');
+$('find').innerHTML=[
+ ['','必修','10 題的選項做不出來','蠟筆島只有 8 個單字，果醬島、彩虹島各 9 個。選 10 題，這三座島一定會重複出題。建議定 8 題。'],
+ ['','必修','五座島共用同一組秒數不公平','8 題平均字母數從浪花島 33.7 到果醬島 42.7。改用煙火大會現成的「每字母秒數 × 字母數」。'],
+ ['','必修','金冠王的出場時間互相矛盾','規劃書寫救出 3 位才加入，卻在救出第 1 位後就開放「金冠王句子試煉」。這也違反「隱藏要素拿到前完全不顯示」。建議都改成救出 3 位。'],
+ ['','必修','沒有寫進老師的「關卡安排」','老師定過新遊戲要一起加進關卡安排，否則老師找不到。規劃書只提到加 typing.html 卡片，也沒寫老師示範用的 #demo。'],
+ ['','必修','單字打完、句子沒打完就離開，會怎樣沒寫','建議：獎牌先存，小島記住「只差一句」，回來直接打句子，不用重打 8 個單字。'],
+ ['b','建議','自動提示會害慢的學生拿不到星','停 8 秒就自動出提示，但格式星要「零提示」。三年級找 Shift 超過 8 秒很正常，建議改成自己按。'],
+ ['b','建議','零提示、零失誤才給星太嚴','五句裡錯一次就沒有星，容易放棄。建議五句中四句自己打對就給。'],
+ ['b','建議','有 11 個單字永遠不會出現','每島固定抽 8 題，51 個字只會用到 40 個。建議拿到金牌後換第二組，成績分開記，做法同打字運動會的題目組。'],
+ ['b','建議','大招震動的寫法前後不一','專案規則要求大招有大震動和閃光，規劃書寫「輕微震動」，預覽也沒有閃光。'],
+ ['b','建議','再玩一次時大招要做什麼沒寫','隊員已經回家，沒有人可救。建議重玩只打 8 個單字，手臂改去撈剛解鎖的裝備。'],
+ ['c','小事','到處用 emoji 當圖示','手冊規定不用 emoji。正式版的島名、獎牌、按鈕要改成自繪圖。'],
+ ['c','小事','剪影卡片洩漏答案','隊員名稱遮住了，獎勵欄卻寫著「草莓野餐籃」。'],
+ ['c','小事','「3.2 秒/字」容易看錯','這裡的「字」是一個字母，不是一個單字。建議一律寫「每個字母」。']
+].map(([c,t,b,p])=>`<li><span class="tag ${c}">${t}</span><p><b>${b}</b></p><p>${p}</p></li>`).join('');
+$('ask').innerHTML=[
+ ['美術用哪一版','我建議玩法修正全部採用，美術用 Claude 版。如果想和其他遊戲長得一致、快點上線，就用 Antigravity 版的身體，換上這版的剪影規則。'],
+ ['每島幾題','建議 8 題。10 題要先補單字。'],
+ ['紀錄鍵名','建議 syups.gulu.v1，格式寫在規格書第八節。這是一級改動，要老師同意。'],
+ ['要問英文老師的事','三年級教過的句子 10～15 句，每句 3～5 個單字；還有期末考單字範圍。']
+].map(([h,p])=>`<div><h3>${h}</h3><p>${p}</p></div>`).join('');
+/* ---------- 開始 ---------- */
+$('campBtns').onclick=e=>{const b=e.target.closest('button');if(b)camp(+b.dataset.n)};
+$('sqBtns').onclick=e=>{const b=e.target.closest('button');if(b)squad(+b.dataset.s)};
+$('stars').onclick=e=>{const b=e.target.closest('button');if(b){KS[b.dataset.k]^=1;drawKing()}};
+$('scr').onclick=e=>{const b=e.target.closest('button');if(b)screen(b.dataset.p)};
+$('playI').onclick=()=>play('intro',intro,4);
+$('playU').onclick=()=>play('ult',ult,3.4,1);
+$('ultWho').onclick=e=>{const b=e.target.closest('button');if(b){cancelAnimationFrame(raf);who=b.dataset.w;ultAll()}};
+$('gold').onclick=()=>{cancelAnimationFrame(raf);gold^=1;$('gold').setAttribute('aria-pressed',!!gold);ultAll()};
+camp(0);squad(1);drawKing();screen('w');$('intro').innerHTML=intro(.4);
+frames('introF',intro,[[.4,'傍晚的營地，帳篷裡透出五個影子'],[1.65,'大風來了，咕嚕緊緊抓住草地'],[2.2,'帳篷轉著圈飛向小島'],[3.6,'咕嚕出發，右下角隨時可以跳過']]);
+ultAll();
+}
+</script>
+</body>
+</html>
