@@ -79,6 +79,9 @@ add('注音打字 生命用完再試一次', ZY, go("startNinja('brave', 'm')"),
     bot('fireworks'), "vis(document.getElementById('scRes'))", st ? {seed: {'syups.fireworks.v1': JSON.stringify({done: Object.fromEntries(['tpe', 'dxb', 'lon', 'nyc', 'akl', 'syd', 'tyo'].map(function (x) { return [x, {1: 1}]; }))})}} : {}); }); });
 [0, 1, 2].forEach(function (i) { add('字母迷宮 地圖' + (i + 1), 'games/maze/maze.html#keys=asdfghjkl', ['(MAZE_TEST.startMap(MAZE_TEST.LEVELS[0], ' + i + '), true)'], bot('maze'), "vis(document.getElementById('resWrap'))"); });
 
+// 影片闖關（不存紀錄）：從第一個選項開始試，答錯再選，8 題都要能完成
+[3, 4].forEach(function (g) { add('影片闖關 ' + g + '年級', 'games/quiz/quiz.html#g=' + g, [], "(tap('#next') || tap('#opts button'), 0)", "vis(document.getElementById('done'))", {nosave: true}); });
+
 // 重要語詞：打對自動送出（電腦直接放整個語詞，等於選好字送出）
 const WORD = "(() => { if (G && !G.done){ const t = document.getElementById('tin'); if (key('Unidentified')){ t.value = G.w; t.dispatchEvent(new InputEvent('input', {bubbles:true})); } } return 0; })()";
 ['num', 'city'].forEach(function (k) { [1, 2].forEach(function (lv) { add('重要語詞 ' + k + ' 第' + lv + '關', 'games/words/words.html#sets=num,city', [SIGN, "(start('" + k + "', " + lv + '), true)'], WORD, "vis(document.getElementById('result'))", {ms: 900}); }); });
