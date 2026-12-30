@@ -18,6 +18,7 @@ const NEXT = {   // 下一個要打的字（和 tools/record-previews.js 同一�
   virus: "(N && !N.locked && !N.over && N.es[0]) ? N.es[0].tok : ''",
   hurdle: "(() => { const cd = document.getElementById('cd'), h = document.querySelector('#hurdles .hurdle.now .tag2'); if (!cd.hidden && !/GO/.test(cd.textContent) || !h) return ''; const ok = h.querySelector('.ok'); return h.textContent.slice(ok ? ok.textContent.length : 0).toLowerCase(); })()",
   fireworks: "(() => { const cd = document.getElementById('cd'), w = document.getElementById('word'); if (!cd.hidden || document.getElementById('scGame').hidden) return ''; const ok = w.querySelector('.ok'); return w.textContent.slice(ok ? ok.textContent.length : 0).toLowerCase(); })()",
+  gulu: "(() => { const cd = document.getElementById('cd'), w = document.getElementById('word'); if (document.getElementById('scGame').hidden || !cd.hidden || !document.getElementById('shiftDemo').hidden) return ''; const ok = w.querySelector('.ok').textContent; return w.textContent.slice(ok.length); })()",
   maze: `(() => { const G = MAZE_TEST.G; if (!G || G.locked || G.walking || G.done || !G.labels.length) return '';
     const m = G.mp.m, D4 = [[-1,0],[0,1],[1,0],[0,-1]], goal = (r, c) => G.gems.length ? G.gems.some(g => g[0] === r && g[1] === c) : m[r][c] === 'E';
     const seen = {}, q = []; G.labels.forEach(l => { const r = G.pos[0] + D4[l.dir][0], c = G.pos[1] + D4[l.dir][1]; q.push([r, c, l]); seen[r + ',' + c] = 1; });
@@ -77,6 +78,13 @@ add('注音打字 生命用完再試一次', ZY, go("startNinja('brave', 'm')"),
 ['1', '2', '3', '4', 'w'].forEach(function (n) { [0, 7].forEach(function (st) {   // 第 8 站：先放「前 7 站都點亮」的紀錄，打開就會停在第 8 站
   add('煙火大會 ' + n + ' 第' + (st + 1) + '站', 'games/fireworks/fireworks.html#keys=asdfghjkl', ["tap('[data-len=\"" + n + "\"]')", "document.getElementById('side').textContent.includes('第 " + (st + 1) + " 站')", "tap('#goBtn')"],
     bot('fireworks'), "vis(document.getElementById('scRes'))", st ? {seed: {'syups.fireworks.v1': JSON.stringify({done: Object.fromEntries(['tpe', 'dxb', 'lon', 'nyc', 'akl', 'syd', 'tyo'].map(function (x) { return [x, {1: 1}]; }))})}} : {}); }); });
+// 咕嚕小隊：第一次玩（單字→大寫示範→一句→大招→恭喜解鎖）、再玩一次、第二組題目、句子試煉
+const GU = 'games/gulu/gulu.html', GUBOT = '(() => { tap("#sdSkip"); tap("#gift[open] .x"); const w = [...' + NEXT.gulu + '][0]; if (w) type(w); return 0; })()', GURES = "vis(document.getElementById('homeBtn')) && !document.getElementById('gift').open";
+const guSeed = function (n) { const o = {intro: 1, saved: {}, medal: {}, runs: {}, king: {stars: {}}}; ['wave', 'rainbow', 'crayon', 'block', 'jam'].slice(0, n).forEach(function (k) { o.saved[k] = 1; o.medal[k] = 2; }); return {seed: {'syups.gulu.v1': JSON.stringify(o)}}; };
+['wave', 'rainbow', 'crayon', 'block', 'jam'].forEach(function (k) { add('咕嚕小隊 第一次 ' + k, GU, ["tap('#skipBtn')", "tap('[data-go=" + k + "]')"], GUBOT, GURES, {after: "JSON.parse(localStorage['syups.gulu.v1']).saved." + k + " ? '' : '救回隊員沒有存'"}); });
+add('咕嚕小隊 再玩一次', GU, ["tap('[data-go=wave]')"], GUBOT, GURES, guSeed(1));
+add('咕嚕小隊 換一組題目', GU, ["tap('[data-set=b]')"], GUBOT, GURES, guSeed(1));
+add('咕嚕小隊 句子試煉', GU, ["tap('#trialBtn')"], GUBOT, GURES, Object.assign({after: "Object.keys(JSON.parse(localStorage['syups.gulu.v1']).king.stars).length === 3 ? '' : '全部自己打對，卻沒有三顆星'"}, guSeed(5)));
 [0, 1, 2].forEach(function (i) { add('字母迷宮 地圖' + (i + 1), 'games/maze/maze.html#keys=asdfghjkl', ['(MAZE_TEST.startMap(MAZE_TEST.LEVELS[0], ' + i + '), true)'], bot('maze'), "vis(document.getElementById('resWrap'))"); });
 
 // 重要語詞：打對自動送出（電腦直接放整個語詞，等於選好字送出）
