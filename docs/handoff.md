@@ -1,10 +1,10 @@
 # 交接（2026-12-30 21:30 收工：PR #142 煙火秒數已合併上線；PR #143 咕嚕小隊 Antigravity 版規劃＋預覽已合併，交棒 Claude 另出風格對比版並檢查）
 
-## 2026-12-30 夜：咕嚕小隊 Claude 版完成（最新，先看這條）
-- 規格書 `docs/gulu-squad-claude-plan.md`、互動預覽 `docs/gulu-squad-claude-preview.html`，和 Antigravity 版並排給老師對比。**還沒拍板，不要動工寫正式程式。**
+## 2026-12-30 夜：咕嚕小隊拍板採用 Claude 版（最新，先看這條）
+- 規格書 `docs/gulu-squad-claude-plan.md`、互動預覽 `docs/gulu-squad-claude-preview.html`，**老師已拍板：採用 Claude 版，每座島 8 題。** Antigravity 版留作對照。
 - Antigravity 版的檢查結果（5 必修、6 建議、3 小事）在 Claude 版規格書第九節。
 - 老師看過第一稿的意見：隊員要保留「咕嚕的輪廓」，但 Antigravity 版差異不夠明顯。已改成每位都有圓頂、尖頭、波浪裙擺，差別放在體型和一個大特徵。
-- 等老師決定：美術用哪一版、每島 8 或 10 題、`syups.gulu.v1` 紀錄格式；等英文老師給句子和期末考單字範圍。
+- **【待辦】** 動工前還缺：老師同意 `syups.gulu.v1` 紀錄格式（規格書第八節）；英文老師給三年級句子 10～15 句和期末考單字範圍。
 
 ## 2026-12-30 最新狀態（交棒給 Claude）
 - **今日已合併進 `main`（兩件獨立 PR）**：

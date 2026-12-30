@@ -140,7 +140,7 @@ table.stack thead{display:none}.stack tr{display:grid;padding:12px 0;border-bott
 </div></section>
 
 <section class="band deep"><div class="in">
-  <h2>請老師決定</h2>
+  <h2>決定了什麼，還缺什麼</h2>
   <div class="ask" id="ask"></div>
 </div></section>
 
@@ -369,8 +369,7 @@ $('find').innerHTML=[
  ['c','小事','「3.2 秒/字」容易看錯','這裡的「字」是一個字母，不是一個單字。建議一律寫「每個字母」。']
 ].map(([c,t,b,p])=>`<li><span class="tag ${c}">${t}</span><p><b>${b}</b></p><p>${p}</p></li>`).join('');
 $('ask').innerHTML=[
- ['美術用哪一版','我建議玩法修正全部採用，美術用 Claude 版。如果想和其他遊戲長得一致、快點上線，就用 Antigravity 版的身體，換上這版的剪影規則。'],
- ['每島幾題','建議 8 題。10 題要先補單字。'],
+ ['已決定（12 月 30 日）','採用 Claude 版，每座島 8 題。'],
  ['紀錄鍵名','建議 syups.gulu.v1，格式寫在規格書第八節。這是一級改動，要老師同意。'],
  ['要問英文老師的事','三年級教過的句子 10～15 句，每句 3～5 個單字；還有期末考單字範圍。']
 ].map(([h,p])=>`<div><h3>${h}</h3><p>${p}</p></div>`).join('');
