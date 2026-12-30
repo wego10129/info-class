@@ -61,6 +61,7 @@ info-class/
   - maze/：maze.html（字母探險迷宮）、art.js（自繪素材）
   - fireworks/：fireworks.html（世界煙火大會）、art.js（自繪素材；運動會 8 位選手複製自 race.html，改角色要兩邊一起改）
   - gulu/：gulu.html（咕嚕小隊・果凍大救援，三年級英文單字）、gulu.js（遊戲規則）、art.js（自繪角色與場景）
+  - quiz/：quiz.html（影片闖關，看完影片三選一，不打字、不存紀錄）
 - data/ 資料檔
   - levels-data.js：關卡清單（window.LEVELS），教師設定頁與 levels.html 共用。裡面的 `setup` 路徑是從 teacher/ 看的
   - zhuyin-data.js：注音題庫（window.ZHUYIN，不標聲調 383 個、標聲調 1229 個，越前面越常用），zhuyin.js 用

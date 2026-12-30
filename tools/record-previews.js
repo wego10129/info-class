@@ -41,7 +41,7 @@ const CLIPS = [
   {id:'key-virus',  page:KE, start:"startNinja('novice','n')", bot:'virus', send:'special', sec:14},
   {id:'en-maze',   page:'games/maze/maze.html#keys=asdfghjkl&demo', start:"MAZE_TEST.startMap(MAZE_TEST.LEVELS[0], 0)", bot:'maze', sec:16},
   {id:'en-fireworks', page:'games/fireworks/fireworks.html#keys=asdfghjkl&demo', start:"document.querySelector('[data-len=\"2\"]').click(); document.querySelector('[data-st=\"0\"]').click()", bot:'fireworks', sec:14, crf:32},
-  {id:'en-gulu',   page:'games/gulu/gulu.html#demo', start:"document.querySelector('[data-go=wave]').click()", bot:'gulu', sec:16, crf:32},
+  {id:'en-gulu',   page:'games/gulu/gulu.html#demo', start:"document.querySelector('#tOut').click(), document.querySelector('[data-i=wave]').click(), document.querySelector('[data-go=wave]').click()", bot:'gulu', sec:16, crf:32},
 ];
 
 /* 頁面裡：遊戲可以開始打字了嗎？下一個要按的字是什麼？（每個遊戲的狀態變數不一樣） */
@@ -56,7 +56,7 @@ const BOTS = {
   hurdle: "(() => { const cd = document.getElementById('cd'), h = document.querySelector('#hurdles .hurdle.now .tag2'); if (!cd || !cd.hidden || !h) return ''; const ok = h.querySelector('.ok'); return h.textContent.slice(ok ? ok.textContent.length : 0); })()",
   /* 煙火大會：倒數蓋板收起來以後，題目扣掉已經打對的字 */
   fireworks: "(() => { const cd = document.getElementById('cd'), w = document.getElementById('word'); if (!cd || !cd.hidden || document.getElementById('scGame').hidden) return ''; const ok = w.querySelector('.ok'); return w.textContent.slice(ok ? ok.textContent.length : 0); })()",
-  gulu: "(() => { const cd = document.getElementById('cd'), w = document.getElementById('word'); if (document.getElementById('scGame').hidden || !cd.hidden || !document.getElementById('shiftDemo').hidden) return ''; const ok = w.querySelector('.ok').textContent; return w.textContent.slice(ok.length); })()",
+  gulu: "(() => { const cd = document.getElementById('cd'), w = document.getElementById('word'); if (document.getElementById('scGame').hidden || !cd.hidden) return ''; const ok = w.querySelector('.ok').textContent; return w.textContent.slice(ok.length); })()",
   boss:   "(typeof B !== 'undefined' && B && !B.locked && !B.over && B.q) ? B.q.ans.slice(B.got) : ''",
   virus:  "(typeof N !== 'undefined' && N && !N.locked && !N.over && N.es[0]) ? N.es[0].tok : ''",
   /* 迷宮：往最近的寶石（撿完了就往出口）走，選第一步方向的路牌 */

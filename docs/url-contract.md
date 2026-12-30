@@ -277,6 +277,16 @@ localStorage、sessionStorage 是依網站（`wego10129.github.io`）分開存�
 
 ---
 
+## 四之五、學生頁：影片闖關（2026-12-31 新增）
+
+- games/quiz/quiz.html：`<title>` 影片闖關。沒有 localStorage、sessionStorage，不收集資料。入口：typing.html「學生自己選內容」。
+
+| 參數（`#` 後面） | 值 | 意思 | 沒給時 |
+|---|---|---|---|
+| `g` | `3`／`4` | 直接進三年級／四年級的題目 | 先選年級 |
+
+---
+
 ## 四之三、學生遊戲頁：世界煙火大會（2026-12-22 新增）
 
 ### games/fireworks/fireworks.html
@@ -321,7 +331,7 @@ localStorage、sessionStorage 是依網站（`wego10129.github.io`）分開存�
 - localStorage 鍵名：`syups.gulu.v1`（老師 2026-12-30 同意新增）
 
 ```
-{ intro: 1（看過開場）,   pick: "goo"／隊員 id（現在的隊長）,
+{ intro: 1（鍵盤教學的小測驗過關）／2（也看過開場）,   pick: "goo"／隊員 id（現在的隊長）,
   saved: {<隊員 wave／rainbow／crayon／block／jam>: 1},   medal: {<島>: 0 銅／1 銀／2 金},
   runs: {"<島>-a" 或 "<島>-b": {last: {ms, splits: [每題打完是第幾毫秒]}, best: {ms}, list: [最近 5 次 ms]}},
   king: {stars: {cap: 1, sp: 1, dot: 1}} }

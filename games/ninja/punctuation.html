@@ -1931,7 +1931,7 @@ function guluCard(){
   if (KIND !== 'en' || !has('gulu')) return '';
   let saved = {}; try{ saved = (JSON.parse(localStorage.getItem('syups.gulu.v1') || '{}') || {}).saved || {}; }catch(e){}
   const got = Object.keys(saved).length, o = guluOpen();
-  const btn = `<button class="diff" type="button" data-gulu="1" ${o ? '' : 'disabled'}><span>伸長果凍手臂救夥伴<small>5 座小島、每座 8 個英文單字＋1 句・沒有生命・會用到全部的字母</small></span>
+  const btn = `<button class="diff" type="button" data-gulu="1" ${o ? '' : 'disabled'}><span>伸長果凍手臂救夥伴<small>5 座小島、每座 8 個英文單字＋1 句・打錯不扣命・會用到全部的字母</small></span>
     <span class="lv-r">${o ? `<span class="lv-best">${got ? `救回 ${got}／5 位` : '還沒挑戰'}</span>` : '🔒'}</span></button>`;
   return card('gulu', '#0B8F75', ['G'], `第\u200d${CN[numOf('gulu')]}關・咕嚕小隊`, btn, o ? '' : entryLock('gulu'));
 }
@@ -3810,7 +3810,7 @@ $('#certPrint').onclick = () => window.print();
     $('#tUnlock').onclick = () => { P.unlock = true; save(); renderHome(); };
     let arm = false;
     $('#tReset').onclick = () => {
-      if (!arm){ arm = true; $('#tReset').textContent = KIND === 'en' ? '再按一次確認（所有範圍，含運動會、迷宮、煙火大會）' : '再按一次確認（清除所有範圍）'; setTimeout(() => { arm = false; const b = $('#tReset'); if (b) b.textContent = '清除這台電腦的紀錄'; }, 3000); return; }
+      if (!arm){ arm = true; $('#tReset').textContent = KIND === 'en' ? '再按一次確認（所有範圍，含運動會、迷宮、煙火大會、咕嚕小隊）' : '再按一次確認（清除所有範圍）'; setTimeout(() => { arm = false; const b = $('#tReset'); if (b) b.textContent = '清除這台電腦的紀錄'; }, 3000); return; }
       try{ Object.keys(localStorage).filter(k => k.indexOf(PK.store)===0).forEach(k => localStorage.removeItem(k)); }catch(e){}
       /* 英文：打字運動會、字母探險迷宮的紀錄另外存，也一起清掉（老師 2026-12-08：清除後解鎖的選手、造型、最快紀錄不應該留著） */
       if (KIND === 'en') try{ ['syups.race.v1', 'syups.maze.v1', 'syups.fireworks.v1', 'syups.gulu.v1'].forEach(k => localStorage.removeItem(k)); }catch(e){}

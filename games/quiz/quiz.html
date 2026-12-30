@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>影片闖關</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../../site.css">
+<style>
+/* 影片闖關（老師 2026-12-30）：看完影片答 8 題，答錯看說明再選一次，不扣分；不登入、不存紀錄 */
+[hidden]{display:none!important}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.chip{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 14px;font-weight:700}
+.card h2{font-size:28px}
+.big{font-size:20px;min-height:56px;padding:8px 26px}
+#dots{display:flex;gap:8px}
+#dots i{flex:1;height:12px;border-radius:9px;border:2px solid var(--ink);background:#fff}
+#dots i.on{background:var(--good,#1FA963)}
+#opts{display:grid;gap:12px}
+#opts button{display:flex;gap:14px;align-items:center;text-align:left;font:700 22px/1.45 'Noto Sans TC','Microsoft JhengHei',sans-serif;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:14px;padding:12px 18px;min-height:64px;cursor:pointer}
+#opts button:hover:enabled,#opts button:focus-visible{background:#FFF7CC}
+#opts b{flex:none;width:36px;height:36px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:18px}
+#opts button:disabled{cursor:default}
+#opts .yes{background:#D9F5E4;border-color:#1FA963}
+#opts .no{background:#FBE3E4;border-color:#B4232A;color:var(--soft)}
+#say{min-height:96px;border-radius:14px;padding:12px 18px;font-size:20px;background:var(--wash);display:flex;gap:16px;align-items:center;justify-content:space-between}
+#done{position:fixed;inset:0;z-index:20;background:#1FA963;color:#fff;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:24px}
+#done h2{font:700 72px/1.2 'LXGW WenKai TC','Noto Sans TC',sans-serif}
+#done p{font-size:28px;max-width:26em}
+#err{position:fixed;left:12px;bottom:12px;z-index:70;background:#fff;border:3px solid #B4232A;border-radius:12px;padding:8px 14px}
+</style>
+</head>
+<body>
+<div id="err" role="alert" hidden></div>
+<div class="wrap">
+  <div class="top"><h1 id="head">影片闖關</h1><span class="row"><button type="button" class="btn" id="leave" hidden>重新選年級</button><a class="btn" href="../../typing.html">← 回上一頁</a></span></div>
+  <section class="card" id="menu">
+    <h2>看完影片，選你的年級</h2>
+    <p>一共 8 題。答錯沒關係，看完說明再選一次。</p>
+    <div class="row" id="grades"></div>
+  </section>
+  <section class="card" id="quiz" hidden>
+    <div class="top"><span class="chip" id="num"></span><span class="chip" id="film"></span></div>
+    <div id="dots" aria-hidden="true"></div>
+    <h2 id="q" tabindex="-1"></h2>
+    <div id="opts"></div>
+    <div id="say"><p id="why" aria-live="polite"></p><button type="button" class="btn primary big" id="next" hidden>下一題 →</button></div>
+  </section>
+  <p class="note">題目依臺北酷課雲影片內容編寫：<a href="https://www.youtube.com/watch?v=hRWka9Y8Qqo" target="_blank" rel="noopener">網路犯罪大挑戰（上集）</a>、<a href="https://www.youtube.com/watch?v=p-rYL6aaDrc" target="_blank" rel="noopener">AI 未來新世界（上集）</a>。本頁不收集任何資料。</p>
+</div>
+<section id="done" role="status" hidden><h2 id="doneT">過關！</h2><p id="doneN"></p><p id="doneP"></p><button type="button" class="btn big" id="again">再玩一次</button></section>
+<script>
+window.addEventListener('error', function (e) { var b = document.getElementById('err'); b.hidden = false; b.textContent = '程式出錯了，請告訴老師：' + (e.message || '不明的錯誤'); });
+</script>
+<script>
+(function(){
+/* 題目：[問題, [選項…], 正確是第幾個（從 0 開始）, 答對後的說明, {選錯哪一個: 說明}] */
+const QUIZ = {
+  3:{name:'三年級', film:'網路犯罪大挑戰（上集）', end:'記住五不：不輕信、不分享、不點擊、不見面、不隱瞞。', q:[
+    ['網友說他是高中生，還傳了學生證照片。可以相信他嗎？', ['可以，有學生證就是真的', '不行，照片可能是合成或盜用的', '可以，他很帥'], 1, '照片可以造假，也可以偷用別人的。', {0:'學生證的照片也可以造假。', 2:'長得好看，不代表他說的是真的。'}],
+    ['網友每天說早安晚安，一直說你好可愛。他可能想做什麼？', ['讓你相信他，再套出你的個人資料', '練習打字', '幫你寫功課'], 0, '先讓你覺得他很好，再問你的資料，是壞人常用的方法。', {1:'想一想：他對你這麼好，接下來可能會問你什麼？', 2:'想一想：他對你這麼好，接下來可能會問你什麼？'}],
+    ['網友說要寄禮物給你，問你家地址，怎麼做最好？', ['給他，不拿白不拿', '給他學校地址', '不給，並且告訴大人'], 2, '地址是個人資料，不能給網友。', {0:'給了地址，他就知道你住在哪裡。', 1:'給了學校地址，他就知道去哪裡找你。'}],
+    ['有人說「不照我的話做，就公開聊天紀錄」。怎麼做最好？', ['照他說的做', '把對話刪光', '截圖留下來，告訴爸媽或老師'], 2, '截圖是證據，大人可以幫你處理。', {0:'照做一次，他會要求更多。', 1:'刪掉就沒有證據了。'}],
+    ['在網路上，下面哪一個做法是「錯的」？', ['不點擊奇怪的連結', '不告訴大人', '不私下和網友見面'], 1, '遇到奇怪的事，一定要告訴大人。', {0:'這是對的做法。題目要找「錯的」。', 2:'這是對的做法。題目要找「錯的」。'}],
+    ['被騙、被威脅，是誰的錯？', ['被騙的人', '騙人的人', '旁邊的同學'], 1, '錯的是騙人的人。被騙了不用怕，要說出來。', {0:'被騙的人沒有錯，不要怪自己。', 2:'同學沒有騙人。'}],
+    ['同學被奇怪的網友找上，你可以怎麼做？', ['笑他', '當作沒看到', '提醒他，陪他一起告訴大人'], 2, '有人陪，就比較敢說出來。', {0:'笑他，他就更不敢說了。', 1:'不管他，他可能會被騙。'}],
+    ['群組有人傳「壞人被抓到了」的照片，你應該先做什麼？', ['馬上轉傳', '先查是不是真的，還沒查清楚不轉傳', '加上貼圖再轉傳'], 1, '照片可能是假的，亂傳會傷害別人。', {0:'如果照片是假的，你就幫忙傳了假消息。', 2:'加了貼圖，還是在轉傳。'}]]},
+  4:{name:'四年級', film:'AI 未來新世界（上集）', end:'用 AI 要記得：指令說清楚，答案自己查。', q:[
+    ['影片裡很帥的直播主，其實是什麼？', ['真的明星', 'AI 做出來的虛擬人物', '早餐店老闆'], 1, 'AI 可以做出很像真人的臉和聲音。', {0:'看起來像真人，也可能不是真人。', 2:'再想一想影片裡他真正的身分。'}],
+    ['AI 很有自信地說「美國首都是紐約」，但這是錯的。這叫做什麼？', ['AI 幻覺', 'AI 睡著了', 'AI 開玩笑'], 0, 'AI 會把錯的事說得很像真的。美國首都是華盛頓。', {1:'AI 不會睡覺。', 2:'AI 不是在開玩笑，它不知道自己說錯了。'}],
+    ['請 AI 寫作文，它卻給了游泳池使用說明。為什麼？', ['AI 壞掉了', 'AI 想去游泳', '指令太模糊，沒說清楚'], 2, '說得越清楚，AI 給的答案越接近你要的。', {0:'AI 沒有壞，想一想我們給它的指令。', 1:'AI 不會想去游泳。'}],
+    ['哪一個指令最清楚？', ['幫我寫作文', '請寫一篇給五年級看的海洋保育文章，400 字，分三段', '寫一篇會得滿分的'], 1, '有寫給誰看、主題、字數和段落，就很清楚。', {0:'沒有說主題，也沒有說要寫多長。', 2:'AI 不知道你的老師怎麼給分。'}],
+    ['AI 幫忙寫好報告了，接下來應該做什麼？', ['直接交出去', '再加長一點', '自己看過，查查看內容對不對'], 2, 'AI 可能會寫錯，要自己檢查。', {0:'如果裡面有錯，你就交出錯的報告了。', 1:'寫得長，不代表內容是對的。'}],
+    ['請 AI 畫科學家，十次有九次畫男生。這代表什麼？', ['只有男生能當科學家', 'AI 學到的資料有偏心', 'AI 只會畫男生'], 1, 'AI 是從資料學的，資料偏心，答案也會偏心。', {0:'女生也可以當科學家，像居禮夫人。', 2:'AI 也會畫女生，想一想它是從哪裡學的。'}],
+    ['想知道 AI 說得對不對，可以怎麼做？', ['看它有沒有說資料從哪裡來，再自己上網或翻書查', '看它寫得長不長', '看它有沒有禮貌'], 0, '找到資料的來源，才能確定對不對。', {1:'寫得很長，也可能是錯的。', 2:'很有禮貌，也可能說錯。'}],
+    ['問 AI 同一個問題，它每次答案都不一樣，要怎麼辦？', ['選最喜歡的', '選第一個', '特別小心，再查一次'], 2, '答案一直變，表示它可能不確定，更要查清楚。', {0:'喜歡的答案，不一定是對的。', 1:'第一個答案也可能是錯的。'}]]}
+};
+const $ = s => document.querySelector(s);
+let g = '', qi = 0, first = 0, missed = false;
+$('#grades').innerHTML = Object.keys(QUIZ).map(k => `<button type="button" class="btn primary big" data-g="${k}">${QUIZ[k].name}：${QUIZ[k].film}</button>`).join('');
+function menu(){ $('#menu').hidden = false; $('#quiz').hidden = $('#done').hidden = $('#leave').hidden = true; $('#head').textContent = '影片闖關'; }
+function start(k){ g = k; qi = first = 0; $('#menu').hidden = $('#done').hidden = true; $('#quiz').hidden = $('#leave').hidden = false; $('#head').textContent = `影片闖關・${QUIZ[g].name}`; $('#film').textContent = QUIZ[g].film; draw(); }
+function dots(n){ $('#dots').innerHTML = QUIZ[g].q.map((x, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join(''); }
+function draw(){
+  const q = QUIZ[g].q[qi]; missed = false; dots(qi);
+  $('#num').textContent = `第 ${qi + 1} / ${QUIZ[g].q.length} 題`; $('#q').textContent = q[0];
+  $('#opts').innerHTML = q[1].map((t, i) => `<button type="button" data-i="${i}"><b>${i + 1}</b><span>${t}</span></button>`).join('');
+  $('#why').textContent = '選一個答案'; $('#next').hidden = true; $('#q').focus({preventScroll:true});
+}
+function answer(b){
+  const q = QUIZ[g].q[qi], i = +b.dataset.i;
+  if (i !== q[2]){ missed = true; b.className = 'no'; b.disabled = true; $('#why').textContent = `再想一想。${q[4][i]}`; return; }
+  if (!missed) first++;
+  b.className = 'yes'; document.querySelectorAll('#opts button').forEach(x => x.disabled = true); dots(qi + 1);
+  $('#why').textContent = `答對了！${q[3]}`; $('#next').textContent = qi + 1 < QUIZ[g].q.length ? '下一題 →' : '完成 →'; $('#next').hidden = false; $('#next').focus();
+}
+function done(){ const n = QUIZ[g].q.length; $('#quiz').hidden = $('#leave').hidden = true; $('#done').hidden = false; $('#doneT').textContent = `${QUIZ[g].name} 過關！`;
+  $('#doneN').textContent = `${n} 題全部完成，${first} 題第一次就答對`; $('#doneP').textContent = QUIZ[g].end; $('#again').focus(); }
+$('#grades').addEventListener('click', e => { const b = e.target.closest('button'); if (b) start(b.dataset.g); });
+$('#opts').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) answer(b); });
+$('#next').addEventListener('click', () => { if (++qi < QUIZ[g].q.length) draw(); else done(); });
+$('#leave').addEventListener('click', menu); $('#again').addEventListener('click', () => start(g));
+/* 代課老師可以直接給年級網址：quiz.html#g=3、quiz.html#g=4 */
+const open = () => { const m = /(?:^|[#&])g=([34])(?:&|$)/.exec(location.hash); if (m) start(m[1]); else menu(); };
+window.addEventListener('hashchange', open); open();
+})();
+</script>
+</body>
+</html>
