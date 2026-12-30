@@ -277,6 +277,19 @@ localStorage、sessionStorage 是依網站（`wego10129.github.io`）分開存�
 
 ---
 
+## 四之四、學生頁：環遊台灣打字列車、影片闖關（2026-12-30 新增）
+
+兩頁都沒有 localStorage、sessionStorage，不收集資料。入口：typing.html「學生自己選內容」。
+
+- games/taiwan/taiwan.html：`<title>` 環遊台灣打字列車。沒有網址參數，年級在頁面上選。
+- games/quiz/quiz.html：`<title>` 影片闖關。
+
+| 參數（`#` 後面） | 值 | 意思 | 沒給時 |
+|---|---|---|---|
+| `g`（只有 quiz.html） | `3`／`4` | 直接進三年級／四年級的題目 | 先選年級 |
+
+---
+
 ## 四之三、學生遊戲頁：世界煙火大會（2026-12-22 新增）
 
 ### games/fireworks/fireworks.html

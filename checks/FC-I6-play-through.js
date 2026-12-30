@@ -79,6 +79,16 @@ add('注音打字 生命用完再試一次', ZY, go("startNinja('brave', 'm')"),
     bot('fireworks'), "vis(document.getElementById('scRes'))", st ? {seed: {'syups.fireworks.v1': JSON.stringify({done: Object.fromEntries(['tpe', 'dxb', 'lon', 'nyc', 'akl', 'syd', 'tyo'].map(function (x) { return [x, {1: 1}]; }))})}} : {}); }); });
 [0, 1, 2].forEach(function (i) { add('字母迷宮 地圖' + (i + 1), 'games/maze/maze.html#keys=asdfghjkl', ['(MAZE_TEST.startMap(MAZE_TEST.LEVELS[0], ' + i + '), true)'], bot('maze'), "vis(document.getElementById('resWrap'))"); });
 
+// 環遊台灣打字列車、影片闖關（不存紀錄）
+[3, 4].forEach(function (g) {
+  const TW = 'games/taiwan/taiwan.html', text = "document.getElementById('res').textContent", open = ["tap('[data-g=\"" + g + "\"]')", "tap('[data-go=warm]')"];
+  const step = "(() => { const w = TW_TEST(); if (w) type(w); else tap('#res .primary'); return 0; })()";   // 打下一個字；一段打完就按「繼續」
+  add('環遊台灣 ' + g + '年級 全程', TW, open, step, text + ".includes('環島完成')",
+    {nosave: true, after: "/其中 5 題沒看提示/.test(" + text + ") && /單字：[金銀]牌/.test(" + text + ") ? '' : '全部打對，卻沒有獎牌或算成看提示'"});
+  add('環遊台灣 ' + g + '年級 小寫不能過熱身', TW, open.concat(["(type('t'), document.getElementById('hudQ').textContent.includes('1 / 3'))"]), step, "vis(document.getElementById('res'))", {nosave: true});
+  add('影片闖關 ' + g + '年級', 'games/quiz/quiz.html#g=' + g, [], "(tap('#next') || tap('#opts button'), 0)", "vis(document.getElementById('done'))", {nosave: true});
+});
+
 // 重要語詞：打對自動送出（電腦直接放整個語詞，等於選好字送出）
 const WORD = "(() => { if (G && !G.done){ const t = document.getElementById('tin'); if (key('Unidentified')){ t.value = G.w; t.dispatchEvent(new InputEvent('input', {bubbles:true})); } } return 0; })()";
 ['num', 'city'].forEach(function (k) { [1, 2].forEach(function (lv) { add('重要語詞 ' + k + ' 第' + lv + '關', 'games/words/words.html#sets=num,city', [SIGN, "(start('" + k + "', " + lv + '), true)'], WORD, "vis(document.getElementById('result'))", {ms: 900}); }); });

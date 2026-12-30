@@ -60,6 +60,8 @@ info-class/
   - words/：words.html，重要語詞訓練
   - maze/：maze.html（字母探險迷宮）、art.js（自繪素材）
   - fireworks/：fireworks.html（世界煙火大會）、art.js（自繪素材；運動會 8 位選手複製自 race.html，改角色要兩邊一起改）
+  - taiwan/：taiwan.html（環遊台灣打字列車，三、四年級英文單字＋句子，不存紀錄；單字表和 fireworks.html 的 `WORDS` 相同，改字要兩邊一起改）
+  - quiz/：quiz.html（影片闖關，三選一，不打字、不存紀錄）
 - data/ 資料檔
   - levels-data.js：關卡清單（window.LEVELS），教師設定頁與 levels.html 共用。裡面的 `setup` 路徑是從 teacher/ 看的
   - zhuyin-data.js：注音題庫（window.ZHUYIN，不標聲調 383 個、標聲調 1229 個，越前面越常用），zhuyin.js 用
