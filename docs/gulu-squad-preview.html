@@ -129,13 +129,14 @@ th{background:#FEF3C7;font-weight:900}
     <div class="bar">
       <h2>🫧 二、咕嚕小隊 6 位成員（5 座單字主題島＋隊長）</h2>
       <div class="tabs" id="tierTabs">
-        <span style="font-weight:900;font-size:14px">切換單字獎牌造型：</span>
+        <span style="font-weight:900;font-size:14px">切換造型狀態：</span>
+        <button class="btn" type="button" data-tier="-1" aria-pressed="false">👤 未救出（剪影）</button>
         <button class="btn" type="button" data-tier="0" aria-pressed="true">原貌（救回）</button>
         <button class="btn" type="button" data-tier="1" aria-pressed="false">🥈 銀牌專屬裝備</button>
         <button class="btn" type="button" data-tier="2" aria-pressed="false">🥇 金牌果凍光環</button>
       </div>
     </div>
-    <p style="font-size:14px;color:var(--soft)">全部採純造型（無數值差），沿用打字運動會「咕嚕」軟萌果凍骨架微調；銅牌固定送「該島營地紀念道具」，讓每打完一局都有實質收穫！</p>
+    <p style="font-size:14px;color:var(--soft)">全部採純造型（無數值差），沿用打字運動會「咕嚕」軟萌果凍骨架微調；<b>未救出前採神秘剪影呈現，提升未知感</b>；銅牌固定送「該島營地紀念道具」，讓每打完一局都有實質收穫！</p>
     <div class="grid" id="squadGrid"></div>
   </section>
 
@@ -147,7 +148,7 @@ th{background:#FEF3C7;font-weight:900}
     </div>
     <div class="king-box">
       <div class="king-stage">
-        <svg id="kingSvg" viewBox="-20 -25 140 145" aria-label="金冠王與配件預覽"></svg>
+        <svg id="kingSvg" viewBox="-22 -25 154 145" aria-label="金冠王與配件預覽"></svg>
         <div id="kingBadge" class="pill king" style="margin-top:6px;white-space:normal;text-align:center;line-height:1.35;max-width:100%">剛見面加入・王冠待點亮</div>
       </div>
       <div class="star-checks">
@@ -303,8 +304,18 @@ const SQUAD = [
 ];
 
 function guluSVG(m, tier = 0, happy = false){
+  if (tier < 0 && m.id !== 'goo'){
+    /* 未救出剪影：保留頭飾輪廓與身體剪影，隱藏配色與五官以提升未知感 */
+    return `<svg viewBox="0 0 100 100" aria-hidden="true">
+      <g filter="brightness(0) saturate(0) opacity(.82)">
+        <path d="M14 94 Q10 48 50 30 Q90 48 86 94 Q68 88 50 94 Q32 88 14 94 Z" fill="#1E293B" stroke="#0F172A" stroke-width="4" stroke-linejoin="round"/>
+        ${m.top()}
+      </g>
+      <text x="50" y="75" text-anchor="middle" font-size="30" font-weight="900" fill="#FFE066" stroke="${INK}" stroke-width="3" paint-order="stroke">?</text>
+    </svg>`;
+  }
   const glow = tier >= 2 ? `<circle cx="50" cy="60" r="46" fill="#FEF08A" opacity=".5"/><path d="M12 24 L15 16 L18 24 L26 27 L18 30 L15 38 L12 30 L4 27 Z" fill="#FACC15" stroke="${INK}" stroke-width="2"/><path d="M84 18 L86 12 L88 18 L94 20 L88 22 L86 28 L84 22 L78 20 Z" fill="#FACC15" stroke="${INK}" stroke-width="2"/>` : '';
-  const bodyColor = tier >= 2 ? m.c : m.c;
+  const bodyColor = m.c;
   const strokeCol = tier >= 2 ? '#B45309' : INK;
   return `<svg viewBox="0 0 100 100" aria-hidden="true">
     ${glow}
@@ -321,23 +332,25 @@ function guluSVG(m, tier = 0, happy = false){
 let curTier = 0;
 function renderSquad(){
   const grid = document.getElementById('squadGrid');
-  grid.innerHTML = SQUAD.map(m => `
+  grid.innerHTML = SQUAD.map(m => {
+    const locked = curTier < 0 && m.id !== 'goo';
+    return `
     <div class="card">
       <div class="avatar">${guluSVG(m, curTier)}</div>
       <div class="info">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-          <h3>${m.name}</h3>
+          <h3>${locked ? '？？？咕嚕' : m.name}</h3>
           <span class="pill">${m.island.split('（')[0]}</span>
         </div>
-        <p>${m.island.includes('（') ? m.island.split('（')[1].replace('）','') : '開局就陪伴在營地！'}</p>
+        <p>${locked ? '還沒救回來！打完單字＋句子大招揭曉真面目' : (m.island.includes('（') ? m.island.split('（')[1].replace('）','') : '開局就陪伴在營地！')}</p>
         <div class="rw">
           <span>🥉 銅（營地道具）：<b>${m.prop}</b></span>
-          <span>🥈 銀（隊員裝備）：<b>${m.silverName}</b></span>
-          <span>🥇 金（大招特效）：<b>${m.goldName}</b></span>
+          <span>🥈 銀（隊員裝備）：<b>${locked ? '救回後解鎖' : m.silverName}</b></span>
+          <span>🥇 金（大招特效）：<b>${locked ? '救回後解鎖' : m.goldName}</b></span>
         </div>
       </div>
-    </div>
-  `).join('');
+    </div>`;
+  }).join('');
 }
 document.getElementById('tierTabs').addEventListener('click', e => {
   const b = e.target.closest('button[data-tier]');
@@ -362,11 +375,12 @@ function renderKing(){
     <path d="M10 92 Q50 104 90 92" fill="none" stroke="#F472B6" stroke-width="5" stroke-linecap="round"/>
     <path d="M18 97 Q50 107 82 97" fill="none" stroke="#38BDF8" stroke-width="4" stroke-linecap="round"/>
   </g>` : '';
-  const scepter = n >= 2 ? `<g transform="translate(78 24) rotate(16)">
+  /* 權杖移到身體右側外面，並加一隻小果凍手握著，絕不遮擋金冠王臉部 */
+  const scepter = n >= 2 ? `<g transform="translate(107 20) rotate(20)">
     <rect x="-4" y="16" width="8" height="58" rx="4" fill="#F59E0B" stroke="${INK}" stroke-width="3.5"/>
     <circle cx="0" cy="10" r="14" fill="#FEF08A" stroke="${INK}" stroke-width="3.5"/>
     <polygon points="0,-1 3,6 10,6 4.5,10.5 6.5,17 0,13 -6.5,17 -4.5,10.5 -10,6 -3,6" fill="#F43F5E" stroke="${INK}" stroke-width="2"/>
-  </g>` : '';
+  </g><ellipse cx="89" cy="70" rx="9" ry="7" fill="#FACC15" stroke="${INK}" stroke-width="3.5"/>` : '';
   const aura = n >= 1 ? `<circle cx="50" cy="54" r="${46 + n*5}" fill="#FFFBEB" opacity="${.25 + n*.12}"/>` : '';
   const shiftY = n >= 3 ? -8 : 0;
   svg.innerHTML = `${aura}${cloud}<g transform="translate(0 ${shiftY})">
