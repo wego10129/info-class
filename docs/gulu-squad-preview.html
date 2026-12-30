@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>預覽｜三年級英文打字「咕嚕小隊・果凍大救援」</title>
+<style>
+:root{
+  --ink:#1B2836;--soft:#4A5A6A;--bg:#EAF4F7;--card:#FFFFFF;
+  --hl:#FFE066;--mint:#22C3A6;--gold:#F5B800;--sky:#BAE6FD;
+  --good:#16A34A;--warn:#EA580C;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 'Noto Sans TC','Microsoft JhengHei',sans-serif}
+main{max-width:1020px;margin:0 auto;padding:24px 18px 48px;display:grid;gap:22px}
+h1{font-size:30px;font-weight:900;margin:0;line-height:1.3}
+h2{font-size:22px;font-weight:900;margin:6px 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h3{margin:0;font-size:19px;font-weight:900}
+p{margin:0}
+code{background:#E2E8F0;padding:1px 6px;border-radius:6px;font-size:14px}
+.sub{color:var(--soft);margin-top:4px;font-size:15px}
+.note{background:#FFF8D6;border:3px solid var(--ink);border-radius:16px;padding:14px 18px;font-size:15px;box-shadow:3px 3px 0 var(--ink)}
+.note.alert{background:#FFEDD5;border-color:#C2410C;box-shadow:3px 3px 0 #C2410C}
+.note b{font-weight:900}
+.panel{background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:18px;box-shadow:4px 4px 0 var(--ink);display:grid;gap:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{min-height:44px;padding:8px 16px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font:900 15px 'Noto Sans TC',sans-serif;cursor:pointer;box-shadow:2px 2px 0 var(--ink);transition:transform .1s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(1px);box-shadow:none}
+.btn.primary{background:var(--hl)}
+.btn.mint{background:#A7F3D0}
+.btn[aria-pressed=true]{background:var(--hl);box-shadow:0 0 0 3px #F59E0B inset}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border:2px solid var(--ink);border-radius:999px;font-size:13px;font-weight:900;background:#F1F5F9;white-space:nowrap}
+.pill.gold{background:#FEF08A}
+.pill.silver{background:#E2E8F0}
+.pill.bronze{background:#FED7AA}
+.pill.king{background:#FDE047;border-color:#B45309;color:#78350F}
+
+/* 舞台共用 */
+.stage{position:relative;width:100%;aspect-ratio:16/7.5;min-height:260px;border:3px solid var(--ink);border-radius:16px;overflow:hidden;background:linear-gradient(#7DD3FC 0 58%,#38BDF8 58% 100%)}
+.stage svg{width:100%;height:100%;display:block}
+.stage-cap{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(255,255,255,.95);border:3px solid var(--ink);border-radius:999px;padding:5px 18px;font-weight:900;font-size:16px;white-space:nowrap;box-shadow:3px 3px 0 var(--ink);max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.stage-tag{position:absolute;left:12px;top:12px;background:#fff;border:2.5px solid var(--ink);border-radius:10px;padding:3px 10px;font-size:13px;font-weight:900}
+
+/* 開場大風動畫 */
+@keyframes hop{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-10px) scale(.96,1.06)}}
+@keyframes windSpin{0%{transform:translate(0,0) rotate(0deg) scale(1);opacity:1}100%{transform:translate(var(--tx),var(--ty)) rotate(540deg) scale(.56);opacity:1}}
+@keyframes gustMove{0%{transform:translateX(-280px);opacity:0}20%{opacity:.95}85%{opacity:.9}100%{transform:translateX(960px);opacity:0}}
+@keyframes shakeStage{0%,100%{transform:translate(0,0)}20%{transform:translate(-6px,3px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(4px,3px)}}
+.intro-hop{animation:hop .75s ease-in-out infinite}
+.intro-blown{animation:windSpin 1.45s cubic-bezier(.25,.7,.3,1) forwards}
+.gust-go{animation:gustMove 1.6s ease-in-out forwards}
+.stage.boom{animation:shakeStage .38s ease-in-out}
+
+/* 小隊卡片網格 */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+.card{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:12px 14px;box-shadow:3px 3px 0 var(--ink);display:grid;grid-template-columns:116px 1fr;gap:12px;align-items:center}
+.avatar{width:112px;height:112px;border-radius:14px;background:#F8FAFC;border:2px solid #CBD5E1;display:grid;place-items:center;position:relative;overflow:visible}
+.avatar svg{width:102px;height:102px;display:block;overflow:visible}
+.info{display:grid;gap:5px}
+.info p{font-size:13.5px;color:var(--soft)}
+.rw{font-size:13px;background:#F8FAFC;border:1.5px solid #D5DFE8;border-radius:10px;padding:5px 8px;display:grid;gap:2px}
+
+/* 金冠王互動區 */
+.king-box{display:grid;grid-template-columns:250px 1fr;gap:18px;align-items:center}
+.king-stage{background:radial-gradient(circle at 50% 45%,#FFFBEA,#FDE68A 70%,#F59E0B);border:3px solid var(--ink);border-radius:18px;padding:14px;display:grid;place-items:center;position:relative;min-height:240px}
+.king-stage svg{width:210px;height:210px;overflow:visible}
+.star-checks{display:grid;gap:10px}
+.star-row{display:flex;gap:10px;flex-wrap:wrap}
+.st-btn{min-height:46px;padding:8px 14px;border:3px solid var(--ink);border-radius:12px;background:#F8FAFC;font:900 15px 'Noto Sans TC',sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.st-btn.on{background:#FEF08A;box-shadow:3px 3px 0 var(--ink)}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tier{border:2.5px solid #CBD5E1;border-radius:12px;padding:8px 10px;background:#F8FAFC;font-size:13.5px}
+.tier.active{border-color:#B45309;background:#FFFBEB;box-shadow:2px 2px 0 #B45309}
+.tier b{display:block;font-size:14.5px;margin-bottom:2px}
+
+/* 黏呼呼大招預覽 */
+.ult-wrap{display:grid;gap:12px}
+.hud{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:#F8FAFC;border:2.5px solid var(--ink);border-radius:14px;padding:8px 14px}
+.energy{display:flex;gap:4px;align-items:center}
+.energy i{width:18px;height:14px;border:2px solid var(--ink);border-radius:4px;background:#22C3A6;display:inline-block}
+.sent-box{background:#FFFBEB;border:3px dashed #D97706;border-radius:14px;padding:12px 16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.sent-demo{font:900 22px/1.3 'Consolas','Courier New',monospace;letter-spacing:.5px}
+.sent-demo .cap{background:#FEF08A;border-bottom:3px solid #D97706;padding:0 2px;border-radius:4px}
+.sent-demo .sp{background:#BAE6FD;border-bottom:3px solid #0284C7;padding:0 4px;border-radius:4px;font-size:14px;vertical-align:middle}
+.sent-demo .dot{background:#FBCFE8;border-bottom:3px solid #DB2777;padding:0 3px;border-radius:4px}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{border:2px solid var(--ink);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#FEF3C7;font-weight:900}
+@media (max-width:740px){.king-box{grid-template-columns:1fr}.tiers{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.intro-hop,.intro-blown,.gust-go,.stage.boom{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <h1>預覽｜三年級英文打字「咕嚕小隊・果凍大救援」</h1>
+    <p class="sub">對應規格書：<code>docs/gulu-squad-plan.md</code>（純互動視覺預覽，確認造型、大招與標準後交由 Claude 實作）</p>
+  </div>
+
+  <div class="note">
+    <b>核心玩法亮點（只做三年級・40 分鐘一節課解鎖有感）：</b><br>
+    ① <b>單字 8 題（看英文＋中文照打，計時）</b> → 打完第 8 題立刻停錶鎖定銅／銀／金成績，能量條充飽！<br>
+    ② <b>第 9 題壓軸句子大招（不計時，停錶專心打）</b> → 打出完整句子，隊長發射<b>「黏呼呼手臂」</b>跨海把小島上的夥伴拉回營地加入小隊！<br>
+    ③ <b>金冠王＆三顆格式星</b> → 透過句子關認識打字運動會的隱藏王者<b>金冠王</b>，點亮王冠上的「大寫⭐／空白⭐／句點⭐」，一路解鎖<b>黃金果凍權杖</b>與<b>彩虹雲朵坐騎</b>！
+  </div>
+
+  <!-- 一、開場動畫 -->
+  <section class="panel">
+    <div class="bar">
+      <h2>🎬 一、開場故事動畫試播（約 4 秒，右下角附跳過鍵）</h2>
+      <div class="tabs">
+        <button class="btn primary" type="button" id="btnReplayIntro">▶ 重播大風吹動畫</button>
+        <button class="btn" type="button" id="btnResetIntro">回到開頭野餐</button>
+      </div>
+    </div>
+    <div class="stage" id="introStage">
+      <span class="stage-tag" id="introStep">步驟 1/3：營地開心野餐</span>
+      <svg id="introSvg" viewBox="0 0 960 450" aria-label="開場大風吹走咕嚕動畫"></svg>
+      <div class="stage-cap" id="introCap">咕嚕小隊正在草地上開心野餐……</div>
+    </div>
+  </section>
+
+  <!-- 二、咕嚕小隊全陣容與造型切換 -->
+  <section class="panel">
+    <div class="bar">
+      <h2>🫧 二、咕嚕小隊 6 位成員（5 座單字主題島＋隊長）</h2>
+      <div class="tabs" id="tierTabs">
+        <span style="font-weight:900;font-size:14px">切換單字獎牌造型：</span>
+        <button class="btn" type="button" data-tier="0" aria-pressed="true">原貌（救回）</button>
+        <button class="btn" type="button" data-tier="1" aria-pressed="false">🥈 銀牌專屬裝備</button>
+        <button class="btn" type="button" data-tier="2" aria-pressed="false">🥇 金牌果凍光環</button>
+      </div>
+    </div>
+    <p style="font-size:14px;color:var(--soft)">全部採純造型（無數值差），沿用打字運動會「咕嚕」軟萌果凍骨架微調；銅牌固定送「該島營地紀念道具」，讓每打完一局都有實質收穫！</p>
+    <div class="grid" id="squadGrid"></div>
+  </section>
+
+  <!-- 三、金冠王與三顆格式星＋皇家配件 -->
+  <section class="panel">
+    <div class="bar">
+      <h2>👑 三、句子關主角「金冠王」：王冠三顆格式星＋皇家配件</h2>
+      <span class="pill king">句子不計時・靠獨立完成與格式解鎖</span>
+    </div>
+    <div class="king-box">
+      <div class="king-stage">
+        <svg id="kingSvg" viewBox="-20 -25 140 145" aria-label="金冠王與配件預覽"></svg>
+        <div id="kingBadge" class="pill king" style="margin-top:6px;white-space:normal;text-align:center;line-height:1.35;max-width:100%">剛見面加入・王冠待點亮</div>
+      </div>
+      <div class="star-checks">
+        <p style="font-size:15px"><b>點下面按鈕模擬學生在句子關點亮「格式星」</b>（看左邊金冠王王冠與配件即時變化）：</p>
+        <div class="star-row">
+          <button class="st-btn" type="button" id="stCap">☆ 大寫星（Shift 句首大寫）</button>
+          <button class="st-btn" type="button" id="stSp">☆ 空白星（單字間 Space）</button>
+          <button class="st-btn" type="button" id="stDot">☆ 標點星（句尾 . / ?）</button>
+        </div>
+        <div class="tiers" id="kingTiers">
+          <div class="tier" data-need="1"><b>⭐ 1 顆星</b>王冠星光亮起＋寶石發光</div>
+          <div class="tier" data-need="2"><b>⭐⭐ 2 顆星</b>解鎖「🪄 黃金果凍權杖」</div>
+          <div class="tier" data-need="3"><b>⭐⭐⭐ 3 顆星（最高榮譽）</b>解鎖「☁️ 彩虹雲朵坐騎＋皇家紅披風」</div>
+        </div>
+        <div class="note alert" style="padding:10px 14px;font-size:13.5px">
+          <b>⚠ 句型題庫待確認：</b>下方大招與規格書裡的英文句子目前僅為<b>佔位示範</b>，正式題庫須向英文老師確認三年級課本句型後再填入（絕不沿用 PR #141 的暫編句子）。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 四、第 9 題句子大招：黏呼呼手臂互動試玩 -->
+  <section class="panel">
+    <div class="bar">
+      <h2>💥 四、壓軸突破演出：「打出句子 → 發射黏呼呼手臂拉回夥伴！」</h2>
+      <div class="tabs">
+        <select id="ultTarget" class="btn" aria-label="選擇要救援的夥伴" style="padding:6px 12px">
+          <option value="jam">救回：🍎 果醬咕嚕（果醬島）</option>
+          <option value="crayon">救回：✏️ 蠟筆咕嚕（蠟筆島）</option>
+          <option value="block">救回：🤖 積木咕嚕（積木島）</option>
+          <option value="rainbow">救回：🌈 彩虹咕嚕（彩虹島）</option>
+          <option value="wave">救回：🌊 浪花咕嚕（浪花島）</option>
+        </select>
+        <label class="btn" style="display:inline-flex;align-items:center;gap:6px;font-size:14px">
+          <input type="checkbox" id="ultGold"> 用金牌發光手臂
+        </label>
+        <button class="btn primary" type="button" id="btnFireUlt">⚡ 模擬打完句子・發射大招！</button>
+      </div>
+    </div>
+
+    <div class="ult-wrap">
+      <div class="hud">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <b>黏呼呼能量：</b>
+          <span class="energy"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="pill gold">8/8 滿格！</span>
+        </div>
+        <div style="font-size:14px;font-weight:900;color:var(--good)">⏱ 單字碼錶已停：88.4 秒（🥇金牌已鎖定，句子不計時）</div>
+      </div>
+
+      <div class="sent-box">
+        <div>
+          <div style="font-size:13px;color:#9A3412;font-weight:900">【佔位示範句・正式句子待問英文老師】打出這句，啟動黏呼呼手臂救人：</div>
+          <div class="sent-demo" id="ultSent"><span class="cap">I</span><span class="sp">␣</span>can<span class="sp">␣</span>swim<span class="dot">.</span> <span style="font-size:15px;font-family:'Noto Sans TC',sans-serif;color:var(--soft)">（我會游泳。）</span></div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <span class="pill" style="background:#FEF08A">黃＝大寫 Shift</span>
+          <span class="pill" style="background:#BAE6FD">藍＝空白鍵</span>
+          <span class="pill" style="background:#FBCFE8">粉＝句點</span>
+        </div>
+      </div>
+
+      <div class="stage" id="ultStage">
+        <span class="stage-tag" id="ultTag">第 9 題・大招待命</span>
+        <svg id="ultSvg" viewBox="0 0 960 450" aria-label="黏呼呼手臂拉回夥伴大招動畫"></svg>
+        <div class="stage-cap" id="ultCap">按右上角「⚡ 發射大招」試看黏呼呼手臂拉回動畫！</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 五、單字銅銀金與句子解鎖總表 -->
+  <section class="panel">
+    <h2>📊 五、解鎖與獎牌分工總表（三年級專用）</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:18%">項目</th>
+          <th style="width:26%">達成條件（三年級估計值）</th>
+          <th style="width:28%">立即解鎖獎勵</th>
+          <th style="width:28%">教學與體驗目的</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>單字・🥉銅牌</b></td>
+          <td>打完該島 8 題單字（不限秒數，100% 拿得到）</td>
+          <td><b>該島營地紀念小道具</b>（野餐籃、調色盤、小火車…立刻擺進營地）</td>
+          <td>慢的孩子也絕不空手而回，看到營地越變越熱鬧。</td>
+        </tr>
+        <tr>
+          <td><b>單字・🥈銀牌</b></td>
+          <td>8 題約 <b>120 秒內</b>（3.2 秒/字；若改 10 題為 150 秒）</td>
+          <td><b>該島咕嚕專屬裝備造型</b>（廚師帽、畫筆、安全帽、星墨鏡、蛙鏡）</td>
+          <td>比照老師剛拍板的煙火三年級銀牌節奏，中段生多練 2 次拿得到。</td>
+        </tr>
+        <tr>
+          <td><b>單字・🥇金牌</b></td>
+          <td>8 題約 <b>96 秒內</b>（2.55 秒/字；若改 10 題為 120 秒）</td>
+          <td><b>金色果凍光環＋專屬炫彩黏呼呼手臂</b>＋小島金牌皇冠</td>
+          <td>給快手「放帥氣彩色大招」的動力，不影響強弱平衡。</td>
+        </tr>
+        <tr>
+          <td><b>壓軸第 9 題<br>（句子大招）</b></td>
+          <td><b>不計時</b>，打完 1 句救人咒語（打錯改對即可）</td>
+          <td>發動<b>黏呼呼手臂</b>救回該島咕嚕加入小隊＋累積金冠王見面進度</td>
+          <td>單字完立刻銜接實戰句子，把「救夥伴」變成最強動機。</td>
+        </tr>
+        <tr>
+          <td><b>👑 金冠王<br>（三顆格式星）</b></td>
+          <td>救出 3 隻（或進獨立句子試煉）解鎖金冠王；不計時，檢核大寫／空白／句點零提示</td>
+          <td>點亮王冠 1～3 顆星 → 依序解鎖<b>黃金果凍權杖</b>、<b>彩虹雲朵坐騎＋皇家紅披風</b></td>
+          <td>讓三年級認識運動會王者，同時把格式習慣視覺化成收集目標。</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<script>
+const INK = '#1B2836';
+function eyes(x1, y1, x2, y2, r, happy){
+  if (happy) return `<path d="M${x1-r} ${y1} Q${x1} ${y1-r} ${x1+r} ${y1} M${x2-r} ${y2} Q${x2} ${y2-r} ${x2+r} ${y2}" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  const e = (x, y) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="${x + r*.32}" cy="${y + 1}" r="${(r*.45).toFixed(1)}" fill="${INK}"/><circle cx="${x + r*.45}" cy="${y - r*.25}" r="${(r*.2).toFixed(1)}" fill="#fff"/>`;
+  return e(x1, y1) + e(x2, y2);
+}
+
+/* 咕嚕小隊資料（共用運動會咕嚕果凍骨架） */
+const SQUAD = [
+  {id:'goo', name:'原味咕嚕', island:'草地營地（隊長）', words:'開局預設領隊', c:'#22C3A6', arm:'#34D399',
+   prop:'營地小旗子', silverName:'探險家頭帶', goldName:'薄荷星光手臂',
+   top:() => `<path d="M50 30 Q46 18 54 10 Q58 22 50 30 Z" fill="#22C3A6" stroke="${INK}" stroke-width="3"/>`,
+   gear:() => `<path d="M26 46 Q50 36 74 46" stroke="#EF4444" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M74 46 L88 40 L84 52 Z" fill="#EF4444" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`},
+  {id:'jam', name:'果醬咕嚕', island:'🍎 果醬島（食物 9 詞）', words:'apple, banana, peach, carrot, onion, potato, tomato, egg, cookie', c:'#F43F5E', arm:'#FB7185',
+   prop:'草莓野餐籃', silverName:'主廚小高帽', goldName:'莓果閃星手臂',
+   top:() => `<path d="M36 33 Q42 20 50 28 Q58 20 64 33 Q50 37 36 33 Z" fill="#22C55E" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="76" r="2.2" fill="#FFE066"/><circle cx="68" cy="74" r="2.2" fill="#FFE066"/><circle cx="50" cy="85" r="2.2" fill="#FFE066"/>`,
+   gear:() => `<path d="M32 34 C24 22 34 8 45 14 C50 4 64 8 64 20 C75 18 76 32 68 34 Z" fill="#fff" stroke="${INK}" stroke-width="3"/><rect x="34" y="30" width="32" height="8" rx="3" fill="#fff" stroke="${INK}" stroke-width="2.5"/>`},
+  {id:'crayon', name:'蠟筆咕嚕', island:'✏️ 蠟筆島（文具 8 詞）', words:'bag, desk, chair, map, ruler, pencil, eraser, crayon', c:'#38BDF8', arm:'#60A5FA',
+   prop:'大調色盤', silverName:'彩色斜背畫筆', goldName:'彩虹筆跡手臂',
+   top:() => `<path d="M40 32 L50 10 L60 32 Z" fill="#FACC15" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M46 19 L50 10 L54 19 Z" fill="#F97316" stroke="${INK}" stroke-width="2.5"/>`,
+   gear:() => `<g transform="rotate(26 76 58)"><rect x="70" y="24" width="12" height="44" rx="4" fill="#F59E0B" stroke="${INK}" stroke-width="3"/><path d="M70 24 L76 8 L82 24 Z" fill="#F43F5E" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></g>`},
+  {id:'block', name:'積木咕嚕', island:'🤖 積木島（玩具與顏色 11 詞）', words:'bike, doll, robot, train, puzzle, black, brown, pink, purple, white, orange', c:'#FB923C', arm:'#FDBA74',
+   prop:'小火車軌道', silverName:'工程小頭盔', goldName:'方塊積木手臂',
+   top:() => `<rect x="36" y="22" width="12" height="10" rx="2" fill="#FACC15" stroke="${INK}" stroke-width="3"/><rect x="52" y="22" width="12" height="10" rx="2" fill="#38BDF8" stroke="${INK}" stroke-width="3"/>`,
+   gear:() => `<path d="M24 40 Q50 10 76 40 Z" fill="#FACC15" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><rect x="20" y="38" width="60" height="7" rx="3.5" fill="#F59E0B" stroke="${INK}" stroke-width="3"/>`},
+  {id:'rainbow', name:'彩虹咕嚕', island:'🌈 彩虹島（家人與形容詞 9 詞）', words:'big, small, long, short, new, old, father, mother, sister', c:'#C084FC', arm:'#E879F9',
+   prop:'彩虹營地旗', silverName:'酷炫星星墨鏡', goldName:'七彩果凍手臂',
+   top:() => `<path d="M30 35 A20 18 0 0 1 70 35" fill="none" stroke="#F43F5E" stroke-width="6" stroke-linecap="round"/><path d="M35 36 A15 13 0 0 1 65 36" fill="none" stroke="#FACC15" stroke-width="5" stroke-linecap="round"/><path d="M40 37 A10 8 0 0 1 60 37" fill="none" stroke="#38BDF8" stroke-width="4" stroke-linecap="round"/>`,
+   gear:() => `<polygon points="38,50 41,57 49,57 43,62 45,69 38,65 31,69 33,62 27,57 35,57" fill="#FEF08A" stroke="${INK}" stroke-width="2.5"/><polygon points="62,50 65,57 73,57 67,62 69,69 62,65 55,69 57,62 51,57 59,57" fill="#FEF08A" stroke="${INK}" stroke-width="2.5"/><line x1="47" y1="60" x2="53" y2="60" stroke="${INK}" stroke-width="3"/>`},
+  {id:'wave', name:'浪花咕嚕', island:'🌊 浪花島（身體與動作 14 詞）', words:'head, eyes, ears, nose, mouth, neck, hands, legs, feet, read, swim, drive, cook, wink', c:'#0EA5E9', arm:'#7DD3FC',
+   prop:'迷你泳圈', silverName:'酷涼潛水蛙鏡', goldName:'浪花星光手臂',
+   top:() => `<path d="M36 33 Q42 12 58 18 Q50 22 58 28 Q48 33 36 33 Z" fill="#E0F2FE" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`,
+   gear:() => `<rect x="26" y="34" width="21" height="14" rx="7" fill="#67E8F9" stroke="${INK}" stroke-width="3"/><rect x="53" y="34" width="21" height="14" rx="7" fill="#67E8F9" stroke="${INK}" stroke-width="3"/><line x1="47" y1="41" x2="53" y2="41" stroke="${INK}" stroke-width="3"/>`}
+];
+
+function guluSVG(m, tier = 0, happy = false){
+  const glow = tier >= 2 ? `<circle cx="50" cy="60" r="46" fill="#FEF08A" opacity=".5"/><path d="M12 24 L15 16 L18 24 L26 27 L18 30 L15 38 L12 30 L4 27 Z" fill="#FACC15" stroke="${INK}" stroke-width="2"/><path d="M84 18 L86 12 L88 18 L94 20 L88 22 L86 28 L84 22 L78 20 Z" fill="#FACC15" stroke="${INK}" stroke-width="2"/>` : '';
+  const bodyColor = tier >= 2 ? m.c : m.c;
+  const strokeCol = tier >= 2 ? '#B45309' : INK;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    ${glow}
+    <path d="M14 94 Q10 48 50 30 Q90 48 86 94 Q68 88 50 94 Q32 88 14 94 Z" fill="${bodyColor}" stroke="${strokeCol}" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M27 52 Q35 40 48 37" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>
+    ${m.top()}
+    ${eyes(38, 62, 62, 62, 8.5, happy)}
+    <path d="M42 78 Q50 85 58 78" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    ${tier >= 1 ? m.gear() : ''}
+  </svg>`;
+}
+
+/* 二、渲染小隊卡片 */
+let curTier = 0;
+function renderSquad(){
+  const grid = document.getElementById('squadGrid');
+  grid.innerHTML = SQUAD.map(m => `
+    <div class="card">
+      <div class="avatar">${guluSVG(m, curTier)}</div>
+      <div class="info">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <h3>${m.name}</h3>
+          <span class="pill">${m.island.split('（')[0]}</span>
+        </div>
+        <p>${m.island.includes('（') ? m.island.split('（')[1].replace('）','') : '開局就陪伴在營地！'}</p>
+        <div class="rw">
+          <span>🥉 銅（營地道具）：<b>${m.prop}</b></span>
+          <span>🥈 銀（隊員裝備）：<b>${m.silverName}</b></span>
+          <span>🥇 金（大招特效）：<b>${m.goldName}</b></span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+document.getElementById('tierTabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-tier]');
+  if (!b) return;
+  curTier = +b.dataset.tier;
+  document.querySelectorAll('#tierTabs button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  renderSquad();
+});
+renderSquad();
+
+/* 三、金冠王互動預覽 */
+const kingStars = {cap:false, sp:false, dot:false};
+function starShape(cx, cy, on){
+  return `<polygon points="${cx},${cy-9} ${cx+2.8},${cy-2.6} ${cx+9.5},${cy-2.6} ${cx+4.1},${cy+1.6} ${cx+6.1},${cy+8.2} ${cx},${cy+4.2} ${cx-6.1},${cy+8.2} ${cx-4.1},${cy+1.6} ${cx-9.5},${cy-2.6} ${cx-2.8},${cy-2.6}" fill="${on ? '#FEF08A' : '#CBD5E1'}" stroke="${on ? '#B45309' : '#64748B'}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+function renderKing(){
+  const n = (kingStars.cap ? 1 : 0) + (kingStars.sp ? 1 : 0) + (kingStars.dot ? 1 : 0);
+  const svg = document.getElementById('kingSvg');
+  const cape = n >= 3 ? `<path d="M16 58 Q-6 78 6 98 Q34 92 50 96 Q66 92 94 98 Q106 78 84 58 Z" fill="#E11D48" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>` : '';
+  const cloud = n >= 3 ? `<g transform="translate(0 16)">
+    <path d="M6 94 Q-8 92 -6 79 Q-4 66 12 66 Q18 52 36 56 Q50 44 66 56 Q84 52 90 66 Q106 66 106 79 Q106 94 90 94 Z" fill="#fff" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M10 92 Q50 104 90 92" fill="none" stroke="#F472B6" stroke-width="5" stroke-linecap="round"/>
+    <path d="M18 97 Q50 107 82 97" fill="none" stroke="#38BDF8" stroke-width="4" stroke-linecap="round"/>
+  </g>` : '';
+  const scepter = n >= 2 ? `<g transform="translate(78 24) rotate(16)">
+    <rect x="-4" y="16" width="8" height="58" rx="4" fill="#F59E0B" stroke="${INK}" stroke-width="3.5"/>
+    <circle cx="0" cy="10" r="14" fill="#FEF08A" stroke="${INK}" stroke-width="3.5"/>
+    <polygon points="0,-1 3,6 10,6 4.5,10.5 6.5,17 0,13 -6.5,17 -4.5,10.5 -10,6 -3,6" fill="#F43F5E" stroke="${INK}" stroke-width="2"/>
+  </g>` : '';
+  const aura = n >= 1 ? `<circle cx="50" cy="54" r="${46 + n*5}" fill="#FFFBEB" opacity="${.25 + n*.12}"/>` : '';
+  const shiftY = n >= 3 ? -8 : 0;
+  svg.innerHTML = `${aura}${cloud}<g transform="translate(0 ${shiftY})">
+    ${cape}
+    <path d="M14 94 Q10 52 50 36 Q90 52 86 94 Q68 88 50 94 Q32 88 14 94 Z" fill="#FACC15" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M30 58 Q38 46 50 43" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>
+    <!-- 王冠＋三顆格式星凹槽 -->
+    <path d="M24 39 L20 12 L37 25 L50 5 L63 25 L80 12 L76 39 Z" fill="#F59E0B" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+    ${starShape(32, 29, kingStars.cap)}
+    ${starShape(50, 24, kingStars.sp)}
+    ${starShape(68, 29, kingStars.dot)}
+    ${eyes(38, 66, 62, 66, 8.5, n === 3)}
+    <path d="M40 80 Q50 88 60 80" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    ${scepter}
+  </g>`;
+
+  document.getElementById('stCap').classList.toggle('on', kingStars.cap);
+  document.getElementById('stSp').classList.toggle('on', kingStars.sp);
+  document.getElementById('stDot').classList.toggle('on', kingStars.dot);
+  document.getElementById('stCap').textContent = (kingStars.cap ? '⭐ ' : '☆ ') + '大寫星（Shift 句首大寫）';
+  document.getElementById('stSp').textContent = (kingStars.sp ? '⭐ ' : '☆ ') + '空白星（單字間 Space）';
+  document.getElementById('stDot').textContent = (kingStars.dot ? '⭐ ' : '☆ ') + '標點星（句尾 . / ?）';
+
+  document.querySelectorAll('#kingTiers .tier').forEach(el => {
+    el.classList.toggle('active', n >= +el.dataset.need);
+  });
+  const badges = ['剛見面加入・王冠待點亮', '⭐ 1 顆星：寶石王冠發光！', '⭐⭐ 2 顆星：解鎖黃金果凍權杖！', '⭐⭐⭐ 3 顆星：最高榮譽・彩虹雲朵坐騎＋皇家披風！'];
+  document.getElementById('kingBadge').textContent = badges[n];
+}
+document.getElementById('stCap').onclick = () => { kingStars.cap = !kingStars.cap; renderKing(); };
+document.getElementById('stSp').onclick = () => { kingStars.sp = !kingStars.sp; renderKing(); };
+document.getElementById('stDot').onclick = () => { kingStars.dot = !kingStars.dot; renderKing(); };
+renderKing();
+
+/* 一、開場大風吹動畫 */
+let introTimers = [];
+function drawIntro(phase){
+  const svg = document.getElementById('introSvg');
+  const stepEl = document.getElementById('introStep');
+  const capEl = document.getElementById('introCap');
+  const islands = [
+    {x:585, y:165, c:'#FDA4AF', label:'🍎果醬島'},
+    {x:720, y:125, c:'#93C5FD', label:'✏️蠟筆島'},
+    {x:845, y:185, c:'#FDBA74', label:'🤖積木島'},
+    {x:660, y:265, c:'#E9D5FF', label:'🌈彩虹島'},
+    {x:820, y:305, c:'#7DD3FC', label:'🌊浪花島'}
+  ];
+  const campX = [95, 175, 250, 325, 400, 470];
+  let body = `
+    <!-- 雲朵 -->
+    <g opacity=".9">
+      <ellipse cx="140" cy="70" rx="52" ry="22" fill="#fff"/>
+      <ellipse cx="420" cy="58" rx="64" ry="24" fill="#fff"/>
+      <ellipse cx="780" cy="68" rx="58" ry="22" fill="#fff"/>
+    </g>
+    <!-- 遠方 5 座主題小島 -->
+    ${islands.map(is => `<g>
+      <ellipse cx="${is.x}" cy="${is.y+28}" rx="56" ry="20" fill="${is.c}" stroke="${INK}" stroke-width="3"/>
+      <text x="${is.x}" y="${is.y+58}" text-anchor="middle" font-size="15" font-weight="900" fill="${INK}">${is.label}</text>
+    </g>`).join('')}
+    <!-- 營地草皮 -->
+    <path d="M-20 265 Q230 225 510 310 Q550 385 510 470 L-20 470 Z" fill="#86EFAC" stroke="${INK}" stroke-width="4"/>
+    <ellipse cx="280" cy="340" rx="185" ry="38" fill="#FEF3C7" stroke="#D97706" stroke-width="3" stroke-dasharray="8 6"/>
+  `;
+
+  SQUAD.forEach((m, idx) => {
+    const x = campX[idx], y = 265 + (idx % 2 ? 22 : 0);
+    if (idx === 0){
+      const cls = phase === 0 ? 'intro-hop' : '';
+      body += `<g transform="translate(${x-42} ${y-40})"><g class="${cls}" style="transform-origin:42px 60px"><svg width="86" height="86" viewBox="0 0 100 100">${guluSVG(m, 0, phase === 0).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg></g></g>`;
+    } else {
+      const target = islands[idx - 1];
+      const dx = (target.x - 28) - (x - 42), dy = (target.y - 36) - (y - 40);
+      if (phase === 0){
+        body += `<g transform="translate(${x-42} ${y-40})"><g class="intro-hop" style="animation-delay:${idx*0.12}s"><svg width="82" height="82" viewBox="0 0 100 100">${guluSVG(m, 0, true).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg></g></g>`;
+      } else if (phase === 1){
+        body += `<g transform="translate(${x-42} ${y-40})"><g class="intro-blown" style="--tx:${dx}px;--ty:${dy}px;transform-origin:41px 41px"><svg width="82" height="82" viewBox="0 0 100 100">${guluSVG(m, 0, false).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg></g></g>`;
+      } else {
+        body += `<g transform="translate(${target.x-28} ${target.y-36})"><g class="intro-hop" style="animation-delay:${idx*0.15}s"><svg width="54" height="54" viewBox="0 0 100 100">${guluSVG(m, 0, false).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg></g></g>`;
+      }
+    }
+  });
+
+  if (phase === 1){
+    body += `<g class="gust-go">
+      <path d="M0 170 Q120 120 240 165 T480 155" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".9"/>
+      <path d="M40 240 Q180 190 300 245 T560 220" fill="none" stroke="#E0F2FE" stroke-width="8" stroke-linecap="round" opacity=".9"/>
+      <path d="M20 310 Q160 270 280 315 T520 295" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".85"/>
+    </g>`;
+  }
+  if (phase === 2){
+    body += `<g transform="translate(140 195)">
+      <rect x="0" y="0" width="335" height="56" rx="18" fill="#fff" stroke="${INK}" stroke-width="3.5"/>
+      <text x="167" y="34" text-anchor="middle" font-size="18" font-weight="900" fill="${INK}">別怕！我用黏呼呼手臂拉大家回來！</text>
+    </g>`;
+  }
+
+  svg.innerHTML = body;
+  if (phase === 0){ stepEl.textContent = '步驟 1/3：營地開心野餐'; capEl.textContent = '咕嚕小隊正在草地上開心野餐……'; }
+  if (phase === 1){ stepEl.textContent = '步驟 2/3：大風呼呼吹！'; capEl.textContent = '哇啊——！一陣大風把 5 位隊員吹飛到遠方小島上了！'; }
+  if (phase === 2){ stepEl.textContent = '步驟 3/3：咕嚕隊長出發救援'; capEl.textContent = '打完單字集滿能量，再用句子發射黏呼呼手臂救人！'; }
+}
+function playIntro(){
+  introTimers.forEach(clearTimeout);
+  introTimers = [];
+  drawIntro(0);
+  introTimers.push(setTimeout(() => drawIntro(1), 900));
+  introTimers.push(setTimeout(() => drawIntro(2), 2550));
+}
+document.getElementById('btnReplayIntro').onclick = playIntro;
+document.getElementById('btnResetIntro').onclick = () => { introTimers.forEach(clearTimeout); drawIntro(0); };
+playIntro();
+
+/* 四、黏呼呼手臂大招互動試玩 */
+const DEMO_SENTS = {
+  jam:     ['<span class="cap">I</span><span class="sp">␣</span>like<span class="sp">␣</span>apples<span class="dot">.</span>', '（我喜歡蘋果。）'],
+  crayon:  ['<span class="cap">T</span>his<span class="sp">␣</span>is<span class="sp">␣</span>a<span class="sp">␣</span>ruler<span class="dot">.</span>', '（這是一把尺。）'],
+  block:   ['<span class="cap">T</span>he<span class="sp">␣</span>robot<span class="sp">␣</span>is<span class="sp">␣</span>pink<span class="dot">.</span>', '（機器人是粉紅色的。）'],
+  rainbow: ['<span class="cap">S</span>he<span class="sp">␣</span>is<span class="sp">␣</span>my<span class="sp">␣</span>mother<span class="dot">.</span>', '（她是我的媽媽。）'],
+  wave:    ['<span class="cap">I</span><span class="sp">␣</span>can<span class="sp">␣</span>swim<span class="dot">.</span>', '（我會游泳。）']
+};
+let ultBusy = false;
+function renderUltScene(state){
+  const tid = document.getElementById('ultTarget').value;
+  const gold = document.getElementById('ultGold').checked;
+  const mate = SQUAD.find(x => x.id === tid);
+  const lead = SQUAD[0];
+  document.getElementById('ultSent').innerHTML = `${DEMO_SENTS[tid][0]} <span style="font-size:15px;font-family:'Noto Sans TC',sans-serif;color:var(--soft)">${DEMO_SENTS[tid][1]}</span>`;
+
+  const svg = document.getElementById('ultSvg');
+  const armCol = gold ? '#FACC15' : lead.arm;
+  const armOutline = gold ? '#B45309' : INK;
+
+  // state: idle | stretch | grab | pull | rescued
+  let mateX = 760, mateY = 215, armPath = '', sparkles = '';
+  if (state === 'stretch'){
+    armPath = `<path d="M210 290 Q460 150 695 245" fill="none" stroke="${armOutline}" stroke-width="26" stroke-linecap="round"/>
+               <path d="M210 290 Q460 150 695 245" fill="none" stroke="${armCol}" stroke-width="18" stroke-linecap="round"/>
+               <circle cx="705" cy="248" r="22" fill="${armCol}" stroke="${armOutline}" stroke-width="4"/>`;
+  } else if (state === 'grab'){
+    mateX = 745; mateY = 210;
+    armPath = `<path d="M210 290 Q480 185 775 255" fill="none" stroke="${armOutline}" stroke-width="24" stroke-linecap="round"/>
+               <path d="M210 290 Q480 185 775 255" fill="none" stroke="${armCol}" stroke-width="16" stroke-linecap="round"/>
+               <circle cx="785" cy="258" r="26" fill="${armCol}" stroke="${armOutline}" stroke-width="4" opacity=".9"/>`;
+    sparkles = `<text x="775" y="190" text-anchor="middle" font-size="30" font-weight="900" fill="#FEF08A" stroke="${INK}" stroke-width="5" paint-order="stroke">啪！黏住了！</text>`;
+  } else if (state === 'pull'){
+    mateX = 470; mateY = 170;
+    armPath = `<path d="M210 290 Q350 220 510 218" fill="none" stroke="${armOutline}" stroke-width="28" stroke-linecap="round"/>
+               <path d="M210 290 Q350 220 510 218" fill="none" stroke="${armCol}" stroke-width="20" stroke-linecap="round"/>`;
+    sparkles = `<path d="M565 180 L630 190 M575 210 L650 225 M555 240 L620 255" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+      ${gold ? '<text x="480" y="135" text-anchor="middle" font-size="26">✨✨✨</text>' : ''}`;
+  } else if (state === 'rescued'){
+    mateX = 248; mateY = 250;
+    sparkles = `<text x="220" y="185" text-anchor="middle" font-size="32" font-weight="900" fill="#FEF08A" stroke="${INK}" stroke-width="6" paint-order="stroke">🎉 救回${mate.name}！</text>
+      <circle cx="130" cy="210" r="9" fill="#F472B6"/><circle cx="315" cy="205" r="10" fill="#FACC15"/><circle cx="270" cy="155" r="8" fill="#34D399"/>`;
+  }
+
+  svg.innerHTML = `
+    <ellipse cx="180" cy="68" rx="56" ry="22" fill="#fff" opacity=".9"/>
+    <ellipse cx="700" cy="64" rx="68" ry="24" fill="#fff" opacity=".9"/>
+    <!-- 營地 -->
+    <path d="M-20 290 Q200 255 365 320 L380 460 L-20 460 Z" fill="#86EFAC" stroke="${INK}" stroke-width="4"/>
+    <text x="155" y="422" text-anchor="middle" font-size="18" font-weight="900" fill="${INK}">🏕 咕嚕營地</text>
+    <!-- 遠方小島 -->
+    <ellipse cx="805" cy="308" rx="115" ry="42" fill="#FDE68A" stroke="${INK}" stroke-width="4"/>
+    <text x="805" y="380" text-anchor="middle" font-size="18" font-weight="900" fill="${INK}">${mate.island.split('（')[0]}</text>
+    <!-- 海浪 -->
+    <path d="M395 360 Q435 345 475 360 T555 360 T635 360" fill="none" stroke="#E0F2FE" stroke-width="6" stroke-linecap="round"/>
+    <!-- 隊長咕嚕 -->
+    <g transform="translate(88 232)"><svg width="132" height="132" viewBox="0 0 100 100">${guluSVG(lead, gold ? 2 : 0, state === 'rescued').replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg></g>
+    <!-- 黏呼呼手臂 -->
+    ${armPath}
+    <!-- 待救援夥伴 -->
+    <g transform="translate(${mateX} ${mateY})"><svg width="110" height="110" viewBox="0 0 100 100">${guluSVG(mate, gold ? 2 : 0, state === 'rescued').replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg></g>
+    ${sparkles}
+  `;
+}
+
+document.getElementById('ultTarget').onchange = () => { if (!ultBusy) renderUltScene('idle'); };
+document.getElementById('ultGold').onchange = () => { if (!ultBusy) renderUltScene('idle'); };
+document.getElementById('btnFireUlt').onclick = () => {
+  if (ultBusy) return;
+  ultBusy = true;
+  const st = document.getElementById('ultStage');
+  const tag = document.getElementById('ultTag');
+  const cap = document.getElementById('ultCap');
+  const mate = SQUAD.find(x => x.id === document.getElementById('ultTarget').value);
+  tag.textContent = '🔥 大招發動！黏呼呼手臂！';
+  cap.textContent = '咕嚕隊長伸出超長黏呼呼果凍手臂——！';
+  renderUltScene('stretch');
+  setTimeout(() => {
+    st.classList.add('boom');
+    cap.textContent = `啪！精準黏住${mate.name}了！`;
+    renderUltScene('grab');
+  }, 420);
+  setTimeout(() => {
+    st.classList.remove('boom');
+    cap.textContent = '咻——用力拉回營地！';
+    renderUltScene('pull');
+  }, 950);
+  setTimeout(() => {
+    tag.textContent = '🎉 救援成功！';
+    cap.textContent = `${mate.name}成功回到營地加入小隊，還可以換他當隊長上場喔！`;
+    renderUltScene('rescued');
+    ultBusy = false;
+  }, 1480);
+};
+renderUltScene('idle');
+</script>
+</body>
+</html>
