@@ -1,6 +1,10 @@
 # 交接（2026-12-31 交棒給 Claude：G3 總複習《咕嚕的星光大冒險》規劃書＋互動預覽已完成；咕嚕小隊、煙火大會已上線）
 
-## 2026-12-31 Antigravity 交棒給 Claude（最新，先看這條）
+## 2026-12-31 Claude 版規劃書＋預覽（最新，先看這條）
+- 《咕嚕的星光大冒險》：`docs/gulu-adventure-claude-plan.md`、`docs/gulu-adventure-claude-preview.html`。**等老師決定規劃書第一節 5 件事，決定前不寫正式遊戲。** 和下一段原案不同的地方，看規劃書第三節。
+- PR #153 三年級習作單字清單老師已接受並上線，不用再確認。
+
+## 2026-12-31 Antigravity 交棒給 Claude（原案）
 - **給 Claude 的開工第一件事**：
   1. 讀取 Antigravity 剛完成的新提案規格書 `docs/gulu-kirby-adventure-plan.md` 與互動預覽頁 `docs/gulu-kirby-adventure-preview.html`（純 HTML/CSS/JS、粗墨線 SVG、無 CDN、無 emoji；共 6 個互動分頁，含實玩滑鼠 6 動作＋即時伸長果凍手拖曳、12 顆重要按鍵、輕跳躍＋混合打字、三合一魔王戰、5 角色專屬互動動畫秀）。
   2. 照先前雙 AI 協作流程，檢視這份規劃與預覽的風險或可強化處，並產出 Claude 版的規劃與扎實預覽圖給老師看（角色、手腳、陰影、背景細節與 5 位角色專屬動畫都要扎實）。
