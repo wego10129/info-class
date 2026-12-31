@@ -1,0 +1,1721 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>互動預覽｜《咕嚕的星光大冒險》G3 資訊總複習（最小可行版）</title>
+<style>
+:root{
+  --ink:#1B2836;
+  --paper:#FFFDF7;
+  --bg:#213040;
+  --yel:#FFE066;
+  --yel-d:#F59E0B;
+  --mint:#22C3A6;
+  --sky:#38BDF8;
+  --coral:#FB7185;
+  --lav:#A78BFA;
+  --soft:#536475;
+  --r:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-x:hidden}
+body{display:flex;flex-direction:column;min-height:100vh}
+
+/* 頂部預覽切換列 */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 18px;background:#16222E;border-bottom:3px solid #0E1720;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:900;font-size:18px;letter-spacing:.5px}
+.brand .tag{background:var(--yel);color:var(--ink);font-size:12px;font-weight:900;padding:3px 10px;border-radius:999px;border:2px solid var(--ink)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{
+  min-height:44px;padding:8px 14px;border-radius:14px;border:3px solid var(--ink);
+  background:#F1F5F9;color:var(--ink);font-size:14px;font-weight:900;cursor:pointer;
+  box-shadow:0 3px 0 #0D1620;transition:transform .1s,background .15s;
+}
+.tab:hover{background:#FFF8D6}
+.tab.on{background:var(--yel);transform:translateY(-1px)}
+.tab:active{transform:translateY(2px);box-shadow:0 1px 0 #0D1620}
+
+/* 主舞台容器（1366x768 一屏完整顯示） */
+.main{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:14px 18px 18px;width:100%;max-width:1320px;margin:0 auto;
+}
+.panel{display:none;width:100%;flex-direction:column;gap:12px}
+.panel.on{display:flex}
+
+/* 共用硬陰影卡片與按鈕 */
+.card{
+  background:var(--paper);border:3.5px solid var(--ink);border-radius:var(--r);
+  box-shadow:0 6px 0 rgba(12,20,28,.45);
+}
+.btn{
+  min-height:44px;padding:9px 18px;border-radius:999px;border:3px solid var(--ink);
+  background:var(--yel);color:var(--ink);font-size:15px;font-weight:900;cursor:pointer;
+  box-shadow:0 4px 0 var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:transform .08s,box-shadow .08s;user-select:none;
+}
+.btn:hover{filter:brightness(1.04)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.sec{background:#fff}
+.btn.mint{background:#6EE7B7}
+.btn.coral{background:#FDA4AF}
+.btn.sky{background:#BAE6FD}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
+  border:2.5px solid var(--ink);background:#fff;color:var(--ink);font-size:13px;font-weight:800;
+}
+.pill.mouse{background:#FEF3C7}
+.pill.key{background:#DBEAFE}
+
+/* 畫面框（1366x768 一屏完整無捲動） */
+.viewport{
+  position:relative;width:100%;height:532px;border-radius:22px;overflow:hidden;
+  border:4px solid var(--ink);box-shadow:0 7px 0 rgba(12,20,28,.55);background:#87CEEB;
+}
+@media (max-height:730px){ .viewport{height:495px} }
+
+/* --- TAB 1: 世界地圖＆角色營地 --- */
+.camp-layout{
+  display:grid;grid-template-columns:1.55fr 1fr;gap:14px;height:100%;padding:16px;
+  background:#203242;
+}
+.camp-left{display:flex;flex-direction:column;gap:10px;min-width:0}
+.camp-scene-wrap{
+  flex:1;position:relative;border-radius:18px;border:3.5px solid var(--ink);overflow:hidden;
+  background:linear-gradient(180deg,#FF9F7E 0%,#FFD199 42%,#74C7E5 42%,#74C7E5 57%,#6DC054 57%,#54A842 100%);
+}
+.camp-scene-wrap svg{width:100%;height:100%;display:block}
+.camp-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stage-chip{
+  min-height:54px;padding:6px 8px;border-radius:14px;border:3px solid var(--ink);
+  background:#EEF4F8;cursor:pointer;text-align:center;box-shadow:0 3px 0 var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+}
+.stage-chip b{font-size:14px}
+.stage-chip span{font-size:12px;color:var(--soft);font-weight:700}
+.stage-chip.on{background:var(--yel)}
+.stage-chip.done{background:#D1FAE5}
+
+.camp-right{
+  display:flex;flex-direction:column;justify-content:space-between;padding:16px;
+  background:var(--paper);border-radius:18px;border:3.5px solid var(--ink);gap:10px;
+}
+.island-box{
+  height:165px;border-radius:16px;border:2.5px solid #CBD5E1;background:#F8FAFC;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.hat-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.hat-btn{
+  min-height:44px;padding:6px 10px;border-radius:12px;border:2.5px solid var(--ink);
+  background:#fff;cursor:pointer;font-size:13px;font-weight:800;box-shadow:0 3px 0 var(--ink);
+}
+.hat-btn.on{background:#FDE68A}
+
+/* --- TAB 2~5 橫向舞台通用 HUD --- */
+.hud{
+  position:absolute;top:12px;left:14px;right:14px;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none;
+}
+.hud>*{pointer-events:auto}
+.hud-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mode-banner{
+  padding:7px 14px;border-radius:999px;border:3px solid var(--ink);font-weight:900;font-size:14px;
+  box-shadow:0 3px 0 var(--ink);display:inline-flex;align-items:center;gap:8px;
+}
+.mode-banner.mouse{background:#FEF08A}
+.mode-banner.key{background:#BFDBFE}
+.mode-banner.move{background:#BBF7D0}
+
+/* 小滑鼠圖示（保留附檔精華，升級粗墨線風格） */
+.m-icon{
+  width:22px;height:32px;border:2.5px solid var(--ink);border-radius:11px;background:#fff;
+  display:inline-flex;flex-direction:column;overflow:hidden;flex-shrink:0;position:relative;
+}
+.m-icon .m-top{display:flex;height:52%;border-bottom:2px solid var(--ink)}
+.m-icon .m-l{flex:1;border-right:2px solid var(--ink);background:#E2E8F0}
+.m-icon .m-r{flex:1;background:#E2E8F0}
+.m-icon .m-w{position:absolute;left:50%;top:5px;width:4px;height:9px;margin-left:-2px;border-radius:3px;background:var(--ink)}
+.m-icon.left .m-l,.m-icon.double .m-l,.m-icon.hold .m-l,.m-icon.drag .m-l{background:#EF4444}
+.m-icon.right .m-r{background:#EF4444}
+.m-icon.scroll .m-w{background:#EF4444;animation:wheelBob .7s infinite}
+.m-icon.double .m-l,.m-icon.right .m-r{animation:blinkRed .7s infinite}
+@keyframes blinkRed{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes wheelBob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+
+/* 互動任務浮動框 */
+.task-overlay{
+  position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:25;
+  width:min(94%,860px);background:var(--paper);border:3.5px solid var(--ink);border-radius:20px;
+  box-shadow:0 6px 0 var(--ink);padding:14px 18px;display:flex;align-items:center;gap:16px;
+}
+.task-main{flex:1;min-width:0}
+.task-title{font-size:18px;font-weight:900;margin-bottom:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.task-msg{font-size:14px;color:var(--soft);font-weight:700;min-height:22px}
+.task-msg.good{color:#059669}
+.task-msg.warn{color:#DC2626}
+
+/* 舞台快捷切換列（預覽專用，方便老師一鍵看每個機關） */
+.preview-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  background:#182634;padding:10px 14px;border-radius:16px;border:2.5px solid #0E1720;color:#E2E8F0;
+}
+.preview-bar .chips{display:flex;gap:6px;flex-wrap:wrap}
+.pchip{
+  min-height:38px;padding:5px 11px;border-radius:10px;border:2px solid var(--ink);
+  background:#E2E8F0;color:var(--ink);font-size:13px;font-weight:800;cursor:pointer;
+}
+.pchip.on{background:var(--yel)}
+.pchip.done{background:#A7F3D0}
+
+/* 滑鼠關卡物件區 */
+.stage-canvas{position:absolute;inset:0}
+.m-stage-interact{
+  position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);z-index:15;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+}
+.shake{animation:shk .35s ease}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+.boss-shake{animation:bshk .55s ease}
+@keyframes bshk{0%,100%{transform:translate(0,0)}15%{transform:translate(-12px,-6px)}30%{transform:translate(12px,6px)}45%{transform:translate(-10px,5px)}65%{transform:translate(10px,-5px)}85%{transform:translate(-5px,2px)}}
+@media (prefers-reduced-motion:reduce){
+  .shake,.boss-shake,.m-icon.double .m-l,.m-icon.right .m-r,.m-icon.scroll .m-w{animation:none!important}
+}
+
+/* 自訂右鍵選單 */
+.ctx-menu{
+  position:fixed;z-index:999;display:none;flex-direction:column;gap:5px;min-width:176px;
+  background:#fff;border:3.5px solid var(--ink);border-radius:14px;padding:7px;
+  box-shadow:0 6px 0 var(--ink);
+}
+.ctx-item{
+  min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid transparent;
+  background:#F8FAFC;font-size:15px;font-weight:900;cursor:pointer;text-align:left;color:var(--ink);
+}
+.ctx-item:hover{background:#FEF3C7;border-color:var(--ink)}
+
+/* 滾輪捲軸 */
+.well-scroll{
+  width:270px;height:185px;overflow-y:auto;background:#FEF3C7;border:3.5px solid var(--ink);
+  border-radius:16px;padding:12px;box-shadow:0 5px 0 var(--ink);
+}
+.well-inner{height:470px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:6px 0 12px}
+
+/* 拖曳區 */
+.drag-arena{
+  position:relative;width:480px;height:210px;background:rgba(255,253,247,.92);
+  border:3.5px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);
+  user-select:none;touch-action:none;
+}
+.drop-slot{
+  position:absolute;top:18px;width:155px;height:82px;border-radius:16px;border:3px dashed var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:14px;
+  transition:transform .12s,background .15s;
+}
+.drop-slot.blue{left:56px;background:#E0F2FE}
+.drop-slot.orange{right:56px;background:#FFEDD5}
+.drop-slot.over{transform:scale(1.06);background:#FEF08A}
+.drop-slot.ok{border-style:solid;background:#BBF7D0}
+.drag-part{
+  position:absolute;width:96px;height:66px;border-radius:14px;border:3px solid var(--ink);
+  background:#fff;box-shadow:0 4px 0 var(--ink);display:flex;align-items:center;justify-content:center;
+  gap:6px;font-weight:900;font-size:15px;cursor:grab;z-index:5;
+}
+.drag-part:active{cursor:grabbing}
+
+/* 鍵盤模擬（第 2 關火刺遺跡） */
+.kb-wrap{
+  background:#CBD5E1;border:3px solid var(--ink);border-radius:14px;padding:8px 10px;
+  display:flex;flex-direction:column;gap:5px;width:fit-content;margin:0 auto;box-shadow:0 4px 0 var(--ink);
+}
+.kb-row{display:flex;gap:5px;justify-content:center}
+.kcap{
+  min-width:34px;height:32px;padding:0 8px;border-radius:8px;border:2.5px solid var(--ink);
+  background:#fff;font-size:12px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 0 var(--ink);cursor:pointer;color:var(--ink);
+}
+.kcap.w2{min-width:56px}.kcap.w3{min-width:74px}.kcap.wsp{min-width:165px}
+.kcap.hi{background:#FFE066;transform:translateY(-2px)}
+.kcap.hi-red{background:#FB7185;color:#fff}
+
+/* 遺跡石碑框 */
+.tablet{
+  background:#FFFBEB;border:3.5px solid var(--ink);border-radius:18px;padding:14px 20px;
+  box-shadow:0 5px 0 var(--ink);min-width:460px;max-width:640px;text-align:center;
+}
+.tablet-code{
+  font-family:"Consolas","Courier New",monospace;font-size:30px;font-weight:900;letter-spacing:2px;
+  background:#1E293B;color:#F8FAFC;padding:10px 18px;border-radius:12px;border:3px solid var(--ink);
+  display:inline-flex;align-items:center;gap:2px;margin:8px 0;
+}
+.caret{display:inline-block;width:4px;height:32px;background:#FFE066;border-radius:2px;margin:0 2px;animation:blinkRed .9s infinite}
+.bad-ch{color:#FCA5A5;text-decoration:underline wavy #F87171}
+
+/* 第 3 關打字卡 */
+.type-word{font-size:44px;font-weight:900;letter-spacing:3px;font-family:"Consolas",ui-monospace,sans-serif}
+.type-done{color:#10B981}
+.type-cur{background:#FEF08A;border-bottom:4px solid var(--ink);border-radius:6px;padding:0 3px}
+.type-rest{color:#64748B}
+.type-zh{font-size:18px;font-weight:800;color:var(--soft);margin-top:2px}
+
+/* 魔王大絕招閃光層 */
+.ult-flash{
+  position:absolute;inset:0;z-index:40;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 30% 55%,rgba(255,255,255,.95),rgba(255,224,102,.8) 45%,rgba(56,189,248,.4) 85%);
+  transition:opacity .25s;
+}
+.ult-flash.on{opacity:1}
+.hp-bar{width:220px;height:20px;background:#334155;border:3px solid var(--ink);border-radius:999px;overflow:hidden}
+.hp-fill{height:100%;background:linear-gradient(90deg,#FB7185,#F59E0B);transition:width .35s}
+.footer-note{font-size:12px;color:#94A3B8;text-align:center;padding:4px 12px 10px}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span id="brandIcon"></span>
+    <span>咕嚕的星光大冒險</span>
+    <span class="tag">G3 總複習・互動預覽</span>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab on" data-tab="camp">1. 世界地圖</button>
+    <button class="tab" data-tab="s1">2. 第1關：滑鼠</button>
+    <button class="tab" data-tab="s2">3. 第2關：按鍵</button>
+    <button class="tab" data-tab="s3">4. 第3關：跳躍打字</button>
+    <button class="tab" data-tab="s4">5. 第4關：魔王戰</button>
+    <button class="tab" data-tab="anim">6. 五角色專屬動畫</button>
+  </nav>
+</header>
+
+<main class="main">
+
+  <!-- ==================== TAB 1: 世界地圖＆變身帽 ==================== -->
+  <section class="panel on" id="tab-camp">
+    <div class="viewport">
+      <div class="camp-layout">
+        <div class="camp-left">
+          <div class="camp-scene-wrap">
+            <svg id="campSvg" viewBox="0 0 760 440" preserveAspectRatio="xMidYMax slice"></svg>
+          </div>
+          <div class="camp-bar" id="stageBar"></div>
+        </div>
+        <div class="camp-right">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+              <span class="pill" id="stageBadge">第 1 關・平地輕鬆</span>
+              <button class="pchip" id="toggleRescueBtn" type="button">切換：未救出剪影 / 全員救出</button>
+            </div>
+            <div class="island-box" id="islandPreview"></div>
+            <h2 id="stageTitle" style="font-size:22px;font-weight:900;margin-top:10px;text-align:center">晨霧工坊</h2>
+            <p id="stageDesc" style="font-size:14px;color:var(--soft);font-weight:700;text-align:center;margin-top:4px;line-height:1.5"></p>
+          </div>
+          <div style="border-top:2px dashed #CBD5E1;padding-top:10px">
+            <div style="font-size:13px;font-weight:900;color:var(--soft);text-align:center;margin-bottom:6px">
+              試戴卡比風變身帽（純造型＋走路特效）
+            </div>
+            <div class="hat-row" id="hatRow"></div>
+          </div>
+          <div style="text-align:center">
+            <button class="btn" id="goStageBtn" type="button" style="width:100%;font-size:17px">出發試玩這一關！</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="preview-bar">
+      <span><b>世界地圖設計</b>：未救出的棉棉、鐵罐、刺刺、金冠王採剪影＋問號；過關解鎖夥伴與卡比風變身帽，可隨時試戴。</span>
+      <span class="pill">4 關合計估 22～30 分鐘（一堂課剛好）</span>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: 第 1 關 滑鼠 6 動作 ==================== -->
+  <section class="panel" id="tab-s1">
+    <div class="viewport" id="s1Viewport" style="background:linear-gradient(180deg,#7DD3FC 0%,#E0F2FE 55%,#86EFAC 55%,#4ADE80 100%)">
+      <svg class="stage-canvas" id="s1Bg" viewBox="0 0 1280 580" preserveAspectRatio="xMidYMax slice"></svg>
+      <svg class="stage-canvas" id="s1ArmOverlay" style="z-index:22;pointer-events:none"></svg>
+      <div class="hud">
+        <div class="hud-group">
+          <span class="pill">第 1 關・晨霧工坊（純平地輕鬆探索）</span>
+          <span class="mode-banner mouse" id="s1Mode">[滑鼠] 現在請握滑鼠解機關！</span>
+        </div>
+        <div class="hud-group">
+          <span class="pill" id="s1Progress">已完成 0 / 6 機關</span>
+          <button class="btn sec" type="button" id="s1BackBtn" style="min-height:40px;padding:6px 14px;font-size:13px">回世界地圖</button>
+        </div>
+      </div>
+      <!-- 互動機關舞台 -->
+      <div class="m-stage-interact" id="s1Interact"></div>
+      <!-- 底部說明與角色對話 -->
+      <div class="task-overlay">
+        <div id="s1GuluTalk" style="width:76px;height:76px;flex-shrink:0"></div>
+        <div class="task-main">
+          <div class="task-title" id="s1Title"></div>
+          <div class="task-msg" id="s1Msg"></div>
+        </div>
+        <div id="s1HintPill" class="pill mouse" style="flex-shrink:0;padding:8px 14px;font-size:14px"></div>
+      </div>
+    </div>
+    <div class="preview-bar">
+      <span><b>直接實測 6 種滑鼠機關</b>（擷取自附檔並改為粗墨線 SVG＋穩定拖曳）：</span>
+      <div class="chips" id="s1Chips"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: 第 2 關 重要按鍵 ==================== -->
+  <section class="panel" id="tab-s2">
+    <div class="viewport" id="s2Viewport" style="background:linear-gradient(180deg,#FDBA74 0%,#FED7AA 52%,#D97706 52%,#92400E 100%)">
+      <svg class="stage-canvas" id="s2Bg" viewBox="0 0 1280 580" preserveAspectRatio="xMidYMax slice"></svg>
+      <div class="hud">
+        <div class="hud-group">
+          <span class="pill">第 2 關・火刺遺跡（純平地探索）</span>
+          <span class="mode-banner key">[鍵盤] 雙手放鍵盤解開石碑！</span>
+        </div>
+        <div class="hud-group">
+          <span class="pill" id="s2Progress">石碑 1 / 6</span>
+          <button class="btn sec" type="button" onclick="switchTab('camp')" style="min-height:40px;padding:6px 14px;font-size:13px">回世界地圖</button>
+        </div>
+      </div>
+      <!-- 遺跡石碑＋鍵盤圖 -->
+      <div class="m-stage-interact" id="s2Interact" style="top:46%;gap:10px"></div>
+      <div class="task-overlay" style="bottom:12px;padding:10px 16px">
+        <div id="s2GuluTalk" style="width:68px;height:68px;flex-shrink:0"></div>
+        <div class="task-main">
+          <div class="task-title" id="s2Title" style="font-size:16px"></div>
+          <div class="task-msg" id="s2Msg"></div>
+        </div>
+        <button class="btn sky" type="button" id="s2NextBtn" style="flex-shrink:0">下一道石碑 →</button>
+      </div>
+    </div>
+    <div class="preview-bar">
+      <span><b>直接按實體鍵盤（或點畫面鍵帽）實測 12 顆重要按鍵情境</b>：</span>
+      <div class="chips" id="s2Chips"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: 第 3 關 輕跳躍＋混合打字 ==================== -->
+  <section class="panel" id="tab-s3">
+    <div class="viewport" id="s3Viewport" style="background:linear-gradient(180deg,#312E81 0%,#4F46E5 45%,#38BDF8 100%)">
+      <svg class="stage-canvas" id="s3Svg" viewBox="0 0 1280 580" preserveAspectRatio="xMidYMax slice"></svg>
+      <div class="hud">
+        <div class="hud-group">
+          <span class="pill">第 3 關・星光森林（★ 輕動作跳躍＋混合打字）</span>
+          <span class="mode-banner move" id="s3Mode">[鍵盤] 用 ← → 走路、空白鍵跳過溝壑！</span>
+        </div>
+        <div class="hud-group">
+          <span class="pill" id="s3Stars">★ 星星 0 / 3</span>
+          <button class="btn sec" type="button" id="s3ToggleBattleBtn" style="min-height:40px;padding:6px 14px;font-size:13px">直接看打字對決</button>
+        </div>
+      </div>
+
+      <!-- 打字對決卡（碰到雜訊怪時彈出） -->
+      <div class="task-overlay" id="s3BattleCard" style="display:none;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:16px 24px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="pill key" id="s3PhaseTag">前半暖身：字母組合</span>
+          <span class="pill" id="s3QCount">第 1 / 4 題（示範）</span>
+        </div>
+        <div class="type-word" id="s3Word"></div>
+        <div class="type-zh" id="s3Zh"></div>
+        <div class="task-msg" id="s3TypeMsg">請直接用實體鍵盤打字（打錯不扣命、改對就好！）</div>
+      </div>
+
+      <!-- 探索底部小提示 -->
+      <div class="task-overlay" id="s3ExploreBar" style="padding:10px 18px">
+        <div id="s3GuluIcon" style="width:64px;height:64px;flex-shrink:0"></div>
+        <div class="task-main">
+          <div class="task-title" style="font-size:16px">試玩輕動作跳躍：按 ← → 移動，按空白鍵跳過溝壑＆碰右側雜訊怪！</div>
+          <div class="task-msg" id="s3MoveMsg">掉進溝壑也不會扣命喔！軟綿雲朵會把咕嚕彈回起跳點再試一次。</div>
+        </div>
+        <button class="btn mint" type="button" id="s3ResetPosBtn">重放起點</button>
+      </div>
+    </div>
+    <div class="preview-bar">
+      <span>★ <b>體驗重點</b>：第 3 關開始加入輕動作跳躍（掉落雲朵彈回不扣命）＋混合英文打字（2～3 字母暖身 → 三年級課本單字附中文）。</span>
+      <span class="pill">正式版全程接 MashGuard 亂敲偵測</span>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: 第 4 關 三合一魔王＋大絕招 ==================== -->
+  <section class="panel" id="tab-s4">
+    <div class="viewport" id="s4Viewport" style="background:linear-gradient(180deg,#1E1B4B 0%,#581C87 52%,#DB2777 100%)">
+      <svg class="stage-canvas" id="s4Svg" viewBox="0 0 1280 580" preserveAspectRatio="xMidYMax slice"></svg>
+      <div class="ult-flash" id="ultFlash"></div>
+      <div class="hud">
+        <div class="hud-group">
+          <span class="pill">第 4 關・彩虹城堡（三合一綜合魔王戰）</span>
+          <span class="mode-banner mouse" id="s4PhaseBanner">階段 1/3｜[滑鼠] 換滑鼠破防！</span>
+        </div>
+        <div class="hud-group">
+          <div style="display:flex;align-items:center;gap:8px;background:#fff;padding:5px 12px;border-radius:999px;border:3px solid var(--ink)">
+            <b style="font-size:13px">雜訊巨雲</b>
+            <div class="hp-bar"><div class="hp-fill" id="bossHp" style="width:100%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="task-overlay" style="justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:14px;flex:1">
+          <div id="s4Icon" style="width:74px;height:74px;flex-shrink:0"></div>
+          <div>
+            <div class="task-title" id="s4Title">階段 1：滑鼠破防（右鍵拆盾 → 拖曳星光彈 → 長按充能）</div>
+            <div class="task-msg" id="s4Msg">每一階段清楚提示「換滑鼠」或「換鍵盤」，雙手不會打架！</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-shrink:0">
+          <button class="btn sky" type="button" id="s4StepBtn">推進下一階段 →</button>
+          <button class="btn coral" type="button" id="s4UltBtn">▶ 播全員合體大絕招！</button>
+        </div>
+      </div>
+    </div>
+    <div class="preview-bar">
+      <span>★ <b>魔王戰設計</b>：前段跳過 2 塊移動彩虹浮板，進入 3 階段對決；一般打擊不震動，只有最終「全員合體星光光波」才播大震動＋閃光動畫！</span>
+      <div class="chips" id="s4Chips"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 6: 五角色專屬動畫秀 ==================== -->
+  <section class="panel" id="tab-anim">
+    <div class="viewport" id="animViewport" style="background:linear-gradient(180deg,#7DD3FC 0%,#E0F2FE 56%,#5CC248 56%,#48A83B 100%)">
+      <svg class="stage-canvas" id="animSvg" viewBox="0 0 1280 532" preserveAspectRatio="xMidYMax slice"></svg>
+      <div class="hud">
+        <div class="hud-group">
+          <span class="pill" id="animCharBadge">主角・咕嚕</span>
+          <span class="mode-banner mouse" id="animTriggerPill">登場時機：第 1 關拖曳零件＆第 3 關打字</span>
+        </div>
+        <div class="hud-group">
+          <button class="btn" type="button" id="animReplayBtn" style="min-height:40px;padding:6px 16px;font-size:14px">▶ 重播動畫</button>
+          <button class="btn sec" type="button" onclick="switchTab('camp')" style="min-height:40px;padding:6px 14px;font-size:13px">回世界地圖</button>
+        </div>
+      </div>
+
+      <div class="task-overlay" style="bottom:14px;padding:12px 18px">
+        <div id="animAvatar" style="width:72px;height:72px;flex-shrink:0"></div>
+        <div class="task-main">
+          <div class="task-title" id="animTitle">咕嚕專屬動畫：黏呼呼果凍手抓取零件放進箱子</div>
+          <div class="task-msg" id="animDesc">拖曳零件時，咕嚕從身側伸出帶高光的青綠果凍長手牢牢抓住零件放進修理槽，放開時「啵！」彈回！</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-shrink:0">
+          <button class="btn sky" type="button" id="animNextBtn">下一位角色 →</button>
+        </div>
+      </div>
+    </div>
+    <div class="preview-bar">
+      <span>★ <b>五角色專屬互動動畫</b>（所有日常演出皆不震動畫面、配件不遮臉、支援減少動態）：</span>
+      <div class="chips" id="animChips"></div>
+    </div>
+  </section>
+
+</main>
+
+<div class="ctx-menu" id="ctxMenu"></div>
+<div class="footer-note">本頁為開發前視覺與互動預覽（純 HTML/CSS/JS，無 CDN、無個資、離線可開），正式版規格見 docs/gulu-kirby-adventure-plan.md</div>
+
+<script>
+const INK = '#1B2836';
+
+/* ========== 1. 粗墨線自繪角色 SVG（沿用 race.html + 補手腳陰影與卡比變身帽） ========== */
+function eyes(x1,y1,x2,y2,r){
+  const e = (x,y) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="${x+r*.32}" cy="${y+1}" r="${(r*.45).toFixed(1)}" fill="${INK}"/><circle cx="${x+r*.48}" cy="${y-r*.25}" r="${(r*.18).toFixed(1)}" fill="#fff"/>`;
+  return e(x1,y1) + e(x2,y2);
+}
+function spikesSvg(fill, n, r1, r2, cy){
+  let s = '';
+  for(let i=0;i<n;i++){
+    const a = Math.PI*(1.05 + i/(n-1)*0.9) - Math.PI/2, w = .17;
+    const p = (r,t) => `${(50+r*Math.cos(t)).toFixed(1)} ${(cy+r*Math.sin(t)).toFixed(1)}`;
+    s += `<path d="M${p(r1,a-w)} L${p(r2,a)} L${p(r1,a+w)} Z" fill="${fill}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+  }
+  return s;
+}
+function hatSvg(hat){
+  if(hat === 'cloud') return `
+    <g transform="translate(0,-14)">
+      <path d="M24 44 Q16 44 18 34 Q20 26 30 27 Q35 16 50 18 Q65 16 70 27 Q80 26 82 34 Q84 44 76 44 Z" fill="#F8FAFC" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+      <circle cx="34" cy="34" r="3" fill="#7DD3FC"/><circle cx="66" cy="34" r="3" fill="#7DD3FC"/>
+    </g>`;
+  if(hat === 'robot') return `
+    <g transform="translate(0,-14)">
+      <line x1="50" y1="26" x2="50" y2="11" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="50" cy="9" r="6" fill="#EF4444" stroke="${INK}" stroke-width="3"/>
+      <path d="M26 42 Q28 24 50 24 Q72 24 74 42 Z" fill="#94A3B8" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+      <rect x="38" y="31" width="24" height="7" rx="3.5" fill="#5EEAD4" stroke="${INK}" stroke-width="2.5"/>
+    </g>`;
+  if(hat === 'spike') return `
+    <g transform="translate(0,-12)">
+      <path d="M24 42 L20 20 L36 30 L50 10 L64 30 L80 20 L76 42 Z" fill="#F59E0B" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M34 40 L50 20 L66 40 Z" fill="#FEF08A" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+    </g>`;
+  if(hat === 'king') return `
+    <g transform="translate(0,-16)">
+      <path d="M28 42 L26 18 L40 30 L50 12 L60 30 L74 18 L72 42 Z" fill="#FACC15" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+      <circle cx="50" cy="32" r="4.5" fill="#EF4444" stroke="${INK}" stroke-width="2.2"/>
+    </g>`;
+  return '';
+}
+
+function charSvg(id, opts={}){
+  const hat = opts.hat || 'none';
+  const locked = !!opts.locked;
+  const shadow = `<ellipse cx="50" cy="96" rx="34" ry="6" fill="rgba(27,40,54,.22)"/>`;
+  let body = '';
+  if(id === 'goo'){
+    body = `
+      <ellipse cx="32" cy="92" rx="10" ry="6" fill="#149E86" stroke="${INK}" stroke-width="3"/>
+      <ellipse cx="68" cy="92" rx="10" ry="6" fill="#149E86" stroke="${INK}" stroke-width="3"/>
+      <path d="M16 90 Q12 46 50 30 Q88 46 84 90 Q67 84 50 90 Q33 84 16 90 Z" fill="#22C3A6" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M28 52 Q36 40 48 37" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".75"/>
+      ${hat === 'none' ? `<path d="M50 30 Q46 18 54 10 Q58 22 50 30 Z" fill="#22C3A6" stroke="${INK}" stroke-width="3"/>` : ''}
+      <ellipse cx="14" cy="72" rx="8" ry="6" fill="#22C3A6" stroke="${INK}" stroke-width="3"/>
+      <ellipse cx="86" cy="72" rx="8" ry="6" fill="#22C3A6" stroke="${INK}" stroke-width="3"/>
+      ${eyes(38,61,62,61,8.5)}
+      <ellipse cx="27" cy="71" rx="5.5" ry="3.2" fill="#FDA4AF" opacity=".85"/>
+      <ellipse cx="73" cy="71" rx="5.5" ry="3.2" fill="#FDA4AF" opacity=".85"/>
+      <path d="M42 76 Q50 83 58 76" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      ${hatSvg(hat)}`;
+  } else if(id === 'cloud'){
+    body = `
+      <path d="M32 95 l4-9 M50 95 l0-9 M68 95 l-4-9" stroke="#38BDF8" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M18 86 Q6 84 8 70 Q8 56 22 56 Q22 36 42 36 Q54 22 68 34 Q86 32 86 52 Q96 58 92 72 Q92 86 78 86 Z" fill="#F8FAFC" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+      ${eyes(40,62,62,62,7)}
+      <ellipse cx="30" cy="72" rx="6" ry="3.5" fill="#FDA4AF"/><ellipse cx="72" cy="72" rx="6" ry="3.5" fill="#FDA4AF"/>
+      <path d="M45 74 Q51 79 57 74" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  } else if(id === 'robot'){
+    body = `
+      <path d="M50 22 L50 10" stroke="${INK}" stroke-width="4"/><circle cx="50" cy="8" r="6" fill="#EF4444" stroke="${INK}" stroke-width="3"/>
+      <rect x="34" y="84" width="10" height="11" rx="3" fill="#64748B" stroke="${INK}" stroke-width="3"/>
+      <rect x="56" y="84" width="10" height="11" rx="3" fill="#64748B" stroke="${INK}" stroke-width="3"/>
+      <rect x="10" y="54" width="12" height="16" rx="5" fill="#64748B" stroke="${INK}" stroke-width="3"/>
+      <rect x="78" y="54" width="12" height="16" rx="5" fill="#64748B" stroke="${INK}" stroke-width="3"/>
+      <rect x="20" y="22" width="60" height="64" rx="12" fill="#94A3B8" stroke="${INK}" stroke-width="4"/>
+      <rect x="28" y="32" width="44" height="26" rx="8" fill="#1E293B" stroke="${INK}" stroke-width="3"/>
+      <circle cx="41" cy="45" r="5" fill="#5EEAD4"/><circle cx="59" cy="45" r="5" fill="#5EEAD4"/>
+      <rect x="34" y="66" width="32" height="10" rx="3" fill="#E2E8F0" stroke="${INK}" stroke-width="3"/>
+      <path d="M42 66 v10 M50 66 v10 M58 66 v10" stroke="${INK}" stroke-width="2"/>`;
+  } else if(id === 'spike'){
+    body = `
+      <ellipse cx="36" cy="92" rx="9" ry="5.5" fill="#B45309" stroke="${INK}" stroke-width="3"/>
+      <ellipse cx="64" cy="92" rx="9" ry="5.5" fill="#B45309" stroke="${INK}" stroke-width="3"/>
+      ${spikesSvg('#D97706', 12, 28, 43, 60)}
+      <circle cx="50" cy="61" r="29" fill="#F59E0B" stroke="${INK}" stroke-width="4"/>
+      ${eyes(40,57,60,57,7)}
+      <path d="M40 73 Q50 79 60 73" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M54 75 L56 81 L58 74 Z" fill="#fff" stroke="${INK}" stroke-width="2"/>`;
+  } else if(id === 'king'){
+    body = `
+      <ellipse cx="34" cy="92" rx="10" ry="6" fill="#D97706" stroke="${INK}" stroke-width="3"/>
+      <ellipse cx="66" cy="92" rx="10" ry="6" fill="#D97706" stroke="${INK}" stroke-width="3"/>
+      <path d="M15 90 Q11 50 50 35 Q89 50 85 90 Q67 84 50 90 Q33 84 15 90 Z" fill="#FACC15" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M30 57 Q38 45 50 42" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".75"/>
+      <path d="M30 37 L28 13 L40 25 L50 7 L60 25 L72 13 L70 37 Z" fill="#F59E0B" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+      <circle cx="50" cy="27" r="4" fill="#EF4444" stroke="${INK}" stroke-width="2"/>
+      ${eyes(38,65,62,65,8.5)}
+      <path d="M40 79 Q50 86 60 79" stroke="${INK}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  }
+  const inner = locked
+    ? `<g style="filter:brightness(0) saturate(0) opacity(.85)">${body}</g><text x="50" y="72" text-anchor="middle" font-size="34" font-weight="900" fill="#FFE066" stroke="${INK}" stroke-width="2">?</text>`
+    : body;
+  return `<svg viewBox="0 0 100 104" width="100%" height="100%" style="overflow:visible">${shadow}${inner}</svg>`;
+}
+function starSvg(sz=34, fill='#FFE066'){
+  return `<svg width="${sz}" height="${sz}" viewBox="0 0 40 40"><path d="M20 3 L25 14 L37 15.5 L28 23.5 L30.5 36 L20 29.8 L9.5 36 L12 23.5 L3 15.5 L15 14 Z" fill="${fill}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></svg>`;
+}
+document.getElementById('brandIcon').innerHTML = `<div style="width:34px;height:34px">${charSvg('goo')}</div>`;
+
+/* ========== 2. 頁籤切換 ========== */
+let curTab = 'camp';
+let curHat = 'none';
+function switchTab(id){
+  curTab = id;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'tab-' + id));
+  hideCtx();
+  const armEl = document.getElementById('s1ArmOverlay');
+  if(armEl) armEl.innerHTML = '';
+  if(id === 's1') renderS1Task();
+  if(id === 's2') renderS2Puzzle();
+  if(id === 's3') renderS3();
+  if(id === 's4') renderS4();
+  if(id === 'anim') startAnimShowcase();
+}
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
+/* ========== 3. TAB 1：世界地圖＆變身帽 ========== */
+const STAGES = [
+  {id:'s1', num:'第 1 關', name:'晨霧工坊', badge:'第 1 關・純平地輕鬆', skill:'滑鼠 6 動作', mate:'棉棉＆鐵罐',
+   desc:'平地輕鬆探索！用雙擊、懸停、長按、右鍵、滾輪、拖曳 6 招，依序救出棉棉並修好停電的鐵罐！',
+   accent:'#38BDF8', mateIds:['cloud','robot']},
+  {id:'s2', num:'第 2 關', name:'火刺遺跡', badge:'第 2 關・純平地探索', skill:'12 顆重要按鍵', mate:'刺刺',
+   desc:'平地解謎！用 Esc、Tab、Enter、空白鍵、Backspace、Delete、Shift、方向鍵修復石碑救出刺刺！',
+   accent:'#FB923C', mateIds:['spike']},
+  {id:'s3', num:'第 3 關', name:'星光森林', badge:'第 3 關・★ 輕動作挑戰', skill:'字母→課本單字', mate:'星光碎片',
+   desc:'開始加入空白鍵跳躍小溝壑（掉落雲朵彈回不扣命）！前半 2～3 字母暖身，後半打三年級英文單字！',
+   accent:'#818CF8', mateIds:['goo']},
+  {id:'s4', num:'第 4 關', name:'彩虹城堡', badge:'最終關・★ 輕動作＋魔王', skill:'三合一總複習', mate:'金冠王',
+   desc:'跳過移動彩虹浮板，用滑鼠破防 → 按鍵反擊 → 打字發動全員大絕招，淨化黑雲救出金冠王！',
+   accent:'#F472B6', mateIds:['king']},
+];
+const HATS = [
+  {id:'none', label:'原味咕嚕'},
+  {id:'cloud', label:'雲朵帽'},
+  {id:'robot', label:'天線帽'},
+  {id:'spike', label:'刺刺冠'},
+  {id:'king', label:'星光皇冠'},
+];
+let selStage = 0;
+let campRescued = false;
+
+function renderCamp(){
+  const svg = document.getElementById('campSvg');
+  // 彩虹橋（全部救出時完整亮起，未救出時虛線斷裂）
+  const rainbow = campRescued
+    ? `<path d="M90 230 Q380 35 670 230" fill="none" stroke="#FB7185" stroke-width="14" opacity=".88"/>
+       <path d="M104 230 Q380 52 656 230" fill="none" stroke="#FACC15" stroke-width="12" opacity=".9"/>
+       <path d="M118 230 Q380 68 642 230" fill="none" stroke="#38BDF8" stroke-width="12" opacity=".9"/>`
+    : `<path d="M90 230 Q380 35 670 230" fill="none" stroke="#fff" stroke-width="10" stroke-dasharray="14 14" opacity=".45"/>`;
+
+  const spots = [
+    {id:'cloud', x:130, y:248, name:'棉棉'},
+    {id:'king',  x:255, y:212, name:'金冠王'},
+    {id:'robot', x:468, y:235, name:'鐵罐'},
+    {id:'spike', x:598, y:255, name:'刺刺'},
+  ];
+  const matesSvg = spots.map(sp => {
+    const body = charSvg(sp.id, {locked: !campRescued}).replace(/<\/?svg[^>]*>/g,'');
+    return `<g transform="translate(${sp.x},${sp.y}) scale(1.0)">
+      <ellipse cx="50" cy="98" rx="38" ry="8" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 6" opacity=".75"/>
+      ${body}
+      <rect x="14" y="102" width="72" height="22" rx="11" fill="#fff" stroke="${INK}" stroke-width="2.5"/>
+      <text x="50" y="117" text-anchor="middle" font-size="13" font-weight="900" fill="${INK}">${campRescued ? sp.name : '？？？'}</text>
+    </g>`;
+  }).join('');
+
+  const guluInner = charSvg('goo', {hat: curHat}).replace(/<\/?svg[^>]*>/g,'');
+  svg.innerHTML = `
+    <circle cx="620" cy="84" r="38" fill="#FFF3B0" stroke="${INK}" stroke-width="3.5"/>
+    <path d="M95 80 Q112 60 135 72 Q155 64 166 80 Z" fill="#fff" stroke="${INK}" stroke-width="3" opacity=".9"/>
+    <path d="M420 55 Q438 38 460 48 Q478 40 490 55 Z" fill="#fff" stroke="${INK}" stroke-width="3" opacity=".9"/>
+    ${rainbow}
+    <!-- 遠山與城堡剪影 -->
+    <path d="M-10 245 Q120 140 260 245 Z" fill="#7C98B6" stroke="${INK}" stroke-width="3"/>
+    <path d="M500 245 Q640 125 780 245 Z" fill="#6482A4" stroke="${INK}" stroke-width="3"/>
+    <g transform="translate(610,122)">
+      <rect x="14" y="34" width="54" height="58" fill="#FDE68A" stroke="${INK}" stroke-width="3"/>
+      <polygon points="10,34 41,4 72,34" fill="#F472B6" stroke="${INK}" stroke-width="3"/>
+      <rect x="32" y="64" width="18" height="28" rx="9" fill="#475569" stroke="${INK}" stroke-width="2.5"/>
+    </g>
+    <!-- 營地帳篷與旗串 -->
+    <path d="M-10 245 H770 V445 H-10 Z" fill="#67BF51" stroke="${INK}" stroke-width="3.5"/>
+    <path d="M0 155 Q380 205 760 155" fill="none" stroke="${INK}" stroke-width="3"/>
+    ${[90,170,250,330,410,490,570,650].map((x,i)=>`<polygon points="${x},${165+Math.sin(i*.8)*14} ${x+22},${167+Math.sin(i*.8)*14} ${x+11},${190+Math.sin(i*.8)*14}" fill="${['#FB7185','#FFE066','#38BDF8','#A78BFA'][i%4]}" stroke="${INK}" stroke-width="2.5"/>`).join('')}
+    <g transform="translate(20,175)">
+      <polygon points="56,0 112,96 0,96" fill="#FFF7ED" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+      <polygon points="56,0 78,96 34,96" fill="#FB923C" stroke="${INK}" stroke-width="3"/>
+      <polygon points="56,42 70,96 42,96" fill="#334155" stroke="${INK}" stroke-width="2.5"/>
+    </g>
+    ${matesSvg}
+    <!-- 主角咕嚕（站中間前景，不遮擋夥伴名牌） -->
+    <g transform="translate(348,305) scale(1.16)">
+      ${guluInner}
+    </g>
+  `;
+
+  // 下方關卡按鈕列
+  const bar = document.getElementById('stageBar');
+  bar.innerHTML = STAGES.map((st,i)=>`
+    <button class="stage-chip ${i===selStage?'on':''} ${campRescued?'done':''}" type="button" onclick="selectStage(${i})">
+      <b>${st.num}・${st.name}</b>
+      <span>${st.skill}</span>
+    </button>`).join('');
+
+  const st = STAGES[selStage];
+  document.getElementById('stageBadge').textContent = st.badge;
+  document.getElementById('stageTitle').textContent = `${st.num}・${st.name}`;
+  document.getElementById('stageDesc').textContent = st.desc;
+
+  // 右側小島預覽
+  const previewIds = st.mateIds;
+  document.getElementById('islandPreview').innerHTML = `
+    <svg viewBox="0 0 320 155" width="100%" height="100%">
+      <rect width="320" height="155" fill="${st.accent}" opacity=".18"/>
+      <ellipse cx="160" cy="126" rx="115" ry="22" fill="#86EFAC" stroke="${INK}" stroke-width="3.5"/>
+      <ellipse cx="160" cy="120" rx="100" ry="15" fill="#BBF7D0"/>
+      ${previewIds.map((mid,idx)=>{
+        const x = previewIds.length===1 ? 110 : (idx===0 ? 64 : 158);
+        const inner = charSvg(mid, {hat: mid==='goo'?curHat:'none', locked: !campRescued && mid!=='goo'}).replace(/<\/?svg[^>]*>/g,'');
+        return `<g transform="translate(${x},22) scale(.96)">${inner}</g>`;
+      }).join('')}
+    </svg>`;
+
+  document.getElementById('hatRow').innerHTML = HATS.map(h=>`
+    <button class="hat-btn ${curHat===h.id?'on':''}" type="button" onclick="pickHat('${h.id}')">${h.label}</button>
+  `).join('');
+}
+function selectStage(i){ selStage = i; renderCamp(); }
+function pickHat(h){ curHat = h; renderCamp(); }
+document.getElementById('toggleRescueBtn').onclick = () => { campRescued = !campRescued; renderCamp(); };
+document.getElementById('goStageBtn').onclick = () => switchTab(STAGES[selStage].id);
+renderCamp();
+
+/* ========== 4. TAB 2：第 1 關 滑鼠 6 動作實玩 ========== */
+const S1_TASKS = [
+  {id:'dbl', name:'1. 雙擊蘋果門', hintType:'double', hint:'快速連按兩下左鍵',
+   title:'機關 1／6：魔法蘋果木門（左鍵雙擊）',
+   msg:'對準魔法蘋果，像心跳「咚咚」一樣快速連按兩下左鍵！'},
+  {id:'hover', name:'2. 懸停吹迷霧', hintType:'hover', hint:'游標停住 1.5 秒',
+   title:'機關 2／6：濃霧斷橋・救棉棉（游標懸停）',
+   msg:'把滑鼠游標停在迷霧雲朵上不動 1.5 秒，吹散濃霧救出棉棉！'},
+  {id:'hold', name:'3. 長按充能水晶', hintType:'hold', hint:'按住左鍵不放',
+   title:'機關 3／6：沒電的跳跳水晶（左鍵長按）',
+   msg:'按住滑鼠左鍵不放，幫跳跳水晶充飽 100% 電力！（中途放開會歸零）'},
+  {id:'right', name:'4. 右鍵開電箱', hintType:'right', hint:'按右鍵開選單',
+   title:'機關 4／6：生鏽電箱蓋（右鍵選單＋左鍵選）',
+   msg:'對準電箱按「滑鼠右鍵」，再用左鍵點選「打開電箱」！'},
+  {id:'scroll', name:'5. 滾輪找鑰匙', hintType:'scroll', hint:'滑鼠滾輪往下捲',
+   title:'機關 5／6：深井工具捲軸（滑鼠滾輪）',
+   msg:'用滑鼠中間滾輪往下捲到底，點一下藏在最下面的星光鑰匙！'},
+  {id:'drag', name:'6. 拖曳修鐵罐', hintType:'drag', hint:'按住左鍵拖進槽',
+   title:'機關 6／6：能源零件箱・修鐵罐（Pointer 穩定拖曳）',
+   msg:'按住左鍵不放，把「藍電池」拖進藍槽、「橘齒輪」拖進橘槽！'},
+];
+let s1Idx = 0;
+const s1Done = new Set();
+let holdInterval = null, hoverTimeout = null;
+
+function mouseIconHtml(type, text){
+  return `<span class="m-icon ${type}"><span class="m-top"><span class="m-l"></span><span class="m-r"></span></span><span class="m-w"></span></span><span>${text}</span>`;
+}
+function drawS1Bg(){
+  const guluInner = charSvg('goo', {hat: curHat}).replace(/<\/?svg[^>]*>/g,'');
+  document.getElementById('s1Bg').innerHTML = `
+    <circle cx="150" cy="95" r="46" fill="#FEF08A" stroke="${INK}" stroke-width="3.5"/>
+    <path d="M260 110 Q285 80 320 96 Q350 84 370 110 Z" fill="#fff" stroke="${INK}" stroke-width="3"/>
+    <path d="M880 95 Q915 65 955 82 Q985 70 1010 95 Z" fill="#fff" stroke="${INK}" stroke-width="3"/>
+    <path d="M-20 350 Q220 200 470 350 Z" fill="#86EFAC" stroke="${INK}" stroke-width="3.5"/>
+    <path d="M760 350 Q1030 185 1300 350 Z" fill="#94A3B8" stroke="${INK}" stroke-width="3.5"/>
+    <!-- 右側鐵罐工坊背景 -->
+    <g transform="translate(990,205)">
+      <rect x="0" y="30" width="160" height="120" rx="10" fill="#CBD5E1" stroke="${INK}" stroke-width="4"/>
+      <polygon points="-14,30 80,-20 174,30" fill="#F97316" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="80" cy="76" r="22" fill="#FEF08A" stroke="${INK}" stroke-width="3.5"/>
+    </g>
+    <rect x="-10" y="348" width="1300" height="240" fill="#5CC248" stroke="${INK}" stroke-width="4"/>
+    <rect x="-10" y="348" width="1300" height="26" fill="#86EFAC" stroke="${INK}" stroke-width="3"/>
+    <g transform="translate(150,248) scale(1.15)">${guluInner}</g>
+  `;
+}
+function hideCtx(){ document.getElementById('ctxMenu').style.display = 'none'; }
+document.addEventListener('click', hideCtx);
+
+function completeS1(msg){
+  s1Done.add(S1_TASKS[s1Idx].id);
+  const msgEl = document.getElementById('s1Msg');
+  msgEl.textContent = msg;
+  msgEl.className = 'task-msg good';
+  renderS1Chips();
+  setTimeout(() => {
+    if(curTab === 's1' && s1Idx < S1_TASKS.length - 1){
+      s1Idx++;
+      renderS1Task();
+    }
+  }, 1100);
+}
+function renderS1Chips(){
+  document.getElementById('s1Progress').textContent = `已完成 ${s1Done.size} / 6 機關`;
+  document.getElementById('s1Chips').innerHTML = S1_TASKS.map((t,i)=>`
+    <button class="pchip ${i===s1Idx?'on':''} ${s1Done.has(t.id)?'done':''}" type="button" onclick="s1Idx=${i};renderS1Task()">${s1Done.has(t.id)?'✓ ':''}${t.name}</button>
+  `).join('');
+}
+function renderS1Task(){
+  clearInterval(holdInterval); clearTimeout(hoverTimeout); hideCtx();
+  drawS1Bg();
+  renderS1Chips();
+  const t = S1_TASKS[s1Idx];
+  document.getElementById('s1GuluTalk').innerHTML = charSvg('goo', {hat: curHat});
+  document.getElementById('s1Title').textContent = t.title;
+  const msgEl = document.getElementById('s1Msg');
+  msgEl.textContent = t.msg; msgEl.className = 'task-msg';
+  document.getElementById('s1HintPill').innerHTML = mouseIconHtml(t.hintType, t.hint);
+
+  const box = document.getElementById('s1Interact');
+  box.innerHTML = '';
+
+  if(t.id === 'dbl'){
+    box.innerHTML = `
+      <div id="appleDoor" style="cursor:pointer;width:190px;height:190px;display:flex;align-items:center;justify-content:center" title="快速連按兩下左鍵">
+        <svg viewBox="0 0 180 180" width="180" height="180">
+          <rect x="24" y="18" width="132" height="148" rx="22" fill="#B45309" stroke="${INK}" stroke-width="5"/>
+          <rect x="38" y="32" width="104" height="120" rx="14" fill="#D97706" stroke="${INK}" stroke-width="3.5"/>
+          <circle cx="90" cy="94" r="36" fill="#EF4444" stroke="${INK}" stroke-width="4.5"/>
+          <path d="M90 58 Q96 42 110 44 Q102 58 90 58 Z" fill="#22C55E" stroke="${INK}" stroke-width="3"/>
+          <path d="M74 82 Q78 72 88 70" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>`;
+    const el = document.getElementById('appleDoor');
+    el.onclick = () => {
+      el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+      msgEl.textContent = '太慢囉！試著像心跳「咚咚」一樣快速連按兩下左鍵！'; msgEl.className = 'task-msg warn';
+    };
+    el.oncontextmenu = e => { e.preventDefault(); msgEl.textContent = '哎呀那是右鍵！請用食指快速連按「左鍵」兩下喔！'; msgEl.className = 'task-msg warn'; };
+    el.ondblclick = () => completeS1('太棒了！蘋果木門喀嚓打開，準備前進迷霧斷橋！');
+  }
+  else if(t.id === 'hover'){
+    box.innerHTML = `
+      <div id="fogCloud" style="cursor:pointer;position:relative;width:240px;height:165px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+        <div id="fogVisual" style="width:185px;height:130px;transition:opacity .3s">
+          <svg viewBox="0 0 200 130" width="185" height="125">
+            <path d="M35 106 Q12 106 16 80 Q18 58 44 58 Q52 26 92 30 Q120 14 148 38 Q182 38 184 72 Q188 106 156 106 Z" fill="#CBD5E1" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+            <text x="100" y="78" text-anchor="middle" font-size="22" font-weight="900" fill="${INK}">迷霧濃雲</text>
+          </svg>
+        </div>
+        <div style="width:180px;height:16px;background:#E2E8F0;border:3px solid ${INK};border-radius:999px;overflow:hidden">
+          <div id="fogBar" style="height:100%;width:0%;background:#38BDF8;transition:width .1s"></div>
+        </div>
+      </div>`;
+    const el = document.getElementById('fogCloud');
+    const bar = document.getElementById('fogBar');
+    let p = 0;
+    el.onmouseenter = () => {
+      msgEl.textContent = '別動喔！正在用星光微風吹散濃霧……'; msgEl.className = 'task-msg';
+      holdInterval = setInterval(() => {
+        p += 8;
+        bar.style.width = Math.min(100, p) + '%';
+        document.getElementById('fogVisual').style.opacity = String(1 - p/130);
+        if(p >= 100){
+          clearInterval(holdInterval);
+          document.getElementById('fogVisual').innerHTML = charSvg('cloud');
+          document.getElementById('fogVisual').style.opacity = '1';
+          completeS1('吹散濃霧了！成功救出「棉棉」，獲得雲朵飄飄帽！');
+        }
+      }, 110);
+    };
+    el.onmouseleave = () => {
+      clearInterval(holdInterval);
+      if(p < 100){ p = 0; bar.style.width = '0%'; document.getElementById('fogVisual').style.opacity = '1'; msgEl.textContent = '游標移開了！再停回迷霧上不動 1.5 秒試試看！'; msgEl.className = 'task-msg warn'; }
+    };
+  }
+  else if(t.id === 'hold'){
+    box.innerHTML = `
+      <div id="crystalBtn" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;user-select:none">
+        <svg id="crySvg" viewBox="0 0 140 140" width="136" height="136" style="filter:grayscale(1)">
+          <polygon points="70,10 120,62 70,130 20,62" fill="#38BDF8" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+          <polygon points="70,10 92,62 70,130 48,62" fill="#BAE6FD" opacity=".75"/>
+          <circle cx="70" cy="64" r="14" fill="#FFE066" stroke="${INK}" stroke-width="3.5"/>
+        </svg>
+        <div style="width:210px;height:20px;background:#E2E8F0;border:3px solid ${INK};border-radius:999px;overflow:hidden">
+          <div id="cryBar" style="height:100%;width:0%;background:#FACC15;transition:width .08s"></div>
+        </div>
+      </div>`;
+    const el = document.getElementById('crystalBtn');
+    const bar = document.getElementById('cryBar');
+    const svg = document.getElementById('crySvg');
+    let p = 0;
+    const start = e => {
+      if(e.button !== 0) return;
+      msgEl.textContent = '充能中！左鍵按住不要放開……'; msgEl.className = 'task-msg';
+      holdInterval = setInterval(() => {
+        p += 7;
+        bar.style.width = Math.min(100, p) + '%';
+        svg.style.filter = `grayscale(${Math.max(0, 1 - p/100)})`;
+        if(p >= 100){
+          clearInterval(holdInterval);
+          completeS1('充能 100%！跳跳水晶把咕嚕彈進鐵罐工坊！');
+        }
+      }, 95);
+    };
+    const stop = () => {
+      clearInterval(holdInterval);
+      if(p < 100){ p = 0; bar.style.width = '0%'; svg.style.filter = 'grayscale(1)'; msgEl.textContent = '哎呀太早放開了！按住左鍵直到黃條滿格喔！'; msgEl.className = 'task-msg warn'; }
+    };
+    el.onmousedown = start; el.onmouseup = stop; el.onmouseleave = stop;
+  }
+  else if(t.id === 'right'){
+    box.innerHTML = `
+      <div id="rustBox" style="cursor:pointer;display:flex;flex-direction:column;align-items:center">
+        <svg viewBox="0 0 180 155" width="180" height="155">
+          <rect x="20" y="20" width="140" height="118" rx="18" fill="#94A3B8" stroke="${INK}" stroke-width="5"/>
+          <rect x="36" y="36" width="108" height="86" rx="10" fill="#CBD5E1" stroke="${INK}" stroke-width="3.5"/>
+          <path d="M96 48 L72 82 H90 L82 112 L112 74 H93 Z" fill="#FACC15" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+          <circle cx="34" cy="34" r="5" fill="#475569"/><circle cx="146" cy="34" r="5" fill="#475569"/>
+        </svg>
+        <span class="pill" style="margin-top:-8px">對準電箱按滑鼠右鍵</span>
+      </div>`;
+    const el = document.getElementById('rustBox');
+    el.onclick = () => {
+      el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+      msgEl.textContent = '這是左鍵喔！要先按「滑鼠右鍵」打開維修選單！'; msgEl.className = 'task-msg warn';
+    };
+    el.oncontextmenu = e => {
+      e.preventDefault(); e.stopPropagation();
+      const menu = document.getElementById('ctxMenu');
+      menu.innerHTML = '';
+      [
+        {label:'幫電箱洗澡（會觸電！）', ok:false},
+        {label:'打開電箱蓋、修好開關', ok:true},
+      ].forEach(opt => {
+        const b = document.createElement('button');
+        b.className = 'ctx-item'; b.type = 'button'; b.textContent = opt.label;
+        b.onclick = ev => {
+          ev.stopPropagation(); hideCtx();
+          if(opt.ok) completeS1('打開電箱成功！工坊燈光亮起來了！');
+          else { msgEl.textContent = '電箱不能洗澡啦！再按右鍵選「打開電箱蓋」試試！'; msgEl.className = 'task-msg warn'; }
+        };
+        menu.appendChild(b);
+      });
+      menu.style.display = 'flex';
+      const x = Math.min(e.clientX, window.innerWidth - 200);
+      const y = Math.min(e.clientY, window.innerHeight - 130);
+      menu.style.left = x + 'px'; menu.style.top = y + 'px';
+      msgEl.textContent = '選單出來了！現在用「左鍵」點正確的維修動作！'; msgEl.className = 'task-msg';
+    };
+  }
+  else if(t.id === 'scroll'){
+    box.innerHTML = `
+      <div class="well-scroll" id="wellBox">
+        <div class="well-inner">
+          <div style="text-align:center;font-weight:900;color:#92400E">
+            <div style="font-size:18px">工坊深井工具單</div>
+            <div style="font-size:13px;margin-top:4px">用滑鼠滾輪往下滑到底 ↓</div>
+          </div>
+          <div style="font-weight:800;color:#B45309">▼ 第 1 層：舊螺絲……</div>
+          <div style="font-weight:800;color:#B45309">▼ 第 2 層：備用電線……</div>
+          <div style="font-weight:800;color:#B45309">▼ 第 3 層：快到了！</div>
+          <button id="wellKeyBtn" class="btn" type="button" style="padding:10px 18px">
+            ${starSvg(26,'#FACC15')} 點我拿星光鑰匙！
+          </button>
+        </div>
+      </div>`;
+    document.getElementById('wellKeyBtn').onclick = () => completeS1('找到最底下的星光鑰匙了！滑鼠滾輪超順手！');
+  }
+  else if(t.id === 'drag'){
+    box.innerHTML = `
+      <div class="drag-arena" id="dragArena">
+        <div class="drop-slot blue" data-want="bat"><span>藍電池修理槽</span></div>
+        <div class="drop-slot orange" data-want="gear"><span>橘齒輪修理槽</span></div>
+        <div class="drag-part" data-part="gear" style="left:102px;top:128px;background:#FFEDD5;width:112px">
+          <svg width="24" height="24" viewBox="0 0 28 28"><circle cx="14" cy="14" r="7" fill="#FB923C" stroke="#1B2836" stroke-width="2.5"/><circle cx="14" cy="14" r="2.5" fill="#fff" stroke="#1B2836" stroke-width="2"/></svg>
+          <span>橘齒輪</span>
+        </div>
+        <div class="drag-part" data-part="bat"  style="left:266px;top:128px;background:#E0F2FE;width:112px">
+          <svg width="24" height="24" viewBox="0 0 28 28"><rect x="6" y="6" width="16" height="18" rx="3" fill="#38BDF8" stroke="#1B2836" stroke-width="2.5"/><rect x="11" y="3" width="6" height="3" fill="#1B2836"/></svg>
+          <span>藍電池</span>
+        </div>
+      </div>`;
+    const arena = document.getElementById('dragArena');
+    const armSvg = document.getElementById('s1ArmOverlay');
+    const vpEl = document.getElementById('s1Viewport');
+    function drawLiveArm(targetEl){
+      const vr = vpEl.getBoundingClientRect();
+      const pr = targetEl.getBoundingClientRect();
+      armSvg.setAttribute('viewBox', `0 0 ${vr.width} ${vr.height}`);
+      const sx = vr.width * 0.195, sy = vr.height * 0.565;
+      const ex = pr.left - vr.left + pr.width * 0.5;
+      const ey = pr.top - vr.top + pr.height * 0.5;
+      const mx = (sx + ex) / 2, my = Math.min(sy, ey) - 38;
+      armSvg.innerHTML = `
+        <path d="M${sx} ${sy} Q${mx} ${my} ${ex} ${ey}" fill="none" stroke="${INK}" stroke-width="24" stroke-linecap="round"/>
+        <path d="M${sx} ${sy} Q${mx} ${my} ${ex} ${ey}" fill="none" stroke="#22C3A6" stroke-width="16" stroke-linecap="round"/>
+        <path d="M${sx} ${sy-4} Q${mx} ${my-4} ${ex} ${ey-4}" fill="none" stroke="#A7F3D0" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+        <circle cx="${ex}" cy="${ey}" r="14" fill="#22C3A6" stroke="${INK}" stroke-width="3.5"/>
+        <circle cx="${ex-8}" cy="${ey-11}" r="5.5" fill="#22C3A6" stroke="${INK}" stroke-width="2.5"/>
+        <circle cx="${ex+2}" cy="${ey-13}" r="5.5" fill="#22C3A6" stroke="${INK}" stroke-width="2.5"/>
+        <circle cx="${ex+11}" cy="${ey-8}" r="5.5" fill="#22C3A6" stroke="${INK}" stroke-width="2.5"/>`;
+    }
+    function clearLiveArm(){ armSvg.innerHTML = ''; }
+    let okCount = 0;
+    arena.querySelectorAll('.drag-part').forEach(part => {
+      const startL = part.style.left, startT = part.style.top;
+      let dragging = false, ox = 0, oy = 0;
+      part.addEventListener('pointerdown', e => {
+        if(e.button !== 0 || part.dataset.done) return;
+        dragging = true;
+        part.setPointerCapture(e.pointerId);
+        const r = part.getBoundingClientRect();
+        ox = e.clientX - r.left; oy = e.clientY - r.top;
+        part.style.zIndex = 30;
+        drawLiveArm(part);
+      });
+      part.addEventListener('pointermove', e => {
+        if(!dragging) return;
+        const ar = arena.getBoundingClientRect();
+        part.style.left = (e.clientX - ar.left - ox) + 'px';
+        part.style.top  = (e.clientY - ar.top  - oy) + 'px';
+        drawLiveArm(part);
+        arena.querySelectorAll('.drop-slot').forEach(sl => {
+          const sr = sl.getBoundingClientRect();
+          const hit = e.clientX >= sr.left && e.clientX <= sr.right && e.clientY >= sr.top && e.clientY <= sr.bottom;
+          sl.classList.toggle('over', hit && !sl.classList.contains('ok'));
+        });
+      });
+      part.addEventListener('pointerup', e => {
+        if(!dragging) return;
+        dragging = false; part.style.zIndex = 5;
+        clearLiveArm();
+        let placed = false;
+        arena.querySelectorAll('.drop-slot').forEach(sl => {
+          sl.classList.remove('over');
+          const sr = sl.getBoundingClientRect();
+          const hit = e.clientX >= sr.left && e.clientX <= sr.right && e.clientY >= sr.top && e.clientY <= sr.bottom;
+          if(hit && !sl.classList.contains('ok')){
+            if(sl.dataset.want === part.dataset.part){
+              placed = true; part.dataset.done = '1'; part.style.display = 'none';
+              sl.classList.add('ok'); sl.innerHTML = '✓ 裝好了！';
+              okCount++;
+              if(okCount === 2) completeS1('全部裝好啦！鐵罐重新開機，送咕嚕「天線齒輪帽」！');
+              else { msgEl.textContent = '放對一個了！再把另一個零件拖進對應顏色槽！'; msgEl.className = 'task-msg good'; }
+            } else {
+              msgEl.textContent = '顏色放錯囉！藍電池進藍槽、橘齒輪進橘槽！'; msgEl.className = 'task-msg warn';
+            }
+          }
+        });
+        if(!placed){ part.style.left = startL; part.style.top = startT; }
+      });
+    });
+  }
+}
+document.getElementById('s1BackBtn').onclick = () => switchTab('camp');
+
+/* ========== 5. TAB 3：第 2 關 火刺遺跡（12 顆重要按鍵） ========== */
+const S2_PUZZLES = [
+  {id:'esc', name:'1. Esc 關石板', wantCode:'Escape', keyLabel:'Esc',
+   title:'石碑 1／6：假廣告石板跳出來擋路了！',
+   msg:'按一下鍵盤左上角的 Esc 鍵，把擋路的廣告石板關掉！',
+   render: () => `<div class="tablet"><div style="background:#FEE2E2;border:3px solid ${INK};border-radius:12px;padding:10px;font-weight:900;color:#991B1B">⚠ 雜訊怪廣告視窗：免費送壞掉的石頭！</div><div style="margin-top:8px;font-size:14px;font-weight:800;color:var(--soft)">快按 <b>Esc</b> 關掉這個視窗！</div></div>`},
+  {id:'tab', name:'2. Tab→Enter', wantCode:'Tab', wantCode2:'Enter', keyLabel:'Tab',
+   title:'石碑 2／6：石門密碼有兩格！',
+   msg:'先按 Tab 跳到第 2 格，再按 Enter 確認開啟石門！',
+   render: step2 => `<div class="tablet"><div style="display:flex;gap:12px;justify-content:center;align-items:center">
+     <div style="padding:8px 16px;border:3px solid ${INK};border-radius:10px;background:${step2?'#E2E8F0':'#FEF08A'};font-weight:900">格 1：STAR ✓</div>
+     <span>→</span>
+     <div style="padding:8px 16px;border:3px solid ${INK};border-radius:10px;background:${step2?'#FEF08A':'#F8FAFC'};font-weight:900">格 2：${step2?'OK！按 Enter':'（待跳入）'}</div>
+   </div></div>`},
+  {id:'space', name:'3. 空白鍵分字', wantCode:'Space', keyLabel:'空白鍵',
+   title:'石碑 3／6：兩個單字黏在一起了！',
+   msg:'按一下最長的那顆「空白鍵」，把 Gulu 和 Go 分開！',
+   render: () => `<div class="tablet"><div class="tablet-code">Gulu<span class="caret"></span>Go</div><div style="font-size:14px;font-weight:800;color:var(--soft)">字黏在一起時，按 <b>空白鍵</b> 空一格！</div></div>`},
+  {id:'bkdel', name:'4. Backspace／Delete', wantCode:'Backspace', wantCode2:'Delete', keyLabel:'Backspace',
+   title:'石碑 4／6：刪掉游標左邊或右邊多打的字！',
+   msg:'第 1 步：多出的 X 在游標「左邊」，請按 Backspace 刪掉！',
+   render: step2 => !step2
+     ? `<div class="tablet"><div class="tablet-code">GUL<span class="bad-ch">X</span><span class="caret"></span>U</div><div style="font-size:14px;font-weight:800;color:#DC2626">← 壞字在游標「左邊」：按 <b>Backspace</b>！</div></div>`
+     : `<div class="tablet"><div class="tablet-code">GULU<span class="caret"></span><span class="bad-ch">Z</span></div><div style="font-size:14px;font-weight:800;color:#2563EB">壞字在游標「右邊」→：按 <b>Delete</b>！</div></div>`},
+  {id:'shift', name:'5. Shift 按住大寫', wantCode:'ShiftA', keyLabel:'Shift + A',
+   title:'石碑 5／6：大小寫雷射門（按住 Shift 不放＋按 a）',
+   msg:'記得老師教的口訣：左手小指「按住 Shift 不放」，再按一下 a 打出大寫 A！',
+   render: () => `<div class="tablet"><div style="font-size:15px;font-weight:800;color:var(--soft)">打出大寫啟動雷射門：</div><div class="tablet-code"><span style="color:#FFE066">A</span>pple</div><div style="font-size:13px;font-weight:800;color:#B45309">（若單按一下就放開，系統會提醒「太快放開了！」）</div></div>`},
+  {id:'arrows', name:'6. 方向鍵救刺刺', wantCode:'ArrowRight', keyLabel:'→',
+   title:'石碑 6／6：用方向鍵把星星推進發光凹槽，救出刺刺！',
+   msg:'按一下鍵盤右下角的「→」方向鍵（正式版會走 3～4 步用到 ↑ ↓ ← →）！',
+   render: () => `<div class="tablet"><div style="display:flex;align-items:center;justify-content:center;gap:18px;padding:6px">
+     <div style="width:54px;height:54px;border:3px solid ${INK};border-radius:12px;background:#FEF08A;display:flex;align-items:center;justify-content:center">${starSvg(36)}</div>
+     <b style="font-size:22px">→ →</b>
+     <div style="width:54px;height:54px;border:3px dashed #EA580C;border-radius:12px;background:#FFEDD5;display:flex;align-items:center;justify-content:center;font-weight:900;color:#C2410C">凹槽</div>
+     <div style="width:62px;height:62px">${charSvg('spike')}</div>
+   </div></div>`},
+];
+let s2Idx = 0, s2Sub = false;
+const s2Done = new Set();
+
+function drawS2Bg(){
+  const guluInner = charSvg('goo', {hat: curHat}).replace(/<\/?svg[^>]*>/g,'');
+  document.getElementById('s2Bg').innerHTML = `
+    <rect x="65" y="130" width="58" height="260" rx="8" fill="#B45309" stroke="${INK}" stroke-width="4"/>
+    <rect x="1150" y="130" width="58" height="260" rx="8" fill="#B45309" stroke="${INK}" stroke-width="4"/>
+    <rect x="-10" y="385" width="1300" height="205" fill="#92400E" stroke="${INK}" stroke-width="4"/>
+    <rect x="-10" y="385" width="1300" height="24" fill="#D97706" stroke="${INK}" stroke-width="3"/>
+    <g transform="translate(155,288) scale(1.12)">${guluInner}</g>
+  `;
+}
+function kbHtml(hiKeys){
+  const isHi = k => hiKeys.includes(k);
+  const k = (lbl, code, cls='') => `<button type="button" class="kcap ${cls} ${isHi(code)?(code==='Shift'?'hi-red':'hi'):''}" onclick="triggerS2Key('${code}')">${lbl}</button>`;
+  return `<div class="kb-wrap">
+    <div class="kb-row">${k('Esc','Escape')}${k('1','')}${k('2','')}${k('3','')}${k('…','')}${k('Backspace','Backspace','w3')}${k('Del','Delete','w2')}</div>
+    <div class="kb-row">${k('Tab','Tab','w2')}${k('Q','')}${k('W','')}${k('E','')}${k('R','')}${k('…','')}${k('Enter','Enter','w3')}</div>
+    <div class="kb-row">${k('Caps','CapsLock','w2')}${k('A','ShiftA')}${k('S','')}${k('D','')}${k('F','')}${k('…','')}${k('↑','ArrowUp')}</div>
+    <div class="kb-row">${k('Shift','Shift','w3')}${k('空白鍵','Space','wsp')}${k('←','ArrowLeft')}${k('↓','ArrowDown')}${k('→','ArrowRight')}</div>
+  </div>`;
+}
+function renderS2Puzzle(){
+  drawS2Bg();
+  const p = S2_PUZZLES[s2Idx];
+  document.getElementById('s2GuluTalk').innerHTML = charSvg('goo', {hat: curHat});
+  document.getElementById('s2Progress').textContent = `石碑 ${s2Idx+1} / ${S2_PUZZLES.length}`;
+  document.getElementById('s2Title').textContent = p.title;
+  const msgEl = document.getElementById('s2Msg');
+  msgEl.textContent = (p.id==='bkdel' && s2Sub) ? '第 2 步：這次壞字在游標「右邊」，請按 Delete 刪掉！'
+    : (p.id==='tab' && s2Sub) ? '跳到第 2 格了！現在按一下 Enter 確認開啟石門！' : p.msg;
+  msgEl.className = 'task-msg';
+
+  const hi = p.wantCode === 'ShiftA' ? ['Shift','ShiftA']
+    : (p.wantCode2 && s2Sub) ? [p.wantCode2] : [p.wantCode];
+
+  document.getElementById('s2Interact').innerHTML = p.render(s2Sub) + kbHtml(hi);
+  document.getElementById('s2Chips').innerHTML = S2_PUZZLES.map((x,i)=>`
+    <button class="pchip ${i===s2Idx?'on':''} ${s2Done.has(x.id)?'done':''}" type="button" onclick="s2Idx=${i};s2Sub=false;renderS2Puzzle()">${s2Done.has(x.id)?'✓ ':''}${x.name}</button>
+  `).join('');
+}
+function triggerS2Key(code){
+  const p = S2_PUZZLES[s2Idx];
+  const msgEl = document.getElementById('s2Msg');
+  const expect = (p.wantCode2 && s2Sub) ? p.wantCode2 : p.wantCode;
+  if(code === expect){
+    if(p.wantCode2 && !s2Sub){
+      s2Sub = true; renderS2Puzzle(); return;
+    }
+    s2Done.add(p.id);
+    msgEl.textContent = p.id==='arrows' ? '太棒了！石籠打開救出「刺刺」，獲得火焰刺刺冠！' : '答對了！石碑亮起星光！';
+    msgEl.className = 'task-msg good';
+    renderS2Puzzle();
+    msgEl.textContent = p.id==='arrows' ? '太棒了！石籠打開救出「刺刺」，獲得火焰刺刺冠！' : '答對了！石碑亮起星光！';
+    msgEl.className = 'task-msg good';
+  } else if(expect === 'ShiftA' && code === 'Shift'){
+    msgEl.textContent = '記得按住 Shift 不要放開，再按一下 A 鍵喔！'; msgEl.className = 'task-msg warn';
+  } else {
+    msgEl.textContent = `這不是這一題要按的鍵喔！看下方亮黃燈的鍵帽再按一次。`; msgEl.className = 'task-msg warn';
+  }
+}
+document.getElementById('s2NextBtn').onclick = () => { s2Idx = (s2Idx + 1) % S2_PUZZLES.length; s2Sub = false; renderS2Puzzle(); };
+
+/* ========== 6. TAB 4：第 3 關 輕動作跳躍＋混合打字 ========== */
+const S3_WORDS = [
+  {w:'dfg', zh:'字母暖身（中排左手）', phase:'前半暖身：2～3 個字母'},
+  {w:'jkl', zh:'字母暖身（中排右手）', phase:'前半暖身：2～3 個字母'},
+  {w:'apple', zh:'蘋果', phase:'後半實戰：三年級課本單字'},
+  {w:'robot', zh:'機器人', phase:'後半實戰：三年級課本單字'},
+];
+let s3 = {x:130, y:330, vy:0, onGround:true, battle:false, q:0, pos:0, stars:[false,false,false], bounceMsg:''};
+const keysDown = {};
+
+function renderS3(){
+  document.getElementById('s3GuluIcon').innerHTML = charSvg('goo', {hat: curHat});
+  const svg = document.getElementById('s3Svg');
+  const guluInner = charSvg('goo', {hat: curHat}).replace(/<\/?svg[^>]*>/g,'');
+  const starPos = [{x:320,y:280},{x:585,y:215},{x:825,y:270}];
+  const starsHtml = starPos.map((sp,i)=> s3.stars[i] ? '' : `<g transform="translate(${sp.x-20},${sp.y-20})">${starSvg(40)}</g>`).join('');
+  // 雜訊小怪（右側）
+  const glitchSvg = `
+    <g transform="translate(1010,278)">
+      <ellipse cx="55" cy="112" rx="40" ry="8" fill="rgba(0,0,0,.3)"/>
+      <path d="M18 98 Q10 42 55 24 Q100 42 92 98 L76 86 L55 98 L34 86 Z" fill="#475569" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
+      <rect x="28" y="48" width="18" height="12" fill="#EF4444" stroke="${INK}" stroke-width="2.5"/>
+      <rect x="64" y="48" width="18" height="12" fill="#EF4444" stroke="${INK}" stroke-width="2.5"/>
+      <path d="M35 76 L48 70 L62 76 L75 70" stroke="#FFE066" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <rect x="4" y="-12" width="102" height="24" rx="12" fill="#FEF08A" stroke="${INK}" stroke-width="2.5"/>
+      <text x="55" y="5" text-anchor="middle" font-size="13" font-weight="900" fill="${INK}">打字擊退我！</text>
+    </g>`;
+
+  svg.innerHTML = `
+    ${[120,280,450,690,910,1120].map((x,i)=>`<circle cx="${x}" cy="${65+(i%3)*34}" r="${3+(i%2)*2}" fill="#FEF08A" opacity=".8"/>`).join('')}
+    <!-- 遠景森林樹影 -->
+    <path d="M0 400 L90 230 L180 400 L290 250 L410 400 L930 400 L1050 220 L1180 400 L1280 280 L1280 580 L0 580 Z" fill="#1E293B" opacity=".42"/>
+    <!-- 左段草地 -->
+    <rect x="-10" y="395" width="445" height="195" fill="#15803D" stroke="${INK}" stroke-width="4"/>
+    <rect x="-10" y="395" width="445" height="24" fill="#4ADE80" stroke="${INK}" stroke-width="3.5"/>
+    <!-- 中間小溝壑＋安全軟綿雲朵墊（抬高至溝壑中央，不被底部列遮擋） -->
+    <path d="M482 436 Q500 408 538 416 Q576 400 616 416 Q652 408 668 436 Z" fill="#F8FAFC" stroke="${INK}" stroke-width="3.5"/>
+    <text x="575" y="456" text-anchor="middle" font-size="13" font-weight="900" fill="#E0F2FE">雲朵軟墊（掉落彈回不扣命）</text>
+    <!-- 中間跳躍木樁平台 -->
+    <rect x="515" y="330" width="140" height="30" rx="12" fill="#D97706" stroke="${INK}" stroke-width="4"/>
+    <rect x="526" y="330" width="118" height="10" rx="5" fill="#FDE68A"/>
+    <!-- 右段草地 -->
+    <rect x="730" y="395" width="560" height="195" fill="#15803D" stroke="${INK}" stroke-width="4"/>
+    <rect x="730" y="395" width="560" height="24" fill="#4ADE80" stroke="${INK}" stroke-width="3.5"/>
+    ${starsHtml}
+    ${glitchSvg}
+    <!-- 主角咕嚕 -->
+    <g transform="translate(${s3.x-42},${s3.y-35}) scale(.95)">${guluInner}</g>
+  `;
+  document.getElementById('s3Stars').textContent = `★ 星星 ${s3.stars.filter(Boolean).length} / 3`;
+  document.getElementById('s3BattleCard').style.display = s3.battle ? 'flex' : 'none';
+  document.getElementById('s3ExploreBar').style.display = s3.battle ? 'none' : 'flex';
+  document.getElementById('s3Mode').textContent = s3.battle ? '[鍵盤] 進入打字對決！雙手打對擊退雜訊怪' : '[鍵盤] 用 ← → 走路、空白鍵跳過溝壑！';
+  document.getElementById('s3ToggleBattleBtn').textContent = s3.battle ? '回到跳躍探索' : '直接看打字對決';
+
+  if(s3.battle){
+    const q = S3_WORDS[s3.q];
+    document.getElementById('s3PhaseTag').textContent = q.phase;
+    document.getElementById('s3QCount').textContent = `示範第 ${s3.q+1} / ${S3_WORDS.length} 題`;
+    const done = q.w.slice(0, s3.pos), cur = q.w[s3.pos] || '', rest = q.w.slice(s3.pos+1);
+    document.getElementById('s3Word').innerHTML = `<span class="type-done">${done}</span><span class="type-cur">${cur}</span><span class="type-rest">${rest}</span>`;
+    document.getElementById('s3Zh').textContent = q.zh;
+  }
+}
+document.getElementById('s3ToggleBattleBtn').onclick = () => { s3.battle = !s3.battle; s3.pos = 0; renderS3(); };
+document.getElementById('s3ResetPosBtn').onclick = () => { s3.x = 130; s3.y = 330; s3.vy = 0; s3.onGround = true; s3.battle = false; renderS3(); };
+
+// 輕動作物理迴圈（只在 Tab 4 啟動）
+function s3Tick(){
+  if(curTab === 's3' && !s3.battle){
+    let moved = false;
+    if(keysDown['ArrowLeft']){ s3.x = Math.max(60, s3.x - 6); moved = true; }
+    if(keysDown['ArrowRight']){ s3.x = Math.min(990, s3.x + 6); moved = true; }
+    if(keysDown['Space'] && s3.onGround){ s3.vy = -15.5; s3.onGround = false; moved = true; }
+
+    s3.vy += 0.85;
+    s3.y += s3.vy;
+    s3.onGround = false;
+
+    // 地面與木樁碰撞
+    const onLeft = s3.x <= 435;
+    const onRight = s3.x >= 735;
+    const onMid = s3.x >= 505 && s3.x <= 665 && s3.y >= 260 && s3.y <= 295 && s3.vy >= 0;
+    if(onMid){ s3.y = 266; s3.vy = 0; s3.onGround = true; }
+    else if((onLeft || onRight) && s3.y >= 330){ s3.y = 330; s3.vy = 0; s3.onGround = true; }
+
+    // 掉進溝壑：雲朵軟墊溫和彈回，不扣命！
+    if(s3.y > 460){
+      s3.x = 340; s3.y = 310; s3.vy = -6;
+      document.getElementById('s3MoveMsg').textContent = '噗通！軟綿雲朵把咕嚕彈回起跳點了（完全不扣命，再跳一次！）';
+      moved = true;
+    }
+    // 吃星星
+    [{x:320,y:280},{x:585,y:215},{x:825,y:270}].forEach((sp,i)=>{
+      if(!s3.stars[i] && Math.hypot(s3.x-sp.x, s3.y-sp.y) < 55){ s3.stars[i] = true; moved = true; }
+    });
+    // 碰到右側雜訊怪切換打字對決
+    if(s3.x >= 945){ s3.battle = true; s3.pos = 0; moved = true; }
+    if(moved || !s3.onGround) renderS3();
+  }
+  requestAnimationFrame(s3Tick);
+}
+requestAnimationFrame(s3Tick);
+
+/* ========== 7. TAB 5：第 4 關 三合一魔王＋全員合體大絕招 ========== */
+const S4_PHASES = [
+  {hp:100, cls:'mouse', banner:'階段 1／3｜[滑鼠] 換滑鼠破防！',
+   title:'階段 1：滑鼠破防（右鍵拆盾 → 拖曳星光彈 → 長按充能）',
+   msg:'先專心握滑鼠拆掉黑雲護盾、幫星光砲裝彈充能！（不會要你同時打字）'},
+  {hp:66, cls:'key', banner:'階段 2／3｜[鍵盤] 換重要按鍵反擊！',
+   title:'階段 2：按鍵反擊（Esc 關干擾窗 → Backspace 刪亂碼 → Enter 發射）',
+   msg:'清楚切換提示後雙手放鍵盤，排除魔王干擾並發射反擊砲！'},
+  {hp:33, cls:'key', banner:'階段 3／3｜[鍵盤] 打 4 個三年級單字集氣！',
+   title:'階段 3：英文打字終結 → 發動全員合體星光大絕招！',
+   msg:'打完 4 個課本單字，按下右側紅色按鈕看看卡比風全員大絕招演出！'},
+  {hp:0, cls:'move', banner:'通關！救出金冠王・彩虹橋點亮！',
+   title:'大勝利！雜訊黑雲淨化了，金冠王平安回到彩虹城堡！',
+   msg:'解鎖「星光皇冠」與當堂成績單，隨時可以換上不同變身帽重玩任何一關！'},
+];
+let s4Phase = 0, ultActive = false;
+
+function renderS4(){
+  const ph = S4_PHASES[s4Phase];
+  document.getElementById('s4PhaseBanner').className = 'mode-banner ' + ph.cls;
+  document.getElementById('s4PhaseBanner').textContent = ph.banner;
+  document.getElementById('bossHp').style.width = ph.hp + '%';
+  document.getElementById('s4Title').textContent = ph.title;
+  document.getElementById('s4Msg').textContent = ph.msg;
+  document.getElementById('s4Icon').innerHTML = charSvg(s4Phase===3 ? 'king' : 'goo', {hat: s4Phase===3 ? 'king' : curHat});
+
+  const guluInner = charSvg('goo', {hat: curHat}).replace(/<\/?svg[^>]*>/g,'');
+  const cloudInner = charSvg('cloud').replace(/<\/?svg[^>]*>/g,'');
+  const robotInner = charSvg('robot').replace(/<\/?svg[^>]*>/g,'');
+  const spikeInner = charSvg('spike').replace(/<\/?svg[^>]*>/g,'');
+  const kingInner  = charSvg('king').replace(/<\/?svg[^>]*>/g,'');
+
+  const beam = ultActive
+    ? `<g>
+         <path d="M355 295 L1030 220 L1030 345 Z" fill="url(#beamGrad)" opacity=".92"/>
+         <line x1="355" y1="295" x2="1030" y2="282" stroke="#fff" stroke-width="18" stroke-linecap="round"/>
+       </g>` : '';
+
+  const boss = s4Phase < 3
+    ? `<g transform="translate(860,120)">
+         <path d="M55 215 Q10 215 18 160 Q14 105 68 95 Q95 36 168 48 Q225 22 268 78 Q325 82 325 148 Q332 215 268 215 Z" fill="#334155" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
+         <polygon points="105,130 142,144 105,154" fill="#EF4444" stroke="${INK}" stroke-width="3"/>
+         <polygon points="242,130 205,144 242,154" fill="#EF4444" stroke="${INK}" stroke-width="3"/>
+         <path d="M126 184 L152 172 L174 186 L196 172 L222 184" stroke="#FACC15" stroke-width="5" fill="none" stroke-linecap="round"/>
+         ${s4Phase===0 ? `<circle cx="172" cy="140" r="145" fill="rgba(56,189,248,.18)" stroke="#38BDF8" stroke-width="5" stroke-dasharray="14 10"/>` : ''}
+       </g>`
+    : `<g transform="translate(945,215) scale(1.45)">${kingInner}</g>`;
+
+  document.getElementById('s4Svg').innerHTML = `
+    <defs>
+      <linearGradient id="beamGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#FFE066"/><stop offset="50%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#F472B6"/>
+      </linearGradient>
+    </defs>
+    <!-- 彩虹橋背景 -->
+    <path d="M120 420 Q640 80 1160 420" fill="none" stroke="#F472B6" stroke-width="16" opacity="${s4Phase===3?.9:.25}"/>
+    <path d="M140 420 Q640 102 1140 420" fill="none" stroke="#FACC15" stroke-width="14" opacity="${s4Phase===3?.9:.25}"/>
+    <path d="M160 420 Q640 124 1120 420" fill="none" stroke="#38BDF8" stroke-width="14" opacity="${s4Phase===3?.9:.25}"/>
+    <!-- 城堡地板與移動浮板示意 -->
+    <rect x="-10" y="390" width="1300" height="200" fill="#4C1D95" stroke="${INK}" stroke-width="4"/>
+    <rect x="-10" y="390" width="1300" height="24" fill="#A78BFA" stroke="${INK}" stroke-width="3.5"/>
+    <rect x="465" y="330" width="150" height="24" rx="12" fill="#FFE066" stroke="${INK}" stroke-width="3.5"/>
+    <text x="540" y="318" text-anchor="middle" font-size="13" font-weight="900" fill="#FEF08A">← 移動彩虹浮板 →</text>
+    <!-- 全員小隊站位 -->
+    <g transform="translate(80,295) scale(.92)">${cloudInner}</g>
+    <g transform="translate(155,292) scale(.92)">${robotInner}</g>
+    <g transform="translate(230,295) scale(.92)">${spikeInner}</g>
+    <g transform="translate(300,275) scale(1.18)">${guluInner}</g>
+    ${beam}
+    ${boss}
+  `;
+
+  document.getElementById('s4Chips').innerHTML = ['階段1 滑鼠','階段2 按鍵','階段3 打字','通關救王'].map((lb,i)=>`
+    <button class="pchip ${i===s4Phase?'on':''}" type="button" onclick="s4Phase=${i};ultActive=false;renderS4()">${lb}</button>
+  `).join('');
+}
+document.getElementById('s4StepBtn').onclick = () => { s4Phase = (s4Phase + 1) % 4; ultActive = false; renderS4(); };
+document.getElementById('s4UltBtn').onclick = () => {
+  s4Phase = 2; ultActive = true; renderS4();
+  const vp = document.getElementById('s4Viewport');
+  const fl = document.getElementById('ultFlash');
+  vp.classList.remove('boss-shake'); void vp.offsetWidth; vp.classList.add('boss-shake');
+  fl.classList.add('on');
+  setTimeout(() => fl.classList.remove('on'), 280);
+  setTimeout(() => { ultActive = false; s4Phase = 3; renderS4(); }, 950);
+};
+
+/* ========== 8. 全域實體鍵盤支援（第 2 關按鍵解謎 + 第 3 關移動跳躍／打字） ========== */
+document.addEventListener('keydown', e => {
+  if(curTab === 's2'){
+    if(['Escape','Tab','Space','Backspace','Delete','Enter','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
+    const p = S2_PUZZLES[s2Idx];
+    if(p.wantCode === 'ShiftA'){
+      if(e.shiftKey && e.code === 'KeyA'){ e.preventDefault(); triggerS2Key('ShiftA'); }
+      else if(e.code === 'KeyA' && !e.shiftKey){ triggerS2Key('KeyA'); }
+      return;
+    }
+    triggerS2Key(e.code);
+  }
+  else if(curTab === 's3'){
+    if(!s3.battle){
+      if(['ArrowLeft','ArrowRight','Space'].includes(e.code)){ e.preventDefault(); keysDown[e.code] = true; }
+    } else {
+      const q = S3_WORDS[s3.q];
+      if(/^[a-zA-Z]$/.test(e.key)){
+        const want = q.w[s3.pos];
+        const msgEl = document.getElementById('s3TypeMsg');
+        if(e.key.toLowerCase() === want){
+          s3.pos++;
+          if(s3.pos >= q.w.length){
+            msgEl.textContent = `打對了「${q.w}」！咕嚕吐出星光命中雜訊怪！`; msgEl.className = 'task-msg good';
+            s3.q = (s3.q + 1) % S3_WORDS.length; s3.pos = 0;
+          } else {
+            msgEl.textContent = '很好！繼續打下一個字母！'; msgEl.className = 'task-msg';
+          }
+          renderS3();
+        } else {
+          msgEl.textContent = `打錯不扣命！要打的是「${want}」，看準再按喔！`; msgEl.className = 'task-msg warn';
+        }
+      }
+    }
+  }
+});
+document.addEventListener('keyup', e => {
+  keysDown[e.code] = false;
+  if(curTab === 's2' && S2_PUZZLES[s2Idx].wantCode === 'ShiftA' && /^Shift/.test(e.code)){
+    const msgEl = document.getElementById('s2Msg');
+    if(!s2Done.has('shift')){ msgEl.textContent = '太快放開 Shift 了！要「按住 Shift 不放」，再按一下 a 喔！'; msgEl.className = 'task-msg warn'; }
+  }
+});
+
+/* ========== 9. TAB 6：五角色專屬動畫秀引擎 ========== */
+const ANIM_LIST = [
+  {id:'goo', badge:'主角・咕嚕', pillCls:'mouse', trigger:'登場時機：第 1 關拖曳零件＆第 3 關打字',
+   title:'咕嚕專屬動畫：黏呼呼果凍手抓零件放進箱子',
+   desc:'拖曳零件時，咕嚕從身側伸出帶高光的青綠果凍長手牢牢抓住藍電池，劃出弧線放進修理槽再「啵！」彈回！',
+   bg:'linear-gradient(180deg,#7DD3FC 0%,#E0F2FE 58%,#5CC248 58%,#48A83B 100%)', peak:0.48},
+  {id:'cloud', badge:'第 1 關夥伴・棉棉', pillCls:'move', trigger:'登場時機：第 1 關吹霧＆第 3～4 關掉落救援',
+   title:'棉棉專屬動畫：軟綿雲朵彈床接住咕嚕＋清風吹散迷霧',
+   desc:'咕嚕掉進溝壑時，棉棉立刻衝過來膨脹成軟綿彈床把咕嚕「ㄉㄨㄞ！」彈回起跳點，同時吹出清風吹散右側濃霧！',
+   bg:'linear-gradient(180deg,#60A5FA 0%,#BAE6FD 58%,#15803D 58%,#166534 100%)', peak:0.54},
+  {id:'robot', badge:'第 1 關夥伴・鐵罐', pillCls:'mouse', trigger:'登場時機：第 1 關修好開機＆第 4 關星光砲破防',
+   title:'鐵罐專屬動畫：天線雷達充電＋機械爪架起星光大砲',
+   desc:'修好後螢幕亮起閃耀星星眼、紅天線發出雷達波，兩側伸出機械小爪架起星光大砲，發射青金能量光束！',
+   bg:'linear-gradient(180deg,#334155 0%,#64748B 58%,#475569 58%,#334155 100%)', peak:0.62},
+  {id:'spike', badge:'第 2 關夥伴・刺刺', pillCls:'key', trigger:'登場時機：第 2 關遺跡石碑＆第 4 關破除干擾窗',
+   title:'刺刺專屬動畫：火焰尖刺滾球衝刺＋撞碎雜訊石板',
+   desc:'答對重要按鍵時，刺刺縮成旋轉火焰尖刺球高速衝刺，把擋路的雜訊石板撞成碎塊，展開全背尖刺噴出橘黃火花！',
+   bg:'linear-gradient(180deg,#FDBA74 0%,#FED7AA 58%,#B45309 58%,#78350F 100%)', peak:0.56},
+  {id:'king', badge:'最終關營救・金冠王', pillCls:'move', trigger:'登場時機：第 4 關救出通關＆加冕慶功',
+   title:'金冠王專屬動畫：右側高舉星光權杖召喚彩虹橋＋降下星雨',
+   desc:'金冠王於身體右側高舉星光權杖（絕不遮臉！），揮出七彩彩虹橋重新點亮王國，並降下金色星星雨為咕嚕加冕！',
+   bg:'linear-gradient(180deg,#1E1B4B 0%,#6D28D9 55%,#EC4899 100%)', peak:0.72},
+];
+let animIdx = 0, animStart = 0, animFrozenT = null, animRaf = 0;
+
+function lerp(a,b,t){ return a + (b - a) * t; }
+function clamp01(v){ return Math.max(0, Math.min(1, v)); }
+
+function drawAnimFrame(who, t){
+  const svg = document.getElementById('animSvg');
+  if(!svg) return;
+  if(who === 'goo'){
+    const guluInner = charSvg('goo', {hat: curHat}).replace(/<\/?svg[^>]*>/g,'');
+    // 零件位置：t 0..0.22 伸手抓(545,305) → 0.22..0.68 舉高弧線移進藍槽(875,212) → 0.68..1 槽亮綠打勾、手彈回
+    const sx = 282, sy = 292;
+    let ex, ey, bx = 545, by = 305, placed = false, showArm = true;
+    if(t < 0.22){
+      const k = clamp01(t / 0.22);
+      ex = lerp(sx + 20, bx, k); ey = lerp(sy, by, k);
+    } else if(t < 0.68){
+      const k = clamp01((t - 0.22) / 0.46);
+      const arc = Math.sin(k * Math.PI) * 115;
+      bx = lerp(545, 875, k); by = lerp(305, 222, k) - arc;
+      ex = bx; ey = by;
+    } else {
+      placed = true;
+      bx = 875; by = 222;
+      const k = clamp01((t - 0.68) / 0.22);
+      ex = lerp(875, sx + 12, k); ey = lerp(222, sy, k);
+      if(k >= 0.98) showArm = false;
+    }
+    const mx = (sx + ex) / 2, my = Math.min(sy, ey) - 48;
+    const armHtml = showArm ? `
+      <path d="M${sx} ${sy} Q${mx} ${my} ${ex} ${ey}" fill="none" stroke="${INK}" stroke-width="28" stroke-linecap="round"/>
+      <path d="M${sx} ${sy} Q${mx} ${my} ${ex} ${ey}" fill="none" stroke="#22C3A6" stroke-width="19" stroke-linecap="round"/>
+      <path d="M${sx} ${sy-5} Q${mx} ${my-5} ${ex} ${ey-5}" fill="none" stroke="#A7F3D0" stroke-width="4.5" stroke-linecap="round" opacity=".85"/>` : '';
+    const handHtml = showArm ? `
+      <g transform="translate(${ex},${ey})">
+        <circle cx="0" cy="0" r="16" fill="#22C3A6" stroke="${INK}" stroke-width="3.5"/>
+        <circle cx="-11" cy="-12" r="6" fill="#22C3A6" stroke="${INK}" stroke-width="2.8"/>
+        <circle cx="1" cy="-15" r="6" fill="#22C3A6" stroke="${INK}" stroke-width="2.8"/>
+        <circle cx="12" cy="-9" r="6" fill="#22C3A6" stroke="${INK}" stroke-width="2.8"/>
+      </g>` : '';
+    svg.innerHTML = `
+      <circle cx="145" cy="96" r="42" fill="#FEF08A" stroke="${INK}" stroke-width="3.5"/>
+      <path d="M-10 352 H1290 V540 H-10 Z" fill="#5CC248" stroke="${INK}" stroke-width="4"/>
+      <rect x="-10" y="352" width="1300" height="22" fill="#86EFAC" stroke="${INK}" stroke-width="3"/>
+      <!-- 工作檯與修理箱 -->
+      <rect x="465" y="335" width="540" height="26" rx="8" fill="#B45309" stroke="${INK}" stroke-width="4"/>
+      <rect x="775" y="158" width="205" height="178" rx="20" fill="#FFFDF7" stroke="${INK}" stroke-width="4.5"/>
+      <rect x="795" y="178" width="165" height="92" rx="14" fill="${placed?'#BBF7D0':'#E0F2FE'}" stroke="${INK}" stroke-width="3.5" stroke-dasharray="${placed?'none':'9 6'}"/>
+      <text x="877" y="302" text-anchor="middle" font-size="18" font-weight="900" fill="${INK}">${placed?'✓ 藍電池裝好啦！':'藍電池修理槽'}</text>
+      <!-- 咕嚕本體 -->
+      <g transform="translate(160,218) scale(1.38)">${guluInner}</g>
+      ${armHtml}
+      <!-- 藍電池零件 -->
+      <g transform="translate(${bx-44},${by-28})">
+        <rect x="0" y="0" width="88" height="56" rx="14" fill="#38BDF8" stroke="${INK}" stroke-width="4"/>
+        <rect x="88" y="18" width="10" height="20" rx="3" fill="${INK}"/>
+        <path d="M48 10 L32 30 H45 L39 46 L58 25 H45 Z" fill="#FEF08A" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+      </g>
+      ${handHtml}
+      ${placed ? `<g transform="translate(948,132)">${starSvg(44)}</g><g transform="translate(755,142)">${starSvg(34,'#6EE7B7')}</g>` : ''}
+    `;
+  }
+  else if(who === 'cloud'){
+    const guluInner = charSvg('goo', {hat: curHat}).replace(/<\/?svg[^>]*>/g,'');
+    const cloudInner = charSvg('cloud').replace(/<\/?svg[^>]*>/g,'');
+    // t 0..0.38 咕嚕落向溝壑、棉棉衝來 → 0.38..0.52 棉棉膨脹成軟綿彈床 → 0.52..1 彈起咕嚕回起跳點＋吹散右側迷霧
+    let gx, gy, csx = 1.25, csy = 1.25, cy = 278, windOp = 0, fogOp = 1, fogX = 0;
+    if(t < 0.38){
+      const k = t / 0.38;
+      gx = lerp(495, 555, k); gy = lerp(190, 268, k*k);
+      cy = lerp(335, 290, k);
+    } else if(t < 0.52){
+      const k = (t - 0.38) / 0.14;
+      gx = 555; gy = lerp(268, 286, Math.sin(k*Math.PI));
+      csx = lerp(1.25, 1.62, Math.sin(k*Math.PI));
+      csy = lerp(1.25, 0.88, Math.sin(k*Math.PI));
+      windOp = k;
+    } else {
+      const k = (t - 0.52) / 0.48;
+      gx = lerp(555, 250, k);
+      gy = lerp(268, 232, k) - Math.sin(k * Math.PI) * 145;
+      csx = 1.32; csy = 1.22;
+      windOp = 1 - k * 0.3;
+      fogOp = Math.max(0.12, 1 - k * 1.1);
+      fogX = k * 150;
+    }
+    svg.innerHTML = `
+      <!-- 左右草地與中央溝壑 -->
+      <rect x="-10" y="340" width="440" height="200" fill="#15803D" stroke="${INK}" stroke-width="4"/>
+      <rect x="-10" y="340" width="440" height="22" fill="#4ADE80" stroke="${INK}" stroke-width="3.5"/>
+      <rect x="760" y="340" width="530" height="200" fill="#15803D" stroke="${INK}" stroke-width="4"/>
+      <rect x="760" y="340" width="530" height="22" fill="#4ADE80" stroke="${INK}" stroke-width="3.5"/>
+      <!-- 彈床弧線軌跡 -->
+      <path d="M585 295 Q420 110 295 290" fill="none" stroke="#FEF08A" stroke-width="5" stroke-dasharray="10 10" opacity="${t>0.4?0.85:0.25}"/>
+      <!-- 棉棉彈床本體 -->
+      <g transform="translate(595,${cy+55}) scale(${csx},${csy}) translate(-50,-55)">${cloudInner}</g>
+      <!-- 清風吹霧氣流 -->
+      <g opacity="${windOp}">
+        <path d="M685 275 Q765 245 835 268 Q865 278 852 252" fill="none" stroke="#38BDF8" stroke-width="7" stroke-linecap="round"/>
+        <path d="M695 305 Q785 290 865 310 Q895 318 884 292" fill="none" stroke="#E0F2FE" stroke-width="6" stroke-linecap="round"/>
+        <text x="740" y="232" font-size="22" font-weight="900" fill="#fff" stroke="${INK}" stroke-width="1.2">呼——！ㄉㄨㄞ！</text>
+      </g>
+      <!-- 被吹散的右側濃霧與露出的星星 -->
+      <g transform="translate(955,210)">${starSvg(60)}</g>
+      <g transform="translate(${900+fogX},170)" opacity="${fogOp}">
+        <path d="M30 110 Q8 110 12 80 Q16 56 46 56 Q56 22 98 28 Q132 10 160 38 Q195 38 195 75 Q198 110 164 110 Z" fill="#CBD5E1" stroke="${INK}" stroke-width="5"/>
+        <text x="104" y="78" text-anchor="middle" font-size="20" font-weight="900" fill="${INK}">濃霧</text>
+      </g>
+      <!-- 被接住彈回的咕嚕 -->
+      <g transform="translate(${gx},${gy}) scale(1.08)">${guluInner}</g>
+    `;
+  }
+  else if(who === 'robot'){
+    const robotInner = charSvg('robot').replace(/<\/?svg[^>]*>/g,'');
+    const pulse = (t * 3) % 1;
+    const beamOn = t >= 0.42;
+    const beamLen = beamOn ? clamp01((t - 0.42) / 0.25) * 440 : 0;
+    const hit = t >= 0.65;
+    svg.innerHTML = `
+      <rect x="-10" y="355" width="1300" height="190" fill="#334155" stroke="${INK}" stroke-width="4"/>
+      <rect x="-10" y="355" width="1300" height="20" fill="#64748B" stroke="${INK}" stroke-width="3"/>
+      <!-- 頭頂紅天線雷達同心圓 -->
+      <circle cx="295" cy="186" r="${22 + pulse*65}" fill="none" stroke="#5EEAD4" stroke-width="4" opacity="${1-pulse}"/>
+      <circle cx="295" cy="186" r="${22 + ((pulse+0.5)%1)*65}" fill="none" stroke="#FFE066" stroke-width="3.5" opacity="${1-((pulse+0.5)%1)}"/>
+      <!-- 鐵罐本體＋閃耀星星眼 -->
+      <g transform="translate(220,180) scale(1.5)">
+        ${robotInner}
+        <text x="41" y="50" text-anchor="middle" font-size="14" font-weight="900" fill="#FFE066">★</text>
+        <text x="59" y="50" text-anchor="middle" font-size="14" font-weight="900" fill="#FFE066">★</text>
+      </g>
+      <!-- 機械小爪組裝的星光大砲 -->
+      <g transform="translate(362,250)">
+        <path d="M-24 25 L16 25" stroke="${INK}" stroke-width="12" stroke-linecap="round"/>
+        <path d="M-24 25 L16 25" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+        <rect x="14" y="0" width="118" height="58" rx="16" fill="#0EA5E9" stroke="${INK}" stroke-width="4.5"/>
+        <rect x="122" y="-6" width="24" height="70" rx="8" fill="#FACC15" stroke="${INK}" stroke-width="4"/>
+        <rect x="30" y="16" width="${Math.min(76, t*140)}" height="24" rx="8" fill="#5EEAD4" stroke="${INK}" stroke-width="2.5"/>
+      </g>
+      <!-- 青金能量光束 -->
+      ${beamOn ? `
+        <line x1="510" y1="278" x2="${510+beamLen}" y2="278" stroke="#38BDF8" stroke-width="34" stroke-linecap="round" opacity=".55"/>
+        <line x1="510" y1="278" x2="${510+beamLen}" y2="278" stroke="#5EEAD4" stroke-width="20" stroke-linecap="round"/>
+        <line x1="510" y1="278" x2="${510+beamLen}" y2="278" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+      ` : ''}
+      <!-- 右側雜訊標靶 -->
+      <g transform="translate(955,205) ${hit?'scale(1.08)':''}">
+        <circle cx="70" cy="70" r="62" fill="${hit?'#BBF7D0':'#475569'}" stroke="${INK}" stroke-width="5"/>
+        <circle cx="70" cy="70" r="36" fill="${hit?'#34D399':'#EF4444'}" stroke="${INK}" stroke-width="4"/>
+        <text x="70" y="78" text-anchor="middle" font-size="22" font-weight="900" fill="#fff">${hit?'淨化!':'BUG'}</text>
+      </g>
+    `;
+  }
+  else if(who === 'spike'){
+    const spikeInner = charSvg('spike').replace(/<\/?svg[^>]*>/g,'');
+    const broken = t >= 0.46;
+    let sx, sy, rot = 0;
+    if(!broken){
+      const k = t / 0.46;
+      sx = lerp(190, 745, k*k); sy = 258; rot = k * 720;
+    } else {
+      const k = (t - 0.46) / 0.54;
+      sx = lerp(745, 650, clamp01(k*1.6));
+      sy = 258 - Math.sin(clamp01(k*1.6)*Math.PI) * 95;
+      rot = 0;
+    }
+    const shard = broken ? clamp01((t - 0.46) / 0.45) : 0;
+    svg.innerHTML = `
+      <rect x="65" y="105" width="54" height="250" rx="8" fill="#B45309" stroke="${INK}" stroke-width="4"/>
+      <rect x="1155" y="105" width="54" height="250" rx="8" fill="#B45309" stroke="${INK}" stroke-width="4"/>
+      <rect x="-10" y="352" width="1300" height="190" fill="#92400E" stroke="${INK}" stroke-width="4"/>
+      <rect x="-10" y="352" width="1300" height="22" fill="#D97706" stroke="${INK}" stroke-width="3"/>
+      <!-- 火焰衝刺尾跡 -->
+      ${!broken ? `<path d="M180 305 Q${(180+sx)/2} 265 ${sx} 305 L${sx} 335 Q${(180+sx)/2} 355 180 330 Z" fill="#FB923C" opacity=".75"/>` : ''}
+      <!-- 雜訊廣告石板（撞擊碎裂成 4 塊） -->
+      ${!broken ? `
+        <g transform="translate(805,172)">
+          <rect x="0" y="0" width="215" height="175" rx="18" fill="#FEE2E2" stroke="${INK}" stroke-width="5"/>
+          <text x="108" y="82" text-anchor="middle" font-size="24" font-weight="900" fill="#991B1B">雜訊廣告石板</text>
+          <text x="108" y="118" text-anchor="middle" font-size="16" font-weight="800" fill="#DC2626">擋住去路！</text>
+        </g>` : `
+        <g opacity="${1-shard*0.65}">
+          <polygon points="${830+shard*90},${190-shard*70} ${910+shard*90},${185-shard*70} ${885+shard*90},${250-shard*70}" fill="#FEE2E2" stroke="${INK}" stroke-width="4"/>
+          <polygon points="${920+shard*120},${210-shard*40} ${1005+shard*120},${220-shard*40} ${960+shard*120},${285-shard*40}" fill="#FECACA" stroke="${INK}" stroke-width="4"/>
+          <polygon points="${845+shard*70},${275+shard*50} ${930+shard*70},${265+shard*50} ${900+shard*70},${335+shard*50}" fill="#FEE2E2" stroke="${INK}" stroke-width="4"/>
+          <g transform="translate(${785},${165})">${starSvg(48,'#FACC15')}</g>
+          <g transform="translate(${850},${245})">${starSvg(38,'#FB923C')}</g>
+        </g>`}
+      <!-- 刺刺本體（滾球旋轉 / 展開火花） -->
+      <g transform="translate(${sx+65},${sy+65}) rotate(${rot}) scale(1.35) translate(-50,-55)">
+        ${spikeInner}
+      </g>
+    `;
+  }
+  else if(who === 'king'){
+    const kingInner = charSvg('king').replace(/<\/?svg[^>]*>/g,'');
+    const guluInner = charSvg('goo', {hat: t>0.62 ? 'king' : 'none'}).replace(/<\/?svg[^>]*>/g,'');
+    const rb = clamp01(t * 1.45);
+    const dash = 1200;
+    const off = Math.round(dash * (1 - rb));
+    const starY = (t * 220) % 220;
+    svg.innerHTML = `
+      <!-- 彩虹城堡剪影 -->
+      <g transform="translate(880,120)" opacity=".45">
+        <rect x="40" y="65" width="210" height="175" fill="#FDE68A" stroke="${INK}" stroke-width="4"/>
+        <polygon points="25,65 145,-10 265,65" fill="#F472B6" stroke="${INK}" stroke-width="4"/>
+      </g>
+      <!-- 七彩彩虹橋由權杖展開繪出 -->
+      <path d="M235 355 Q640 20 1065 355" fill="none" stroke="#FB7185" stroke-width="22" stroke-dasharray="${dash}" stroke-dashoffset="${off}" stroke-linecap="round"/>
+      <path d="M255 355 Q640 44 1045 355" fill="none" stroke="#FACC15" stroke-width="20" stroke-dasharray="${dash}" stroke-dashoffset="${off}" stroke-linecap="round"/>
+      <path d="M275 355 Q640 68 1025 355" fill="none" stroke="#38BDF8" stroke-width="20" stroke-dasharray="${dash}" stroke-dashoffset="${off}" stroke-linecap="round"/>
+      <!-- 城堡陽台地板 -->
+      <rect x="-10" y="355" width="1300" height="190" fill="#4C1D95" stroke="${INK}" stroke-width="4"/>
+      <rect x="-10" y="355" width="1300" height="22" fill="#A78BFA" stroke="${INK}" stroke-width="3.5"/>
+      <!-- 降下的金色星星雨 -->
+      ${[340,480,620,760,900,1030].map((x,i)=>`<g transform="translate(${x},${55+((starY+i*48)%235)})">${starSvg(28+(i%2)*10,'#FFE066')}</g>`).join('')}
+      <!-- 金冠王本體＋身體右側星光權杖（絕不遮臉！） -->
+      <g transform="translate(220,208) scale(1.42)">${kingInner}</g>
+      <g transform="translate(372,188) rotate(${lerp(-18,12,Math.sin(t*Math.PI))},12,110)">
+        <line x1="12" y1="128" x2="12" y2="26" stroke="${INK}" stroke-width="11" stroke-linecap="round"/>
+        <line x1="12" y1="128" x2="12" y2="26" stroke="#F59E0B" stroke-width="5.5" stroke-linecap="round"/>
+        <g transform="translate(-14,-4)">${starSvg(52,'#FFE066')}</g>
+      </g>
+      <!-- 接受星光皇冠加冕的咕嚕 -->
+      <g transform="translate(830,222) scale(1.32)">${guluInner}</g>
+    `;
+  }
+}
+
+function renderAnimChips(){
+  const item = ANIM_LIST[animIdx];
+  document.getElementById('animViewport').style.background = item.bg;
+  document.getElementById('animCharBadge').textContent = item.badge;
+  document.getElementById('animTriggerPill').className = 'mode-banner ' + item.pillCls;
+  document.getElementById('animTriggerPill').textContent = item.trigger;
+  document.getElementById('animTitle').textContent = item.title;
+  document.getElementById('animDesc').textContent = item.desc;
+  document.getElementById('animAvatar').innerHTML = charSvg(item.id, {hat: item.id==='goo'?curHat:'none'});
+  document.getElementById('animChips').innerHTML = ANIM_LIST.map((x,i)=>`
+    <button class="pchip ${i===animIdx?'on':''}" type="button" onclick="selectAnim(${i})">${i+1}. ${x.badge.split('・')[1]}</button>
+  `).join('');
+}
+function selectAnim(i, frozenT=null){
+  animIdx = i;
+  animFrozenT = frozenT;
+  animStart = performance.now();
+  renderAnimChips();
+  drawAnimFrame(ANIM_LIST[animIdx].id, frozenT !== null ? frozenT : 0);
+}
+function startAnimShowcase(){
+  renderAnimChips();
+  animStart = performance.now();
+  cancelAnimationFrame(animRaf);
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function loop(now){
+    if(curTab !== 'anim') return;
+    const item = ANIM_LIST[animIdx];
+    const t = animFrozenT !== null ? animFrozenT : (reduced ? item.peak : ((now - animStart) % 3200) / 3200);
+    drawAnimFrame(item.id, t);
+    if(animFrozenT === null && !reduced) animRaf = requestAnimationFrame(loop);
+  }
+  animRaf = requestAnimationFrame(loop);
+}
+document.getElementById('animReplayBtn').onclick = () => { animFrozenT = null; startAnimShowcase(); };
+document.getElementById('animNextBtn').onclick = () => { animFrozenT = null; animIdx = (animIdx + 1) % ANIM_LIST.length; startAnimShowcase(); };
+
+/* 網址 hash 快速切換（方便截圖與直接分享指定畫面） */
+(function initFromHash(){
+  const p = new URLSearchParams(location.hash.replace(/^#/,''));
+  if(p.get('rescued') === '1'){ campRescued = true; curHat = p.get('hat') || 'cloud'; renderCamp(); }
+  if(p.get('task')){ s1Idx = Math.max(0, Math.min(5, +p.get('task')||0)); }
+  if(p.get('battle') === '1'){ s3.battle = true; }
+  if(p.get('phase')){ s4Phase = Math.max(0, Math.min(3, +p.get('phase')||0)); }
+  if(p.get('who')){
+    const idx = ANIM_LIST.findIndex(x => x.id === p.get('who'));
+    if(idx >= 0) animIdx = idx;
+  }
+  if(p.get('t') !== null){ animFrozenT = clamp01(parseFloat(p.get('t')) || ANIM_LIST[animIdx].peak); }
+  const tb = p.get('tab');
+  if(tb && ['camp','s1','s2','s3','s4','anim'].includes(tb)) switchTab(tb);
+})();
+</script>
+</body>
+</html>
