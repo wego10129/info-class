@@ -9,14 +9,16 @@ const ok = function (c, m) { if (!c) L.fail(m); };
 
 // 題庫
 const win = {}; new Function('window', fs.readFileSync(path.join(L.ROOT, 'data/gulu-data.js'), 'utf8'))(win);
-const fw = fs.readFileSync(path.join(L.ROOT, 'games/fireworks/fireworks.html'), 'utf8').match(/^\s*3:(\[\[.*?\]\])/m)[1];
-const bank = {}; new Function('return ' + fw)().forEach(function (w) { bank[w[0]] = w[1]; });
+// 三年級習作 Unit 1～4、複習 1～2 出現過的字（老師 2026-12-31：孩子確定學過）；咕嚕小隊和煙火大會三年級只能用這些
+const LEARNED = 'birds cats dogs frogs bears lions turtles monkeys zebras squirrels giraffes elephants purple brown white pink orange black yellow green pencil crayon eraser ruler chair desk map notebook backpack computer doll robot train bike balloon park play friend flower photo apple banana carrot onion potato tomato cherry pear egg basket'.split(' ');
+const fw = new Function('return ' + fs.readFileSync(path.join(L.ROOT, 'games/fireworks/fireworks.html'), 'utf8').match(/^\s*3:(\[\[.*?\]\])/m)[1])();
+const bank = {}; fw.forEach(function (w) { ok(LEARNED.includes(w[0]), '煙火大會三年級有習作沒出現過的字：' + w[0]); bank[w[0]] = w[1]; });
 const seen = {};
 // 前 4 題小寫、後 4 題字首大寫；單字後面不加標點（英文老師 2026-12-31）
 const shownWords = function (i) { return win.GULU[i].words.map(function (w, k) { const c = w[0].charAt(0).toUpperCase() + w[0].slice(1); return k < 4 ? w[0] : c; }); };
 IDS.forEach(function (i) { const g = win.GULU[i];
   ok(g.words.length === 8, g.name + ' 第一組不是 8 題');
-  g.words.concat(g.more).forEach(function (w) { ok(!seen[w[0]], '題目重複：' + w[0]); seen[w[0]] = 1; ok(bank[w[0]] === w[1], '不在三年級題庫，或中文不同：' + w.join(' ')); });
+  g.words.concat(g.more).forEach(function (w) { ok(!seen[w[0]], '題目重複：' + w[0]); seen[w[0]] = 1; ok(LEARNED.includes(w[0]) && (!bank[w[0]] || bank[w[0]] === w[1]), '習作沒出現過，或和煙火大會的中文不同：' + w.join(' ')); });
   ok(g.sents.length >= 2, g.name + ' 句子不到 2 句');
   g.sents.forEach(function (s) { ok(/^[A-Z][A-Za-z']*( [A-Za-z']+){2,4}[.?]$/.test(s[0]) && /[。？]$/.test(s[1]), '句子格式不對（句首大寫、3～5 個字、單字間一個空白、句尾標點）：' + s[0]); });
 });
@@ -82,7 +84,7 @@ const seed = function (n, more) { const o = {intro: 2, saved: {}, medal: {}, run
     async function pause() {   // 打第一個鍵才計時；切到別的視窗時間要停
       const p = await open(seed(1)); await go(p, 'wave'); await p.clock.runFor(8000);
       ok((await text(p, '#hudM')).startsWith('0.0'), '還沒打第一個鍵，碼錶就在跑');
-      await typ(p, 'ey'); await p.clock.runFor(2000);
+      await typ(p, 'bi'); await p.clock.runFor(2000);
       await p.evaluate(function () { window.dispatchEvent(new Event('blur')); }); await p.clock.runFor(20000);
       ok(await p.isVisible('#pauseCover'), '切到別的視窗，沒有暫停'); await p.click('#pauseCover'); await p.clock.runFor(3500);
       ok(parseFloat(await text(p, '#hudM')) < 4, '暫停的時間也算進秒數了');
@@ -96,11 +98,11 @@ const seed = function (n, more) { const o = {intro: 2, saved: {}, medal: {}, run
       for (let k = 0; k < 5; k++) { const q = await p.evaluate(function () { return document.getElementById('word').textContent; }); if (k < 2) await p.click('#hintBtn'); await typ(p, q); await p.clock.runFor(200); }
       await p.clock.runFor(2500); const st = (await rec(p)).king.stars; ok(!st.cap && st.sp && st.dot, '句子試煉的星星算錯：' + JSON.stringify(st));
     },
-    async function boundary() {   // 顯示 100.0 秒，就要拿到 100 秒的金牌；顯示 100.1 秒才沒有
-      await Promise.all([[100050, 2], [100051, 1]].map(async function (z) { const p = await open(seed(1, {medal: {}})); await p.evaluate(function () { window.__T = 1e6; performance.now = function () { return __T; }; });
+    async function boundary() {   // 顯示 123.0 秒，就要拿到 123 秒的金牌；顯示 123.1 秒才沒有
+      await Promise.all([[123050, 2], [123051, 1]].map(async function (z) { const p = await open(seed(1, {medal: {}})); await p.evaluate(function () { window.__T = 1e6; performance.now = function () { return __T; }; });
         await go(p, 'wave'); await p.clock.runFor(3200); const all = shownWords('wave').join('');
         for (let k = 0; k < all.length; k++) { await p.evaluate(function (a) { __T = a; }, k ? (k === all.length - 1 ? 1e6 + z[0] : 1e6 + k * 200) : 1e6); await p.keyboard.type(all[k]); await p.clock.runFor(20); }
-        const r = await rec(p), shown = (z[0] / 1000).toFixed(1); ok(r.runs['wave-a'].last.ms === z[0] && r.medal.wave === (+shown <= 100 ? 2 : 1), z[0] + ' 毫秒（顯示 ' + shown + ' 秒）獎牌不對：' + JSON.stringify(r.medal)); }));
+        const r = await rec(p), shown = (z[0] / 1000).toFixed(1); ok(r.runs['wave-a'].last.ms === z[0] && r.medal.wave === (+shown <= 123 ? 2 : 1), z[0] + ' 毫秒（顯示 ' + shown + ' 秒）獎牌不對：' + JSON.stringify(r.medal)); }));
     },
     async function teach() {   // 第一次打開：先教學，一步一步做完才看開場；有打錯就要再試；過關後不再出現
       const p = await open('{}'), has = async function (s, m) { ok((await text(p, '#tMain')).includes(s), '鍵盤教學：' + m + '（畫面沒有「' + s + '」）'); };
