@@ -108,8 +108,14 @@ const seed = function (n, more) { const o = {intro: 2, saved: {}, medal: {}, run
       const p = await open('{}'), has = async function (s, m) { ok((await text(p, '#tMain')).includes(s), '鍵盤教學：' + m + '（畫面沒有「' + s + '」）'); };
       const a = async function (cap, sh) { await p.evaluate(function (z) { document.dispatchEvent(new KeyboardEvent('keydown', {key: 'a', code: 'KeyA', shiftKey: z[1], modifierCapsLock: z[0]})); }, [cap, sh]); await p.clock.runFor(100); };
       ok(await p.isVisible('#scTeach') && !(await p.isVisible('#scMenu')), '第一次打開，沒有先出現鍵盤教學');
-      await a(true, false); await has('大寫鎖定開著', '一開始大寫鎖定開著，沒有請學生關掉'); await a(false, false);
-      await p.keyboard.press('Shift'); await has('太快放開', 'Shift 沒按住，沒有提醒'); await a(false, true); await a(true, false); await a(true, true); await has('反而會變小寫', '沒有說出大寫鎖定加 Shift 的結果'); await a(false, false);
+      const lamp = async function (v) { await p.click('[data-lamp="' + v + '"]'); await p.clock.runFor(100); }, out = function () { return p.evaluate(function () { const e = document.querySelector('#tMain .out b'); return e ? e.textContent : null; }); };
+      const one = async function (m) { ok(await p.evaluate(function () { const q = function (s) { return document.querySelectorAll('#tMain ' + s).length; }; return q('h2') === 1 && !q('table') && q('.kbd') + q('.lampb') + q('.go') === 1 && document.querySelectorAll('#tSteps span').length === 4; }), '鍵盤教學一個畫面要只做一件事（一個標題、一張圖或一個下一步、沒有表格）：' + m); };
+      await has('Caps Lock 燈有沒有亮', '一進來沒有先請學生檢查燈'); ok(!(await p.textContent('.lampb')).includes('亮著'), '還沒回答，圖就先說燈亮著'); await one('看燈');
+      await a(false, false); await has('先看鍵盤右上角', '還沒看燈就能按 a 往下'); await lamp('1'); await has('按一下 Caps Lock', '燈亮著，沒有請學生關掉'); await lamp('off'); await one('按 a'); ok(await out() === '', '還沒按，就先出現打出來的字');
+      await a(true, false); await has('還開著', '看錯燈（其實亮著），沒有請學生回去再看'); await lamp('off'); await a(false, false); ok(await out() === 'a', '按 a 沒有出現小寫 a'); await one('打出 a'); await lamp('next');
+      await p.keyboard.press('Shift'); await has('太快放開', 'Shift 沒按住，沒有提醒'); await a(false, false); await has('要按住不放', '沒按 Shift，沒有提醒'); await a(false, true); ok(await out() === 'A', '按住 Shift 再按 a，沒有出現大寫 A'); await p.keyboard.press('Enter'); await p.clock.runFor(100);
+      await has('燈亮了嗎', '打開 Caps Lock 後，沒有請學生再看燈'); await one('打開'); await lamp('0'); await has('再按一下 Caps Lock', '燈沒亮，沒有請學生再按一次'); await lamp('1'); await a(false, false); await has('沒有打開', '看錯燈（其實沒亮），沒有請學生回去再看');
+      await lamp('1'); await a(true, false); ok(await out() === 'A', '燈亮著按 a，沒有出現大寫 A'); await lamp('next'); await has('燈亮著', '最後沒有請學生關掉 Caps Lock'); await lamp('off'); await a(true, false); await has('還開著', 'Caps Lock 沒關就能往下'); await lamp('off'); await a(false, false); await lamp('next');
       await has('空白鍵', '沒有教空白鍵'); await typ(p, 'a map'); await has('句號', '沒有教句號'); await typ(p, '.'); await has('問號', '沒有教問號'); await typ(p, '?');
       await has('小測驗', '沒有小測驗'); await typ(p, 'i'); await has('要大寫', '小測驗打小寫，沒有提醒'); await typ(p, 'I am Goo.'); await has('換一句再試', '小測驗有打錯，卻直接過關');
       await typ(p, 'It is a map.'); await has('問句', '句號句打對，沒有換成問句'); ok(!(await rec(p)).intro, '小測驗還沒過，就記成學會了');
@@ -131,7 +137,8 @@ const seed = function (n, more) { const o = {intro: 2, saved: {}, medal: {}, run
     const t = await open('{}', {width: z[0], height: z[1]});   // 鍵盤教學每一步都放得進畫面
     const fit = async function (m) { const bad = await t.evaluate(function () { return Array.from(document.querySelectorAll('#scTeach .main > *, #scTeach .btn, #scTeach table')).filter(function (e) { return e.getClientRects().length; }).some(function (e) { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight; }) || (function () { const b = document.querySelector('#tMain').getBoundingClientRect(); return Array.from(document.querySelectorAll('#tMain > *')).some(function (e) { const r = e.getBoundingClientRect(); return r.top < b.top + 4 || r.bottom > b.bottom - 4 || r.left < b.left || r.right > b.right; }) || document.querySelector('#tGoo').getBoundingClientRect().right > b.left + 24; })(); }); ok(!bad, at + ' 鍵盤教學超出畫面：' + m); };
     const ta = function (cap, sh) { return t.evaluate(function (q) { document.dispatchEvent(new KeyboardEvent('keydown', {key: 'a', code: 'KeyA', shiftKey: q[1], modifierCapsLock: q[0]})); }, [cap, sh]); };
-    for (const q of [[true, false], [false, false], [false, true], [true, false], [true, true], [false, false]]) { await ta(q[0], q[1]); await fit('大小寫'); }
+    await fit('看燈');
+    for (const q of ['1', 'off', [true, false], 'off', [false, false], 'next', [false, true], 'next', '0', '1', [true, false], 'next', 'off', [false, false], 'next']) { if (Array.isArray(q)) await ta(q[0], q[1]); else await t.click('[data-lamp="' + q + '"]'); await fit('大小寫 ' + q); }
     await typ(t, 'a map'); await fit('句號'); await typ(t, '.'); await fit('問號'); await typ(t, '?'); await typ(t, 'i'); await fit('小測驗'); await typ(t, 'I am Goo.It is a map.Is it a bag?'); await t.clock.runFor(200); await fit('過關');
     await p.click('[data-i=king]');
     const longest = IDS.reduce(function (m, i) { win.GULU[i].sents.forEach(function (s) { if (s[0].length > m.length) m = s[0]; }); return m; }, '');
