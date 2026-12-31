@@ -3,7 +3,7 @@
 /* ---------- 可以調整的數字（都是估計值，試玩後再調） ---------- */
 const QN = 8;                        /* 每座島幾個單字（老師 2026-12-30） */
 const PER = [3.2, 2.55];             /* 銀、金：平均每個字母幾秒，和煙火大會三年級單字相同 */
-const EXTRA = [6, 4];                /* 銀、金：每一個大寫、句號、問號再多給幾秒（老師 2026-12-31：還不熟悉，秒數放寬） */
+const EXTRA = [6, 4];                /* 銀、金：每一個大寫再多給幾秒（老師 2026-12-31：還不熟悉，秒數放寬） */
 const HINT_MS = 8000;                /* 停多久「看提示」按鈕會亮（只亮按鈕，不自動出答案） */
 const TRIAL_N = 5, STAR_N = 4;       /* 句子試煉幾句、幾句自己打對就得星 */
 const KING_AT = 5;                   /* 救回幾位，金冠王才出現；在那之前畫面上不可以提到他 */
@@ -39,12 +39,12 @@ const kingOn = () => got().length >= KING_AT;
 const stars = () => FK.map(k => !!P.king.stars[k]);
 
 /* ---------- 題目：第二組先出第一組沒用到的字，不夠再用第一組補 ---------- */
-/* 前 4 題小寫、第 5～6 題字首大寫、第 7 題加句號、第 8 題加問號（老師 2026-12-31：教過大寫和標點，單字也要用到） */
-const dress = ([w, zh], k) => k < 4 ? [w, zh] : [w[0].toUpperCase() + w.slice(1) + ['', '', '.', '?'][k - 4], zh + ['', '', '。', '？'][k - 4]];
+/* 前 4 題小寫、後 4 題字首大寫（老師 2026-12-31：教過大寫，單字也要用到）。單字後面不加標點：英文老師說不要這樣加，標點留在句子練 */
+const dress = ([w, zh], k) => k < 4 ? [w, zh] : [w[0].toUpperCase() + w.slice(1), zh];
 const wordsOf = (i, set) => (set === 'b' ? GULU[i].more.concat(GULU[i].words.slice().reverse()) : GULU[i].words).slice(0, QN).map(dress);
 const hasB = i => GULU[i].more.length > 0 && med(i) === 2 && !!P.saved[i];
 const count = (list, re) => list.reduce((n, w) => n + (w[0].match(re) || []).length, 0);
-const limit = (list, j) => Math.round(PER[j] * count(list, /[a-z]/gi) + EXTRA[j] * count(list, /[A-Z.?]/g));
+const limit = (list, j) => Math.round(PER[j] * count(list, /[a-z]/gi) + EXTRA[j] * count(list, /[A-Z]/g));
 
 const Sound = {
   ac:null,
@@ -275,8 +275,8 @@ function drawQ(){
 }
 function setHint(t){ const h = $('#hint'); h.textContent = t; h.classList.toggle('warn', !!t); }
 const kindOf = n => { const q = R.qs[R.qi][0]; return /[A-Z]/.test(q[n]) ? 'cap' : q[n] === ' ' ? 'sp' : /[.?]/.test(q[n]) ? 'dot' : ''; };
-/* 單字題有計時，輪到大寫、標點就直接寫出怎麼按 */
-const wordTip = n => { const c = R.qs[R.qi][0][n], k = kindOf(n); return k === 'cap' ? `大寫 ${c}：按住 Shift 不放，再按 ${c}` : k === 'dot' ? DOT_MSG[c] : ''; };
+/* 單字題有計時，輪到大寫就直接寫出怎麼按 */
+const wordTip = n => { const c = R.qs[R.qi][0][n], k = kindOf(n); return k === 'cap' ? `大寫 ${c}：按住 Shift 不放，再按 ${c}` : ''; };
 /* 看提示：學生自己按才出現，只提示現在這一個鍵 */
 $('#hintBtn').addEventListener('click', () => {
   if (!R || R.locked || R.mode === 'word') return;
