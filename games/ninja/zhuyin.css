@@ -106,7 +106,7 @@ html[data-kind=zy] .eg-ws .word{font-size:clamp(30px,6vh,54px);min-width:1.8em}
 @keyframes egHop{to{transform:translateY(-14px)}}
 #nEgg.bye .eg-new{transition:transform 1s;transform:translateX(300%)}
 #nEgg.bye .eg-ws{visibility:hidden}
-@media (prefers-reduced-motion:reduce){.eg-new,#nEgg.won .eg-new,#nEgg.won .eg-me,.zy-beam,#sdKb .k.glow .cap,.stock .ready{animation:none}}
+@media (prefers-reduced-motion:reduce){.eg-new,#nEgg.won .eg-new,#nEgg.won .eg-me,.zy-beam,.zy-slash,.n-star svg,#sdKb .k.glow .cap,.stock .ready{animation:none}}
 
 /* 成績：和第 1 次比 */
 .gain{margin:4px 0 0;font-weight:900;font-size:18px;text-align:center}
@@ -153,3 +153,11 @@ html[data-kind=zy] .hist-row .hs{color:var(--ink-soft);white-space:nowrap}
 .sd-skip{font-size:14px!important;padding:6px 14px!important;min-height:36px!important;opacity:.75;box-shadow:none!important;border-width:2px!important}
 .sd-skip:hover{opacity:1}
 
+/* ---------- 影丸小隊：飛鏢和刀光（老師 2026-12-31） ---------- */
+.star.n-star{width:38px;height:38px;margin:-19px 0 0 -19px}
+.storm-star.n-star{width:44px;height:44px}
+.n-star svg{width:100%;height:100%;display:block}
+.star.n-star svg{animation:nSpin .22s linear}
+.zy-slash{position:absolute;z-index:6;height:12px;pointer-events:none;border-radius:50%;background:linear-gradient(90deg,transparent,var(--sl) 25%,#fff 50%,var(--sl) 75%,transparent);animation:nSlash .22s ease-out forwards;transform:translate(-50%,-50%) rotate(-32deg)}
+@keyframes nSpin{to{transform:rotate(360deg)}}
+@keyframes nSlash{0%{transform:translate(-50%,-50%) rotate(-32deg) scaleX(.2);opacity:1}55%{transform:translate(-50%,-50%) rotate(-32deg) scaleX(1);opacity:1}100%{transform:translate(-50%,-50%) rotate(-32deg) scale(1.1,.2);opacity:0}}

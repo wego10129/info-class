@@ -129,63 +129,80 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && screen ===
 function playIntro(){ setTimeout(() => { if (screen === 'show') Sound.wind(); }, 900); perform(A.intro, 4, {skip:true}, () => { P.intro = 2; save(); show('menu'); }); }
 
 /* ---------- 鍵盤教學（老師 2026-12-31：放在整個遊戲最前面，要確定學會大小寫、空白鍵、標點才出發） ----------
-   1～4 大小寫探索；5 空白鍵；6 標點；7 小測驗：句號句、問句各要有一句「大寫、空白、標點」全部自己打對
+   一個畫面只做一件事（老師 2026-12-31：四個步驟塞在同一頁太亂）。step 0 大小寫，裡面再分頁（sub）；1 空白鍵；2 標點；
+   3 小測驗：句號句、問句各要有一句「大寫、空白、標點」全部自己打對。
+   燈有沒有亮由學生看鍵盤回答；看錯也沒關係，下一頁按 a 時程式讀得到真正的狀態，會請他回去再看一次燈
    答錯會說明再換一句；同一種試 3 次還沒過，也可以先出發，不會卡住 */
-const T_NAME = ['看看現在', '按住 Shift', '大寫鎖定', '關回來', '空白鍵', '標點符號', '小測驗'], T_TRY = 3;
+const T_NAME = ['大小寫', '空白鍵', '標點符號', '小測驗'], T_TRY = 3;
 const T_DOT = [['I am Goo.', '我是咕嚕。'], ['It is a map.', '這是一張地圖。'], ['I can go.', '我可以出發。']], T_ASK = [['Is it a bag?', '這是袋子嗎？'], ['Can I go?', '我可以出發嗎？'], ['Are you Goo?', '你是咕嚕嗎？']];
 let TE = null;
 const tt = $('#tt');
-function startTeach(at){ Sound.init(); TE = {step:at || 0, sub:0, out:'', msg:'', R:{}, typed:'', bad:false, ask:0, tries:0, pass:false, stuck:false}; show('teach'); $('#tBg').innerHTML = A.beach(); $('#tOut').hidden = !(DEMO || P.intro); drawTeach(); focusTeach(); }
+function startTeach(at){ Sound.init(); TE = {step:at || 0, sub:at ? 0 : 'look', ret:'low', done:false, msg:'', typed:'', bad:false, ask:0, tries:0, pass:false, stuck:false}; show('teach'); $('#tBg').innerHTML = A.beach(); $('#tOut').hidden = !(DEMO || P.intro); drawTeach(); focusTeach(); }
 const focusTeach = () => { if (screen === 'teach'){ tt.value = TE.typed; tt.focus({preventScroll:true}); } };
-const tText = () => TE.step === 4 ? ['a map', '一張地圖'] : TE.step === 5 ? [TE.sub ? '?' : '.', ''] : (TE.ask ? T_ASK : T_DOT)[TE.tries % 3];
+const tText = () => TE.step === 1 ? ['a map', '一張地圖'] : TE.step === 2 ? [TE.sub ? '?' : '.', ''] : (TE.ask ? T_ASK : T_DOT)[TE.tries % 3];
 const kb = (k, s) => `<div><kbd>${k}</kbd>${s}</div>`, HOLD = kb('Shift', '按住不放') + '＋';
+/* 大小寫的分頁：look 看燈 → low 按 a → shift 按住 Shift → on 打開 → cap 按 a → off 關掉 → low2 再按 a；燈亮著就先到 off，關掉後回到 ret */
+const T_KEY = {low:['按一下 a', kb('a', '按一下'), 'a', '小寫 a！'], shift:['按住 Shift 不放，再按 a', kb('Shift', '按住不放') + '<i>＋</i>' + kb('a', '按一下'), 'A', '大寫 A！'], cap:['燈亮著，按一下 a', kb('a', '按一下'), 'A', '大寫 A！燈亮著，就會變大寫。'], low2:['燈熄了，再按一下 a', kb('a', '按一下'), 'a', '變回小寫 a！']};
+const T_NEXT = {low:'shift', shift:'on', cap:'off', low2:''};
+const T_LAMP = {look:['看鍵盤：Caps Lock 燈有沒有亮？', '燈在鍵盤的右上角。'], on:['按一下 Caps Lock，燈亮了嗎？', '按一下就放開，再看右上角的燈。'], off:['燈亮著！按一下 Caps Lock', '按一下，燈就會熄掉。']};
+const lampBtn = (v, on, s) => `<button type="button" class="btn big" data-lamp="${v}"><i class="lamp${on ? ' on' : ''}"></i>${s}</button>`;
+function drawCase(t){
+  const L = T_LAMP[t.sub], sub = s => `<p class="${t.msg ? 'warn' : ''}">${t.msg || s}</p>`;
+  if (L) return `<div class="one"><h2>${L[0]}</h2>${sub(L[1])}${A.lampBoard(t.sub)}<div class="row">${t.sub === 'off' ? lampBtn('off', 0, '燈熄掉了') : lampBtn('0', 0, '沒有亮') + lampBtn('1', 1, t.sub === 'on' ? '亮了' : '亮著')}</div></div>`;
+  const [hd, ks, out, yes] = T_KEY[t.sub];
+  return `<div class="one"><h2>${hd}</h2>${t.done ? `<p class="yes">${yes}</p>` : sub('看看會打出什麼字。')}<div class="ks big">${ks}<i>→</i><div class="out"><b>${t.done ? out : ''}</b>打出來的字</div></div>${t.done ? '<button type="button" class="btn big go" data-lamp="next">下一步</button>' : A.keyboard(['a'], t.sub === 'shift' ? 'Shift' : '')}</div>`;
+}
+function goCase(sub, msg){ Object.assign(TE, {sub, msg:msg || '', done:false}); }
+$('#tMain').addEventListener('click', e => { const b = e.target.closest('[data-lamp]'); if (b && TE) lampAnswer(b.dataset.lamp); });
+function lampAnswer(v){
+  const t = TE; Sound.init(); let bad = false;
+  if (v === 'next'){ if (T_NEXT[t.sub]){ if (t.sub === 'cap') t.ret = 'low2'; goCase(T_NEXT[t.sub]); } else Object.assign(t, {step:1, sub:0, msg:'', done:false}); }
+  else if (v === 'off') goCase(t.ret);
+  else if (t.sub === 'look') goCase(v === '1' ? 'off' : 'low');
+  else if (v === '1') goCase('cap'); else { bad = true; t.msg = '再按一下 Caps Lock，再看一次燈。'; }
+  bad ? Sound.bad() : Sound.key(); drawTeach(); focusTeach();
+}
 function drawTeach(){
-  const t = TE, R = t.R; let h = '';
+  const t = TE; let h = '';
   $('#tSteps').innerHTML = T_NAME.map((n, i) => `<span class="${t.pass || i < t.step ? 'ok' : i === t.step ? 'now' : ''}">${t.pass || i < t.step ? '✓' : i + 1} ${n}</span>`).join('');
-  $('#tJump').hidden = t.step === 6 && !t.stuck && !t.pass; $('#tJump').textContent = t.pass ? '出發！' : t.stuck ? '先出發，等一下再練' : '我會了，直接小測驗'; $('#tJump').classList.toggle('go', t.pass);
+  $('#tJump').hidden = t.step === 3 && !t.stuck && !t.pass; $('#tJump').textContent = t.pass ? '出發！' : t.stuck ? '先出發，等一下再練' : '我會了，直接小測驗'; $('#tJump').classList.toggle('go', t.pass);
   if (t.pass) h = `<div class="one"><h2>大小寫、空白、標點都會了！</h2><div style="width:260px">${A.figure('goo', 1, 'joy')}</div><p>按「出發！」，去找咕嚕小隊。</p></div>`;
-  else if (t.step < 4){
-    const [hd, p, ks] = t.step === 0 ? (t.cap ? ['大寫鎖定開著', '按一下 Caps Lock 關掉，再按一次 a。', kb('Caps Lock', '按一下') + '→' + kb('a', '按一下')] : ['直接按 a', '先看看現在打出來是大寫還是小寫。', kb('a', '按一下')])
-      : t.step === 1 ? ['按住 Shift 不放，再按 a', '左手小指壓住 Shift，不要放開。', HOLD + kb('a', '按一下')]
-      : t.step === 2 ? (t.sub ? ['大寫鎖定開著，按住 Shift 再按 a', '猜猜看，會變大寫還是小寫？', HOLD + kb('a', '按一下')] : ['按一下 Caps Lock，再按 a', '打開大寫鎖定，看看有什麼變化。', kb('Caps Lock', '按一下') + '→' + kb('a', '按一下')])
-      : ['再按一下 Caps Lock，再按 a', '關掉大寫鎖定，變回小寫。', kb('Caps Lock', '按一下') + '→' + kb('a', '按一下')];
-    const cell = (k, hot) => `<td class="${R[k] ? '' : 'q'}${hot ? ' hot' : ''}">${R[k] || '?'}</td>`;
-    h = `<div class="do"><h2>${hd}</h2><p>${t.msg || p}</p><div class="ks">${ks}<div class="out"><b>${t.out}</b>打出來的字</div></div></div>
-     <div><table><tr><th></th><th>直接按 a</th><th>按住 Shift 再按 a</th></tr><tr><th><i class="lamp"></i>大寫鎖定<br>關著</th>${cell('00', t.step === 0)}${cell('01', t.step === 1)}</tr><tr><th><i class="lamp on"></i>大寫鎖定<br>開著</th>${cell('10', t.step === 2 && !t.sub)}${cell('11', t.step === 2 && t.sub)}</tr></table>${R['11'] ? '<p class="fin">原來大寫鎖定開著時，按住 Shift 反而會變小寫！</p>' : ''}</div>${A.keyboard(['a'].concat(t.step === 0 && t.cap || t.step === 2 && !t.sub || t.step === 3 ? 'Caps Lock' : []), t.step === 1 || t.step === 2 && t.sub ? 'Shift' : '')}`;
-  } else {
-    const [q, zh] = tText(), n = t.typed.length, c = q[n] || '', test = t.step === 6;
+  else if (!t.step) h = drawCase(t);
+  else {
+    const [q, zh] = tText(), n = t.typed.length, c = q[n] || '', test = t.step === 3;
     const say = `<div class="say"><span class="ok">${q.slice(0, n)}</span><span class="now${c === ' ' ? ' sp' : ''}">${c}</span><span class="rest">${q.slice(n + 1)}</span></div>`;
-    h = t.step === 4 ? `<div class="one"><h2>兩個單字中間，按一下空白鍵</h2><div class="cmp"><span>✗ amap（黏在一起）</span><span>✓ a map（分開了）</span></div><div class="duo">${say}<div class="ks">${c === ' ' ? kb('空白鍵', '大拇指按一下') : kb(c, '按一下')}</div></div>`
-      : t.step === 5 ? `<div class="one"><h2>${t.sub ? '問別人問題，最後打問號' : '一句話說完了，最後打句號'}</h2><div class="cmp"><span>${t.sub ? 'Can I go<b>?</b>　我可以出發嗎？' : 'I can go<b>.</b>　我可以出發。'}</span></div><div class="duo">${say}<div class="ks">${t.sub ? HOLD + kb('/ ?', '按一下') : kb('.', '按一下')}</div></div>`
+    h = t.step === 1 ? `<div class="one"><h2>兩個單字中間，按一下空白鍵</h2><div class="cmp"><span>✗ amap（黏在一起）</span><span>✓ a map（分開了）</span></div><div class="duo">${say}<div class="ks">${c === ' ' ? kb('空白鍵', '大拇指按一下') : kb(c, '按一下')}</div></div>`
+      : t.step === 2 ? `<div class="one"><h2>${t.sub ? '問別人問題，最後打問號' : '一句話說完了，最後打句號'}</h2><div class="cmp"><span>${t.sub ? 'Can I go<b>?</b>　我可以出發嗎？' : 'I can go<b>.</b>　我可以出發。'}</span></div><div class="duo">${say}<div class="ks">${t.sub ? HOLD + kb('/ ?', '按一下') : kb('.', '按一下')}</div></div>`
       : `<div class="one"><h2>小測驗 ${t.ask + 1}／2：${t.ask ? '打一句問句' : '打一句話'}</h2>${say}<p>${zh}</p><p>大寫、空白、標點都自己打對，就過關！</p>`;
     h += `<p class="warn">${t.msg}</p></div>${test ? '' : A.keyboard([c === ' ' ? '空白鍵' : c === '?' ? '/' : c], c === '?' ? 'Shift' : '')}`;
   }
-  $('#tMain').innerHTML = h; $('#tGoo').innerHTML = t.pass ? '' : A.figure('goo', 1, t.msg ? '' : t.step ? 'joy' : '');
+  $('#tMain').innerHTML = h; $('#tGoo').innerHTML = t.pass ? '' : A.figure('goo', 1, t.msg ? '' : t.step || t.done ? 'joy' : '');
 }
-/* 1～4：看實際按鍵（code）和大寫鎖定的狀態，不靠鍵盤燈號 */
+/* 大小寫：看實際按鍵（code）和大寫鎖定的狀態，不靠鍵盤燈號 */
 let tapShift = false;
 document.addEventListener('keydown', e => {
   if (screen !== 'teach' || !TE || TE.pass || document.querySelector('dialog[open]')) return; const t = TE; Sound.init();
-  if (e.key === 'Tab' && t.step === 6 && !t.stuck) e.preventDefault();
-  if (t.step > 3){ if (e.key !== 'CapsLock' && e.getModifierState('CapsLock')) setTimeout(() => { if (TE === t && !t.pass){ t.msg = '大寫鎖定開著，按一下 Caps Lock 關掉'; drawTeach(); } }, 0); return; }
+  if (e.key === 'Tab' && t.step === 3 && !t.stuck) e.preventDefault();
+  if (t.step){ if (e.key !== 'CapsLock' && e.getModifierState('CapsLock')) setTimeout(() => { if (TE === t && !t.pass){ t.msg = '大寫鎖定開著，按一下 Caps Lock 關掉'; drawTeach(); } }, 0); return; }
   if (e.key === 'Process' || e.keyCode === 229){ t.msg = IME; return drawTeach(); }
+  if (t.done){ if (e.key === 'Enter'){ e.preventDefault(); if (!e.repeat) lampAnswer('next'); } return; }
   if (e.key === 'Shift'){ tapShift = true; return; }
   if (e.code !== 'KeyA' || e.repeat) return;
   tapShift = false; e.preventDefault();
-  const cap = t.cap = e.getModifierState('CapsLock'), sh = e.shiftKey, was = t.step + '-' + t.sub; t.out = cap !== sh ? 'A' : 'a'; t.msg = '';
-  if (t.step === 0){ if (sh) t.msg = '先不要按 Shift，直接按 a。'; else if (!cap){ t.R['00'] = 'a'; t.step = 1; } }
-  else if (t.step === 1){ if (cap) t.msg = '大寫鎖定開著，先按一下 Caps Lock 關掉。'; else if (sh){ t.R['01'] = 'A'; t.step = 2; } else t.msg = 'Shift 要按住不放，再按 a。'; }
-  else if (t.step === 2 && !t.sub){ if (!cap) t.msg = '大寫鎖定還沒打開，先按一下 Caps Lock。'; else if (sh) t.msg = '先不要按 Shift，直接按 a。'; else { t.R['10'] = 'A'; t.sub = 1; } }
-  else if (t.step === 2){ if (!cap) t.msg = '大寫鎖定關掉了，再按一下 Caps Lock 打開。'; else if (sh){ t.R['11'] = 'a'; t.step = 3; t.sub = 0; } else t.msg = 'Shift 要按住不放，再按 a。'; }
-  else if (cap) t.msg = '還是大寫鎖定，按一下 Caps Lock 關掉。'; else if (!sh){ t.step = 4; t.sub = 0; }
-  if (t.msg) Sound.bad(); else if (was !== t.step + '-' + t.sub) Sound.grow(); else Sound.key();
+  const cap = e.getModifierState('CapsLock'), sh = e.shiftKey, hold = t.sub === 'shift'; t.msg = '';
+  if (T_LAMP[t.sub]) t.msg = '先看鍵盤右上角的燈，再按下面的按鈕。';
+  else if (cap && t.sub !== 'cap'){ t.ret = t.sub; goCase('off', '大寫鎖定還開著，再看一次右上角的燈。'); }
+  else if (!cap && t.sub === 'cap') goCase('on', '大寫鎖定沒有打開，再看一次右上角的燈。');
+  else if (hold !== sh) t.msg = hold ? 'Shift 要按住不放，再按 a。' : '先不要按 Shift，直接按 a。';
+  else t.done = true;
+  if (t.done) Sound.grow(); else Sound.bad();
   drawTeach();
 });
 document.addEventListener('keyup', e => { if (screen !== 'teach' || !TE || e.key !== 'Shift' || !tapShift) return; tapShift = false;
-  if (TE.step === 1 || TE.step === 2 && TE.sub){ TE.msg = '太快放開了。Shift 要按住不放，再按 a。'; Sound.bad(); drawTeach(); } });
-/* 5～7：真的打字 */
+  if (TE.sub === 'shift' && !TE.done){ TE.msg = '太快放開了。Shift 要按住不放，再按 a。'; Sound.bad(); drawTeach(); } });
+/* 空白鍵、標點、小測驗：真的打字 */
 tt.addEventListener('input', e => {
-  const t = TE; if (!t) return; if (t.step < 4 || t.pass){ if (!e.isComposing) tt.value = ''; return; }
+  const t = TE; if (!t) return; if (!t.step || t.pass){ if (!e.isComposing) tt.value = ''; return; }
   if (e.isComposing) return;
   const v = tt.value, q = tText()[0], n = t.typed.length, c = v[n] || '', w = q[n];
   if (/[^\x00-\x7f]/.test(v)){ tt.value = t.typed; t.msg = IME; return drawTeach(); }
@@ -196,15 +213,15 @@ tt.addEventListener('input', e => {
     t.msg = cs ? (/[A-Z]/.test(w) ? '這裡要大寫：按住 Shift 不放，再按字母' : '這裡是小寫：放開 Shift 再按') : w === ' ' ? '單字中間要空一格：按空白鍵' : c === ' ' ? '這裡不用空格' : w === '.' ? DOT_MSG['.'] : w === '?' ? DOT_MSG['?'] : '看清楚字母，再打一次'; return drawTeach(); }
   t.typed = v; t.msg = ''; Sound.key();
   if (v === q){ t.typed = ''; tt.value = '';
-    if (t.step === 4){ t.step = 5; t.sub = 0; Sound.grow(); }
-    else if (t.step === 5){ if (t.sub){ toTest(); } else t.sub = 1; Sound.grow(); }
+    if (t.step === 1){ t.step = 2; t.sub = 0; Sound.grow(); }
+    else if (t.step === 2){ if (t.sub){ toTest(); } else t.sub = 1; Sound.grow(); }
     else if (t.bad){ t.tries++; t.bad = false; t.msg = '打完了！剛剛有地方打錯，換一句再試一次。'; if (t.tries >= T_TRY) t.stuck = true; }
     else { Sound.win(); if (t.ask){ t.pass = true; } else { t.ask = 1; t.tries = 0; t.stuck = false; t.msg = '全部打對！再來一句問句。'; } } }
   drawTeach(); if (t.pass) $('#tJump').focus();
 });
 tt.addEventListener('compositionstart', () => { if (TE){ TE.msg = IME; drawTeach(); } });
 tt.addEventListener('compositionend', () => { if (TE){ tt.value = TE.typed; TE.msg = IME; drawTeach(); } });
-function toTest(){ Object.assign(TE, {step:6, sub:0, typed:'', msg:'', bad:false, ask:0, tries:0, stuck:false}); }
+function toTest(){ Object.assign(TE, {step:3, sub:0, done:false, typed:'', msg:'', bad:false, ask:0, tries:0, stuck:false}); }
 function endTeach(){ TE = null; if (!P.intro){ P.intro = 1; save(); } if (P.intro < 2) playIntro(); else show('menu'); }
 $('#tJump').addEventListener('click', () => { if (TE.pass || TE.stuck) return endTeach(); toTest(); drawTeach(); focusTeach(); });
 $('#tOut').addEventListener('click', () => { TE = null; show('menu'); });

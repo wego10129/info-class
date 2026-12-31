@@ -2504,6 +2504,7 @@ function ninjaInput(v){
 function throwStar(e){
   if (!e) return;
   const st = document.createElement('div'); st.className = 'star'; st.textContent = '✦';
+  if (ZY && !METEOR){ st.classList.add('n-star'); st.innerHTML = ZYX.starPic(N); }   /* 注音忍者：每位忍者有自己的飛鏢 */
   const stage = $('#nStage'), pl = $('#player').getBoundingClientRect(), sr = stage.getBoundingClientRect();
   st.style.left = (pl.right - sr.left - 10) + 'px'; st.style.bottom = (sr.bottom - pl.top - 40) + 'px'; stage.appendChild(st);
   const er = e.el.getBoundingClientRect();
@@ -2522,7 +2523,7 @@ function defeat(e, auto){   /* auto＝放大丸自動敲到的（不算進學生
   e.w.innerHTML = ZY ? ZYX.html(e.word, () => 'ok') : [...e.word].map(c => `<span class="ok">${H(FOE_LBL(c, N.C))}</span>`).join('');
   if (ZY && METEOR) ZYX.wandAim(e, true);   /* 消除流星瞬間：調整魔法棒方向並射出星光束 */
   if (MOLE){ N.es = N.es.filter(x => x !== e); setTimeout(() => e.el.remove(), 800); }   /* 地鼠等木槌落下才壓扁（hammerHit / moleHit） */
-  else { removeEnemy(e); Sound.slash(); }
+  else { if (ZY && !METEOR) ZYX.slash(e); removeEnemy(e); Sound.slash(); }
   const pl = $('#player'); pl.classList.add('dash'); setTimeout(() => pl.classList.remove('dash'), 150);
   const p = document.createElement('div'); p.className = 'pts'; p.textContent = k > 1 ? `+${pts}（2 ${MODES[N.md].cnt}！）` : `+${pts}`; p.style.left = e.el.style.left; p.style.bottom = '58%'; $('#enemyLayer').appendChild(p); setTimeout(() => p.remove(), 900);
   tinReset(); kb.clear(); drawWords(); ninjaHud();
@@ -2823,7 +2824,7 @@ function bombAll(n, ic, name){
     if (pl.animate) pl.animate([{transform:'translateY(0)'}, {transform:'translateY(-40%) rotate(-8deg)', offset:.4}, {transform:'translateY(-40%) rotate(-8deg)', offset:.7}, {transform:'translateY(0)'}], {duration:900});
     foes.forEach((m, i) => { const [ex, ey] = center(m);
       for (let j = 0; j < 4; j++){
-        const d = 250 + i*140 + j*90, s = document.createElement('div'); s.className = 'storm-star'; s.textContent = '✦';
+        const d = 250 + i*140 + j*90, s = document.createElement('div'); s.className = 'storm-star'; s.textContent = '✦'; if (ZY){ s.classList.add('n-star'); s.innerHTML = ZYX.starPic(N); }
         s.style.left = px + 'px'; s.style.top = py + 'px'; st0.appendChild(s);
         const ox = (Math.random()-.5)*40, oy = (Math.random()-.5)*40;
         if (s.animate) s.animate([{transform:'translate(-50%,-50%) rotate(0) scale(.6)', left:px+'px', top:(py - 30 + j*20)+'px', opacity:1},

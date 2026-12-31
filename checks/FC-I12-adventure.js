@@ -1,4 +1,4 @@
-// FC-I11 星光大冒險第 1 關：暖身、跑跳、六個滑鼠機關、打字任務都玩得完、紀錄存得住；用錯方法不能過關；
+// FC-I12 星光大冒險第 1 關：暖身、跑跳、六個滑鼠機關、打字任務都玩得完、紀錄存得住；用錯方法不能過關；
 // 每個特殊任務先跳說明視窗（一頁一件事）；掉進小溝不能卡住；
 // 錯 3 次要放示範、錯 6 次要能先往前走；放著不動也會有幫助；切到別的視窗要暫停、倒數 3 秒；四種桌機尺寸按鈕不能被切掉
 const L = require('./lib'), T = require('./play');
@@ -124,5 +124,5 @@ const SIZES = [[1366, 768], [1280, 720], [1280, 600], [1920, 1080]];
     for (let n = 0; n < 6; n++) { await g.p.keyboard.press('x'); await g.run(400); } await fits(g, tag + ' 打字'); await g.robot(); await fits(g, tag + ' 完成畫面');
   })));
   await browser.close(); web.close();
-  L.finish('FC-I11', '星光大冒險第 1 關玩得完、做錯有幫助、不會卡住');
+  L.finish('FC-I12', '星光大冒險第 1 關玩得完、做錯有幫助、不會卡住');
 })().catch(function (e) { console.error(e); process.exit(1); });
