@@ -259,7 +259,8 @@
 
   /* ---------- 夥伴（方案 B，老師 2026-12-28 定案：純造型＋關卡自動換裝＋木銅銀金裝備升階，不帶數值能力與 ↑ 絕招） ----------
      固定班底 6 位對應課本 0-1～0-6（依網址課本自動加入，不跨週也不用重解）；
-     彩蛋 3 位（咕嚕、角角、忍者關限定影丸）每堂課最多遇見 1 位，避免第一週一次解鎖太多。 */
+     彩蛋 2 位（咕嚕、角角）每堂課最多遇見 1 位，避免第一週一次解鎖太多。
+     注音忍者另外用「影丸小隊」（見下面 NINJAS），兩邊的夥伴不會混在一起。 */
   const INK = '#1B2836', PSTR = `stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
   const eyes = (x1, y1, x2, y2, r) => { const e = (x, y) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="${x + r * .35}" cy="${y + 1}" r="${(r * .45).toFixed(1)}" fill="${INK}"/>`; return e(x1, y1) + e(x2, y2); };
   function spikes(fill, n, r1, r2, cy){
@@ -311,13 +312,64 @@
       <path d="M44 30 L50 6 L56 30 Z" fill="#FFE066" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
       <circle cx="50" cy="58" r="30" fill="#9466EE" stroke="${INK}" stroke-width="4"/>
       <circle cx="50" cy="54" r="14" fill="#fff" stroke="${INK}" stroke-width="3.5"/><circle cx="54" cy="55" r="6.5" fill="${INK}"/><circle cx="56" cy="52" r="2" fill="#fff"/>
-      <path d="M38 76 Q50 72 62 76 L58 80 L54 76 L50 80 L46 76 L42 80 Z" fill="#fff" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`},
-    {id:'shadow', egg:true, minL:0, n:true, call:['ㄧㄥˇ','ㄨㄢˊ'], name:'影丸', tag:'彩蛋夥伴', bio:'從打字運動會跑來玩的酷酷小忍者！', head:{cx:50, t:22, w:48}, eyes:[42,65,60,65], g:`
-      <path d="M30 40 L6 30 L12 44 L2 52 L30 50 Z" fill="#E5484D" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M26 94 Q20 60 30 38 Q50 14 70 38 Q80 60 74 94 Z" fill="#2B3A55" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
-      <rect x="28" y="40" width="46" height="14" rx="7" fill="#E5484D" stroke="${INK}" stroke-width="3"/>
-      <path d="M36 62 L48 66 L36 68 Z M66 62 L54 66 L66 68 Z" fill="#FFE066" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M40 80 L46 77 L50 81 L54 77 L60 80" stroke="#8FA3BF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`}];
+      <path d="M38 76 Q50 72 62 76 L58 80 L54 76 L50 80 L46 76 L42 80 Z" fill="#fff" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`}];
+
+  /* ---------- 影丸小隊（老師 2026-12-31 定案）：只在「注音忍者」出現，純造型、沒有能力差別 ----------
+     影丸～銀月對應課本 0-1～0-6，依網址自動加入；桃櫻是第一次過忍者「新手」的驚喜。
+     臉要溫和但酷：平眼皮的半月眼＋微笑，不用往內斜的尖眼和鋸齒嘴。star＝飛鏢（c＝裝備色）、color＝刀光 */
+  const halfEye = (x, c) => `<path d="M${x-7} 60 H${x+7} Q${x+7.5} 72 ${x} 72 Q${x-7.5} 72 ${x-7} 60 Z" fill="#fff" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="${x+1.2}" cy="65.2" rx="3.6" ry="4.4" fill="${c}"/><circle cx="${x+2.6}" cy="63.6" r="1.4" fill="#fff"/>`;
+  const roundEye = (x, c) => `<circle cx="${x}" cy="65" r="7" fill="#fff" stroke="${INK}" stroke-width="2.5"/><circle cx="${x+1}" cy="65.5" r="4.2" fill="${c}"/><circle cx="${x+2.6}" cy="63.6" r="1.5" fill="#fff"/>`;
+  const two = (f, c) => f(41, c) + f(61, c);
+  const smile = (d, c) => `<path d="${d}" stroke="${c}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`, SMIRK = 'M44 80 Q53 85 60 78', CALM = 'M46 80 Q51 83 56 80';
+  const GRIN = `<path d="M43 78 Q51 81 60 77 Q58 87 51 87 Q45 87 43 78 Z" fill="#fff" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const NINJAS = [
+    {id:'shadow', nin:true, ls:0, name:'影丸', tag:'課本 0-1', bio:'冷靜可靠的隊長！', suit:'#2B3A55', band:'#E5484D', color:'#E5484D', eyes:[41,65,61,65],
+      face:two(halfEye, '#1B2836') + smile(SMIRK, '#8FA3BF'),
+      star:c => `<path d="M50 8 L60 40 L92 50 L60 60 L50 92 L40 60 L8 50 L40 40 Z" fill="#E5484D" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><circle cx="50" cy="50" r="10" fill="${c}" stroke="${INK}" stroke-width="4"/>`},
+    {id:'red', nin:true, ls:1, name:'紅丸', tag:'課本 0-2', bio:'熱血滿滿，衝第一個！', suit:'#991B1B', band:'#F97316', color:'#F97316', eyes:[41,65,61,65],
+      deco:`<path d="M50 22 Q43 32 46 39 Q50 35 54 39 Q58 32 50 22Z" fill="#F97316" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`,
+      face:two(halfEye, '#7C2D12') + GRIN,
+      star:c => `<circle cx="50" cy="50" r="34" fill="#F97316" stroke="${INK}" stroke-width="5"/><path d="M50 6 L58 22 L76 14 L72 32 L92 36 L78 50 L92 64 L72 68 L76 86 L58 78 L50 94 L42 78 L24 86 L28 68 L8 64 L22 50 L8 36 L28 32 L24 14 L42 22 Z" fill="#FB923C" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="50" r="12" fill="${c}" stroke="${INK}" stroke-width="4"/>`},
+    {id:'flash', nin:true, ls:2, name:'黃閃', tag:'課本 0-3', bio:'動作像閃電一樣快！', suit:'#EAB308', band:'#1E3A8A', color:'#EAB308', eyes:[41,65,61,65],
+      deco:`<path d="M53 16 L43 33 L51 33 L47 45 L59 29 L51 29 Z" fill="#FDE047" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`,
+      face:`<rect x="31" y="56" width="17" height="12" rx="4" fill="#38BDF8" stroke="${INK}" stroke-width="2.5"/><rect x="53" y="56" width="17" height="12" rx="4" fill="#38BDF8" stroke="${INK}" stroke-width="2.5"/><path d="M35 64 L39 59 M57 64 L61 59" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><line x1="48" y1="62" x2="53" y2="62" stroke="${INK}" stroke-width="2.5"/>` + GRIN,
+      star:c => `<path d="M56 6 L24 54 L48 54 L42 94 L76 44 L52 44 Z" fill="#FACC15" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><circle cx="50" cy="50" r="9" fill="${c}" stroke="${INK}" stroke-width="3.5"/>`},
+    {id:'wind', nin:true, ls:3, name:'蒼風', tag:'課本 0-4', bio:'像風一樣自由自在！', suit:'#0369A1', band:'#38BDF8', color:'#0EA5E9', eyes:[41,65,61,65],
+      back:`<path d="M30 46 L4 52 L12 60 L6 70 L32 54 Z" fill="#BAE6FD" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`,
+      hat:c => `<path d="M12 38 Q50 8 88 38 Q50 45 12 38 Z" fill="#E2C08D" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="50" cy="24" rx="10" ry="5" fill="${c}" stroke="${INK}" stroke-width="2.5"/>`,
+      face:two(halfEye, '#0C4A6E') + smile(CALM, '#BAE6FD'),
+      star:c => `<path d="M50 8 Q74 26 92 50 Q62 56 50 92 Q26 74 8 50 Q38 44 50 8 Z" fill="#38BDF8" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><circle cx="50" cy="50" r="10" fill="${c}" stroke="${INK}" stroke-width="4"/>`},
+    {id:'leaf', nin:true, ls:4, name:'翠葉', tag:'課本 0-5', bio:'溫柔的森林小忍者！', suit:'#166534', band:'#4ADE80', color:'#22C55E', eyes:[41,65,61,65],
+      back:`<path d="M30 56 Q10 72 8 94 L20 88 L28 95 L72 95 L80 88 L92 94 Q90 72 70 56 Z" fill="#86EFAC" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`,
+      deco:`<path d="M50 38 Q32 24 34 15 Q48 16 50 34 Q54 16 68 18 Q68 30 50 38 Z" fill="#4ADE80" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`,
+      face:two(roundEye, '#14532D') + smile(SMIRK, '#BBF7D0'),
+      star:c => `<path d="M50 10 Q78 24 50 50 Q22 24 50 10 Z M50 90 Q78 76 50 50 Q22 76 50 90 Z M10 50 Q24 22 50 50 Q24 78 10 50 Z M90 50 Q76 22 50 50 Q76 78 90 50 Z" fill="#22C55E" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/><circle cx="50" cy="50" r="9" fill="${c}" stroke="${INK}" stroke-width="3.5"/>`},
+    {id:'moon', nin:true, ls:5, name:'銀月', tag:'課本 0-6', bio:'月光下的神秘忍者！', suit:'#DCE3EE', band:'#7E22CE', color:'#A855F7', eyes:[41,65,61,65],
+      deco:`<path d="M56 22 A11 11 0 1 0 56 38 A8 8 0 1 1 56 22 Z" fill="#FDE047" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`,
+      face:two(halfEye, '#6B21A8') + smile(CALM, '#7E22CE'),
+      star:c => `<path d="M74 10 C30 4 8 34 12 58 C16 88 50 100 76 86 C50 82 38 66 38 48 C38 30 52 16 74 10 Z" fill="#A855F7" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><circle cx="25" cy="52" r="8" fill="${c}" stroke="${INK}" stroke-width="3.5"/>`},
+    {id:'sakura', nin:true, egg:true, call:['ㄊㄠˊ','ㄧㄥ'], name:'桃櫻', tag:'驚喜夥伴', bio:'笑咪咪的櫻花小忍者！', suit:'#DB2777', band:'#F9A8D4', color:'#EC4899', eyes:[41,65,61,65],
+      deco:`<g transform="translate(68 33)"><circle cx="0" cy="-7" r="5" fill="#FBCFE8" stroke="${INK}" stroke-width="2"/><circle cx="7" cy="-2" r="5" fill="#FBCFE8" stroke="${INK}" stroke-width="2"/><circle cx="4" cy="6" r="5" fill="#FBCFE8" stroke="${INK}" stroke-width="2"/><circle cx="-4" cy="6" r="5" fill="#FBCFE8" stroke="${INK}" stroke-width="2"/><circle cx="-7" cy="-2" r="5" fill="#FBCFE8" stroke="${INK}" stroke-width="2"/><circle cx="0" cy="0" r="3.5" fill="#FACC15"/></g>`,
+      face:`<path d="M34 65 Q41 58 48 65 M54 65 Q61 58 68 65" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>` + GRIN,
+      star:c => `<g fill="#F472B6" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"><path d="M50 10 Q64 26 50 48 Q36 26 50 10Z"/><path d="M88 38 Q74 58 52 50 Q66 32 88 38Z"/><path d="M74 86 Q52 78 50 54 Q72 62 74 86Z"/><path d="M26 86 Q28 62 50 54 Q48 78 26 86Z"/><path d="M12 38 Q34 32 48 50 Q26 58 12 38Z"/></g><circle cx="50" cy="50" r="9" fill="${c}" stroke="${INK}" stroke-width="3.5"/>`}
+  ];
+  function ninjaPic(o, r){
+    const [c] = METAL[r] || METAL.wood;
+    const spark = r === 'gold' ? `<path d="M8 18 l3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3Z M92 10 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z" fill="#FFE066" stroke="${INK}" stroke-width="1.5"/>` : '';
+    return `<svg viewBox="-6 -4 112 108" aria-hidden="true"><ellipse cx="50" cy="96" rx="30" ry="4" fill="rgba(0,0,0,.22)"/>${o.back || ''}
+      <path d="M30 40 L6 30 L12 44 L2 52 L30 50 Z" fill="${o.band}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M26 94 Q20 60 30 38 Q50 14 70 38 Q80 60 74 94 Z" fill="${o.suit}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+      <rect x="28" y="40" width="46" height="14" rx="7" fill="${o.band}" stroke="${INK}" stroke-width="3"/>${o.hat ? o.hat(c) : ''}
+      <rect x="38" y="42" width="24" height="10" rx="3" fill="${c}" stroke="${INK}" stroke-width="2.5"/>${o.deco || ''}${o.face}${spark}</svg>`;
+  }
+  /* 飛鏢：n＝這一局（顏色中心跟著裝備） */
+  const starPic = n => `<svg viewBox="0 0 100 100" aria-hidden="true">${n.mate.star((METAL[n.rank] || METAL.wood)[0])}</svg>`;
+  /* 打倒敵人的刀光（一般打擊不震動畫面） */
+  function slash(e){
+    const stg = $('#nStage'), sr = stg.getBoundingClientRect(), r = (e.el.querySelector('svg') || e.el).getBoundingClientRect(), d = document.createElement('div');
+    d.className = 'zy-slash'; d.style.cssText = `left:${r.left - sr.left + r.width/2}px;top:${r.top - sr.top + r.height/2}px;width:${r.width * 1.5}px;--sl:${N.mate.color}`;
+    stg.appendChild(d); setTimeout(() => d.remove(), 220);
+  }
 
   const MAIN_IDS = MATES.filter(m => m.ls != null).map(m => m.id);
   const by = id => MATES.find(m => m.id === id);
@@ -334,9 +386,10 @@
   }
   const rankLabel = r => (METAL[r] || METAL.wood)[2];
 
-  /* 換裝 SVG：kind＝'m'(流星雨披風＋可旋轉魔法棒)／'w'(草帽＋可揮舞木槌)／'n'(忍者頭巾)／'r'(賽車安全帽)／''(原貌) */
+  /* 換裝 SVG：kind＝'m'(流星雨披風＋可旋轉魔法棒)／'w'(草帽＋可揮舞木槌)／'r'(賽車安全帽)／''(原貌) */
   function pic(o, kind, rank){
     const r = rank || gearRank(), [c, d] = METAL[r] || METAL.wood;
+    if (o.nin) return ninjaPic(o, r);
     const {cx, t, w} = o.head || {cx:50, t:30, w:54}, h = w / 2;
     const spark = r === 'gold' ? `<path d="M6 20 l3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3Z M98 4 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z" fill="#FFE066" stroke="${INK}" stroke-width="1.5"/>` : '';
     let body = o.g, vb = '0 0 100 100';
@@ -358,10 +411,6 @@
         <path d="M13 10 V29 M30 10 V29" stroke="${d}" stroke-width="3"/>
       </g>`;
       body = `${o.g}<path d="M${cx - h * .62} ${t + 8} Q${cx} ${t - 24} ${cx + h * .62} ${t + 8}Z" fill="#F5D98B" ${PSTR}/><path d="M${cx - h * .6} ${t + 4} Q${cx} ${t + 11} ${cx + h * .6} ${t + 4}" stroke="#E5484D" stroke-width="5" fill="none"/><ellipse cx="${cx}" cy="${t + 9}" rx="${h + 6}" ry="6" fill="#F5D98B" ${PSTR}/>${hammer}${spark}`;
-    } else if (kind === 'n'){
-      vb = '-8 -6 124 112';
-      body = o.id === 'shadow' ? `${o.g}${spark}`
-        : `<path d="M${cx + h - 6} ${t + 17} L${cx + h + 20} ${t + 6} L${cx + h + 15} ${t + 18} L${cx + h + 23} ${t + 27} L${cx + h - 4} ${t + 23}Z" fill="#E5484D" ${PSTR}/>${o.g}<path d="M${cx - h + 2} ${t + 14} Q${cx} ${t + 3} ${cx + h - 2} ${t + 14} L${cx + h} ${t + 24} Q${cx} ${t + 13} ${cx - h} ${t + 24}Z" fill="#E5484D" ${PSTR}/><rect x="${cx - 13}" y="${t + 5}" width="26" height="11" rx="3" fill="${c}" ${PSTR}/>${spark}`;
     } else if (kind === 'r'){
       vb = '-6 -16 112 120';
       body = `${o.g}<path d="M${cx - h - 2} ${t + 22} Q${cx - h} ${t - 14} ${cx} ${t - 14} Q${cx + h} ${t - 14} ${cx + h + 2} ${t + 22} Q${cx} ${t + 8} ${cx - h - 2} ${t + 22}Z" fill="${c}" ${PSTR}/><path d="M${cx - 6} ${t - 13} Q${cx - 9} ${t + 2} ${cx - 7} ${t + 14} L${cx + 7} ${t + 14} Q${cx + 9} ${t + 2} ${cx + 6} ${t - 13}Z" fill="${d}" ${PSTR}/>${spark}`;
@@ -386,19 +435,21 @@
   function baseIds(){ const L = lessonIdx(); return MAIN_IDS.slice(0, L + 1); }
   function st(){
     if (S) return S;
-    S = Object.assign({got:[], pick:'', eggs:0}, DEMO ? {got:['goo'], pick:''} : store.get(SKEY, {}));
+    S = Object.assign({got:[], pick:'', eggs:0, nPick:'', nEgg:0}, DEMO ? {got:['goo'], nEgg:1} : store.get(SKEY, {}));   /* nPick＝上次派的忍者、nEgg＝桃櫻加入了沒 */
     const eggIds = MATES.filter(m => m.egg).map(m => m.id);
-    S.got = Array.isArray(S.got) ? S.got.filter(id => eggIds.includes(id)) : [];
+    S.got = Array.isArray(S.got) ? S.got.filter(id => eggIds.includes(id)) : []; S.eggs = S.got.length;   /* 舊紀錄的影丸已經是忍者隊長，不佔彩蛋名額 */
     return S;
   }
   const keep = () => { if (!DEMO) store.set(SKEY, S); };
-  /* 目前擁有的夥伴＝本週固定班底（0-1～本課）＋ 當堂已加入的彩蛋（影丸只在有開忍者關時顯示） */
-  function mine(){
+  /* 目前擁有的夥伴＝本週固定班底（0-1～本課）＋ 當堂已加入的彩蛋；注音忍者（md＝'n'）換成影丸小隊 */
+  function mine(md){
+    if (md === 'n') return NINJAS.filter(o => o.egg ? st().nEgg : o.ls <= lessonIdx());
     const base = baseIds(), extra = st().got;
-    return MATES.filter(m => (base.includes(m.id) || extra.includes(m.id)) && (!m.n || has('n')));
+    return MATES.filter(m => (base.includes(m.id) || extra.includes(m.id)));
   }
-  function cur(){
-    const list = mine(), p = st().pick;
+  function cur(md){
+    const list = mine(md), p = md === 'n' ? st().nPick : st().pick;
+    if (md === 'n') return list.find(m => m.id === p) || list[0];
     return list.find(m => m.id === p) || by(MAIN_IDS[lessonIdx()]) || list[0] || by('ya');
   }
   /* 舊介面保留空函式（不再透過玩 2-1 或過關解鎖一堆基礎夥伴，避免第一週開光） */
@@ -418,11 +469,11 @@
   }
   const shut = () => { if (wrap) wrap.hidden = true; wrapKey = null; };
   function choose(title, btn, kind, info, done){
-    let sel = cur().id; const list = mine(), r = gearRank();
+    let sel = cur(kind).id; const list = mine(kind), r = gearRank();
     const draw = () => { wrap.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === sel)); };
-    const go = () => { st().pick = sel; keep(); shut(); done(); };
+    const go = () => { st()[kind === 'n' ? 'nPick' : 'pick'] = sel; keep(); shut(); done(); };
     modal(`<h2>${title}</h2>
-      <p class="gear-note">目前裝備：<b>${rankLabel(r)}</b>（新手過關→銅階・勇者→銀階・大師→金階，進遊戲自動換裝！）</p>
+      <p class="gear-note">目前裝備：<b>${rankLabel(r)}</b>（新手過關→銅階・勇者→銀階・大師→金階，${kind === 'n' ? '護額和飛鏢會變色' : '進遊戲自動換裝'}！）</p>
       <div class="mate-grid">${list.map(o => `<button class="mate" type="button" data-m="${o.id}"><span class="mp">${pic(o, kind || '', r)}</span><b>${o.name}</b><small><i>${o.tag}</i>${o.bio}</small></button>`).join('')}</div>
       ${info ? `<p>${info}</p>` : ''}<button class="btn primary" type="button" id="mateGo">${btn}（Enter）</button>`, title, go, shut);
     wrapKey.move = k => { const i = list.findIndex(o => o.id === sel), d = k === 'ArrowLeft' ? -1 : k === 'ArrowRight' ? 1 : k === 'ArrowUp' ? -4 : 4; if (list[i + d]){ sel = list[i + d].id; draw(); Sound.tick(); } };
@@ -432,9 +483,9 @@
   /* 開始遊戲前：有 2 位以上夥伴才問要帶誰。回傳 true＝可以直接開始 */
   let okGo = false;
   function ready(id, md){
-    if (okGo || mine().length < 2){ okGo = false; return true; }
+    if (okGo || mine(md).length < 2){ okGo = false; return true; }
     const C = id === 'crisis' ? crisisConf(md) : nConf(md, id);
-    choose('這一局要帶誰去？', '出發', md, C.speedrun ? '每一位夥伴都能帶上場，敲滿目標比最快秒數！' : C.secs ? '每一位夥伴都能帶上場，時間內看你能敲幾隻！' : `這一級有 ${C.lives} 格生命；每累計按對 ${HEAL_KEYS} 個鍵，自動補 1 格生命。`, () => { okGo = true; startNinja(id, md); });
+    choose(md === 'n' ? '這一局派哪位忍者出動？' : '這一局要帶誰去？', '出發', md, md === 'n' ? `每學會課本新的一課，就會有新忍者加入！${C.lives ? `這一級有 ${C.lives} 格生命。` : ''}` : C.speedrun ? '每一位夥伴都能帶上場，敲滿目標比最快秒數！' : C.secs ? '每一位夥伴都能帶上場，時間內看你能敲幾隻！' : `這一級有 ${C.lives} 格生命；每累計按對 ${HEAL_KEYS} 個鍵，自動補 1 格生命。`, () => { okGo = true; startNinja(id, md); });
     return false;
   }
   function homeBar(){
@@ -446,7 +497,7 @@
   /* ---------- 夥伴上場換裝、通用自動補命、魔法棒瞄準與打地鼠移動揮槌 ---------- */
   const say2 = (t, k) => fx($('#nFx'), k || 'ok', t);
   function start(n){
-    n.mate = cur(); n.healCharge = 0; n.re = 0; n.stScore = 0; n.tms = 0; n.okKeys = 0; n.medal = 0;
+    n.mate = cur(n.md); n.rank = gearRank(); n.healCharge = 0; n.re = 0; n.stScore = 0; n.tms = 0; n.okKeys = 0; n.medal = 0;
     const pl = $('#player');
     pl.innerHTML = pic(n.mate, n.md, gearRank());
     pl.classList.remove('bubble', 'clone', 'mole-run');
@@ -592,19 +643,20 @@
   /* ---------- 彩蛋：每堂課最多遇見 1 位（避免第一週一次解鎖太多） ----------
      第一次打過任一遊戲「新手」後出現；打出名字就加入隊伍（純造型＋自動換裝）。 */
   let egg = null;
-  function guests(){
+  function guests(md){
     const L = lessonIdx();
-    return MATES.filter(m => m.egg && (m.minL || 0) <= L && !st().got.includes(m.id) && (!m.n || has('n')));
+    if (md === 'n') return st().nEgg ? [] : NINJAS.filter(m => m.egg);   /* 忍者關遇到的是桃櫻，和一般彩蛋分開算 */
+    return MATES.filter(m => m.egg && (m.minL || 0) <= L && !st().got.includes(m.id));
   }
   const maybeEgg = () => {};   /* 每堂課最多 1 位彩蛋，固定在第一次新手過關後送出，換小關不再連出 */
   const demoWord = () => pool('one', 2, 2)[0] || mix(3), demo = (a, b) => `<div class="d-word zyv"><span class="l1">${a}</span><span class="l2">${b}</span></div>`;
-  const eggWin = n => !n.egged && st().eggs < EGG_MAX && n.id === 'novice' && guests().length > 0;
+  const eggWin = n => !n.egged && (n.md === 'n' || st().eggs < EGG_MAX) && n.id === 'novice' && guests(n.md).length > 0;
   function eggShow(n, done){
-    const o = rnd(guests()), ks = KEYS(), own = o.call.every(w => [...w].every(c => ks.includes(c)));
+    const o = rnd(guests(n.md)), ks = KEYS(), own = o.call.every(w => [...w].every(c => ks.includes(c)));
     const el = document.createElement('div'); el.id = 'nEgg'; $('#nStage').appendChild(el);
     document.querySelectorAll('#kb .down').forEach(x => x.classList.remove('down')); n.egged = true; n.locked = true; tinReset(); kb.clear();
     egg = {n, o, el, done, ws:own ? o.call.map(seal) : [word(3), word(3)], i:0, pos:0, at:performance.now(), left:EGG_WAIT, own};
-    el.innerHTML = `<h2>咦？牠怎麼在這裡！</h2><p>${own ? `打字運動會的「${o.name}」來找你了。打出牠的名字，跟牠做朋友！` : '打字運動會的朋友來找你了。打出下面的注音，跟牠做朋友！'}</p><div class="eg-row"><div class="eg-me">${pic(n.mate, '', gearRank())}</div><div class="eg-ws"></div><div class="eg-new">${pic(o, '', gearRank())}</div></div><small>現在不會扣生命，慢慢打</small>`;
+    el.innerHTML = `<h2>咦？牠怎麼在這裡！</h2><p>${own ? `${o.nin ? '忍者' : '打字運動會的'}「${o.name}」來找你了。打出牠的名字，跟牠做朋友！` : `${o.nin ? '新的忍者' : '打字運動會的朋友'}來找你了。打出下面的注音，跟牠做朋友！`}</p><div class="eg-row"><div class="eg-me">${pic(n.mate, '', gearRank())}</div><div class="eg-ws"></div><div class="eg-new">${pic(o, '', gearRank())}</div></div><small>現在不會扣生命，慢慢打</small>`;
     [523,659,880,1319].forEach((c, i) => Sound.tone(c, .2, 'sine', i*.13, .09)); eggDraw();
     egg.t = setInterval(() => { if (!egg || egg.n !== n || N !== n) return stop(); if (paused == null && !egg.won && --egg.left <= 0) eggDone(false); }, 1000);
   }
@@ -621,8 +673,10 @@
   }
   function eggDone(won){
     const g = egg, n = g.n; g.won = true; clearInterval(g.t); kb.clear();
-    if (won){ st().eggs++;   /* 加入了才算用掉這堂課的名額；沒打完，下次過新手還會再來 */ if (!S.got.includes(g.o.id)) S.got.push(g.o.id); keep(); Sound.win(); g.el.classList.add('won');
-      g.el.querySelector('h2').textContent = `「${g.o.name}」加入了！`; g.el.querySelector('p').textContent = `下一局可以換帶牠出場！${g.o.bio}`; g.el.querySelector('small').textContent = ''; }
+    if (won && g.o.nin){ st().nEgg = 1; }
+    else if (won){ st().eggs++;   /* 加入了才算用掉這堂課的名額；沒打完，下次過新手還會再來 */ if (!S.got.includes(g.o.id)) S.got.push(g.o.id); }
+    if (won){ keep(); Sound.win(); g.el.classList.add('won');
+      g.el.querySelector('h2').textContent = `「${g.o.name}」加入了！`; g.el.querySelector('p').textContent = `${g.o.nin ? '下一局可以派牠出動！' : '下一局可以換帶牠出場！'}${g.o.bio}`; g.el.querySelector('small').textContent = ''; }
     else { g.el.querySelector('h2').textContent = '牠先回去了，下次再來找你玩！'; g.el.querySelector('p').textContent = ''; g.el.classList.add('bye'); }
     setTimeout(() => { if (egg !== g) return; const d = performance.now() - g.at; stop(); if (N !== n) return;
       n.es.forEach(e => e.start += d); n.nextAt += d; n.holdUntil0 = performance.now() + 400; if (n.frozenUntil){ n.frozenAt += d; n.frozenUntil += d; }
@@ -634,7 +688,7 @@
   window.ZYX = {CODE, TONE, ROWS, ALL, SP, LESSONS, lessonOf, mainMateOf, subsOf, units, l1Queue, clock, perKey, progHtml, progTrend,
     MEDAL, tMedalOf, tMedalTxt, HEAL_KEYS, buildKb, how, html, word, mix, drill, PAT, raceChunks, say, onKey,
     start, panel, block, mul, stage, tick, hurt, outOf, ready, check, homeBar, homeBind, maybeEgg, eggShow, slow,
-    wandAim, moleAim, moleHit, moleIdle, pic, raceCar, gearRank, rankLabel, mine, cur,
+    NINJAS, starPic, slash, wandAim, moleAim, moleHit, moleIdle, pic, raceCar, gearRank, rankLabel, mine, cur,
     skipMate:() => { okGo = demoed = true; }, firstSp, demo, demoWord, winThen, stop,
     pool, isSyl, MATES, mates:() => st(), reset(){ S = null; }, get egg(){ return egg; },
     get trying(){ return !!sd; },
