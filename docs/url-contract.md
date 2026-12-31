@@ -86,7 +86,7 @@ localStorage、sessionStorage 是依網站（`wego10129.github.io`）分開存�
 
 | 主題 | 關卡代號 | 有起始級的關卡 |
 |---|---|---|
-| 英文 `en` | `l1` 單一字母、`l2` 字母組合、`w` 字母打地鼠（2026-11-10 新增）、`m` 字母流星雨、`n` 打字忍者、`race` 影子賽車、`hurdle` 打字運動會・跨欄賽跑（2026-12-01 新增，預設不開；卡片按下去開 race.html）、`maze` 字母探險迷宮（2026-12-08 新增，預設不開；練習關完成後打開；卡片按下去開 games/maze/maze.html，帶 keys、from=en）、`fireworks` 世界煙火大會（2026-12-22 新增，預設不開；練習關完成後打開；卡片按下去開 games/fireworks/fireworks.html，帶 keys、from=en） | `w`、`m`、`n`、`race` |
+| 英文 `en` | `l1` 單一字母、`l2` 字母組合、`w` 字母打地鼠（2026-11-10 新增）、`m` 字母流星雨、`n` 打字忍者、`race` 影子賽車、`hurdle` 打字運動會・跨欄賽跑（2026-12-01 新增，預設不開；卡片按下去開 race.html）、`maze` 字母探險迷宮（2026-12-08 新增，預設不開；練習關完成後打開；卡片按下去開 games/maze/maze.html，帶 keys、from=en）、`fireworks` 世界煙火大會（2026-12-22 新增，預設不開；練習關完成後打開；卡片按下去開 games/fireworks/fireworks.html，帶 keys、from=en）、`gulu` 咕嚕小隊（2026-12-30 新增，預設不開；練習關完成後打開；卡片按下去開 games/gulu/gulu.html，帶 keys、from=en，但題目不看 keys） | `w`、`m`、`n`、`race` |
 | 標點 `punc` | `l1` 單一符號、`l2` 譜面分歧、`n` 標點忍者、`boss` 魔王戰 | `n` |
 | 按鍵 `key` | `l1` 單一按鍵、`l2` 鍵盤偵探、`n` 病毒來襲 | `n` |
 | 注音 `zy`（2026-12-28 新增） | `l1` 單一注音、`l2` 拼拼看、`w` 注音打地鼠、`m` 注音流星雨、`n` 注音忍者、`race` 影子賽車。**預設全部不開**，設定頁一定會給 `lv`（老師沒選關卡時不能產生網址） | `w`、`m`、`n`、`race` |
@@ -311,6 +311,32 @@ localStorage、sessionStorage 是依網站（`wego10129.github.io`）分開存�
 新增 m: {<城市>: {<類別>: 0 銅／1 銀／2 金}}（沒有 m 但 done 有過關＝銅）、day: {d: 日期字串, n: 今天放了幾場}；shows 多 f（當場有的銀牌煙火類別字串）。舊的 medal 不再讀寫。
 ```
 - 只讀 `syups.race.v1` 的 `unlocked`、`gear`、`look`、`egg`、`cos`（把運動會解鎖的選手和造型帶過來），不寫入。
+- 英文等頁的「清除這台電腦的紀錄」會一起清掉這個鍵。
+
+---
+
+## 四之四、學生遊戲頁：咕嚕小隊（2026-12-30 新增）
+
+### games/gulu/gulu.html
+- `<title>`：咕嚕小隊・果凍大救援
+- 網址參數（`#` 後面）：
+
+| 參數 | 值 | 意思 | 沒給時 |
+|---|---|---|---|
+| `demo` | 任何值 | 老師示範：隊員、裝備、句子試煉全部打開，成績不保存 | 一般學生模式 |
+| `from` | `en` | 從英文打字的關卡選單來：右上角變成「回到打字關卡」，帶回原本的參數 | 回到 typing.html |
+
+題目固定是三年級單字（data/gulu-data.js），不看 `keys`；`keys` 只是帶著，回到打字關卡時用。
+
+- localStorage 鍵名：`syups.gulu.v1`（老師 2026-12-30 同意新增）
+
+```
+{ intro: 1（鍵盤教學的小測驗過關）／2（也看過開場）,   pick: "goo"／隊員 id（現在的隊長）,
+  saved: {<隊員 wave／rainbow／crayon／block／jam>: 1},   medal: {<島>: 0 銅／1 銀／2 金},
+  runs: {"<島>-a" 或 "<島>-b": {last: {ms, splits: [每題打完是第幾毫秒]}, best: {ms}, list: [最近 5 次 ms]}},
+  king: {stars: {cap: 1, sp: 1, dot: 1}} }
+```
+- 有 `medal`、沒有 `saved` ＝單字打完了，只差一句。
 - 英文等頁的「清除這台電腦的紀錄」會一起清掉這個鍵。
 
 ---

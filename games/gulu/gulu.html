@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>咕嚕小隊・果凍大救援</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Huninn&family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<style>
+/* 咕嚕小隊・果凍大救援（老師 2026-12-30 拍板）：三年級英文打字。規格見 docs/gulu-squad-claude-plan.md */
+:root{--ink:#1B2836;--soft:#4A5A68;--sun:#FFD166;--coral:#D9365E;--deep:#0A3F4B;--good:#0B8F75;
+  --f-t:Huninn,'Noto Sans TC','Microsoft JhengHei',sans-serif;--f:'Noto Sans TC','Microsoft JhengHei',sans-serif;--f-k:Fredoka,Consolas,'Noto Sans TC',sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--deep);color:var(--ink);font:16px/1.55 var(--f);overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--f-t);line-height:1.25}
+[hidden]{display:none!important}
+svg text{font-family:var(--f-t)}
+.btn{min-height:46px;padding:6px 18px;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:999px;background:#fff;color:var(--ink);font:700 17px/1.2 var(--f);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn:hover{background:#FFF3DC}.btn:active{transform:translateY(4px);box-shadow:none}
+.btn.go{background:var(--sun);font-size:19px;min-height:52px;padding:6px 26px}
+.btn.glow{background:var(--sun);animation:glow 1s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 0 8px rgba(255,209,102,.55)}}
+button:focus-visible,a:focus-visible{outline:4px solid var(--coral);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+.k{font-family:var(--f-k);font-variant-numeric:tabular-nums}
+/* 營地：左邊營地、右邊選中的小島、下面五座島的進度（老師 2026-12-30） */
+#scMenu{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px 10px;color:#fff}
+.top h1{font-size:clamp(24px,3.8vh,34px);user-select:none;-webkit-user-select:none;text-shadow:0 3px 0 var(--ink)}
+.bar{background:#7C3AED;color:#fff;text-align:center;font-weight:700;padding:3px;margin:0 16px 8px;border:3px solid var(--ink);border-radius:10px}
+#camp{position:absolute;inset:0;width:100%;height:100%}
+#stage{flex:1;min-height:0;display:grid;grid-template-columns:58fr 42fr;gap:12px;padding:0 16px}
+#campBox{position:relative;border:4px solid var(--ink);border-radius:22px;overflow:hidden;min-height:0}
+#focus{background:#FFF9EE;border:4px solid var(--ink);border-radius:22px;box-shadow:inset 0 -9px 0 var(--c);display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:4px 10px;padding:10px 12px 18px;min-height:0}
+#fMain{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,1.1vh,12px);text-align:center;min-height:0}
+#fMain>svg{width:100%;flex:0 1 270px;min-height:90px}
+#fMain h2{font-size:clamp(26px,4vh,34px)}#fMain p{font-size:clamp(16px,2.3vh,19px)}
+#fMain .need{color:var(--coral);font-weight:700}
+#fNav{display:flex;flex-direction:column;justify-content:center;gap:12px}
+#fNav button{width:52px;height:64px;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:16px;background:#fff;font:700 22px/1 var(--f);color:var(--ink);cursor:pointer}
+#fNav button:hover{background:#FFF3DC}
+#bar{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;padding:10px 16px 12px}
+#bar button{border:3px solid var(--ink);box-shadow:inset 0 -6px 0 var(--c);border-radius:14px;background:#D5E2E2;color:var(--ink);min-height:64px;padding:3px 6px 8px;cursor:pointer;font:400 15px/1.35 var(--f);display:grid;justify-items:center;align-content:center;gap:2px}
+#bar button[aria-pressed=true]{background:#fff;box-shadow:inset 0 -6px 0 var(--c),0 0 0 4px var(--sun)}
+#bar b{font:700 18px/1.2 var(--f-t)}
+#bar .need{color:#A81D45;font-weight:700}
+#bar .tag{border-radius:99px;padding:0 12px;font-weight:700}
+#bar .on0{background:#E3A877;color:#3A1F0A}#bar .on1{background:#CBD5E1;color:#1E293B}#bar .on2{background:#FFC928;color:#4A2C00}
+/* 鍵盤教學（老師 2026-12-31：放在遊戲最前面） */
+#scTeach{padding:12px 24px 14px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;justify-items:center}
+#tBg{position:absolute;inset:0;width:100%;height:100%}#scTeach>:not(#tBg):not(#tt):not(#tGoo){position:relative}
+#tGoo{position:absolute;left:4px;bottom:8px;width:clamp(120px,12vw,210px)}
+#scTeach .hd{display:flex;gap:14px;align-items:center;justify-content:space-between;width:100%}
+#scTeach .st{display:flex;gap:8px;flex-wrap:wrap}#scTeach .st span{border:3px solid var(--ink);border-radius:99px;padding:3px 12px;background:#fff;font-weight:700}
+#scTeach .st .now{background:var(--sun)}#scTeach .st .ok{background:#BFEBDD}
+#scTeach .main{background:#FFF9EE;border:4px solid var(--ink);box-shadow:0 8px 0 var(--ink);border-radius:26px;padding:12px 24px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:4px 24px;width:min(1180px,calc(100% - 240px));align-items:center;align-content:space-evenly;justify-items:center}
+#scTeach .do{display:grid;gap:8px;justify-items:center;text-align:center}
+#scTeach h2{font-size:clamp(28px,4.4vh,40px)}#scTeach .do p{font-size:20px;font-weight:700;min-height:30px}
+#scTeach .ks{display:flex;gap:14px;align-items:center;font-size:28px;font-weight:700}
+#scTeach .ks div{display:grid;gap:4px;justify-items:center;font-size:16px}
+#scTeach .ks .out{margin-left:14px}#scTeach .out b{display:block;width:84px;height:84px;border:4px solid var(--ink);border-radius:20px;background:#fff;color:var(--coral);font:700 62px/72px var(--f-k);text-align:center}
+#scTeach table{table-layout:fixed;border-collapse:separate;border-spacing:8px;width:100%;font-weight:700;font-size:17px;text-align:center}
+#scTeach td{background:#fff;border:3px solid var(--ink);border-radius:16px;height:clamp(58px,9.5vh,96px);font:700 48px/1 var(--f-k)}
+#scTeach td.q{background:#E6DDD2;color:#7A6470;font-size:34px}#scTeach td.hot{background:var(--sun);color:var(--ink)}
+.lamp{display:inline-block;width:14px;height:14px;border-radius:50%;background:#8b8b8b;border:2px solid var(--ink);margin-right:5px;vertical-align:-1px}.lamp.on{background:#4ADE80}
+#scTeach .fin{background:#FFE9A8;border:3px solid var(--ink);border-radius:14px;padding:4px 12px;font-size:17px;font-weight:700;text-align:center}
+#scTeach .kbd{grid-column:1/-1;width:min(100%,calc((100vh - 455px)*3.1));min-width:400px;display:block}
+#scTeach .say{font:700 clamp(38px,5vw,60px)/1.25 var(--f-k);background:#fff;border:4px solid var(--ink);border-radius:20px;padding:4px 26px 10px;white-space:pre}
+#scTeach .say .ok{color:var(--good)}#scTeach .say .now{box-shadow:0 6px 0 var(--coral)}#scTeach .say .rest{color:#8E7389}#scTeach .say .sp{background:#FFD98A;border-radius:6px;padding:0 .12em}
+#scTeach .one{grid-column:1/-1;display:grid;gap:clamp(5px,1.4vh,14px);justify-items:center;text-align:center}
+#scTeach .one p{font-size:20px;font-weight:700}#scTeach .one .warn{color:#C22148;min-height:30px}
+#scTeach .duo{display:flex;gap:36px;align-items:center}
+#scTeach .cmp{display:flex;gap:14px;font-size:20px;font-weight:700}#scTeach .cmp span{background:#EFE4DC;border-radius:12px;padding:3px 16px}
+@media (min-height:900px){#scTeach .do p,#scTeach .one p,#scTeach .cmp,#scTeach table{font-size:24px}#fMain{gap:18px}#fMain>svg{flex-basis:420px}#fMain h2{font-size:46px}#fMain p,#fMain .medals,#bar button{font-size:22px}#fMain .btn{font-size:26px;min-height:64px;padding:8px 30px}#bar button{min-height:84px}#bar b{font-size:24px}}
+#tt{position:absolute;opacity:0;width:10px;height:10px;left:50%;bottom:0;border:0;padding:0}
+/* 打字 */
+.full{position:fixed;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none;background:var(--deep)}
+.full>svg{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;left:14px;right:14px;top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:2}
+.chip{background:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:999px;padding:6px 18px;font-weight:700;font-size:18px;white-space:nowrap}
+#card{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:2;width:min(920px,calc(100vw - 28px));height:206px;background:#fff;border-radius:28px;border:4px solid var(--ink);box-shadow:0 8px 0 var(--ink);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:8px 26px}
+#card.no{animation:no .3s}
+@keyframes no{25%{margin-left:-12px}75%{margin-left:12px}}
+#mid{display:grid;justify-items:center;gap:2px}
+#word{font:700 82px/1.2 var(--f-k);letter-spacing:.09em;color:var(--ink);white-space:pre}
+#word.sent{font-size:clamp(40px,4.6vw,58px);letter-spacing:.03em}
+#word .ok{color:var(--good)}#word .now{box-shadow:0 5px 0 var(--ink)}#word .rest{color:#8E7389}
+#word .now.sp{background:#FFE9A8;border-radius:6px}
+#zh{font-size:30px;line-height:1.3}
+#hint{min-height:26px;font-size:17px;color:var(--soft)}#hint.warn{color:#B3123A;font-weight:700}
+#tin{position:absolute;opacity:0;width:10px;height:10px;left:50%;bottom:0;border:0;padding:0}
+#help{width:240px;display:grid;justify-items:center;gap:6px;text-align:center}
+#keys{display:flex;gap:8px;align-items:center;font-weight:700;font-size:22px}
+kbd{font:700 24px/1 var(--f-k);background:var(--sun);color:var(--ink);border:3px solid var(--ink);border-radius:12px;min-width:58px;height:58px;padding:0 12px;display:inline-grid;place-items:center;white-space:nowrap}
+.cover{position:fixed;inset:0;z-index:40;background:rgba(10,63,75,.93);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:16px}
+.cover.see{background:rgba(10,63,75,.6);z-index:5}
+.cover h2{font-size:42px;color:var(--sun)}.cover p{font-size:22px;font-weight:700}
+.cover .n{font:700 130px/1 var(--f-k);color:var(--sun)}
+@keyframes sh{0%,100%{transform:none}15%{transform:translate(-22px,13px)}35%{transform:translate(20px,-14px)}55%{transform:translate(-14px,-8px)}78%{transform:translate(9px,6px)}}
+.boom{animation:sh .45s}
+/* 結算 */
+#scRes{overflow:auto;display:flex;padding:14px}
+#res{position:relative;z-index:2;margin:auto;width:min(680px,100%);background:#FFF9EE;border:4px solid var(--ink);box-shadow:0 8px 0 var(--ink);border-radius:28px;padding:18px 22px;display:grid;gap:10px;justify-items:center;text-align:center}
+#res h2{font-size:32px}
+#res .pic svg{height:130px;width:200px}
+#res .big{font-size:22px;font-weight:700}#res .big .k{font-size:34px;color:var(--coral)}
+.medals{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.medals span{border-radius:999px;padding:4px 16px;font-weight:700;background:#EFE4DC;color:#7A6470}
+.medals .on0{background:#E3A877;color:#3A1F0A}.medals .on1{background:#CBD5E1;color:#1E293B}.medals .on2{background:#FFC928;color:#4A2C00}
+.fmt{display:grid;gap:8px;width:100%;max-width:440px}
+.fmt div{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:6px 14px;text-align:left;font-size:17px}
+.fmt b{flex:1}
+svg.star{width:34px;height:34px;flex:none}
+/* 視窗 */
+dialog{border:4px solid var(--ink);border-radius:26px;background:#FFF9EE;color:var(--ink);padding:0;width:min(720px,calc(100vw - 32px));max-height:calc(100vh - 32px)}
+dialog::backdrop{background:rgba(10,30,40,.72)}
+.dlg{padding:18px 22px 22px;display:grid;gap:12px;text-align:center;justify-items:center}
+.dlg .hd{display:flex;justify-content:space-between;align-items:center;width:100%;gap:12px}
+.dlg h2{font-size:28px}
+.x{width:46px;height:46px;border:2px solid var(--ink);border-radius:50%;background:#fff;color:var(--ink);font:700 24px/1 var(--f);cursor:pointer;flex:none}
+.x:disabled{opacity:.35;cursor:default}
+.gifts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.gifts>*{width:190px;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:8px;display:grid;gap:2px;justify-items:center;font:700 17px/1.4 var(--f);color:var(--ink)}
+.gifts svg{height:112px;width:100%}
+.gifts button{cursor:pointer}.gifts button[aria-pressed=true]{background:#FFF0C2;border-color:var(--ink)}
+.gifts small{font-weight:400;font-size:15px}
+.dlg ol{margin:0;padding-left:1.4em;text-align:left;font-size:18px;display:grid;gap:8px}
+#errBox{position:fixed;left:8px;bottom:8px;z-index:70;background:#fff;border:3px solid var(--coral);border-radius:10px;padding:8px 12px;font-size:14px}
+@media(max-height:660px){#card{height:184px;bottom:12px}#word{font-size:70px}#res .pic svg{height:100px}}
+@media(prefers-reduced-motion:reduce){.boom,.btn.glow,#card.no{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+
+<section class="full" id="scTeach" hidden><svg id="tBg" viewBox="0 0 1366 768" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><div id="tGoo" aria-hidden="true"></div><div class="hd"><div class="st" id="tSteps"></div><div class="row"><button type="button" class="btn" id="tOut" hidden>先到營地</button><a class="btn" id="tBack" href="../../typing.html">← 回上一頁</a></div></div>
+  <div class="main" id="tMain" aria-live="polite"></div><div class="row"><button type="button" class="btn" id="tJump">我會了，直接小測驗</button></div>
+  <input id="tt" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="練習打字欄"></section>
+
+<main id="scMenu" hidden>
+  <div class="top"><h1 id="title">咕嚕小隊・果凍大救援</h1>
+    <div class="row"><button type="button" class="btn" id="leadBtn" hidden>換隊長</button><button type="button" class="btn" id="howBtn">怎麼玩</button><a class="btn" id="backBtn" href="../../typing.html">← 回上一頁</a></div></div>
+  <div class="bar" id="demoBar" hidden>老師示範：全部打開，成績不會保存</div>
+  <div id="stage"><div id="campBox"><svg id="camp" viewBox="0 -28 760 480" preserveAspectRatio="xMidYMax meet" role="img" aria-label="咕嚕營地"></svg></div>
+    <section id="focus" aria-label="選中的小島"><div id="fMain"></div><div id="fNav"><button type="button" data-d="-1" aria-label="上一座島">▲</button><button type="button" data-d="1" aria-label="下一座島">▼</button></div></section></div>
+  <nav id="bar" aria-label="選一座島"></nav>
+</main>
+
+<section class="full" id="scGame" hidden>
+  <svg id="field" viewBox="0 0 1366 768" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <div class="hud"><span class="chip" id="hudL"></span><span class="chip" id="hudM"></span><button type="button" class="btn" id="leaveBtn">← 回營地</button></div>
+  <div id="card">
+    <div id="mid"><div id="word"></div><div id="zh"></div><div id="hint" aria-live="polite"></div></div>
+    <div id="help" hidden><button type="button" class="btn" id="hintBtn">看提示</button><div id="keys" hidden></div></div>
+    <input id="tin" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="打字欄">
+  </div>
+  <div class="cover see" id="cd" hidden></div>
+</section>
+
+<section class="full" id="scShow" hidden><svg id="show" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <button type="button" class="btn" id="skipBtn" style="position:absolute;right:18px;bottom:18px;z-index:3">跳過</button></section>
+
+<section class="full" id="scRes" hidden><svg id="resBg" viewBox="0 0 1366 768" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><div id="res"></div></section>
+
+<dialog id="gift" aria-labelledby="giftT"><div class="dlg"><div class="hd"><h2 id="giftT">恭喜得到新東西！</h2><button type="button" class="x" aria-label="關閉">×</button></div><div class="gifts" id="gifts"></div></div></dialog>
+<dialog id="leadDlg" aria-labelledby="leadT"><div class="dlg"><div class="hd"><h2 id="leadT">選一位隊長</h2><button type="button" class="x" aria-label="關閉">×</button></div><p>換隊長只會換樣子，打字的規則一樣。</p><div class="gifts" id="leads"></div></div></dialog>
+<dialog id="howDlg" aria-labelledby="howT"><div class="dlg"><div class="hd"><h2 id="howT">怎麼玩</h2><button type="button" class="x" aria-label="關閉">×</button></div>
+  <ol><li>選一座島，照著打 8 個英文單字。每打對一個，手臂就長一截。</li><li>打完單字，碼錶就停了。再慢慢打一句英文，把夥伴拉回家。</li><li>打完 8 個單字有銅牌；打得更快，可以拿銀牌裝備和金牌手臂。</li></ol>
+  <div class="row"><button type="button" class="btn" id="teachBtn">再練一次大小寫、空白、標點</button><button type="button" class="btn" id="introBtn">重看開場故事</button></div></div></dialog>
+<dialog id="tDlg" aria-labelledby="tT"><div class="dlg"><div class="hd"><h2 id="tT">老師設定</h2><button type="button" class="x" aria-label="關閉">×</button></div><p>只清除咕嚕小隊的紀錄（救回的隊員、獎牌、秒數、星星）。</p><button type="button" class="btn" id="tReset">清除這台電腦的紀錄</button></div></dialog>
+
+<div class="cover" id="pauseCover" role="button" tabindex="-1" hidden></div>
+<div id="errBox" hidden></div>
+<script>
+/* 程式出錯時，左下角用中文寫出原因（不要白畫面） */
+window.addEventListener('error', function(e){ var b = document.getElementById('errBox'); if (!b) return; b.hidden = false; b.textContent = '程式出錯了，請告訴老師：' + (e.message || '不明的錯誤'); });
+</script>
+<script src="../../data/gulu-data.js"></script>
+<script src="art.js"></script>
+<script src="../mash-guard.js"></script>
+<script src="gulu.js"></script>
+</body>
+</html>
