@@ -81,7 +81,7 @@ function map(){
    <path d="M130 590Q300 470 390 560T640 540T860 480Q960 420 1130 420" fill="none" stroke="${I}" stroke-width="40" stroke-linecap="round"/><path d="M130 590Q300 470 390 560T640 540T860 480Q960 420 1130 420" fill="none" stroke="#F6D79A" stroke-width="29" stroke-linecap="round"/><path d="M130 590Q300 470 390 560T640 540T860 480Q960 420 1130 420" fill="none" stroke="#C99A55" stroke-width="5" stroke-dasharray="14 18" stroke-linecap="round"/>
    ${G(180, 452, .62, shop())}${G(470, 440, .55, ruin())}${tree(720, 470, .72, '#3C7FB8', '#23508A', '#5B4A7A')}${tree(800, 440, .6, '#4A63B8', '#2B3A86', '#5B4A7A')}${tree(655, 440, .5, '#2F8F8A', '#1B5F6A', '#5B4A7A')}${star(735, 300, 15)}${star(812, 318, 11)}${G(1130, 400, .6, castle())}
    <path d="M880 440Q980 250 1080 330" fill="none" stroke="#FF6B7D" stroke-width="9"/><path d="M888 442Q984 262 1078 340" fill="none" stroke="#FFD84D" stroke-width="9"/><path d="M896 446Q988 274 1076 350" fill="none" stroke="#5FD6F2" stroke-width="9"/>
-   ${node(190, 556, '1', '晨霧工坊', '滑鼠 6 招', 1)}${node(470, 556, '2', '火刺遺跡', '還沒開放', 0)}${node(740, 520, '3', '星光森林', '還沒開放', 0)}${node(1130, 440, '4', '彩虹城堡', '還沒開放', 0)}
+   ${node(190, 556, '1', '晨霧工坊', '滑鼠和打字', 1)}${node(470, 556, '2', '火刺遺跡', '還沒開放', 0)}${node(740, 520, '3', '星光森林', '還沒開放', 0)}${node(1130, 440, '4', '彩虹城堡', '還沒開放', 0)}
    ${tree(52, 520, .7, '#55B867', '#2F8A4B')}${tree(330, 440, .42, '#55B867', '#2F8A4B')}${tuft(300, 700)}${tuft(560, 730)}${tuft(860, 640)}${bloom(250, 720, '#FF8FC0', 1.2)}${bloom(620, 690, '#fff', 1.2)}${bloom(900, 720, '#FFB45B', 1.2)}`; }
 
 /* ---------- 第 1 關：晨霧工坊 ---------- */

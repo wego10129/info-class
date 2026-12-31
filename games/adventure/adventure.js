@@ -156,11 +156,11 @@ const cur = () => G.r.gates[G.i], st = () => G.st[G.i], gs = () => G.s[G.i], lim
 /* quiet：老師示範按「下一個機關」，不跳說明視窗 */
 function arrive(quiet){
   goo.auto = false; goo.m = ''; goo.step = 0; G.quiet = quiet === true; const g = cur();
-  const start = () => { G.idle = 0; if (byKey(g)) return startType(); G.mode = 'mouse'; G.hint = true; card(ms(g.b), g.T, '');
+  const prev = G.r.gates[G.i - 1], needSwap = !prev || byKey(prev) !== byKey(g);
+  const start = () => { G.idle = 0; if (needSwap && !G.quiet) hand(byKey(g) ? 'key' : 'mouse'); if (byKey(g)) return startType(); G.mode = 'mouse'; G.hint = true; card(ms(g.b), g.T, '');
     if (g.t === 'wheel') openTools();
     if (g.t === 'drag') G.parts = PARTS.map(p => ({k:p[0], x:g.x + p[1], y:p[2], hx:g.x + p[1], hy:p[2], in:false}));
     hud(); };
-  const prev = G.r.gates[G.i - 1]; if (!prev || byKey(prev) !== byKey(g)) hand(byKey(g) ? 'key' : 'mouse');
   if (G.quiet || !g.first || seen[g.t] && !DEMO) return start();
   pop(g, start); hud();
 }
@@ -197,7 +197,7 @@ function solve(skip){
   if (byKey(g)) $('#kb').hidden = true, $('#tB').innerHTML = '';
   if (g.t === 'dbl') step(.7, 'open', () => wait(.1, next));
   if (g.t === 'hold') anim(.5, u => { goo.script = true; goo.x = mix(g.stop, g.x, u); goo.y = 150 * u + Math.sin(u * Math.PI) * 70; }, () => { Sound.jump(); s.done = true;
-    if (g.pal){ s.free = true; G.free = true; G.cx = g.x; G.cy = 500; shout('救出棉棉！', g.x - 210, 330); gain('cloud'); }
+    if (g.pal){ s.free = true; G.free = true; G.cx = g.x; G.cy = 500; shout('救出棉棉！', g.x, 260); gain('cloud'); }
     drawGate(i); anim(1.1, u => { goo.x = mix(g.x, g.land, u); goo.y = mix(150, 0, u) + Math.sin(u * Math.PI) * 330; }, () => { goo.script = false; goo.y = 0; next(); }); });
   if (g.t === 'menu'){ s.done = true; step(1, 'open', () => wait(.2, next)); }
   if (g.t === 'wheel'){ $('#tools').hidden = true; anim(1, u => put($('#gTop'), A.G(mix(g.x + 250, goo.x, ease(u)), mix(330, 370, u) - Math.sin(u * Math.PI) * 70, 1.5, A.pic.key)), () => wait(.4, () => { put($('#gTop'), ''); next(); })); }
@@ -359,8 +359,8 @@ function draw(){
   (G.shots || []).forEach(e => { if (e.x) h += A.star(e.x, e.y, 20); });
   put($('#gPals'), h);
   /* 小提示：貼在機關上面；換手的小圖冒在咕嚕頭上 */
-  const bob = CALM ? 0 : Math.round(Math.sin(G.t * 4) * 5);
-  put($('#gHint'), (g && G.mode === 'mouse' && G.hint ? A.tip(g.x, g.up - (g.pal ? 60 : 0) + bob, g.b, g.tip) : '') + (G.swap && ['walk', 'mouse', 'type'].includes(G.mode) ? A.swap(goo.x, GY - 165 - hop, G.swap.k) : '') + (G.say ? A.shout(G.say.x, G.say.y, G.say.w) : ''));
+  const bob = CALM ? 0 : Math.round(Math.sin(G.t * 4) * 5), sx = goo.x - (G.mode === 'mouse' && G.hint && g && g.x - goo.x < 180 ? 48 : 0);
+  put($('#gHint'), (g && G.mode === 'mouse' && G.hint ? A.tip(g.x, g.up - (g.pal ? 60 : 0) + bob, g.b, g.tip) : '') + (G.swap && ['walk', 'mouse', 'type'].includes(G.mode) ? A.swap(sx, GY - 165 - hop, G.swap.k) : '') + (G.say ? A.shout(G.say.x, G.say.y, G.say.w) : ''));
   if (g && g.t === 'drag' && G.parts){ const d = act.part || G.mode === 'demo' && G.parts.find(p => p.x !== p.hx);
     const hand = act.part ? A.arm(goo.x + 48, GY - 62, act.part.x - 34, act.part.y) : '';
     const parts = G.parts.filter(p => !p.in).map(p => `<g transform="translate(${p.x} ${p.y}) scale(1.35)"><circle r="42" fill="#FFFDF4" stroke="#1B2836" stroke-width="4" opacity="${p === d ? 0 : 1}"/>${A.pic[p.k]}</g>`).join('');

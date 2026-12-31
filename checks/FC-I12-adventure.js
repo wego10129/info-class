@@ -108,7 +108,7 @@ const SIZES = [[1366, 768], [1280, 720], [1280, 600], [1920, 1080]];
       await p.keyboard.down('ArrowLeft'); await o.run(1400); await p.keyboard.up('ArrowLeft'); await p.keyboard.down('ArrowRight'); await o.run(500); await p.keyboard.up('ArrowRight'); ok(/→.*空白鍵/.test(await p.textContent('#cIcon')), '小溝前的提示沒有同時寫 → 和空白鍵'); ok(await p.locator('[data-a=auto]').count(), '掉 3 次後往後退助跑再回來，「幫我跳過去」不見了');
       await p.click('[data-a=auto]'); ok(await o.until('pop', 60), '按「幫我跳過去」，沒有走到第一個任務'); ok((await o.get()).falls === 3, '幫忙跳的時候也掉下去');
       await p.keyboard.down('Space'); await o.run(100); await p.keyboard.up('Space'); await p.keyboard.press('ArrowRight'); ok((await o.get()).pop && (await p.textContent('#popT')) === '對準蘋果，快快點兩下', '跳躍的空白鍵把說明按掉了');
-      await p.click('#popDlg .x'); ok(await o.until('mouse'), '按 × 沒有直接開始');
+      await o.run(3000); await p.click('#popDlg .x'); ok(await o.until('mouse'), '按 × 沒有直接開始'); await o.run(100); ok((await p.locator('#gHint > g').count()) === 2, '看說明超過 3 秒，關掉後換滑鼠小圖就消失了');
       const w = await open('#stage=1'); for (let k = 0; k < 150 && !(await w.p.locator('[data-a=auto]').count()); k++) await w.run(200); ok(await w.p.locator('[data-a=auto]').count(), '跑跳時一直沒動，沒有出現幫忙');
     }(),
     async function mash() {   // 打字任務亂敲鍵盤要擋；走路時按著方向鍵、連按空白鍵不能被當成亂敲
@@ -118,10 +118,20 @@ const SIZES = [[1366, 768], [1280, 720], [1280, 600], [1920, 1080]];
     }(),
     async function demo() { const o = await open('#demo'), p = o.p; await p.click('#goBtn'); await o.run(200); for (let i = 0; i < N; i++) { if (i === N - 1) { await p.keyboard.down('ArrowRight'); for (let k = 0; k < 60; k++) await o.run(994); await p.keyboard.up('ArrowRight'); } await p.click('#nextBtn'); await o.next(i); } ok((await o.get()).screen === 'end' && !Object.keys(await o.rec()).length, '老師示範跳不完機關，或存了紀錄'); await p.click('[data-a=map]'); for (let i = 0; i < 5; i++) await p.click('#title'); ok(!/\b60 秒/.test(await p.textContent('#tTime')), '老師時間表出現 60 秒（未進位成 1 分 0 秒）'); }()
   ].concat(SIZES.map(async function (z) {
-    const tag = z.join('×'), o = await open('', z[0], z[1]); await fits(o, tag + ' 地圖'); await o.p.click('#goBtn'); await o.run(300); await fits(o, tag + ' 暖身');
+    const tag = z.join('×'), o = await open('', z[0], z[1]); await fits(o, tag + ' 地圖'); ok(!(await o.p.textContent('#map')).includes('滑鼠 6 招'), '地圖還寫著舊的「滑鼠 6 招」'); await o.p.click('#goBtn'); await o.run(300); await fits(o, tag + ' 暖身');
     const g = await open('#stage=1', z[0], z[1]); await fits(g, tag + ' 跑跳'); g.onPop = function (t) { return fits(g, tag + ' 說明 ' + t); };
-    for (let i = 0; i < N; i++) { await g.go(); await fits(g, tag + ' 任務 ' + (i + 1)); if (i === 2) { for (let n = 0; n < 6; n++) { await g.p.keyboard.press('x'); await g.run(400); } await fits(g, tag + ' 打字求助'); } if (i === 3) { await g.move(g.gates[3].at[0], g.gates[3].at[1]); await g.p.mouse.down(); await g.run(300); await g.p.mouse.up(); await g.run(100); await fits(g, tag + ' 做錯的說明'); } await g.solve(i); }
+    for (let i = 0; i < N; i++) {
+      await g.go(); await fits(g, tag + ' 任務 ' + (i + 1));
+      if (i === 3) {
+        const ov = await g.p.evaluate(function () { const r = Array.from(document.querySelectorAll('#gHint > g')).map(function (e) { return e.getBoundingClientRect(); }); return r.length >= 2 && !(r[0].right <= r[1].left || r[0].left >= r[1].right || r[0].bottom <= r[1].top || r[0].top >= r[1].bottom); });
+        ok(!ov, tag + ' 任務 4：換滑鼠泡泡和小提示重疊');
+      }
+      if (i === 2) { for (let n = 0; n < 6; n++) { await g.p.keyboard.press('x'); await g.run(400); } await fits(g, tag + ' 打字求助'); }
+      if (i === 3) { await g.move(g.gates[3].at[0], g.gates[3].at[1]); await g.p.mouse.down(); await g.run(300); await g.p.mouse.up(); await g.run(100); await fits(g, tag + ' 做錯的說明'); }
+      await g.solve(i);
+    }
     await fits(g, tag + ' 完成畫面');
+    if (z[0] === 1280 && z[1] === 600) { await g.p.click('[data-a=map]'); for (let k = 0; k < 5; k++) await g.p.click('#title'); const d = await g.p.evaluate(function () { const e = document.getElementById('tDlg'); return e.scrollHeight <= e.clientHeight; }); ok(d, '1280×600 老師時間表超出視窗出現捲軸'); }
   })));
   await browser.close(); web.close();
   L.finish('FC-I12', '星光大冒險第 1 關玩得完、做錯有幫助、不會卡住');
