@@ -63,6 +63,15 @@ const seed = function (n, more) { const o = {intro: 2, saved: {}, medal: {}, run
       await p.keyboard.press('Escape'); ok(await p.isVisible('#gift'), '恭喜解鎖一出現就被按鍵關掉了');
       await p.clock.runFor(1200); await p.click('#gift .x'); ok(!(await p.isVisible('#gift')), '恭喜解鎖關不掉');
     },
+    async function replay() {   // 救過的島再玩：最後也打一句，兩次不同句；句子不影響秒數；打完有結算畫面
+      const p = await open(seed(1)), said = [];
+      for (let k = 0; k < 2; k++) { if (k) { await p.click('#homeBtn'); await p.clock.runFor(200); } await words(p, 'wave'); await p.clock.runFor(1500);
+        const q = await text(p, '#word'), a = JSON.stringify((await rec(p)).runs); said.push(q);
+        ok(win.GULU.wave.sents.some(function (s) { return s[0] === q; }), '救過的島再玩，最後沒有出現句子：' + q);
+        await typ(p, q); await p.clock.runFor(4500); ok(await p.isVisible('#scRes'), '再玩一次，打完句子沒有結算畫面');
+        ok(JSON.stringify((await rec(p)).runs) === a, '再玩一次的句子影響了單字秒數'); }
+      ok(said[0] !== said[1], '再玩兩次，出現同一句');
+    },
     async function caps() {   // 單字題：小寫題大小寫都算對；大寫題打小寫不算，而且要說怎麼按
       const p = await open(seed(1)), w = shownWords('wave'); await go(p, 'wave'); await p.clock.runFor(3200);
       await typ(p, w[0].toUpperCase()); for (const x of w.slice(1, 4)) await typ(p, x);

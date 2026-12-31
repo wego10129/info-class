@@ -232,9 +232,11 @@ function countdown(title, sub){
     clearInterval(t); cd.hidden = true; Sound.go(); unlock(); }, 1000);
 }
 function unlock(){ R.locked = false; R.idle = performance.now(); focusTin(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+let sayNo = 0;
 function startSentence(i, res){
-  begin({mode:'save', i, res, qs:[GULU[i].sents[0]], arm:1, armTo:1});
-  $('#field').innerHTML = A.field(i, lead(), gearOf(), 0); drawArm(); sentenceUI();
+  const again = !DEMO && !!P.saved[i], s = GULU[i].sents;   /* 救過的島再玩，最後也打一句，輪流換（老師 2026-12-31） */
+  begin({mode:'save', i, res, again, qs:[again ? s[++sayNo % s.length] : s[0]], arm:1, armTo:1});
+  $('#field').innerHTML = A.field(i, lead(), gearOf(), again ? null : 0); drawArm(); sentenceUI();
 }
 let trialNo = 0;
 function startTrial(){
@@ -336,9 +338,7 @@ function wordsDone(r){
   save();
   const res = {i:r.i, set:r.set, ms, m, prev:list[list.length - 1], lim, gifts:gifts(r.i, old, med(r.i), was)};
   setTimeout(() => { if (R !== r) return; cancelAnimationFrame(raf);
-    if (DEMO || !P.saved[r.i]) return startSentence(r.i, res);
-    r.done = true; R = null;
-    if (res.gifts.length) perform(t => A.ult(t, {who:r.i, lead:lead(), gold:r.gold, gear:gearOf(), item:true}), 3.4, {rate:2, hit:true}, () => result(res)); else result(res); }, 1300);
+    startSentence(r.i, res); }, 1300);
 }
 /* 這次新得到的東西 */
 function gifts(i, from, to, was){
@@ -353,6 +353,9 @@ function gifts(i, from, to, was){
 
 /* ---------- 救人 ---------- */
 function rescue(r){
+  if (r.again){ const res = r.res;
+    return setTimeout(() => { if (R !== r) return; r.done = true; R = null; cancelAnimationFrame(raf); Sound.win();
+      if (res.gifts.length) perform(t => A.ult(t, {who:r.i, lead:lead(), gold:r.gold, gear:gearOf(), item:true}), 3.4, {rate:2, hit:true}, () => result(res)); else result(res); }, 500); }
   const before = got().length, was = lvOf('goo'), gear = gearOf(), res = r.res || {i:r.i}; P.saved[r.i] = 1; save();
   res.gifts = gifts(r.i, -1, med(r.i), was);   /* 救回來了，才把這座島的東西拿給他看 */
   res.saved = true; res.gifts = [[A.figure(r.i, 1, 'joy'), A.M[r.i].n, '加入小隊']].concat(res.gifts);
