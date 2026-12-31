@@ -62,6 +62,7 @@ info-class/
   - maze/：maze.html（字母探險迷宮）、art.js（自繪素材）
   - fireworks/：fireworks.html（世界煙火大會）、art.js（自繪素材；運動會 8 位選手複製自 race.html，改角色要兩邊一起改）
   - gulu/：gulu.html（咕嚕小隊・果凍大救援，三年級英文單字）、gulu.js（遊戲規則）、art.js（自繪角色與場景）
+  - adventure/：adventure.html（咕嚕的星光大冒險，三年級總複習；目前有暖身和第 1 關）、adventure.js（規則，可調的數字在最上面 `RULE`）、art.js（自繪素材，咕嚕用 gulu/art.js）
   - quiz/：quiz.html（影片闖關，看完影片三選一，不打字、不存紀錄）
 - data/ 資料檔
   - levels-data.js：關卡清單（window.LEVELS），教師設定頁與 levels.html 共用。裡面的 `setup` 路徑是從 teacher/ 看的
