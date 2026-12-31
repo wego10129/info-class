@@ -50,7 +50,7 @@ kbd{font:700 21px/1 var(--f);background:var(--sun);border:3px solid var(--ink);b
 #kb{position:absolute;left:50%;top:76px;transform:translateX(-50%);z-index:3;width:min(520px,calc((100vh - 400px)*2.4));min-width:400px}#kb svg{width:100%;display:block}
 /* 說明視窗：一頁一件事 */
 #popDlg{width:min(840px,calc(100vw - 32px));overflow:visible;text-align:center;padding:44px 28px 26px}#popDlg[open]{display:grid;gap:14px;justify-items:center}
-#popTag{position:absolute;left:50%;top:-32px;transform:translateX(-50%);background:#5FD6F2;border:4px solid var(--ink);border-radius:99px;padding:6px 42px;font:700 28px/1.3 var(--f-t);white-space:nowrap}#popTag.done{background:#8BE07A}#popTag.last{background:#FFB45B}
+#popTag{position:absolute;left:50%;top:-32px;transform:translateX(-50%);background:#5FD6F2;border:4px solid var(--ink);border-radius:99px;padding:6px 42px;font:700 28px/1.3 var(--f-t);white-space:nowrap}
 #popDlg .x{position:absolute;right:18px;top:18px}#popT{font-size:clamp(34px,6vh,46px)}
 #popPic svg{height:min(320px,calc(100vh - 330px));max-width:100%;display:block}#popGo{min-width:260px}
 .tap-one{animation:tap1 1.6s infinite}.tap-dbl{animation:tap2 1.8s infinite}.tap-hold{animation:tap3 2.4s infinite}
@@ -88,7 +88,7 @@ dialog::backdrop{background:rgba(10,30,40,.72)}
 .cover{position:fixed;inset:0;z-index:40;background:rgba(10,45,65,.95);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;font-weight:700;font-size:23px}
 .cover h2{font-size:42px;color:var(--sun)}.cover .n{font:700 130px/1 var(--f);color:var(--sun)}
 #errBox{position:fixed;left:8px;bottom:8px;z-index:70;background:#fff;border:3px solid var(--coral);border-radius:10px;padding:8px 12px;font-size:14px}
-@media(max-height:660px){#type{height:104px;bottom:12px}#tW{font-size:60px}#card.top{top:70px;bottom:auto}#card:not(.top){min-height:100px;bottom:12px;padding:6px 18px}#cT{font-size:24px}#cS{font-size:18px}#cIcon svg{height:72px}#end{gap:8px;padding:10px 22px 14px}#end h2{font-size:28px}}
+@media(max-height:660px){#type{height:104px;bottom:12px}#tW{font-size:60px}#card.top{top:70px;bottom:auto}#card:not(.top){min-height:100px;bottom:12px;padding:6px 18px}#cT{font-size:24px}#cS{font-size:18px}#cIcon svg{height:72px}#end{gap:8px;padding:10px 22px 14px}#end h2{font-size:28px}.dlg{padding:12px 22px 16px;gap:8px}#tTime td{padding:3px 14px;font-size:16px}}
 </style>
 </head>
 <body>
@@ -101,7 +101,7 @@ dialog::backdrop{background:rgba(10,30,40,.72)}
 
 <section class="full" id="scGame" hidden>
   <svg id="field" viewBox="0 0 1366 768" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g id="gSky"></g><g id="gFar"></g><g id="gMid"></g><g id="gCam"><g id="gBack"></g><g id="gGate"></g><g id="gStar"></g><g id="gPals"></g><g id="gGoo"></g></g></svg>
-  <svg id="over" viewBox="0 0 1366 768" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g id="gTop"></g></svg>
+  <svg id="over" viewBox="0 0 1366 768" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g id="gHint"></g><g id="gTop"></g></svg>
   <div class="hud"><div class="row"><span class="chip" id="hName"></span></div><div class="row"><span class="chip" id="hStar"></span><span class="chip" id="hNo"></span><button type="button" class="btn" id="nextBtn" hidden>下一個機關（示範）</button><button type="button" class="btn" id="leaveBtn"></button></div></div>
   <div id="tools" hidden><h2>井裡的工具</h2><div id="list" tabindex="-1"></div><div class="row" id="ud" hidden><button type="button" class="btn" data-d="-1">▲ 往上</button><button type="button" class="btn" data-d="1">▼ 往下</button></div></div>
   <div id="card"><div id="cIcon"></div><div aria-live="polite"><div id="cT"></div><div id="cS"></div></div><div id="cB"></div></div>
@@ -112,7 +112,7 @@ dialog::backdrop{background:rgba(10,30,40,.72)}
 
 <section class="full" id="scEnd" hidden><div id="end"></div></section>
 
-<dialog id="popDlg" aria-labelledby="popT"><div id="popTag"></div><button type="button" class="x" aria-label="關閉說明，直接開始">×</button><h2 id="popT"></h2><div id="popPic"></div><button type="button" class="btn go big" id="popGo"></button></dialog>
+<dialog id="popDlg" aria-labelledby="popT"><div id="popTag"></div><button type="button" class="x" aria-label="關閉說明，直接開始">×</button><h2 id="popT"></h2><div id="popPic"></div><button type="button" class="btn go big" id="popGo">開始</button></dialog>
 <dialog id="hatDlg" aria-labelledby="hatT"><div class="dlg"><div class="hd"><h2 id="hatT">換星光帽</h2><button type="button" class="x" aria-label="關閉">×</button></div><p>帽子只會換樣子，玩法都一樣。</p><div class="hats" id="hats"></div></div></dialog>
 <dialog id="tDlg" aria-labelledby="tT"><div class="dlg"><div class="hd"><h2 id="tT">老師專用</h2><button type="button" class="x" aria-label="關閉">×</button></div><table id="tTime"></table><p>只清除星光大冒險的紀錄（過的關卡、帽子、暖身）。</p><button type="button" class="btn" id="tReset">清除這台電腦的紀錄</button></div></dialog>
 <div class="cover" id="pause" hidden></div>
