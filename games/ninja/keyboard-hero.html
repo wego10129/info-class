@@ -1226,7 +1226,7 @@ const RACE = {
 };
 if (ZY){ Object.assign(RACE.novice, {len:18, chunk:[1,3], pace:3.4}); Object.assign(RACE.brave, {len:27, chunk:[3,3], pace:2.7}); Object.assign(RACE.master, {len:36, chunk:[3,4], pace:2.1}); }
 const FOURTH = KIND === 'punc' ? 'boss' : GM ? 'race' : null;
-const STAGES = ['l1','l2'].concat(NM, FOURTH ? [FOURTH] : [], KIND === 'en' ? ['hurdle', 'maze', 'fireworks'] : []);   /* 英文：l1, l2, m（流星雨）, n（忍者）, race, hurdle（打字運動會）, maze（字母探險迷宮）, fireworks（世界煙火大會） */
+const STAGES = ['l1','l2'].concat(NM, FOURTH ? [FOURTH] : [], KIND === 'en' ? ['hurdle', 'maze', 'fireworks', 'gulu'] : []);   /* 英文：l1, l2, m（流星雨）, n（忍者）, race, hurdle（打字運動會）, maze（字母探險迷宮）, fireworks（世界煙火大會）, gulu（咕嚕小隊） */
 const SCORE = {base:100, speed:100};
 const VSTAGES_NAME = ['電腦有點怪怪的…','病毒變多了！','警報！警報！','紅色危險！','最終防線！'];   /* 每擊退一隻：100 分＋越快越多（最多再加 100） */
 const THEMES_ = [
@@ -1281,7 +1281,7 @@ const fourthDone = () => KIND === 'punc' ? !!(P.boss && P.boss.cleared) : GM ? N
 const legendOK = () => !!FOURTH && has(FOURTH) && fourthDone() && NMON().every(md => recOf(md).master.cleared);
 /* 全部通關（老師 2026-11-08）：每個有開的關卡都達到「打開下一關」的標準，打敵人的關卡要打通最高一級、第四關要全部過關
    星星拿滿、全程制霸是隱藏成就，不算在全部通關的條件裡 */
-const allClear = () => !!P && STAGES.filter(st => has(st) && st !== 'hurdle' && st !== 'maze' && st !== 'fireworks').every(st => st === FOURTH ? fourthDone() : stageDone(st));
+const allClear = () => !!P && STAGES.filter(st => has(st) && st !== 'hurdle' && st !== 'maze' && st !== 'fireworks' && st !== 'gulu').every(st => st === FOURTH ? fourthDone() : stageDone(st));
 /* 沒有 end 時什麼時候能領獎狀（老師 2026-12-08 選甲）：練習關完成，再任選一個遊戲打到「勇者」以上通關；
    英文的遊戲＝打地鼠、流星雨、忍者、影子賽車；標點＝標點忍者；重要按鍵＝病毒來襲（同一天也改成這樣） */
 const gameBrave = st => { const R = st === 'race' ? P.race : recOf(st); return !!R && ['brave','master'].some(id => R[id] && R[id].cleared); };
@@ -1305,7 +1305,7 @@ const LV = (() => { const raw = Q.get('lv'); if (!raw) return null; const o = {}
   raw.split(/[,\s]+/).forEach(t => { const [k, v] = t.split('.'); if (STAGES.includes(k)) o[k] = NINJA_ORDER.includes(v) ? v : true; });
   return Object.keys(o).length ? o : null; })();
 /* 沒有指定關卡時的預設：英文＝第一、二關＋流星雨＋影子賽車（不含忍者）；舊連結 l3=ninja＝用忍者取代流星雨 */
-const DEF = ZY ? ['l1','l2','w','m','race'] : KIND !== 'en' ? STAGES : STAGES.filter(st => st !== 'w' && st !== 'hurdle' && st !== 'maze' && st !== 'fireworks' && st !== (Q.get('l3') === 'ninja' ? 'm' : 'n'));   /* 打地鼠、打字運動會、字母探險迷宮、世界煙火大會預設不開 */
+const DEF = ZY ? ['l1','l2','w','m','race'] : KIND !== 'en' ? STAGES : STAGES.filter(st => st !== 'w' && st !== 'hurdle' && st !== 'maze' && st !== 'fireworks' && st !== 'gulu' && st !== (Q.get('l3') === 'ninja' ? 'm' : 'n'));   /* 打地鼠、打字運動會、字母探險迷宮、世界煙火大會、咕嚕小隊預設不開 */
 const has = st => LV ? !!LV[st] : DEF.includes(st);
 /* 關卡編號自動排（老師 2026-11-05）：依有開的關卡順序算第幾關 */
 const numOf = st => STAGES.filter(x => has(x)).indexOf(st) + 1;
@@ -1314,7 +1314,7 @@ const NO = st => '第' + CN[numOf(st)] + '關';
    練習關完成就一起打開，學生挑自己喜歡的玩；每個遊戲裡面照舊逐級解鎖。以前是一個遊戲的大師通關，下一個遊戲才打開，程度弱的學生會卡住 */
 const GAMES = GM ? ['w','m','n','race'] : [];
 const AWARD_G = GM ? GAMES : ['n'];   /* 算獎狀的遊戲 */
-const GATED = GAMES.concat(KIND === 'en' ? ['maze', 'fireworks'] : []);   /* 練習關完成就打開的遊戲（字母探險迷宮 2026-12-08 也是，但不算獎狀條件） */
+const GATED = GAMES.concat(KIND === 'en' ? ['maze', 'fireworks', 'gulu'] : []);   /* 練習關完成就打開的遊戲（字母探險迷宮 2026-12-08 也是，但不算獎狀條件） */
 const skipPrev = (st, p) => GATED.includes(st) && (GATED.includes(p) || p === 'hurdle');   /* 遊戲的「前一關」不看其他遊戲 */
 const prevStage = st => { for (let j = STAGES.indexOf(st) - 1; j >= 0; j--) if (has(STAGES[j]) && !skipPrev(st, STAGES[j])) return STAGES[j]; return null; };
 /* 稱號：有開忍者用忍者的稱號，只開流星雨用流星雨的稱號（畫面不出現忍者） */
@@ -1684,7 +1684,7 @@ const PV = {
   'en.l1':['en-l1','看字母 → 按同一個鍵'], 'en.l2':['en-l2','看字母組合 → 一個一個按'],
   'en.w':['en-mole','地鼠頭上的字母 → 按同一個鍵 → 敲下去'], 'en.m':['en-meteor','流星上的字母 → 按同一個鍵 → 流星碎掉'],
   'en.n':['en-ninja','敵人頭上的字母 → 按同一個鍵 → 擊退'], 'en.race':['en-race','照順序打字母 → 車子往前衝'],
-  'en.hurdle':['en-hurdle','打出欄架上的字母 → 跳過去'], 'en.maze':['en-maze','打出路牌上的字母 → 往那裡走'], 'en.fireworks':['en-fireworks','打出字母 → 放煙火'],
+  'en.hurdle':['en-hurdle','打出欄架上的字母 → 跳過去'], 'en.maze':['en-maze','打出路牌上的字母 → 往那裡走'], 'en.fireworks':['en-fireworks','打出字母 → 放煙火'], 'en.gulu':['en-gulu','打出英文單字 → 手臂變長，救回夥伴'],
   'punc.l1':['punc-l1','看符號 → 按住 Ctrl 再按符號鍵'], 'punc.l2':['punc-l2','看符號 → 一個一個打出來'],
   'punc.n':['punc-ninja','敵人頭上的符號 → 打出來 → 擊退'], 'punc.boss':['punc-boss','句子少了符號 → 打對就攻擊魔王'],
   'key.l1':['key-l1','看電腦畫面的狀況 → 按對的鍵'], 'key.l2':['key-l2','比一比之前、之後 → 按了哪個鍵'],
@@ -1794,7 +1794,7 @@ function renderHome(){
   const ladder = TITLE_G().length ? `<span class="ladder">${TITLES.map((t,i)=>`<span class="${i<=ti?'on':''}" title="${TITLE_RULE[i]}">${t}</span>`).join('')}</span>` : '';
   const tb = `<div class="titlebar" style="grid-column:1/-1"><span>目前稱號：</span><b>${gi<0 ? '還沒有' : gradeTitle(gi)}</b>${awd}<button class="review-btn" type="button" id="reviewBtn">📈 我的紀錄</button>${ladder}
     <span class="tnote" style="width:100%">${nextT}</span></div>`;
-  $('#entries').innerHTML = tb + (ZY ? ZYX.homeBar() : '') + c1 + (SUB2 ? c2en : c2) + c3 + c4b + c4r + hurdleCard() + mazeCard() + fireworksCard();
+  $('#entries').innerHTML = tb + (ZY ? ZYX.homeBar() : '') + c1 + (SUB2 ? c2en : c2) + c3 + c4b + c4r + hurdleCard() + mazeCard() + fireworksCard() + guluCard();
   if ($('#awardBtn')) $('#awardBtn').onclick = () => showAward(false);
   $('#reviewBtn').onclick = showReview; if (ZY) ZYX.homeBind();
 }
@@ -1865,6 +1865,7 @@ $('#entries').addEventListener('click', e => {
   const hd = e.target.closest('[data-hurdle]'); if (hd && !hd.disabled) return goHurdle(hd.dataset.hurdle);
   const mz = e.target.closest('[data-maze]'); if (mz && !mz.disabled) return goMaze();
   const fw = e.target.closest('[data-fireworks]'); if (fw && !fw.disabled) return goFireworks();
+  const gu = e.target.closest('[data-gulu]'); if (gu && !gu.disabled) return goGulu();
 });
 /* ---------- 英文・打字運動會・跨欄賽跑（老師 2026-12-01）：遊戲在 race.html，這裡只放關卡卡片
    老師勾選才出現（lv 加 hurdle）；不算獎狀、稱號的條件；一直都打得開（沒有生命，誰都能跑完）
@@ -1920,6 +1921,24 @@ function goFireworks(){
   const q = new URLSearchParams(location.hash.replace(/^#/, ''));
   q.set('keys', SETS[SET].keys); q.set('from', 'en');
   location.href = '../fireworks/fireworks.html#' + q.toString();
+}
+
+/* ---------- 英文・咕嚕小隊（老師 2026-12-30）：遊戲在 games/gulu/gulu.html，這裡只放關卡卡片
+   老師勾選才出現（lv 加 gulu）；練習關完成就打開；不算獎狀、稱號的條件
+   題目是三年級單字（會用到全部字母，不看這一組字母）；成績存在咕嚕小隊的紀錄（syups.gulu.v1），這裡只讀出救回幾位 */
+const guluOpen = () => KIND === 'en' && !!P && has('gulu') && (P.unlock || prevDone('gulu'));
+function guluCard(){
+  if (KIND !== 'en' || !has('gulu')) return '';
+  let saved = {}; try{ saved = (JSON.parse(localStorage.getItem('syups.gulu.v1') || '{}') || {}).saved || {}; }catch(e){}
+  const got = Object.keys(saved).length, o = guluOpen();
+  const btn = `<button class="diff" type="button" data-gulu="1" ${o ? '' : 'disabled'}><span>伸長果凍手臂救夥伴<small>5 座小島、每座 8 個英文單字＋1 句・打錯不扣命・會用到全部的字母</small></span>
+    <span class="lv-r">${o ? `<span class="lv-best">${got ? `救回 ${got}／5 位` : '還沒挑戰'}</span>` : '🔒'}</span></button>`;
+  return card('gulu', '#0B8F75', ['G'], `第\u200d${CN[numOf('gulu')]}關・咕嚕小隊`, btn, o ? '' : entryLock('gulu'));
+}
+function goGulu(){
+  const q = new URLSearchParams(location.hash.replace(/^#/, ''));
+  q.set('keys', SETS[SET].keys); q.set('from', 'en');
+  location.href = '../gulu/gulu.html#' + q.toString();
 }
 
 function countdown(el, title, sub, done){
@@ -3791,10 +3810,10 @@ $('#certPrint').onclick = () => window.print();
     $('#tUnlock').onclick = () => { P.unlock = true; save(); renderHome(); };
     let arm = false;
     $('#tReset').onclick = () => {
-      if (!arm){ arm = true; $('#tReset').textContent = KIND === 'en' ? '再按一次確認（所有範圍，含運動會、迷宮、煙火大會）' : '再按一次確認（清除所有範圍）'; setTimeout(() => { arm = false; const b = $('#tReset'); if (b) b.textContent = '清除這台電腦的紀錄'; }, 3000); return; }
+      if (!arm){ arm = true; $('#tReset').textContent = KIND === 'en' ? '再按一次確認（所有範圍，含運動會、迷宮、煙火大會、咕嚕小隊）' : '再按一次確認（清除所有範圍）'; setTimeout(() => { arm = false; const b = $('#tReset'); if (b) b.textContent = '清除這台電腦的紀錄'; }, 3000); return; }
       try{ Object.keys(localStorage).filter(k => k.indexOf(PK.store)===0).forEach(k => localStorage.removeItem(k)); }catch(e){}
       /* 英文：打字運動會、字母探險迷宮的紀錄另外存，也一起清掉（老師 2026-12-08：清除後解鎖的選手、造型、最快紀錄不應該留著） */
-      if (KIND === 'en') try{ ['syups.race.v1', 'syups.maze.v1', 'syups.fireworks.v1'].forEach(k => localStorage.removeItem(k)); }catch(e){}
+      if (KIND === 'en') try{ ['syups.race.v1', 'syups.maze.v1', 'syups.fireworks.v1', 'syups.gulu.v1'].forEach(k => localStorage.removeItem(k)); }catch(e){}
       if (ZY) ZYX.reset();
       loadSet(SET); $('#tReset').textContent = '已清除'; renderHome();
     };

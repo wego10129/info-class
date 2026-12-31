@@ -555,10 +555,11 @@ const hiddenNeed = m => Object.entries(DATA.unlock[m.id] || {}).map(([t, k]) => 
 const typeOf = id => id.slice(-1);   /* 跑道代號最後一個字＝題型 */
 const LETTERS = t => QN * +t;   /* 每條跑道的字母總數（20 題 × 一題幾個字母） */
 /* 這個成績（毫秒）在這條跑道拿到第幾面獎牌：-1＝還沒有、0 銅、1 銀、2 金 */
-const medalOf = (ms, t) => { let k = -1; if (ms > 0) DATA.medals[t].forEach((sec, i) => { if (ms <= sec * LETTERS(t) * 1000) k = i; }); return k; };
 const medalSec = (t, k) => Math.round(DATA.medals[t][k] * LETTERS(t));
+const within = (ms, sec) => +fmt(ms) <= sec;   /* 用畫面上看到的秒數判定：顯示 17.0 秒，就算在 17 秒內 */
+const medalOf = (ms, t) => { let k = -1; if (ms > 0) DATA.medals[t].forEach((_, i) => { if (within(ms, medalSec(t, i))) k = i; }); return k; };
 const MEDAL_SVG = (k, size = 28) => `<svg class="medal" viewBox="0 0 40 48" width="${size}" height="${size * 1.2}" aria-hidden="true"><path d="M12 0 L20 16 L28 0 Z" fill="${k < 0 ? '#E2E8F0' : '#3A9FEF'}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="20" cy="30" r="15" fill="${k < 0 ? '#F1F5F9' : MEDAL_C[k]}" stroke="${INK}" stroke-width="3" ${k < 0 ? 'stroke-dasharray="4 3"' : ''}/>${k < 0 ? '' : '<path d="M20 21 l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="#fff" opacity=".85"/>'}</svg>`;
-const doneNeed = x => Object.keys(P.sets).some(id => typeOf(id) === x.t && P.sets[id] && P.sets[id].best && P.sets[id].best.ms <= x.sec * LETTERS(x.t) * 1000);
+const doneNeed = x => Object.keys(P.sets).some(id => typeOf(id) === x.t && P.sets[id] && P.sets[id].best && within(P.sets[id].best.ms, medalSec(x.t, x.k)));
 const meets = m => { const n = hiddenNeed(m); return n.length > 0 && n.every(doneNeed); };   /* 列出的條件全部做到才打開 */
 /* 造型：打開到第幾級、正在用第幾級（沒選過＝用最高的一級）；老師示範全部打開 */
 const gearOf = m => DEMO ? 3 : Math.max(0, Math.min(3, +P.gear[m.id] || 0));
@@ -820,7 +821,7 @@ const ranToday = id => (P.sets[id] && P.sets[id].runs || []).filter(x => x.at ==
 function coachText(s, ms, kBest){
   const mine = ranToday(s.id), n = mine.length, prevMs = n >= 2 ? mine[n - 2].ms : 0, v = {trk:TRACK_NAME[s.type], n, a:n ? fmt(mine[0].ms) : '', b:fmt(ms)};
   const played23 = DATA.sets.some(x => x.type !== '1' && ranToday(x.id).length), lockedHid = ['robot', 'ice', 'king'].some(id => !P.unlocked.includes(id));
-  const nextGap = kBest < 2 ? (ms - medalSec(s.type, kBest + 1) * 1000) / 1000 : 99;
+  const nextGap = kBest < 2 ? +fmt(ms) - medalSec(s.type, kBest + 1) : 99;
   let main;
   if (n === 1 && s.type !== '1') main = say('brave', v);
   else if (s.type === '1' && n >= 4 && !played23 && n % 2 === 0) main = say('invite', v);
@@ -878,7 +879,7 @@ function result(ms, prev, isRec){
   /* 獎牌：這次拿到新的獎牌就頒獎；還沒拿滿就寫出離下一面還差幾秒（破紀錄才有意義） */
   const t = s.type, kNow = medalOf(ms, t), kOld = medalOf(prev ? prev.ms : 0, t), kBest = Math.max(kNow, kOld);
   const award = kNow > kOld ? `<div class="award">${MEDAL_SVG(kNow, 64)}<div><b>拿到${esc(s.name)}的${MEDAL[kNow]}！</b><br><span class="note" style="color:var(--ink)">平均每個字母 ${DATA.medals[t][kNow]} 秒以內</span></div></div>` : '';
-  const nextTxt = kBest < 2 ? `<p class="next">${MEDAL_SVG(kBest + 1, 22)} 再快 <b class="num">${Math.max(0.1, (ms - medalSec(t, kBest + 1) * 1000) / 1000).toFixed(1)}</b> 秒，就拿到${MEDAL[kBest + 1]}（${medalSec(t, kBest + 1)} 秒內）</p>` : '<p class="next">三面獎牌都拿到了，挑戰更快的自己！</p>';
+  const nextTxt = kBest < 2 ? `<p class="next">${MEDAL_SVG(kBest + 1, 22)} 再快 <b class="num">${Math.max(0.1, fmt(ms) - medalSec(t, kBest + 1)).toFixed(1)}</b> 秒，就拿到${MEDAL[kBest + 1]}（${medalSec(t, kBest + 1)} 秒內）</p>` : '<p class="next">三面獎牌都拿到了，挑戰更快的自己！</p>';
   if (R.slow){   /* 太慢：不記入紀錄，影子也不改 */
     $('#resBig').innerHTML = `<span class="rec" style="background:var(--soft)">這次比較慢，不算紀錄</span><div class="t num">${fmt(ms)}<small> 秒</small></div>
       <p>平均每個字母 <b class="num">${perLetter(ms, s)}</b> 秒，超過 ${SLOW} 秒就不算紀錄。</p><p>認真跑一次，看看自己可以多快！</p>`;

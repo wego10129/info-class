@@ -61,11 +61,14 @@ info-class/
   - words/：words.html，重要語詞訓練
   - maze/：maze.html（字母探險迷宮）、art.js（自繪素材）
   - fireworks/：fireworks.html（世界煙火大會）、art.js（自繪素材；運動會 8 位選手複製自 race.html，改角色要兩邊一起改）
+  - gulu/：gulu.html（咕嚕小隊・果凍大救援，三年級英文單字）、gulu.js（遊戲規則）、art.js（自繪角色與場景）
+  - quiz/：quiz.html（影片闖關，看完影片三選一，不打字、不存紀錄）
 - data/ 資料檔
   - levels-data.js：關卡清單（window.LEVELS），教師設定頁與 levels.html 共用。裡面的 `setup` 路徑是從 teacher/ 看的
   - zhuyin-data.js：注音題庫（window.ZHUYIN，不標聲調 383 個、標聲調 1229 個，越前面越常用），zhuyin.js 用
   - hanzi-data.js：國字打字起步的雙字詞（window.HANZI，依 0-1～0-6 分週；目前是候選，教室驗過才給學生用）
   - words-data.js：重要語詞題庫（window.WBANK），words-setup.html 與 words.html 共用
+  - gulu-data.js：咕嚕小隊的單字與句子（window.GULU）。**換句子只改這個檔**
 - tools/ 開發用工具（老師 2026-12-08 同意建立）：record-previews.js 讓電腦自己玩、錄成 assets/previews/*.mp4（關卡選單的「看玩法」影片）。遊戲畫面改版後執行 `node tools/record-previews.js` 重錄
 - site.css：共用樣式，入口頁、教師設定頁和 words.html 有用；其他學生遊戲頁的樣式寫在各自的 HTML 裡
 - **根目錄的轉頁小檔**：舊網址（學生桌面的捷徑檔、以前發的連結）打開後，自動轉到新位置，`#` 後面的參數一起帶過去。不要刪；新功能不要寫在這些檔案裡。

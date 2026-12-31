@@ -1,4 +1,4 @@
-// FC-I8 國字打字起步的雙字詞：注音不能用到那一週還沒學的按鍵；驗詞工具不能把打錯、選過字的詞記成「免選字」。
+// FC-I11 國字打字起步的雙字詞：注音不能用到那一週還沒學的按鍵；驗詞工具不能把打錯、選過字的詞記成「免選字」。
 const fs = require('fs'), path = require('path'), url = require('url'), L = require('./lib');
 global.window = {};
 require('../data/hanzi-data.js');
@@ -40,5 +40,5 @@ H.lessons.forEach(function (k, i) { const n = H.words.filter(function (x) { retu
   if (!(await pg.inputValue('#out')).includes(w + '（出現錯字）')) L.fail('結果沒有寫出實際出現的字');
   await pg.reload(); if (await res(w) !== 'drop') L.fail('重新整理後，驗過的結果不見了');
   await b.close();
-  L.finish('FC-I8', '國字打字起步的詞表和驗詞工具（' + H.words.length + ' 個詞）');
+  L.finish('FC-I11', '國字打字起步的詞表和驗詞工具（' + H.words.length + ' 個詞）');
 })().catch(function (e) { console.error(e); process.exit(1); });
