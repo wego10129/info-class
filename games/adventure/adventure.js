@@ -91,8 +91,9 @@ const kb = t => `<kbd>${t}</kbd>`, ms = b => `<svg viewBox="-34 -82 68 126" aria
 function card(icon, t, s, btns){ $('#cIcon').innerHTML = icon; $('#cT').textContent = t; say(s || ''); $('#cB').innerHTML = (btns || []).map(b => `<button type="button" class="btn${b[2] ? ' go' : ''}" data-a="${b[0]}">${b[1]}</button>`).join(''); }
 function say(s, c){ $('#cS').textContent = s; $('#cS').className = c || ''; }
 /* 跑跳時只說一件事：前面有小溝就說跳，沒有就說往前走 */
+const RUNJUMP = kb('→') + kb('空白鍵');   /* 小溝要兩個鍵一起按，只寫空白鍵學生會放開 →，原地跳 */
 function walkCard(){ const p = G.r.pits.find(p => goo.x < p[0] && p[0] - goo.x < 480), k = p ? 'pit' : 'go'; if (G.tip === k) return; G.tip = k;
-  card(kb(p ? '空白鍵' : '→'), p ? '跳過小溝！' : '按住往前走', '', []); if (p && G.falls >= RULE.fallAt) helpWalk('幫我跳過去'); }
+  card(p ? RUNJUMP : kb('→'), p ? '按住 → 不放，再跳！' : '按住往前走', '', []); if (p && G.falls >= RULE.fallAt) helpWalk('幫我跳過去'); }
 /* 幫忙：自動走，遇到小溝自動跳。掉 3 次或 25 秒沒動才出現 */
 function helpWalk(t){ $('#cB').innerHTML = `<button type="button" class="btn go" data-a="auto">${t}</button>`; }
 
@@ -133,7 +134,7 @@ function fall(p, x0){
   G.mode = 'fall'; G.falls++; goo.auto = false; goo.v = 0; goo.step = 0; Object.keys(keys).forEach(k => delete keys[k]); G.dip = {x:mid, up:false};
   anim(.32, k => { goo.x = mix(x, mid, k); goo.y = -86 * k * k; }, () => { Sound.jump(); G.dip.up = true; goo.m = 'joy';
     anim(.8, k => { goo.x = mix(mid, back, k); goo.y = mix(-86, 0, k) + Math.sin(k * Math.PI) * 210; }, () => { goo.y = 0; goo.m = ''; goo.safe = back; G.dip = null; G.mode = 'walk'; G.idle = 0; G.tip = 'pit';
-      card(kb('空白鍵'), '沒關係，再跳一次！', '', []); hud(); if (G.falls >= RULE.fallAt) helpWalk('幫我跳過去'); }); });
+      card(RUNJUMP, '沒關係，再跳一次！', '', []); hud(); if (G.falls >= RULE.fallAt) helpWalk('幫我跳過去'); }); });
 }
 function script(x, d, h, end){ const x0 = goo.x; goo.script = true; goo.face = 1; anim(d, k => { goo.x = mix(x0, x, k); goo.y = Math.sin(k * Math.PI) * h; if (!h) goo.step = k * d * 13; }, () => { goo.y = 0; goo.step = 0; goo.script = false; end && end(); }); }
 
