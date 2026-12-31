@@ -1,4 +1,5 @@
-/* 咕嚕的星光大冒險：暖身＋第 1 關「晨霧工坊」（滑鼠 6 個動作）。老師 2026-12-31 同意先做第 1 關試玩。
+/* 咕嚕的星光大冒險：暖身＋第 1 關「晨霧工坊」。
+   第 1 關（老師 2026-12-31 同意）：跑跳過小溝 → 滑鼠 3 招 → 跑跳過小溝 → 滑鼠 3 招 → 打字叫醒鐵罐。特殊任務先跳視窗說明，一頁只講一件事。
    網址：#demo＝老師示範（不存紀錄、可以跳過機關）；#stage=1＝直接開第 1 關（不用暖身） */
 (function(){
 'use strict';
@@ -13,6 +14,7 @@ const RULE = {
   hover:[1.5, 1],       /* 停住幾秒 */
   hold:[1.5, 1],        /* 長按幾秒 */
   demoAt:3, skipAt:6,   /* 失敗幾次放示範、幾次出現「先往前走」 */
+  fallAt:3, typeAt:3,   /* 掉進小溝幾次出現「幫我跳過去」、同一個字母按錯幾次放鍵盤圖 */
   idle:25               /* 幾秒沒有動作，也當作需要幫忙 */
 };
 
@@ -37,17 +39,18 @@ const Sound = {
 
 /* ---------- 路線 ---------- */
 const GY = 562, STAR_Y = 318;
-/* stop：咕嚕停下來的位置；land：做完後站的位置（沒寫就是原地） */
-const S1 = {name:'第 1 關　晨霧工坊', end:5760, stars:[610, 1130, 2060, 2930, 3820, 4560].map(x => [x, STAR_Y]), gates:[
-  {t:'dbl', n:'雙擊', stop:560, at:[800, 414, 78], b:'left', T:'左鍵快點兩下，打開蘋果門', S:'像心跳一樣：咚咚！'},
-  {t:'hover', n:'停住', stop:1470, at:[1710, 440, 92], b:'', T:'把滑鼠停在霧裡的箭頭上', S:'不用按，停住不動，霧就會散開。'},
-  {t:'hold', n:'長按', stop:2270, land:2800, at:[2400, 490, 84], b:'left', T:'按住左鍵不放，幫水晶充電', S:'圓圈滿了，咕嚕就會彈過大石頭。'},
-  {t:'menu', n:'右鍵', stop:3260, at:[3440, 414, 96], b:'right', T:'在電箱上按右鍵，選「打開電箱」', S:'右鍵用中指按。'},
-  {t:'wheel', n:'滾輪', stop:4060, at:[4250, 440, 0], b:'wheel', T:'轉動滾輪往下找，點星光鑰匙', S:'滾輪在滑鼠中間，用食指往自己的方向轉。'},
-  {t:'drag', n:'拖曳', stop:4760, at:[5100, 400, 0], b:'left', T:'按住左鍵，把零件拖進箱子', S:'電池放藍色，齒輪放橘色。拖到了再放開。'}
+/* stop：咕嚕停下來的位置；land：做完後站的位置（沒寫就是原地）。how：說明視窗的標題；T：做的時候只留這一句；S：示範時說的話 */
+const F = A.FAR, HOLE = 35;   /* 腳離溝邊 HOLE 以內都算踩到地，讓三年級好跳一點 */
+const S1 = {name:'第 1 關　晨霧工坊', start:-1160, left:-1600, right:5000 + F, word:['robot', '機器人'], typeX:5360 + F, robotX:5585 + F, pits:A.PITS, stars:[-760, -372, -298, 100, 3208, 3282].map(x => [x, STAR_Y]), gates:[
+  {t:'dbl', n:'雙擊', stop:560, at:[800, 414, 78], b:'left', how:'對準蘋果，快快點兩下', T:'點兩下，打開蘋果門', S:'像心跳一樣：咚咚！'},
+  {t:'hover', n:'停住', stop:1470, at:[1710, 440, 92], b:'', how:'停在箭頭上，不要動', T:'把滑鼠停在箭頭上', S:'不用按，停住不動，霧就會散開。'},
+  {t:'hold', n:'長按', stop:2270, land:2800, at:[2400, 490, 84], b:'left', how:'按住水晶，等圓圈滿', T:'按住水晶不放', S:'圓圈滿了，咕嚕就會彈過大石頭。'},
+  {t:'menu', n:'右鍵', stop:3260 + F, at:[3440 + F, 414, 96], b:'right', how:'按右鍵，選「打開電箱」', T:'在電箱上按右鍵', S:'右鍵用中指按。'},
+  {t:'wheel', n:'滾輪', stop:4060 + F, at:[4250 + F, 440, 0], b:'wheel', how:'轉滾輪，找星光鑰匙', T:'轉滾輪往下找，點星光鑰匙', S:'滾輪在滑鼠中間，用食指往自己的方向轉。'},
+  {t:'drag', n:'拖曳', stop:4760 + F, at:[5100 + F, 400, 0], b:'left', how:'按住，拖進箱子再放開', T:'把零件拖進箱子', S:'電池放藍色，齒輪放橘色。拖到了再放開。'}
 ]};
-const WARM = {name:'暖身', end:1290, stars:[], gates:[]};
-const PARTS = [['bat', 4850, 300], ['gear', 4850, 420], ['gear', 5345, 300], ['bat', 5345, 420]], BIN = {bat:5010, gear:5190};
+const WARM = {name:'暖身', end:1290, pits:[], stars:[], gates:[]};
+const PARTS = [['bat', 4850 + F, 300], ['gear', 4850 + F, 420], ['gear', 5345 + F, 300], ['bat', 5345 + F, 420]], BIN = {bat:5010 + F, gear:5190 + F};
 const TOOLS = [['hammer', '槌子'], ['saw', '鋸子'], ['brush', '刷子'], ['wrench', '扳手'], ['bucket', '水桶'], ['ruler', '尺'], ['rope', '繩子'], ['glove', '手套'], ['key', '星光鑰匙']];
 const MENU = [['wash', '幫電箱洗澡'], ['open', '打開電箱'], ['hug', '抱抱電箱']];
 
@@ -67,51 +70,92 @@ function drawMap(){
 }
 function begin(kind){
   const r = kind === 'warm' ? WARM : S1;
-  G = {kind, r, i:0, mode:'walk', cam:0, t:0, clock:0, idle:0, got:[], st:r.gates.map(() => ({miss:0, ok:false, sec:0})), s:r.gates.map(() => ({})), pals:[], w:0};
+  G = {kind, r, i:0, mode:'walk', cam:0, t:0, clock:0, idle:0, got:[], falls:0, tp:{n:0, miss:0, ok:false, sec:0, bad:0}, st:r.gates.map(() => ({miss:0, ok:false, sec:0})), s:r.gates.map(() => ({})), pals:[], w:0};
   tw = []; paused = false; Object.keys(keys).forEach(k => delete keys[k]); ptr.on = false; disarm();
-  Object.assign(goo, {x:kind === 'warm' ? 200 : 140, y:0, v:0, face:1, m:'', auto:false, script:false});
+  Object.assign(goo, {x:kind === 'warm' ? 200 : r.start, y:0, v:0, face:1, m:'', auto:false, script:false});
   ['gStar', 'gPals', 'gGoo', 'gTop', 'gGate'].forEach(k => put($('#' + k), ''));
   put($('#gSky'), A.W1.sky()); put($('#gFar'), A.W1.far()); put($('#gMid'), A.W1.mid()); put($('#gBack'), kind === 'warm' ? A.W1.warm() : A.W1.back());
   $('#gGate').innerHTML = r.gates.map((g, i) => `<g id="gt${i}"></g>`).join(''); $('#gGate')._h = null; r.gates.forEach((g, i) => drawGate(i));
-  $('#hName').textContent = r.name; $('#menu').hidden = $('#tools').hidden = true; $('#nextBtn').hidden = !DEMO || kind === 'warm';
+  $('#hName').textContent = r.name; $('#menu').hidden = $('#tools').hidden = $('#type').hidden = $('#kb').hidden = true; $('#card').hidden = false; MashGuard.round(); $('#nextBtn').hidden = !DEMO || kind === 'warm';
   show('game'); if (kind === 'warm') warmStep(0); else walkCard(); hud();
 }
 const drawGate = i => { const el = $('#gt' + i); if (el) put(el, A.GATE[i](G.s[i])); };
 function hud(){
-  const k = G.mode === 'walk' && G.kind !== 'warm' || G.kind === 'warm' && G.w !== 2;
-  $('#hTool').textContent = k ? '走路：方向鍵' : '現在用滑鼠'; $('#hTool').className = 'chip ' + (k ? 'k' : 'm');
-  $('#hStar').hidden = G.kind === 'warm'; $('#hStar').textContent = `星星 ${G.got.length}／${G.r.stars.length}`;
-  $('#hNo').textContent = G.kind === 'warm' ? `暖身 ${G.w + 1}／4` : `機關 ${Math.min(G.i + 1, 6)}／6`;
+  const warm = G.kind === 'warm', run = G.mode === 'walk' || G.mode === 'fall';
+  $('#hStar').hidden = warm || !run; $('#hStar').textContent = `星星 ${G.got.length}／${G.r.stars.length}`;
+  $('#hNo').hidden = !warm && run; $('#hNo').textContent = warm ? `暖身 ${G.w + 1}／4` : G.i < 6 ? `任務 ${G.i + 1}／6` : '最後任務';
+  $('#card').classList.toggle('top', !warm && run); $('#card').hidden = G.mode === 'pop' || G.i === 6 && !warm;
 }
 /* 任務卡 */
 const kb = t => `<kbd>${t}</kbd>`, ms = b => `<svg viewBox="-34 -82 68 126" aria-hidden="true">${A.mouse(0, 0, 1, b)}</svg>`;
 function card(icon, t, s, btns){ $('#cIcon').innerHTML = icon; $('#cT').textContent = t; say(s || ''); $('#cB').innerHTML = (btns || []).map(b => `<button type="button" class="btn${b[2] ? ' go' : ''}" data-a="${b[0]}">${b[1]}</button>`).join(''); }
 function say(s, c){ $('#cS').textContent = s; $('#cS').className = c || ''; }
-const walkCard = () => card(kb('→') + kb('空白鍵'), G.i < 6 ? '往前走，找下一個機關' : '進工坊吧！', '按住 → 走路。按空白鍵跳起來，可以拿星星。', [['auto', '幫我走過去', 1]]);
+/* 跑跳時只說一件事：前面有小溝就說跳，沒有就說往前走 */
+function walkCard(){ const p = G.r.pits.find(p => goo.x < p[0] && p[0] - goo.x < 480), k = p ? 'pit' : 'go'; if (G.tip === k) return; G.tip = k;
+  card(kb(p ? '空白鍵' : '→'), p ? '跳過小溝！' : '按住往前走', '', []); }
+/* 幫忙：自動走，遇到小溝自動跳。掉 3 次或 25 秒沒動才出現 */
+function helpWalk(t){ $('#cB').innerHTML = `<button type="button" class="btn go" data-a="auto">${t}</button>`; }
+
+/* ---------- 說明視窗：一頁只講一件事；Enter、按鈕看下一頁，× 或 Esc 直接開始 ---------- */
+const PG = {
+  hand:{tag:'特殊任務！', t:'換滑鼠', k:'hand', b:'握好了'}, back:{tag:'任務完成！', t:'手放回鍵盤', k:'keys', b:'繼續前進', c:'done'},
+  type:{tag:'任務完成！', t:'手放回鍵盤', k:'type', b:'放好了', c:'done'}, wake:{tag:'最後任務！', t:'打字叫醒鐵罐', k:'wake', b:'開始', c:'last'}
+};
+let popEnd = null, popList = [];
+function pop(list, end){ G.mode = 'pop'; ptr.on = false; goo.step = 0; Object.keys(keys).forEach(k => delete keys[k]); popList = list; popEnd = end; popPage(); $('#popDlg').showModal(); $('#popGo').focus(); Sound.tick(); }
+function popPage(){ const p = popList[0]; $('#popTag').textContent = p.tag; $('#popTag').className = p.c || ''; $('#popT').textContent = p.t; $('#popPic').innerHTML = A.how(p.k); $('#popGo').textContent = p.b; }
+$('#popGo').addEventListener('click', () => { Sound.init(); if (popList.length < 2) return $('#popDlg').close(); popList = popList.slice(1); popPage(); Sound.tap(); });
+$('#popDlg').addEventListener('keydown', e => { if (e.key === 'Enter' && e.repeat) e.preventDefault(); });   /* 一直按著 Enter，不會把說明全部跳掉 */
+$('#popDlg').addEventListener('close', () => { const f = popEnd; popEnd = null; if (f && G) f(); });
 const again = {left:'再試一次，用食指按左鍵。', right:'這是右鍵。改用食指按左鍵。'};
 
 /* ---------- 走路、跳 ---------- */
 const canWalk = () => G && G.mode === 'walk' && !goo.script && !(G.kind === 'warm' && G.w === 2);
 function jump(){ if (!canWalk() || goo.y > 0 || G.kind === 'warm' && G.w === 0) return; goo.v = 800; goo.y = .1; goo.high = false; Sound.jump(); }
 function walk(dt){
-  const min = G.min || 60, g = G.r.gates[G.i], max = g ? g.stop : G.r.end;
+  const min = G.min || G.r.start || 60, g = G.r.gates[G.i], max = g ? g.stop : G.r.end, x0 = goo.x;
   let d = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0); if (d) goo.auto = false; if (goo.auto) d = 1;
   if (d){ goo.x = Math.max(min, Math.min(max, goo.x + d * 340 * dt)); goo.face = d; G.idle = 0; }
+  const hole = G.r.pits.find(p => goo.x > p[0] + HOLE && goo.x < p[1] - HOLE);
+  if (goo.auto && !goo.y && G.r.pits.some(p => goo.x > p[0] - 45 && goo.x < p[0])) jump();
   if (goo.y > 0){ goo.v -= 2100 * dt; goo.y += goo.v * dt; if (goo.y <= 0){ goo.y = 0; goo.v = 0; if (G.kind === 'warm') warmLand(); } }
+  if (hole && !goo.y) return fall(hole, x0);
+  if (!goo.y && !hole) goo.safe = goo.x;
   goo.step = d && !goo.y ? (goo.step || 0) + dt * 13 : 0;
   G.r.stars.forEach((s, i) => { if (!G.got.includes(i) && Math.abs(goo.x - s[0]) < 62 && GY - goo.y - 128 < s[1] + 26){ G.got.push(i); Sound.star(); goo.m = 'joy'; wait(.6, () => { if (canWalk()) goo.m = ''; }); hud(); } });
   if (G.kind === 'warm') return warmWalk();
-  if (goo.x >= max && goo.y === 0) g ? arrive() : finish();
+  walkCard(); if (G.idle > RULE.idle){ G.idle = 0; helpWalk('幫我走過去'); }
+  if (goo.x >= max && goo.y === 0) arrive();
+}
+/* 掉進小溝：彈回起跳的那一邊，不扣命。救回棉棉以後由棉棉接住，之前是咕嚕自己彈回來 */
+function fall(p, x0){
+  const mid = (p[0] + p[1]) / 2, from = goo.safe == null ? x0 : goo.safe, back = from < mid ? p[0] - 100 : p[1] + 100, x = goo.x;
+  G.mode = 'fall'; G.falls++; goo.auto = false; goo.v = 0; goo.step = 0; Object.keys(keys).forEach(k => delete keys[k]); G.dip = {x:mid, up:false};
+  anim(.32, k => { goo.x = mix(x, mid, k); goo.y = -86 * k * k; }, () => { Sound.jump(); G.dip.up = true; goo.m = 'joy';
+    anim(.8, k => { goo.x = mix(mid, back, k); goo.y = mix(-86, 0, k) + Math.sin(k * Math.PI) * 210; }, () => { goo.y = 0; goo.m = ''; goo.safe = back; G.dip = null; G.mode = 'walk'; G.idle = 0; G.tip = 'pit';
+      card(kb('空白鍵'), '沒關係，再跳一次！', '', []); hud(); if (G.falls >= RULE.fallAt) helpWalk('幫我跳過去'); }); });
 }
 function script(x, d, h, end){ const x0 = goo.x; goo.script = true; goo.face = 1; anim(d, k => { goo.x = mix(x0, x, k); goo.y = Math.sin(k * Math.PI) * h; if (!h) goo.step = k * d * 13; }, () => { goo.y = 0; goo.step = 0; goo.script = false; end && end(); }); }
 
 /* ---------- 機關 ---------- */
 const cur = () => G.r.gates[G.i], st = () => G.st[G.i], gs = () => G.s[G.i], lim = k => RULE[k][st().miss >= RULE.demoAt ? 1 : 0];
-function arrive(){
-  goo.auto = false; goo.m = ''; goo.step = 0; G.mode = 'mouse'; G.idle = 0; const g = cur();
-  card(ms(g.b), g.T, g.S); hud(); Sound.tick();
-  if (g.t === 'wheel') openTools();
-  if (g.t === 'drag') G.parts = PARTS.map(p => ({k:p[0], x:p[1], y:p[2], hx:p[1], hy:p[2], in:false}));
+/* quiet：老師示範按「下一個機關」，不跳說明視窗 */
+function arrive(quiet){
+  goo.auto = false; goo.m = ''; goo.step = 0; G.quiet = quiet === true; const g = cur();
+  const start = () => { G.mode = 'mouse'; G.idle = 0; card(ms(g.b), g.T, ''); hud();
+    if (g.t === 'wheel') openTools();
+    if (g.t === 'drag') G.parts = PARTS.map(p => ({k:p[0], x:p[1], y:p[2], hx:p[1], hy:p[2], in:false})); };
+  if (G.quiet) return start();
+  pop((G.i % 3 ? [] : [PG.hand]).concat({tag:g.n, t:g.how, k:g.t, b:'開始'}), start); hud();
+}
+/* 做完一個機關：三招連著做，不用一直換手；第 3、6 招做完才請學生把手放回鍵盤 */
+function after(){
+  goo.m = ''; G.idle = 0; G.falls = 0; G.tip = '';
+  const run = () => { G.mode = 'walk'; goo.safe = goo.x; walkCard(); hud(); };
+  if (G.i === 6){ if (G.quiet) return startType(); pop([PG.type, PG.wake], startType); return hud(); }
+  if (G.quiet) return run();
+  if (G.i === 3){ pop([PG.back], run); return hud(); }
+  G.mode = 'go'; card('', '走，下一個任務！', '', []); hud(); script(cur().stop, 1.5, 0, arrive);
 }
 function miss(msg){
   const s = st(); s.miss++; Sound.bad(); say(msg, 'warn'); G.idle = 0;
@@ -131,17 +175,32 @@ function demo(){
   if (g.t === 'drag'){ const p = G.parts.find(p => !p.in), bx = BIN[p.k]; s.hot = p.k; anim(3.4, k => { const t = k * 3.4, u = ease(cl((t - .9) / 1.3)), b = ease(cl((t - 2.6) / .7)); p.x = mix(mix(p.hx, bx, u), p.hx, b); p.y = mix(mix(p.hy, 500, u), p.hy, b); drawGate(i); cur1(p.x + 6, p.y + 8, 'left', t > .7 && t < 2.5); }, () => { p.x = p.hx; p.y = p.hy; ends(); s.hot = p.k; }); }
 }
 function solve(skip){
-  if (!G || G.mode === 'walk' || G.mode === 'show') return; const i = G.i, g = cur(), s = gs(); if (G.mode === 'demo') tw = [];
+  if (!G || G.mode !== 'mouse' && G.mode !== 'demo') return; const i = G.i, g = cur(), s = gs(); if (G.mode === 'demo') tw = [];
   cancelAct(); put($('#gTop'), ''); G.mode = 'show'; st().ok = !skip; s.k = 1; s.shake = 0; $('#menu').hidden = true; card('', skip ? '好，先往前走！' : '成功了！', '', []); say(skip ? '這一招等一下再練。' : g.n + '，學會了！', 'good'); goo.m = 'joy'; skip ? Sound.tick() : Sound.win();
-  const next = () => { s.done = true; drawGate(i); G.min = goo.x - 40; G.i++; G.mode = 'walk'; G.idle = 0; goo.m = ''; walkCard(); hud(); };
+  const next = () => { s.done = true; drawGate(i); G.min = goo.x - 40; G.i++; after(); };
   const step = (d, k, end) => anim(d, u => { s[k] = ease(u); drawGate(i); }, end);
   if (g.t === 'dbl') step(.8, 'open', () => wait(.3, next));
   if (g.t === 'hover'){ s.done = true; Sound.wind(); step(1.2, 'clear', () => { say('是棉棉！牠變成一座雲朵橋。', 'good'); step(.9, 'bridge', () => { gain('cloud'); wait(.9, next); }); }); }
   if (g.t === 'hold') anim(.5, u => { goo.script = true; goo.x = mix(g.stop, 2400, u); goo.y = 150 * u + Math.sin(u * Math.PI) * 70; }, () => { Sound.jump(); s.done = true; drawGate(i); anim(1.1, u => { goo.x = mix(2400, g.land, u); goo.y = mix(150, 0, u) + Math.sin(u * Math.PI) * 330; }, () => { goo.script = false; goo.y = 0; next(); }); });
   if (g.t === 'menu'){ s.done = true; step(1, 'open', () => wait(.2, next)); }
-  if (g.t === 'wheel'){ $('#tools').hidden = true; anim(1, u => put($('#gTop'), A.G(mix(4500, goo.x, ease(u)), mix(330, 370, u) - Math.sin(u * Math.PI) * 70, 1.5, A.pic.key)), () => { say('拿到星光鑰匙，工坊的門打開了！', 'good'); wait(1, () => { put($('#gTop'), ''); next(); }); }); }
-  if (g.t === 'drag'){ G.parts.forEach(p => { p.in = true; }); s.nb = s.ng = 2; s.hot = ''; drawGate(i); G.robot = 1; say('鐵罐開機了！', 'good'); gain('robot'); wait(2.4, next); }
+  if (g.t === 'wheel'){ $('#tools').hidden = true; anim(1, u => put($('#gTop'), A.G(mix(4500 + F, goo.x, ease(u)), mix(330, 370, u) - Math.sin(u * Math.PI) * 70, 1.5, A.pic.key)), () => { say('拿到星光鑰匙了！', 'good'); wait(1, () => { put($('#gTop'), ''); next(); }); }); }
+  if (g.t === 'drag'){ G.parts.forEach(p => { p.in = true; }); s.nb = s.ng = 2; s.hot = ''; drawGate(i); say('零件裝好了，可是鐵罐還在睡。', 'good'); wait(1.4, next); }
 }
+/* ---------- 最後任務：打字叫醒鐵罐。看實際按鍵（code），中文輸入法、大寫鎖定開著也打得到 ---------- */
+function startType(){
+  G.mode = 'go'; $('#card').hidden = true; hud(); script(G.r.typeX, .9, 0, () => { G.mode = 'type'; G.idle = 0; $('#type').hidden = false; $('#tB').innerHTML = ''; $('#tZ').textContent = G.r.word[1]; sayT(''); drawType(); hud(); });
+}
+function drawType(){ const w = G.r.word[0], n = G.tp.n; $('#tW').innerHTML = `<span class="ok">${w.slice(0, n)}</span><span class="now">${w[n] || ''}</span><span class="rest">${w.slice(n + 1)}</span>`; }
+function sayT(s, c){ $('#tS').textContent = s; $('#tS').className = c || ''; }
+function helpType(){ const c = G.r.word[0][G.tp.n]; $('#kb').innerHTML = GuluArt.keyboard([c]); $('#kb').hidden = false; sayT('看上面的鍵盤，找黃色的 ' + c, 'warn'); }
+function skipType(){ if (!$('#tB [data-a=tskip]')) $('#tB').innerHTML = '<button type="button" class="btn go" data-a="tskip">先叫醒鐵罐</button>'; }
+function typeKey(c){
+  const t = G.tp, w = G.r.word[0]; G.idle = 0;
+  if (c === w[t.n]){ t.n++; t.bad = 0; MashGuard.ok(); Sound.tap(); $('#kb').hidden = true; sayT(''); drawType(); const x = goo.x + 60, e = {}; (G.shots = G.shots || []).push(e); anim(.45, k => { e.x = mix(x, G.r.robotX, k); e.y = mix(440, 420, k) - Math.sin(k * Math.PI) * 60; }, () => { G.shots.splice(G.shots.indexOf(e), 1); }); if (t.n === w.length) wakeUp(); return; }
+  t.miss++; t.bad++; Sound.bad(); if (t.bad >= RULE.typeAt) helpType(); else sayT('看清楚字母，再按一次。', 'warn'); if (t.miss >= RULE.skipAt) skipType();
+}
+function typeTime(dt){ G.tp.sec += dt; if (G.idle <= RULE.idle) return; G.idle = 0; $('#kb').hidden ? helpType() : skipType(); }
+function wakeUp(skip){ if (G.mode !== 'type') return; G.mode = 'show'; G.tp.ok = !skip; G.robot = 1; goo.m = 'joy'; $('#kb').hidden = true; $('#tB').innerHTML = ''; skip ? Sound.tick() : Sound.win(); sayT('鐵罐醒來了！', 'good'); gain('robot'); wait(2.6, finish); }
 function gain(k){ if (!P.hats[k] || !DEMO){ G.newHats = (G.newHats || []).concat(k); P.hats[k] = 1; } P.hat = k; save(); Sound.star(); }
 
 /* 右鍵選單：放在游標旁，不超出畫面也不蓋住任務卡 */
@@ -205,7 +264,7 @@ window.addEventListener('pointerup', e => {
 });
 window.addEventListener('pointercancel', cancelAct);
 function mouse(dt){
-  const g = cur(), s = gs(); if (G.mode !== 'show') st().sec += dt; if (G.mode !== 'mouse') return; if (ptr.on) locate();
+  const g = cur(), s = gs(); if (G.mode === 'mouse' || G.mode === 'demo') st().sec += dt; if (G.mode !== 'mouse') return; if (ptr.on) locate();
   if (g.t === 'hover'){ const on = ptr.on && near(g.at, ptr);
     if (on){ G.idle = 0; s.k = Math.min(1, (s.k || 0) + dt / lim('hover')); } else if (s.k){ const far = s.k > .25; s.k = 0; if (far) miss('滑鼠跑掉了。停在箭頭上，不要動。'); }
     if (s.k >= 1) return solve(); }
@@ -246,10 +305,10 @@ function warmClick(p, b){ if (G.w !== 2 || G.mode !== 'walk') return; G.idle = 0
 
 /* ---------- 完成 ---------- */
 function finish(){
-  if (G.over) return; G.over = true; G.mode = 'show'; goo.auto = false; goo.m = 'joy'; P.done['1'] = 1; save(); Sound.win();
-  times = G.r.gates.map((g, i) => [g.n, G.st[i].sec, G.st[i].miss, G.st[i].ok]).concat([['第 1 關全部', G.clock, '', true]]);
-  const no = G.st.filter(s => !s.ok).length;
-  $('#end').innerHTML = `<h2>第 1 關完成！</h2><p>${no ? '黃色的動作，等一下再練一次。' : '滑鼠 6 招，你都會了！'}星星 ${G.got.length}／${G.r.stars.length}</p><div class="six">${G.r.gates.map((g, i) => `<span class="${G.st[i].ok ? '' : 'no'}">${G.st[i].ok ? '✓ ' + g.n : g.n + '：再練'}</span>`).join('')}</div><p><b>救回棉棉和鐵罐。選一頂帽子戴！</b></p><div class="hats">${hatHtml()}</div><div class="row"><button type="button" class="btn" data-a="replay">再玩一次</button><button type="button" class="btn go" data-a="map">回世界地圖</button></div>`;
+  if (G.over) return; G.over = true; G.mode = 'show'; $('#type').hidden = true; goo.auto = false; goo.m = 'joy'; P.done['1'] = 1; save(); Sound.win();
+  times = G.r.gates.map((g, i) => [g.n, G.st[i].sec, G.st[i].miss, G.st[i].ok]).concat([['打字 ' + G.r.word[0], G.tp.sec, G.tp.miss, G.tp.ok], ['第 1 關全部', G.clock, '', true]]);
+  const L = G.r.gates.map((g, i) => [g.n, G.st[i].ok]).concat([['打字', G.tp.ok]]), no = L.filter(a => !a[1]).length;
+  $('#end').innerHTML = `<h2>第 1 關完成！</h2><p>${no ? '黃色的動作，等一下再練一次。' : '滑鼠 6 招和打字，你都會了！'}星星 ${G.got.length}／${G.r.stars.length}</p><div class="six">${L.map(a => `<span class="${a[1] ? '' : 'no'}">${a[1] ? '✓ ' + a[0] : a[0] + '：再練'}</span>`).join('')}</div><p><b>救回棉棉和鐵罐。選一頂帽子戴！</b></p><div class="hats">${hatHtml()}</div><div class="row"><button type="button" class="btn" data-a="replay">再玩一次</button><button type="button" class="btn go" data-a="map">回世界地圖</button></div>`;
   show('end');
 }
 const hatHtml = () => ['', 'cloud', 'robot'].filter(k => !k || P.hats[k]).map(k => `<button type="button" data-hat="${k}" aria-pressed="${P.hat === k}">${A.card('goo', 'joy', k)}${k ? HATS[k] : '不戴帽子'}</button>`).join('');
@@ -257,7 +316,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-hat]
 
 /* ---------- 每一格畫面 ---------- */
 function draw(){
-  const g = cur(), want = G.kind === 'warm' ? 0 : G.mode !== 'walk' && g ? Math.max(0, g.t === 'drag' ? 4480 : g.stop - 420) : Math.max(0, Math.min(5000, goo.x - 440));
+  const g = cur(), want = G.kind === 'warm' ? 0 : g && !['walk', 'fall', 'go'].includes(G.mode) ? (g.t === 'drag' ? 4480 + F : g.stop - 420) : Math.max(G.r.left, Math.min(G.r.right, goo.x - 440));
   G.cam = G.snap ? mix(G.cam, want, CALM ? 1 : .09) : want; G.snap = true; if (Math.abs(G.cam - want) < .5) G.cam = want;
   ['#gCam', '#gTop'].forEach(k => $(k).setAttribute('transform', `translate(${-G.cam} 0)`)); $('#gFar').setAttribute('transform', `translate(${-G.cam * .25} 0)`); $('#gMid').setAttribute('transform', `translate(${-G.cam * .5} 0)`);
   const hop = goo.y || (goo.step ? Math.abs(Math.sin(goo.step)) * 13 : 0), sq = goo.y || goo.step || CALM ? 1 : 1 + Math.sin(G.t * 3) * .018;
@@ -272,7 +331,9 @@ function draw(){
   if (c){ G.cx = G.cx == null ? 1710 : mix(G.cx, goo.x - 190, .07); G.cy = G.cy == null ? 560 : mix(G.cy, 410, .05); }
   const rb = G.i >= 5, wake = !!G.robot, hopR = wake && !CALM ? Math.abs(Math.sin(G.t * 6)) * 16 : 0;
   let h = c ? `<g transform="translate(${G.cx.toFixed(1)} ${(G.cy + fl).toFixed(1)}) scale(.95)">${A.body('cloud', 'joy')}</g>` : '';
-  if (rb || G.i === 4) h += A.who('robot', 5530, GY, 1.25, {m:wake ? 'joy' : 'sleep', air:hopR}) + (wake ? [0, 1, 2].map(i => { const r = 26 + (G.t * 60 + i * 26) % 78; return `<circle cx="5530" cy="${405 - hopR}" r="${r}" fill="none" stroke="#FF6B7D" stroke-width="5" opacity="${1 - r / 104}"/>`; }).join('') : '');
+  if (G.dip){ if (c) h = `<g transform="translate(${G.dip.x} 672) scale(1.3 ${G.dip.up ? 1.2 : .85})">${A.body('cloud', 'joy')}</g>`; if (G.dip.up) h += A.TM(G.dip.x + 150, 470, 50, '彈！', '#C22148').replace('<text ', '<text stroke="#fff" stroke-width="10" paint-order="stroke" '); }
+  if (rb || G.i === 4) h += A.who('robot', G.r.robotX, GY, 1.25, {m:wake ? 'joy' : 'sleep', air:hopR}) + (wake ? [0, 1, 2].map(i => { const r = 26 + (G.t * 60 + i * 26) % 78; return `<circle cx="${G.r.robotX}" cy="${405 - hopR}" r="${r}" fill="none" stroke="#FF6B7D" stroke-width="5" opacity="${1 - r / 104}"/>`; }).join('') : '');
+  (G.shots || []).forEach(e => { if (e.x) h += A.star(e.x, e.y, 20); });
   put($('#gPals'), h);
   if (g && g.t === 'drag' && G.parts){ const d = act.part || G.mode === 'demo' && G.parts.find(p => p.x !== p.hx);
     const hand = act.part ? A.arm(goo.x + 48, GY - 62, act.part.x - 34, act.part.y) : '';
@@ -285,33 +346,36 @@ function frame(now){
   G.t += dt; G.clock += dt; G.idle += dt;
   const run = tw; tw = []; run.forEach(a => { a.t += dt; const k = Math.min(1, a.t / a.d); a.f(k); if (k < 1) tw.push(a); else if (a.end) a.end(); });
   if (screen !== 'game') return;
-  if (canWalk()) walk(dt); else if (G.kind === 's1' && cur() && G.mode !== 'walk') mouse(dt);
+  if (canWalk()) walk(dt); else if (G.mode === 'type') typeTime(dt); else if (G.kind === 's1' && cur()) mouse(dt);
   if (screen === 'game') draw();
 }
 requestAnimationFrame(frame);
 
 /* ---------- 按鍵、按鈕 ---------- */
 window.addEventListener('keydown', e => { if (screen !== 'game' || paused || e.ctrlKey || e.altKey || e.metaKey) return;
-  if (!/^(Arrow(Left|Right|Up|Down)|Space)$/.test(e.code)) return; e.preventDefault(); Sound.init(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); keys[e.code] = true; if (!canWalk()) return;
+  if ($('#popDlg').open){ if (e.code === 'Space') e.preventDefault(); return; }   /* 說明視窗：跳躍的空白鍵不會把視窗按掉 */
+  if (G.mode === 'type' && /^Key[A-Z]$/.test(e.code)){ e.preventDefault(); Sound.init(); if (!e.repeat) typeKey(e.code[3].toLowerCase()); return; }
+  if (!/^(Arrow(Left|Right|Up|Down)|Space)$/.test(e.code)) return; e.preventDefault(); Sound.init(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); if (!e.repeat) keys[e.code] = true; if (!canWalk()) return;
   if (e.code === 'Space' && !e.repeat){ G.idle = 0; jump(); } });
 window.addEventListener('keyup', e => { delete keys[e.code]; if (screen === 'game' && e.code === 'Space') e.preventDefault(); });
 const leaveText = () => '← 回世界地圖';
 function disarm(){ clearTimeout(armT); armT = 0; $('#leaveBtn').classList.remove('go'); $('#leaveBtn').textContent = leaveText(); }
 function toMap(){ if (G && G.pt) G.pt.remove(); G = null; tw = []; paused = false; $('#pause').hidden = true; disarm(); show('map'); }
 $('#leaveBtn').addEventListener('click', () => { if (armT) return toMap(); $('#leaveBtn').textContent = '再按一次離開（要重新玩）'; $('#leaveBtn').classList.add('go'); armT = setTimeout(disarm, 3000); });
-$('#nextBtn').addEventListener('click', () => { if (!G || !cur() || G.mode === 'show' || goo.script) return; if (G.mode === 'walk'){ goo.x = cur().stop; goo.y = goo.v = 0; if (G.i > 1) G.s[1].gone = true; arrive(); } solve(true); });
+$('#nextBtn').addEventListener('click', () => { if (!G || goo.script) return; if (G.mode === 'type') return wakeUp(true); if (!cur() || !['walk', 'mouse', 'demo'].includes(G.mode)) return; if (G.mode === 'walk'){ goo.x = cur().stop; goo.y = goo.v = 0; if (G.i > 1) G.s[1].gone = true; arrive(true); } G.quiet = true; solve(true); });
+$('#tB').addEventListener('click', e => { if (e.target.closest('[data-a=tskip]')) wakeUp(true); });
 $('#cB').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || !G) return; Sound.init(); const a = b.dataset.a;
-  if (a === 'auto'){ goo.auto = true; G.idle = 0; } if (a === 'skip') solve(true); if (a === 'quiz') warmStep(3); if (a === 'wnext') warmStep(G.w + 1); if (a === 'off'){ P.warm = 1; save(); begin('s1'); } b.blur(); });
+  if (a === 'auto'){ goo.auto = true; G.idle = 0; $('#cB').innerHTML = ''; } if (a === 'skip') solve(true); if (a === 'quiz') warmStep(3); if (a === 'wnext') warmStep(G.w + 1); if (a === 'off'){ P.warm = 1; save(); begin('s1'); } b.blur(); });
 $('#end').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; if (G.pt) G.pt.remove(); b.dataset.a === 'replay' ? begin('s1') : toMap(); });
 $('#goBtn').addEventListener('click', () => { Sound.init(); begin(P.warm || DEMO ? 's1' : 'warm'); });
 $('#warmBtn').addEventListener('click', () => { Sound.init(); begin('warm'); });
 $('#hatBtn').addEventListener('click', () => { $('#hats').innerHTML = hatHtml(); $('#hatDlg').showModal(); });
-document.querySelectorAll('dialog').forEach(d => { d.querySelector('.x').addEventListener('click', () => d.close()); d.addEventListener('click', e => { if (e.target === d) d.close(); }); });
+document.querySelectorAll('dialog').forEach(d => { d.querySelector('.x').addEventListener('click', () => d.close()); if (d.id !== 'popDlg') d.addEventListener('click', e => { if (e.target === d) d.close(); }); });   /* 說明視窗點旁邊不關，免得還沒看就不見 */
 
 /* ---------- 暫停：切到別的視窗就停，回來倒數 3 秒 ---------- */
 (function(){
   const c = $('#pause'); let t = 0;
-  window.addEventListener('blur', () => { Object.keys(keys).forEach(k => delete keys[k]); if (screen !== 'game' || !G) return; clearInterval(t); t = 0; paused = true; if (G.mode === 'mouse'){ cancelAct(); const s = gs(); s.k = 0; } ptr.on = false; $('#menu').hidden = true; c.innerHTML = '<h2>遊戲暫停中</h2><p>時間停住了。點一下畫面，倒數 3 秒再繼續。</p>'; c.hidden = false; });
+  window.addEventListener('blur', () => { Object.keys(keys).forEach(k => delete keys[k]); if (screen !== 'game' || !G || $('#popDlg').open || MashGuard.busy) return; clearInterval(t); t = 0; paused = true; if (G.mode === 'mouse'){ cancelAct(); const s = gs(); s.k = 0; } ptr.on = false; $('#menu').hidden = true; c.innerHTML = '<h2>遊戲暫停中</h2><p>時間停住了。點一下畫面，倒數 3 秒再繼續。</p>'; c.hidden = false; });
   const on = () => { if (c.hidden || t) return; let n = 3; const d = () => { c.innerHTML = `<p>準備好，要繼續囉！</p><div class="n">${n}</div>`; Sound.tick(); }; d();
     t = setInterval(() => { if (--n > 0) return d(); clearInterval(t); t = 0; c.hidden = true; paused = false; }, 1000); };
   window.addEventListener('focus', on); c.addEventListener('click', on);
@@ -325,8 +389,12 @@ document.querySelectorAll('dialog').forEach(d => { d.querySelector('.x').addEven
   b.addEventListener('click', () => { if (!arm){ b.textContent = '再按一次確認清除'; arm = setTimeout(() => { arm = 0; b.textContent = '清除這台電腦的紀錄'; }, 4000); return; } try{ localStorage.removeItem(STORE); }catch(e){} location.reload(); });
 })();
 
+/* 亂敲鍵盤：只在打字任務偵測 */
+MashGuard.init({active:() => screen === 'game' && !!G && G.mode === 'type' && !paused, pause(){ paused = true; }, resume(){ paused = false; }, quit(){ toMap(); },
+  face:() => { const e = GuluArt.M.goo.eye; return {svg:GuluArt.figure('goo'), eyes:[e[0], e[2], e[1], e[2]]}; }});
+
 $('#defs').innerHTML = A.DEFS; $('#demoBar').hidden = !DEMO; disarm(); show('map');
 if (Q.get('stage') === '1') begin('s1');
 /* 檢查用：讀目前狀態、把關卡座標換成螢幕座標 */
-window.ADV_TEST = {rule:RULE, get:() => ({screen, paused, kind:G && G.kind, mode:G && G.mode, i:G && G.i, w:G && G.w, x:goo.x, y:goo.y, cam:G && G.cam, stars:G && G.got.length, miss:G && G.st[G.i] && G.st[G.i].miss, parts:G && G.parts}), at:toScreen};
+window.ADV_TEST = {rule:RULE, get:() => ({screen, paused, kind:G && G.kind, mode:G && G.mode, i:G && G.i, w:G && G.w, x:goo.x, y:goo.y, cam:G && G.cam, stars:G && G.got.length, miss:G && G.st[G.i] && G.st[G.i].miss, parts:G && G.parts, falls:G && G.falls, typed:G && G.tp.n, pop:$('#popDlg').open}), at:toScreen, far:F, pits:A.PITS};
 })();

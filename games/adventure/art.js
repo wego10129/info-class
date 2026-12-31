@@ -86,14 +86,17 @@ function map(){
 
 /* ---------- 第 1 關：晨霧工坊 ---------- */
 const range = (a, b, step, f) => { let h = ''; for (let x = a, i = 0; x < b; x += step, i++) h += f(x, i); return h; };
+/* FAR：右鍵、滾輪、拖曳三個機關往右移多少，中間空出來跑跳。PITS：小溝的左右邊 */
+const FAR = 900, PITS = [[-420, -250], [3160, 3330]];
+const free = (x, w = 60) => x > 1560 - w && x < 1860 + w || PITS.some(p => x > p[0] - w && x < p[1] + w);
 const W1 = {
   sky:() => `<rect x="-600" y="-400" width="2566" height="1600" fill="#7CC8E8"/><rect x="-600" width="2566" height="768" fill="url(#s1)"/><circle cx="250" cy="190" r="170" fill="url(#lite)"/><circle cx="250" cy="190" r="52" fill="#FFF0A8"/>${puff(-160, 150, .9)}${puff(520, 130, 1)}${puff(960, 160, 1.2, .9)}${puff(1480, 120, 1)}`,
   far:() => `<path d="M-700 460${range(-700, 3400, 340, (x, i) => `Q${x + 170} ${i % 2 ? 250 : 300} ${x + 340} ${i % 2 ? 410 : 380}`)}V700H-700Z" fill="#A9D5D3" ${L(4)}/>`,
-  mid:() => `<path d="M-700 500${range(-700, 4600, 420, (x, i) => `Q${x + 210} ${i % 2 ? 390 : 420} ${x + 420} ${i % 2 ? 480 : 490}`)}V700H-700Z" fill="#86C79B"/>${range(-560, 4500, 330, (x, i) => tree(x, 540, .62 + i % 3 * .1, '#6FBF8C', '#4A9A6C'))}`,
+  mid:() => `<path d="M-1540 500${range(-1540, 5000, 420, (x, i) => `Q${x + 210} ${i % 2 ? 390 : 420} ${x + 420} ${i % 2 ? 480 : 490}`)}V700H-1540Z" fill="#86C79B"/>${range(-1550, 5000, 330, (x, i) => tree(x, 540, .62 + i % 3 * .1, '#6FBF8C', '#4A9A6C'))}`,
   /* 會擋路的東西不畫在這裡，畫在 gate() */
   back:() => `<path d="M1580 556H1840V1200H1580Z" fill="#1F5C78"/><path d="M1580 700q22-12 44 0t44 0t44 0t44 0t44 0t44 0V1200H1580Z" fill="#4DB3D6"/><path d="M1630 740q20-10 40 0M1740 770q20-10 40 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
-    ${[90, 1130, 2060, 2890, 3790, 4660, 5900].map((x, i) => tree(x, 566, .95 + i % 3 * .12, '#58B86E', '#2F8A4B')).join('')}${G(5290, 566, 1.12, shop())}${ground(-700, 1590, 560, '#6CC45A', '#B9EE8E', '#B77B45', '#8E5A2E')}${ground(1830, 6700, 560, '#6CC45A', '#B9EE8E', '#B77B45', '#8E5A2E')}
-    ${range(160, 5900, 290, (x, i) => x > 1560 && x < 1860 ? '' : tuft(x, 562) + bloom(x + 110 + i * 37 % 60 - (x + 170 > 1560 && x < 1860 ? 200 : 0), 563, ['#FF8FC0', '#FFB45B', '#fff'][i % 3]))}`,
+    ${PITS.map(([a, b]) => `<path d="M${a - 6} 590H${b + 6}V1200H${a - 6}Z" fill="#2B4A63"/>`).join('')}${[-1420, -860, 90, 1130, 2060, 3560, 4690, 5560, 6900].map((x, i) => tree(x, 566, .95 + i % 3 * .12, '#58B86E', '#2F8A4B')).join('')}${G(5290 + FAR + 520, 566, 1.12, shop())}${[[-2200, PITS[0][0]], [PITS[0][1], 1590], [1830, PITS[1][0]], [PITS[1][1], 7800]].map(p => ground(p[0], p[1], 560, '#6CC45A', '#B9EE8E', '#B77B45', '#8E5A2E')).join('')}
+    ${range(-1500, 7000, 290, (x, i) => (free(x) ? '' : tuft(x, 562)) + (free(x + 110 + i * 37 % 60) ? '' : bloom(x + 110 + i * 37 % 60, 563, ['#FF8FC0', '#FFB45B', '#fff'][i % 3])))}`,
   warm:() => `${tree(60, 566, 1.1, '#58B86E', '#2F8A4B')}${tree(1290, 566, 1, '#58B86E', '#2F8A4B')}${ground(-700, 2000, 560, '#6CC45A', '#B9EE8E', '#B77B45', '#8E5A2E')}${tuft(300, 562)}${tuft(560, 562)}${tuft(1080, 562)}${bloom(420, 563, '#FF8FC0')}${bloom(980, 563, '#FFB45B')}`
 };
 const apple = (s = 1, hop = 0) => G(0, -hop, s, `<circle r="44" fill="#F2415A" ${L(6)}/><path d="M0-42Q4-66 24-70Q28-48 0-42" fill="#4DBF73" ${L(5)}/><path d="M-26-10Q-24-28-8-30" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/>`);
@@ -128,11 +131,28 @@ const GATE = [
   s => G(4250, 562, 1, `<ellipse cy="4" rx="120" ry="12" fill="#0C1A24" opacity=".25"/><path d="M-90 0V-96H90V0Z" fill="#A9B4C2" ${L(7)}/><path d="M-90-48H90M-30-96V-48M36-48V0M-56-48V0" ${L(4.5)}/><path d="M-80-86H-40M-20-38H26M46-86H80" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/><ellipse cy="-96" rx="100" ry="24" fill="#2A3A52" ${L(7)}/><path d="M-78-100V-236M78-100V-236" ${L(16)}/><path d="M-78-100V-236M78-100V-236" stroke="#B9763A" stroke-width="7"/><path d="M-118-226L0-304L118-226Z" fill="#E5643F" ${L(7)}/><path d="M-70-240L-4-284" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".45"/><path d="M0-226V${-160 + (s.t ? Math.sin(s.t * 2) * 5 : 0)}" ${L(5)}/><g transform="translate(0 ${-160 + (s.t ? Math.sin(s.t * 2) * 5 : 0)})"><path d="M-24 0H24L17 38H-17Z" fill="#FFC928" ${L(5.5)}/></g>`),
   s => `${bin(5010, '#5FB4E3', '#2F7CB0', '電池', 'bat', s.nb || 0)}${bin(5190, '#FFB45B', '#D9772A', '齒輪', 'gear', s.ng || 0)}${s.hot ? `<path d="M${s.hot === 'bat' ? 5010 : 5190} 386v-30m-16 16l16 18l16-18" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M${s.hot === 'bat' ? 5010 : 5190} 386v-30m-16 16l16 18l16-18" fill="none" stroke="#E5484D" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>` : ''}`
 ];
+[3, 4, 5].forEach(i => { const f = GATE[i]; GATE[i] = s => G(FAR, 0, 1, f(s)); });
 /* 果凍手：從 (x1,y1) 伸到 (x2,y2) */
 const arm = (x1, y1, x2, y2) => { const cy = Math.min(y1, y2) - 70, d = `M${x1} ${y1}Q${(x1 + x2) / 2} ${cy} ${x2} ${y2}`; return `<g fill="none" stroke-linecap="round"><path d="${d}" stroke="${I}" stroke-width="34"/><path d="${d}" stroke="#2FC9A8" stroke-width="23"/><path d="${d}" stroke="#B4F7E2" stroke-width="6" transform="translate(0 -6)"/><path d="M${x2 - 8} ${y2 - 20}q22-12 38-2q10 8-2 14q12 4 6 13q-8 8-20 4q-14 10-28 0Z" fill="#2FC9A8" ${L(5)}/></g>`; };
 /* 只有角色本身（不含影子），原點在腳底中間 */
 const body = (k, m, hat) => `<g transform="translate(-60 -118)">${k === 'goo' ? inner(GuluArt.figure('goo', 1, m || '')) + (hat ? HAT[hat] : '') : C[k](m)}</g>`;
 const card = (k, m, hat) => `<svg viewBox="-80 -140 160 150" aria-hidden="true">${body(k, m, hat)}</svg>`;
 const cursor = `<path d="M0 0V46L11 36L20 57L30 52L21 32H36Z" fill="#fff" ${L(4.5)}/>`;
-return {DEFS, W1, GATE, HAT, map, who, body, card, puff, star, apple, ring, arm, pic, mouse, cursor, TM, G};
+/* 說明視窗的圖（560×250）：左邊是要點的東西，右邊的滑鼠會一閃一閃示範（CSS 的 .tap-*） */
+const hint = (b, how, w) => `${mouse(430, 126, 1.45, '')}<g class="tap-${how}">${mouse(430, 126, 1.45, b)}</g>${TM(430, 232, 30, w, '#C22148')}`;
+const at = (x, y) => `<g transform="translate(${x} ${y}) scale(1.2)">${cursor}</g>`, disc = '<circle cx="170" cy="122" r="112" fill="#DDF5FF"/>';
+const HOW = {
+  hand:() => `<circle cx="280" cy="125" r="118" fill="#DDF5FF"/>${mouse(280, 142, 1.5, '')}`,
+  dbl:() => `${disc}<g transform="translate(170 126)">${apple(1.25)}</g><g stroke="#FF6B7D" stroke-width="8" stroke-linecap="round" class="tap-dbl">${rep(8, i => `<path d="M${170 + 76 * Math.cos(i * TAU / 8)} ${122 + 76 * Math.sin(i * TAU / 8)}L${170 + 98 * Math.cos(i * TAU / 8)} ${122 + 98 * Math.sin(i * TAU / 8)}"/>`)}</g>${at(182, 140)}${hint('left', 'dbl', '點！點！')}`,
+  hover:() => `${disc}${puff(120, 92, .7, .9)}${puff(220, 176, .7, .9)}${ring(170, 122, 56, .7, '#5FD6F2')}${at(166, 112)}${hint('', 'hold', '不用按')}`,
+  hold:() => `${disc}<g transform="translate(170 224) scale(1.15)"><path d="M0-146L42-92L22 0H-22L-42-92Z" fill="#7DE3F5" ${L(6)}/><path d="M-42-92H42M0-146L-12-92L0 0M0-146L16-92" fill="none" stroke="#fff" stroke-width="5"/></g>${at(176, 150)}${hint('left', 'hold', '按住不放')}`,
+  menu:() => `${disc}<rect x="98" y="34" width="112" height="124" rx="12" fill="#A97C62" ${L(6)}/><path d="M160 56L130 100H152L142 140L182 88H160L172 56Z" fill="#FFD84D" ${L(4.5)}/><rect x="140" y="122" width="164" height="104" rx="12" fill="#fff" ${L(5)}/><rect x="148" y="156" width="148" height="36" rx="7" fill="#FFD166"/>${T(160, 148, 20, '幫電箱洗澡')}${T(160, 181, 20, '打開電箱')}${T(160, 215, 20, '抱抱電箱')}${hint('right', 'one', '中指按右鍵')}`,
+  wheel:() => `<rect x="60" y="12" width="220" height="222" rx="16" fill="#2A3A52" ${L(5)}/>${['bucket', 'rope', 'key'].map((k, i) => `<rect x="72" y="${24 + i * 68}" width="196" height="62" rx="10" fill="${k === 'key' ? '#FFD166' : '#fff'}" ${L(4)}/>${G(108, 55 + i * 68, .62, pic[k])}${T(146, 63 + i * 68, 22, ['水桶', '繩子', '星光鑰匙'][i])}`).join('')}${hint('wheel', 'one', '往下轉')}`,
+  drag:() => `${[['bat', '#5FB4E3', 60], ['gear', '#FFB45B', 160]].map(([k, c, y]) => `<circle cx="66" cy="${y}" r="38" fill="#FFFDF4" ${L(4)}/>${G(66, y, .85, pic[k])}<path d="M116 ${y}H184m-14-12l16 12l-16 12" fill="none" stroke="#C22148" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M208 ${y - 34}H308L300 ${y + 36}H216Z" fill="${c}" ${L(5)}/><circle cx="258" cy="${y + 2}" r="24" fill="#FFFDF4" ${L(3.5)}/>${G(257, y + 2, .46, pic[k])}`).join('')}${hint('left', 'hold', '按住再拖')}`,
+  keys:() => [['←', 60, 80], ['→', 152, 80], ['空白鍵', 262, 236]].map(([t, x, w]) => `<rect x="${x}" y="82" width="${w}" height="80" rx="14" fill="${I}"/><rect x="${x}" y="74" width="${w}" height="80" rx="14" fill="#FFD166" ${L(5)}/>${TM(x + w / 2, 126, 32, t)}`).join('') + TM(146, 206, 26, '走路', '#4A5A68') + TM(380, 206, 26, '跳', '#4A5A68'),
+  type:() => `<g transform="translate(35 48) scale(.7)">${inner(GuluArt.keyboard([]))}</g>`,
+  wake:() => who('robot', 280, 226, 1.5, {m:'sleep'}) + T(372, 74, 40, 'Z', '#7E8FA3') + T(408, 44, 28, 'z', '#7E8FA3')
+};
+const how = k => `<svg viewBox="0 0 560 250" aria-hidden="true">${HOW[k]()}</svg>`;
+return {FAR, PITS, how, DEFS, W1, GATE, HAT, map, who, body, card, puff, star, apple, ring, arm, pic, mouse, cursor, TM, G};
 })();
