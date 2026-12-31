@@ -39,6 +39,7 @@ const SIZES = [[1366, 768], [1280, 720], [1280, 600], [1920, 1080]];
     const bad = await o.p.evaluate(function () { return Array.from(document.querySelectorAll('button, a.btn, #card, #tools, #end, #menu')).filter(function (e) { return e.getClientRects().length && !e.closest('#list'); }).map(function (e) { const r = e.getBoundingClientRect(); return r.left < 0 || r.top < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 ? '「' + e.textContent.slice(0, 12) + '」超出畫面' : /^(BUTTON|A)$/.test(e.tagName) && r.height < 44 ? '「' + e.textContent + '」太小' : ''; }).filter(Boolean); });
     bad.forEach(function (b) { L.fail(tag + '：' + b); });
     ok(await o.p.evaluate(function () { const c = document.getElementById('card').getBoundingClientRect(); return !c.height || c.top >= ADV_TEST.at(0, 562)[1] - 2; }), tag + '：任務卡蓋住咕嚕的腳');
+    ok(await o.p.evaluate(function () { const m = document.getElementById('menu'), c = document.getElementById('card'); return m.hidden || !c.getClientRects().length || m.getBoundingClientRect().bottom <= c.getBoundingClientRect().top + 1; }), tag + '：右鍵選單蓋住任務卡');
   }
 
   await Promise.all([
@@ -47,19 +48,20 @@ const SIZES = [[1366, 768], [1280, 720], [1280, 600], [1920, 1080]];
       const hop = async function (ms) { await p.keyboard.down('ArrowRight'); await o.run(ms); await p.keyboard.press('Space'); await o.run(500); await p.keyboard.up('ArrowRight'); await o.run(1300); };
       await p.keyboard.down('ArrowRight'); await o.run(1300); await p.keyboard.up('ArrowRight'); await o.run(1000); ok((await o.get()).w === 1, '暖身：走到星星沒有過');
       await hop(450); ok((await o.get()).w === 2, '暖身：跳起來拿星星沒有過');
+      const x2 = (await o.get()).x; await p.keyboard.down('ArrowRight'); await o.run(300); await p.keyboard.up('ArrowRight'); ok(Math.abs((await o.get()).x - x2) < 1, '暖身雙擊步驟不該被方向鍵走開');
       const q = await o.at(1010, 436); await p.mouse.dblclick(q[0], q[1]); await o.run(1200); ok((await o.get()).w === 3, '暖身：雙擊沒有過');
       await hop(1050); ok((await o.get()).kind === 's1' && (await o.rec()).warm === 1, '暖身小測驗過了，沒有進第 1 關或沒存');
-      for (let i = 0; i < 6; i++) { await o.go(); await o.solve(i); if (i === 1) ok((await o.rec()).hats.cloud === 1, '救回棉棉沒有馬上存'); }
+      for (let i = 0; i < 6; i++) { await o.go(); if (i === 4) { await o.move(4250, 440); await p.mouse.wheel(0, 600); await o.run(100); ok(await p.evaluate(function () { return document.getElementById('list').scrollTop > 0; }), '滑鼠停在井口轉滾輪，工具清單不會捲動'); } await o.solve(i); if (i === 1) ok((await o.rec()).hats.cloud === 1, '救回棉棉沒有馬上存'); }
       await p.click('[data-a=auto]'); await o.run(4000); ok((await o.get()).screen === 'end', '走到工坊，沒有出現完成畫面');
       const r = await o.rec(); ok(r.done['1'] === 1 && r.hats.robot === 1, '第 1 關完成，紀錄沒存好');
       ok(Object.keys(r).sort().join() === 'done,hat,hats,warm', '紀錄多存了沒說好的東西：' + Object.keys(r));
       await p.click('[data-hat=cloud]'); await p.click('[data-a=map]'); await p.reload(); await o.run(200); ok((await o.rec()).hat === 'cloud', '選的帽子沒存');
       await p.click('#goBtn'); await o.run(200); ok((await o.get()).kind === 's1', '做過暖身，又要再做一次');
     }(),
-    async function wrong() {   // 用錯方法不能過；3 次放示範、6 次能先走
+    async function wrong() {   // 用錯方法不能過；3 次放示範、6 次能先走（含雙擊慢按 750ms）
       const o = await open('#stage=1'), p = o.p;
       const bad = [
-        async function () { await o.move(800, 414); await p.mouse.down(); await p.mouse.up(); await o.run(1300); },              // 只點一下
+        async function () { await o.move(800, 414); await p.mouse.down(); await p.mouse.up(); await o.run(750); },               // 慢按或只點一下（750ms > 600ms 要記錯）
         async function () { await o.move(1710, 440); await o.run(700); await p.mouse.move(3, 300); await o.run(300); },           // 太早移開
         async function () { await o.move(2400, 490); await p.mouse.down(); await o.run(600); await p.mouse.up(); await o.run(300); },   // 太早放開
         async function () { await o.move(3440, 414); await p.mouse.down(); await p.mouse.up(); await o.run(300); },              // 按成左鍵
@@ -70,7 +72,7 @@ const SIZES = [[1366, 768], [1280, 720], [1280, 600], [1920, 1080]];
         await o.go();
         for (let n = 1; n <= 3; n++) { await bad[i](); const s = await o.get(); ok(s.i === i && s.mode !== 'show' && s.miss === n, '第 ' + (i + 1) + ' 個機關用錯方法，結果不對（第 ' + n + ' 次，記成 ' + s.miss + '）'); }
         await p.mouse.move(3, 300); ok(await o.until('demo', 8), '第 ' + (i + 1) + ' 個機關錯 3 次，沒有放示範'); ok(await o.until('mouse'), '示範放完，不能繼續玩'); ok(!(await o.skip()), '才錯 3 次就出現「先往前走」');
-        for (let n = 0; n < 3; n++) await bad[i](); ok(await o.skip(), '第 ' + (i + 1) + ' 個機關錯 6 次，沒有「先往前走」');
+        for (let n = 0; n < 3; n++) { await bad[i](); if (i === 0) await o.run(400); } ok(await o.skip(), '第 ' + (i + 1) + ' 個機關錯 6 次，沒有「先往前走」');
         await p.click('[data-a=skip]'); ok(await o.until('walk'), '按「先往前走」，第 ' + (i + 1) + ' 個機關沒過去');
       }
       await p.click('[data-a=auto]'); await o.run(4000); ok((await p.locator('.six .no').count()) === 6, '跳過的動作，完成畫面沒有寫「再練」');
@@ -89,7 +91,7 @@ const SIZES = [[1366, 768], [1280, 720], [1280, 600], [1920, 1080]];
   ].concat(SIZES.map(async function (z) {
     const tag = z.join('×'), o = await open('', z[0], z[1]); await fits(o, tag + ' 地圖'); await o.p.click('#goBtn'); await o.run(300); await fits(o, tag + ' 暖身');
     const g = await open('#stage=1', z[0], z[1]);
-    for (let i = 0; i < 6; i++) { await g.go(); await fits(g, tag + ' 機關 ' + (i + 1)); if (i === 3) { await g.move(3440, 414); await g.p.mouse.down({button: 'right'}); await g.p.mouse.up({button: 'right'}); await fits(g, tag + ' 右鍵選單'); } await g.solve(i); }
+    for (let i = 0; i < 6; i++) { await g.go(); await fits(g, tag + ' 機關 ' + (i + 1)); if (i === 3) { await g.move(3440, 480); await g.p.mouse.down({button: 'right'}); await g.p.mouse.up({button: 'right'}); await fits(g, tag + ' 右鍵選單'); } await g.solve(i); }
     await g.p.click('[data-a=auto]'); await g.run(4000); await fits(g, tag + ' 完成畫面');
   })));
   await browser.close(); web.close();

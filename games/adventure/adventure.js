@@ -91,7 +91,7 @@ const walkCard = () => card(kb('→') + kb('空白鍵'), G.i < 6 ? '往前走，
 const again = {left:'再試一次，用食指按左鍵。', right:'這是右鍵。改用食指按左鍵。'};
 
 /* ---------- 走路、跳 ---------- */
-const canWalk = () => G && G.mode === 'walk' && !goo.script;
+const canWalk = () => G && G.mode === 'walk' && !goo.script && !(G.kind === 'warm' && G.w === 2);
 function jump(){ if (!canWalk() || goo.y > 0 || G.kind === 'warm' && G.w === 0) return; goo.v = 800; goo.y = .1; goo.high = false; Sound.jump(); }
 function walk(dt){
   const min = G.min || 60, g = G.r.gates[G.i], max = g ? g.stop : G.r.end;
@@ -144,11 +144,12 @@ function solve(skip){
 }
 function gain(k){ if (!P.hats[k] || !DEMO){ G.newHats = (G.newHats || []).concat(k); P.hats[k] = 1; } P.hat = k; save(); Sound.star(); }
 
-/* 右鍵選單：放在游標旁，不超出畫面 */
+/* 右鍵選單：放在游標旁，不超出畫面也不蓋住任務卡 */
 const toScreen = (x, y) => { const m = $('#field').getScreenCTM(); return [(x - G.cam) * m.a + m.e, y * m.d + m.f]; };
 function openMenu(x, y){
   const m = $('#menu'), p = toScreen(x, y); m.innerHTML = MENU.map(a => `<button type="button" role="menuitem" data-m="${a[0]}">${a[1]}</button>`).join(''); m.hidden = false;
-  m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, p[0] + 6)) + 'px'; m.style.top = Math.max(8, Math.min(innerHeight - m.offsetHeight - 12, p[1] + 6)) + 'px';
+  const cr = $('#card').getBoundingClientRect(), bot = cr.height ? Math.min(innerHeight - 12, cr.top - 8) : innerHeight - 12;
+  m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, p[0] + 6)) + 'px'; m.style.top = Math.max(8, Math.min(bot - m.offsetHeight, p[1] + 6)) + 'px';
 }
 $('#menu').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || G.mode !== 'mouse') return; $('#menu').hidden = true; const s = gs(), i = G.i;
   if (b.dataset.m === 'open') return solve();
@@ -160,6 +161,7 @@ function openTools(){ $('#list').innerHTML = TOOLS.map(t => `<button type="butto
 $('#list').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || G.mode !== 'mouse') return; if (b.dataset.t === 'key') solve(); else miss('這是' + b.textContent + '。星光鑰匙在最下面。'); });
 $('#list').addEventListener('scroll', () => { if (G) G.idle = 0; });
 $('#ud').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b && G.mode === 'mouse') $('#list').scrollTop += b.dataset.d * 170; });
+$('#scGame').addEventListener('wheel', e => { if (!G || paused || G.mode !== 'mouse' || !cur() || cur().t !== 'wheel' || e.target.closest('#list')) return; e.preventDefault(); $('#list').scrollTop += e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY; G.idle = 0; }, {passive:false});
 
 /* ---------- 滑鼠 ---------- */
 const act = {click:0, hold:false, part:null};
@@ -183,11 +185,12 @@ $('#field').addEventListener('pointerdown', e => {
   if (g.t === 'dbl') return dbl(() => solve(), s, () => drawGate(0));
   if (g.t === 'hold'){ act.hold = true; Sound.tap(); try{ $('#field').setPointerCapture(e.pointerId); }catch(x){} }
 });
-/* 雙擊：兩下隔太久，算兩次「第一下」 */
+/* 雙擊：在目前限時內點兩下就過；超過目前限時立刻記錯，避免慢按連點時靜默卡住 */
 function dbl(ok, s, redraw){
-  Sound.tap(); if (act.click && G.t - act.click <= (G.kind === 'warm' ? RULE.dbl[G.wm >= RULE.demoAt ? 1 : 0] : lim('dbl')) / 1000){ act.click = 0; return ok(); }
+  Sound.tap(); const ms = G.kind === 'warm' ? RULE.dbl[G.wm >= RULE.demoAt ? 1 : 0] : lim('dbl'), msg = '只點到一下，或是點太慢了。快快點兩下！';
+  if (act.click){ const dt = G.t - act.click; act.click = 0; if (dt <= ms / 1000) return ok(); return G.kind === 'warm' ? warmMiss(msg) : miss(msg); }
   const mine = act.click = G.t; anim(.25, u => { s.shake = Math.sin(u * 12) * 8 * (1 - u); redraw(); });
-  wait(RULE.dbl[1] / 1000 + .05, () => { if (act.click !== mine || !G) return; act.click = 0; const m = '只點到一下，或是點太慢了。快快點兩下！'; if (G.kind === 'warm') warmMiss(m); else if (G.mode === 'mouse') miss(m); });
+  wait(ms / 1000 + .05, () => { if (act.click !== mine || !G) return; act.click = 0; if (G.kind === 'warm') warmMiss(msg); else if (G.mode === 'mouse') miss(msg); });
 }
 $('#field').addEventListener('pointermove', e => { if (!G || paused) return; pos(e); if (act.part){ G.idle = 0; act.part.x = ptr.x; act.part.y = ptr.y; } });
 $('#field').addEventListener('pointerleave', () => { ptr.on = false; });
@@ -197,7 +200,7 @@ window.addEventListener('pointerup', e => {
   if (act.part && e.button === 0){ const p = act.part, s = gs(); act.part = null;
     const on = Object.keys(BIN).find(k => Math.abs(p.x - BIN[k]) < 92 && p.y > 370 && p.y < 610);
     if (on === p.k){ p.in = true; s[p.k === 'bat' ? 'nb' : 'ng'] = (s[p.k === 'bat' ? 'nb' : 'ng'] || 0) + 1; s.hot = ''; drawGate(G.i); Sound.star(); say('放對了！', 'good'); if (G.parts.every(q => q.in)) solve(); return; }
-    const x = p.x, y = p.y; anim(.25, u => { p.x = mix(x, p.hx, u); p.y = mix(y, p.hy, u); });
+    const x = p.x, y = p.y; anim(.25, u => { if (act.part === p) return; p.x = mix(x, p.hx, u); p.y = mix(y, p.hy, u); });
     miss(on ? (p.k === 'bat' ? '這是電池，要放藍色箱子。' : '這是齒輪，要放橘色箱子。') : '還沒到箱子就放開了。按住，拖到箱子上。'); }
 });
 window.addEventListener('pointercancel', cancelAct);
@@ -215,7 +218,7 @@ function mouse(dt){
 /* ---------- 暖身：走、跳、雙擊，最後一題不給提示 ---------- */
 const WS = [[640, 470], [860, STAR_Y], [1010, 400], [1210, STAR_Y]];
 function warmStep(n){
-  G.w = n; G.wm = 0; G.idle = 0; G.mode = 'walk'; goo.auto = false; if (n === 2) goo.step = 0; act.click = 0;
+  G.w = n; G.wm = 0; G.idle = 0; G.mode = 'walk'; goo.auto = false; if (n === 2) goo.y = goo.v = goo.step = 0; act.click = 0;
   const b = n < 3 ? [['quiz', '我會了，直接小測驗']] : [];
   if (n === 0) card(kb('←') + kb('→'), '按住 →，走到星星那裡', '走過頭了，可以按 ← 走回來。', b);
   if (n === 1) card(kb('→') + kb('空白鍵'), '走到星星下面，按空白鍵跳起來', '', b);
@@ -234,7 +237,7 @@ function warmWin(){ Sound.star(); goo.m = 'joy'; put($('#gStar'), ''); say('做�
   wait(.9, () => { goo.m = ''; if (n < 3) return warmStep(n + 1); P.warm = 1; save(); begin('s1'); }); }
 function warmWalk(){ if (G.w === 2) return; const s = WS[G.w];
   if (Math.abs(goo.x - s[0]) < 60 && (G.w === 0 || GY - goo.y - 128 < s[1] + 26)) warmWin();
-  else if (G.idle > RULE.idle){ G.idle = 0; warmMiss('按住 → 走到星星下面，再按空白鍵。'); } }
+  else if (G.idle > RULE.idle){ G.idle = 0; warmMiss(G.w === 0 ? '按住 →，走到星星那裡。' : '按住 → 走到星星下面，再按空白鍵。'); } }
 function warmLand(){ if (G.w !== 1 && G.w !== 3 || G.mode !== 'walk') return; const d = WS[G.w][0] - goo.x; warmMiss(d > 0 ? '再往右邊走一點，才跳。' : '走過頭了，往左邊走一點。'); }
 function warmMiss(m){ G.wm++; Sound.bad(); say(m, 'warn'); if (G.wm < RULE.demoAt) return;
   if (G.w === 3) $('#cIcon').innerHTML = kb('→') + kb('空白鍵');
