@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>咕嚕的星光大冒險</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<style>
+/* 咕嚕的星光大冒險（三年級總複習）。規格見 docs/gulu-adventure-claude-plan.md。目前有：暖身、第 1 關（滑鼠） */
+:root{--ink:#1B2836;--soft:#4A5A68;--sun:#FFD166;--coral:#D9365E;--good:#0B7F69;
+  --f-t:Huninn,'Noto Sans TC','Microsoft JhengHei',sans-serif;--f:'Noto Sans TC','Microsoft JhengHei',sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:#5FB4E3;color:var(--ink);font:18px/1.5 var(--f);overflow:hidden;user-select:none;-webkit-user-select:none}
+h1,h2,p{margin:0}h1,h2{font-family:var(--f-t);line-height:1.25}
+[hidden]{display:none!important}
+svg text{font-family:var(--f-t)}
+.full{position:fixed;inset:0;overflow:hidden}
+.full>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;touch-action:none}
+.btn{min-height:48px;padding:6px 20px;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:999px;background:#fff;color:var(--ink);font:700 18px/1.2 var(--f);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.btn:hover{background:#FFF3DC}.btn:active{transform:translateY(4px);box-shadow:none}
+.btn.go{background:var(--sun)}.btn.go:hover{background:#FFDD8F}
+.btn.big{font-size:24px;min-height:62px;padding:8px 36px}
+button:focus-visible,a:focus-visible{outline:4px solid var(--coral);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+.hud{position:absolute;left:14px;right:14px;top:12px;display:flex;justify-content:space-between;gap:10px;z-index:3}
+.hud .row{flex-wrap:nowrap}
+h1,.chip{background:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:999px;padding:7px 18px;font-weight:700;font-size:18px;white-space:nowrap}
+h1{font-size:26px;padding:5px 24px;background:var(--ink);color:#fff}
+.chip.m{background:#BDEBFF}.chip.k{background:#FFE79A}
+.demo{background:#7C3AED;color:#fff}
+.full>#over{z-index:7;pointer-events:none}   /* 示範的游標：要在選單上面 */
+/* 地圖 */
+#mapGo{position:absolute;right:24px;bottom:22px;z-index:3;justify-content:flex-end}
+/* 任務卡 */
+#card{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;width:min(980px,calc(100vw - 28px));min-height:116px;background:#FFFDF4;border:4px solid var(--ink);box-shadow:0 8px 0 var(--ink);border-radius:26px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;padding:10px 20px}
+#cIcon{display:flex;gap:6px}#cIcon svg{width:62px;height:84px;display:block}
+#cT{font:700 27px/1.3 var(--f-t)}#cS{font-size:19px;color:var(--soft);min-height:28px}
+#cS.warn{color:#B3123A;font-weight:700}#cS.good{color:var(--good);font-weight:700}
+#cB{display:grid;gap:10px}
+kbd{font:700 21px/1 var(--f);background:var(--sun);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:12px;min-width:52px;height:52px;padding:0 12px;display:inline-grid;place-items:center;white-space:nowrap}
+.duo{display:flex;gap:10px}
+/* 右鍵選單、工具清單 */
+#menu{position:fixed;z-index:6;width:220px;background:#fff;border:4px solid var(--ink);box-shadow:0 6px 0 var(--ink);border-radius:14px;padding:6px}
+#menu button{display:block;width:100%;min-height:48px;border:0;border-radius:8px;background:none;color:var(--ink);font:700 20px/1.2 var(--f);text-align:left;padding:8px 14px;cursor:pointer}
+#menu button:hover{background:#BDEBFF}#menu button.hot{background:var(--sun)}
+#tools{position:absolute;z-index:4;right:max(24px,calc(50vw - 560px));top:84px;width:330px;background:#FFFDF4;border:4px solid var(--ink);box-shadow:0 8px 0 var(--ink);border-radius:22px;padding:10px 12px 12px}
+#tools h2{font-size:22px;text-align:center;margin-bottom:6px}
+#list{height:clamp(200px,calc(100vh - 400px),380px);overflow-y:auto;scrollbar-width:none;border:3px solid var(--ink);border-radius:14px;background:#2A3A52;padding:8px;display:grid;gap:8px}
+#list::-webkit-scrollbar{display:none}
+#list button{display:flex;align-items:center;gap:14px;min-height:78px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font:700 21px/1 var(--f);padding:4px 14px;cursor:pointer}
+#list button:hover{background:#E8F7FF}#list button.hot{background:var(--sun)}
+#list svg{width:62px;height:62px}
+#ud{margin-top:10px}
+/* 完成 */
+#scEnd{background:rgba(16,52,70,.55);overflow:auto;display:flex;padding:14px;z-index:8}
+#end{margin:auto;width:min(860px,100%);background:#FFFDF4;border:4px solid var(--ink);box-shadow:0 8px 0 var(--ink);border-radius:28px;padding:16px 24px 20px;display:grid;gap:12px;justify-items:center;text-align:center}
+#end h2{font-size:32px}
+.hats{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.hats>*{width:168px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:6px;font:700 18px/1.4 var(--f);color:var(--ink);display:grid;justify-items:center}
+.hats button{cursor:pointer}.hats button[aria-pressed=true]{background:#FFE9A8;box-shadow:0 0 0 4px var(--sun)}
+.hats svg{height:clamp(84px,17vh,130px);width:100%}
+.six{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.six span{background:#D3F3E6;border-radius:12px;padding:7px 10px;font-weight:700}.six .no{background:#FFE7C2}
+dialog{border:4px solid var(--ink);border-radius:26px;background:#FFFDF4;color:var(--ink);padding:0;width:min(680px,calc(100vw - 32px));max-height:calc(100vh - 32px)}
+dialog::backdrop{background:rgba(10,30,40,.72)}
+.dlg{padding:16px 22px 22px;display:grid;gap:14px;text-align:center;justify-items:center}
+.dlg .hd{display:flex;justify-content:space-between;align-items:center;width:100%}
+.dlg h2{font-size:28px}
+.x{width:46px;height:46px;border:3px solid var(--ink);border-radius:50%;background:#fff;color:var(--ink);font:700 24px/1 var(--f);cursor:pointer;flex:none}
+#tTime{border-collapse:collapse}#tTime td{border-bottom:2px solid #D9D2C4;padding:4px 14px;text-align:left}
+.cover{position:fixed;inset:0;z-index:40;background:rgba(10,45,65,.95);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;font-weight:700;font-size:23px}
+.cover h2{font-size:42px;color:var(--sun)}.cover .n{font:700 130px/1 var(--f);color:var(--sun)}
+#errBox{position:fixed;left:8px;bottom:8px;z-index:70;background:#fff;border:3px solid var(--coral);border-radius:10px;padding:8px 12px;font-size:14px}
+@media(max-height:660px){#card{min-height:100px;bottom:12px;padding:6px 18px}#cT{font-size:24px}#cS{font-size:18px}#cIcon svg{height:72px}#end{gap:8px;padding:10px 22px 14px}#end h2{font-size:28px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+
+<main class="full" id="scMap"><svg id="map" viewBox="0 0 1366 768" preserveAspectRatio="xMidYMid meet" role="img" aria-label="世界地圖：晨霧工坊、火刺遺跡、星光森林、彩虹城堡"></svg>
+  <div class="hud"><div class="row"><h1 id="title">咕嚕的星光大冒險</h1><span class="chip demo" id="demoBar" hidden>老師示範：不會存紀錄</span></div>
+    <div class="row"><button type="button" class="btn" id="hatBtn" hidden>換星光帽</button><button type="button" class="btn" id="warmBtn" hidden>再暖身一次</button><a class="btn" href="../../index.html">← 回上一頁</a></div></div>
+  <div class="row" id="mapGo"><button type="button" class="btn go big" id="goBtn">出發！第 1 關</button></div></main>
+
+<section class="full" id="scGame" hidden>
+  <svg id="field" viewBox="0 0 1366 768" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g id="gSky"></g><g id="gFar"></g><g id="gMid"></g><g id="gCam"><g id="gBack"></g><g id="gGate"></g><g id="gStar"></g><g id="gPals"></g><g id="gGoo"></g></g></svg>
+  <svg id="over" viewBox="0 0 1366 768" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g id="gTop"></g></svg>
+  <div class="hud"><div class="row"><span class="chip" id="hName"></span><span class="chip" id="hTool"></span></div><div class="row"><span class="chip" id="hStar"></span><span class="chip" id="hNo"></span><button type="button" class="btn" id="nextBtn" hidden>下一個機關（示範）</button><button type="button" class="btn" id="leaveBtn"></button></div></div>
+  <div id="tools" hidden><h2>井裡的工具</h2><div id="list" tabindex="-1"></div><div class="row" id="ud" hidden><button type="button" class="btn" data-d="-1">▲ 往上</button><button type="button" class="btn" data-d="1">▼ 往下</button></div></div>
+  <div id="card"><div id="cIcon"></div><div aria-live="polite"><div id="cT"></div><div id="cS"></div></div><div id="cB"></div></div>
+  <div id="menu" role="menu" hidden></div>
+</section>
+
+<section class="full" id="scEnd" hidden><div id="end"></div></section>
+
+<dialog id="hatDlg" aria-labelledby="hatT"><div class="dlg"><div class="hd"><h2 id="hatT">換星光帽</h2><button type="button" class="x" aria-label="關閉">×</button></div><p>帽子只會換樣子，玩法都一樣。</p><div class="hats" id="hats"></div></div></dialog>
+<dialog id="tDlg" aria-labelledby="tT"><div class="dlg"><div class="hd"><h2 id="tT">老師專用</h2><button type="button" class="x" aria-label="關閉">×</button></div><table id="tTime"></table><p>只清除星光大冒險的紀錄（過的關卡、帽子、暖身）。</p><button type="button" class="btn" id="tReset">清除這台電腦的紀錄</button></div></dialog>
+<div class="cover" id="pause" hidden></div>
+<div id="errBox" hidden></div>
+<script>
+/* 程式出錯時，左下角用中文寫出原因（不要白畫面） */
+window.addEventListener('error', function(e){ var b = document.getElementById('errBox'); b.hidden = false; b.textContent = '程式出錯了，請告訴老師：' + (e.message || '不明的錯誤'); });
+</script>
+<script src="../gulu/art.js"></script>
+<script src="art.js"></script>
+<script src="adventure.js"></script>
+</body>
+</html>

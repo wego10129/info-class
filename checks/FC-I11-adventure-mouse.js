@@ -1,0 +1,97 @@
+// FC-I11 星光大冒險第 1 關：暖身和六個滑鼠機關都玩得完、紀錄存得住；用錯方法不能過關；
+// 錯 3 次要放示範、錯 6 次要能先往前走；放著不動也會有幫助；切到別的視窗要暫停、倒數 3 秒；四種桌機尺寸按鈕不能被切掉
+const L = require('./lib'), T = require('./play');
+const KEY = 'syups.adventure.v1', PAGE = 'games/adventure/adventure.html';
+const ok = function (c, m) { if (!c) L.fail(m); };
+const AT = [[800, 414], [1710, 440], [2400, 490], [3440, 414]], BIN = {bat: 5010, gear: 5190};
+const SIZES = [[1366, 768], [1280, 720], [1280, 600], [1920, 1080]];
+
+(async function () {
+  const browser = await L.launch(), web = await T.serve();
+  async function open(hash, w, h) {
+    const ctx = await browser.newContext({viewport: {width: w || 1366, height: h || 768}}), p = await ctx.newPage(); p.setDefaultTimeout(6000);
+    p.on('pageerror', function (e) { L.fail('程式錯誤：' + e.message); });
+    await ctx.route(function (u) { return u.hostname !== '127.0.0.1'; }, function (r) { r.abort(); });
+    await p.clock.install(); await p.goto(web.url + PAGE + (hash || '')); await p.clock.runFor(200);
+    const o = {p: p, run: function (ms) { return p.clock.runFor(ms); }, get: function () { return p.evaluate(function () { return ADV_TEST.get(); }); },
+      at: function (x, y) { return p.evaluate(function (a) { return ADV_TEST.at(a[0], a[1]); }, [x, y]); },
+      rec: function () { return p.evaluate(function (k) { return JSON.parse(localStorage.getItem(k) || '{}'); }, KEY); },
+      skip: function () { return p.locator('[data-a=skip]').count(); }};
+    o.move = async function (x, y) { const q = await o.at(x, y); await p.mouse.move(q[0], q[1]); };
+    o.until = async function (mode, max) { for (let i = 0; i < (max || 40); i++) { if ((await o.get()).mode === mode) return true; await o.run(200); } return false; };
+    o.go = async function () { await p.mouse.move(3, 300); await p.click('[data-a=auto]'); ok(await o.until('mouse'), '走不到第 ' + ((await o.get()).i + 1) + ' 個機關'); await o.run(900); };
+    // 用正確的方法做機關 i
+    o.solve = async function (i) {
+      if (i < 4) await o.move(AT[i][0], AT[i][1]);
+      if (i === 0) await p.mouse.dblclick.apply(p.mouse, await o.at(AT[0][0], AT[0][1]));
+      if (i === 1) await o.run(1700);
+      if (i === 2) { await p.mouse.down(); await o.run(1700); await p.mouse.up(); }
+      if (i === 3) { await p.mouse.down({button: 'right'}); await p.mouse.up({button: 'right'}); await p.click('[data-m=open]'); }
+      if (i === 4) { const r = await p.locator('#list').boundingBox(); await p.mouse.move(r.x + 60, r.y + 60); await p.mouse.wheel(0, 3000); await p.waitForFunction(function () { return document.getElementById('list').scrollTop > 100; }); await p.click('[data-t=key]'); }
+      if (i === 5) for (const n of [0, 1, 2, 3]) { const q = (await o.get()).parts[n]; if (q.in) continue; await o.move(q.x, q.y); await p.mouse.down(); await o.move(BIN[q.k], 480); await p.mouse.up(); await o.run(300); }
+      ok((await o.get()).mode === 'show', '第 ' + (i + 1) + ' 個機關做對了，卻沒過');
+      await p.mouse.move(3, 300); ok(await o.until('walk'), '第 ' + (i + 1) + ' 個機關做完，不能繼續走');
+    };
+    return o;
+  }
+  // 按鈕、任務卡都要在畫面裡，按鈕至少 44px 高
+  async function fits(o, tag) {
+    const bad = await o.p.evaluate(function () { return Array.from(document.querySelectorAll('button, a.btn, #card, #tools, #end, #menu')).filter(function (e) { return e.getClientRects().length && !e.closest('#list'); }).map(function (e) { const r = e.getBoundingClientRect(); return r.left < 0 || r.top < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 ? '「' + e.textContent.slice(0, 12) + '」超出畫面' : /^(BUTTON|A)$/.test(e.tagName) && r.height < 44 ? '「' + e.textContent + '」太小' : ''; }).filter(Boolean); });
+    bad.forEach(function (b) { L.fail(tag + '：' + b); });
+    ok(await o.p.evaluate(function () { const c = document.getElementById('card').getBoundingClientRect(); return !c.height || c.top >= ADV_TEST.at(0, 562)[1] - 2; }), tag + '：任務卡蓋住咕嚕的腳');
+  }
+
+  await Promise.all([
+    async function full() {   // 暖身 → 六個機關 → 完成 → 紀錄
+      const o = await open(), p = o.p; await p.click('#goBtn'); await o.run(200); ok((await o.get()).kind === 'warm', '第一次玩沒有先暖身');
+      const hop = async function (ms) { await p.keyboard.down('ArrowRight'); await o.run(ms); await p.keyboard.press('Space'); await o.run(500); await p.keyboard.up('ArrowRight'); await o.run(1300); };
+      await p.keyboard.down('ArrowRight'); await o.run(1300); await p.keyboard.up('ArrowRight'); await o.run(1000); ok((await o.get()).w === 1, '暖身：走到星星沒有過');
+      await hop(450); ok((await o.get()).w === 2, '暖身：跳起來拿星星沒有過');
+      const q = await o.at(1010, 436); await p.mouse.dblclick(q[0], q[1]); await o.run(1200); ok((await o.get()).w === 3, '暖身：雙擊沒有過');
+      await hop(1050); ok((await o.get()).kind === 's1' && (await o.rec()).warm === 1, '暖身小測驗過了，沒有進第 1 關或沒存');
+      for (let i = 0; i < 6; i++) { await o.go(); await o.solve(i); if (i === 1) ok((await o.rec()).hats.cloud === 1, '救回棉棉沒有馬上存'); }
+      await p.click('[data-a=auto]'); await o.run(4000); ok((await o.get()).screen === 'end', '走到工坊，沒有出現完成畫面');
+      const r = await o.rec(); ok(r.done['1'] === 1 && r.hats.robot === 1, '第 1 關完成，紀錄沒存好');
+      ok(Object.keys(r).sort().join() === 'done,hat,hats,warm', '紀錄多存了沒說好的東西：' + Object.keys(r));
+      await p.click('[data-hat=cloud]'); await p.click('[data-a=map]'); await p.reload(); await o.run(200); ok((await o.rec()).hat === 'cloud', '選的帽子沒存');
+      await p.click('#goBtn'); await o.run(200); ok((await o.get()).kind === 's1', '做過暖身，又要再做一次');
+    }(),
+    async function wrong() {   // 用錯方法不能過；3 次放示範、6 次能先走
+      const o = await open('#stage=1'), p = o.p;
+      const bad = [
+        async function () { await o.move(800, 414); await p.mouse.down(); await p.mouse.up(); await o.run(1300); },              // 只點一下
+        async function () { await o.move(1710, 440); await o.run(700); await p.mouse.move(3, 300); await o.run(300); },           // 太早移開
+        async function () { await o.move(2400, 490); await p.mouse.down(); await o.run(600); await p.mouse.up(); await o.run(300); },   // 太早放開
+        async function () { await o.move(3440, 414); await p.mouse.down(); await p.mouse.up(); await o.run(300); },              // 按成左鍵
+        async function () { await p.click('[data-t=hammer]'); await o.run(300); },                                              // 拿錯工具
+        async function () { const q = (await o.get()).parts[0]; await o.move(q.x, q.y); await p.mouse.down(); await o.move(BIN.gear, 480); await p.mouse.up(); await o.run(400); }   // 放錯箱子
+      ];
+      for (let i = 0; i < 6; i++) {
+        await o.go();
+        for (let n = 1; n <= 3; n++) { await bad[i](); const s = await o.get(); ok(s.i === i && s.mode !== 'show' && s.miss === n, '第 ' + (i + 1) + ' 個機關用錯方法，結果不對（第 ' + n + ' 次，記成 ' + s.miss + '）'); }
+        await p.mouse.move(3, 300); ok(await o.until('demo', 8), '第 ' + (i + 1) + ' 個機關錯 3 次，沒有放示範'); ok(await o.until('mouse'), '示範放完，不能繼續玩'); ok(!(await o.skip()), '才錯 3 次就出現「先往前走」');
+        for (let n = 0; n < 3; n++) await bad[i](); ok(await o.skip(), '第 ' + (i + 1) + ' 個機關錯 6 次，沒有「先往前走」');
+        await p.click('[data-a=skip]'); ok(await o.until('walk'), '按「先往前走」，第 ' + (i + 1) + ' 個機關沒過去');
+      }
+      await p.click('[data-a=auto]'); await o.run(4000); ok((await p.locator('.six .no').count()) === 6, '跳過的動作，完成畫面沒有寫「再練」');
+    }(),
+    async function idle() {   // 放著不動、暫停、離開、老師清除
+      const o = await open('#stage=1'), p = o.p; await o.go(); ok(await o.until('demo', 150), '放著不動，沒有放示範'); await o.until('mouse');
+      for (let i = 0; i < 150 && !(await o.skip()); i++) await o.run(200); ok(await o.skip(), '一直放著不動，沒有「先往前走」');
+      await p.click('[data-a=skip]'); await o.until('walk'); await o.go();
+      await o.move(1710, 440); await o.run(500); await p.evaluate(function () { window.dispatchEvent(new Event('blur')); }); await o.run(5000);
+      ok((await o.get()).paused && await p.isVisible('#pause') && (await o.get()).i === 1, '切到別的視窗，遊戲沒有停住');
+      await p.click('#pause'); await o.run(2500); ok((await o.get()).paused, '回來沒有倒數 3 秒'); await o.run(800); ok(!(await o.get()).paused, '倒數完沒有繼續');
+      await p.click('#leaveBtn'); ok((await o.get()).screen === 'game', '按一下就離開了（要連按兩下）'); await p.click('#leaveBtn'); ok((await o.get()).screen === 'map', '連按兩下沒有回地圖');
+      await p.evaluate(function (k) { localStorage.setItem(k, '{"warm":1}'); }, KEY); for (let i = 0; i < 5; i++) await p.click('#title'); await p.click('#tReset'); ok((await o.rec()).warm === 1, '清除紀錄按一下就清掉了'); await p.click('#tReset'); await o.run(300); ok(!(await o.rec()).warm, '老師清除紀錄沒有清掉');
+    }(),
+    async function demo() { const o = await open('#demo'), p = o.p; await p.click('#goBtn'); await o.run(200); for (let i = 0; i < 6; i++) { await p.click('#nextBtn'); await o.until('walk'); } ok((await o.get()).i === 6 && !Object.keys(await o.rec()).length, '老師示範跳不完機關，或存了紀錄'); }()
+  ].concat(SIZES.map(async function (z) {
+    const tag = z.join('×'), o = await open('', z[0], z[1]); await fits(o, tag + ' 地圖'); await o.p.click('#goBtn'); await o.run(300); await fits(o, tag + ' 暖身');
+    const g = await open('#stage=1', z[0], z[1]);
+    for (let i = 0; i < 6; i++) { await g.go(); await fits(g, tag + ' 機關 ' + (i + 1)); if (i === 3) { await g.move(3440, 414); await g.p.mouse.down({button: 'right'}); await g.p.mouse.up({button: 'right'}); await fits(g, tag + ' 右鍵選單'); } await g.solve(i); }
+    await g.p.click('[data-a=auto]'); await g.run(4000); await fits(g, tag + ' 完成畫面');
+  })));
+  await browser.close(); web.close();
+  L.finish('FC-I11', '星光大冒險第 1 關玩得完、做錯有幫助、不會卡住');
+})().catch(function (e) { console.error(e); process.exit(1); });
