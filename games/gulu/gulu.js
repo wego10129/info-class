@@ -3,6 +3,7 @@
 /* ---------- 可以調整的數字（都是估計值，試玩後再調） ---------- */
 const QN = 8;                        /* 每座島幾個單字（老師 2026-12-30） */
 const PER = [3.2, 2.55];             /* 銀、金：平均每個字母幾秒，和煙火大會三年級單字相同 */
+const EXTRA = [6, 4];                /* 銀、金：每一個大寫、句號、問號再多給幾秒（老師 2026-12-31：還不熟悉，秒數放寬） */
 const HINT_MS = 8000;                /* 停多久「看提示」按鈕會亮（只亮按鈕，不自動出答案） */
 const TRIAL_N = 5, STAR_N = 4;       /* 句子試煉幾句、幾句自己打對就得星 */
 const KING_AT = 5;                   /* 救回幾位，金冠王才出現；在那之前畫面上不可以提到他 */
@@ -38,9 +39,12 @@ const kingOn = () => got().length >= KING_AT;
 const stars = () => FK.map(k => !!P.king.stars[k]);
 
 /* ---------- 題目：第二組先出第一組沒用到的字，不夠再用第一組補 ---------- */
-const wordsOf = (i, set) => (set === 'b' ? GULU[i].more.concat(GULU[i].words.slice().reverse()) : GULU[i].words).slice(0, QN);
+/* 前 4 題小寫、第 5～6 題字首大寫、第 7 題加句號、第 8 題加問號（老師 2026-12-31：教過大寫和標點，單字也要用到） */
+const dress = ([w, zh], k) => k < 4 ? [w, zh] : [w[0].toUpperCase() + w.slice(1) + ['', '', '.', '?'][k - 4], zh + ['', '', '。', '？'][k - 4]];
+const wordsOf = (i, set) => (set === 'b' ? GULU[i].more.concat(GULU[i].words.slice().reverse()) : GULU[i].words).slice(0, QN).map(dress);
 const hasB = i => GULU[i].more.length > 0 && med(i) === 2 && !!P.saved[i];
-const limit = (list, j) => Math.round(PER[j] * list.reduce((n, w) => n + w[0].length, 0));
+const count = (list, re) => list.reduce((n, w) => n + (w[0].match(re) || []).length, 0);
+const limit = (list, j) => Math.round(PER[j] * count(list, /[a-z]/gi) + EXTRA[j] * count(list, /[A-Z.?]/g));
 
 const Sound = {
   ac:null,
@@ -266,11 +270,13 @@ function drawQ(){
   const [q, zh] = R.qs[R.qi], n = R.typed.length, c = q[n] || '', w = $('#word');
   w.className = R.mode === 'word' ? '' : 'sent';
   w.innerHTML = `<span class="ok">${q.slice(0, n)}</span><span class="now${c === ' ' ? ' sp' : ''}">${c}</span><span class="rest">${q.slice(n + 1)}</span>`;
-  $('#zh').textContent = zh; setHint(''); hud();
+  $('#zh').textContent = zh; setHint(R.mode === 'word' ? wordTip(n) : ''); hud();
   $('#hintBtn').hidden = R.hint; $('#hintBtn').classList.remove('glow'); $('#keys').hidden = !R.hint;
 }
 function setHint(t){ const h = $('#hint'); h.textContent = t; h.classList.toggle('warn', !!t); }
-const kindOf = n => { const q = R.qs[R.qi][0]; return /[A-Z]/.test(q[n]) ? 'cap' : q[n] === ' ' ? 'sp' : n === q.length - 1 ? 'dot' : ''; };
+const kindOf = n => { const q = R.qs[R.qi][0]; return /[A-Z]/.test(q[n]) ? 'cap' : q[n] === ' ' ? 'sp' : /[.?]/.test(q[n]) ? 'dot' : ''; };
+/* 單字題有計時，輪到大寫、標點就直接寫出怎麼按 */
+const wordTip = n => { const c = R.qs[R.qi][0][n], k = kindOf(n); return k === 'cap' ? `大寫 ${c}：按住 Shift 不放，再按 ${c}` : k === 'dot' ? DOT_MSG[c] : ''; };
 /* 看提示：學生自己按才出現，只提示現在這一個鍵 */
 $('#hintBtn').addEventListener('click', () => {
   if (!R || R.locked || R.mode === 'word') return;
@@ -285,16 +291,16 @@ function wrong(msg){ Sound.bad(); const c = $('#card'); clearTimeout(noT); c.cla
 tin.addEventListener('input', e => {
   if (!R || R.locked || R.done || paused != null){ if (R) tin.value = R.typed; return; }
   if (e.isComposing) return;
-  let v = tin.value; const q = R.qs[R.qi][0], sent = R.mode !== 'word';
+  let v = tin.value; const q = R.qs[R.qi][0], sent = R.mode !== 'word', strict = /[A-Z]/.test(q);   /* 全部小寫的單字，大小寫都算對 */
   if (/[^\x00-\x7f]/.test(v)){ tin.value = R.typed; setHint(IME); return; }
   if (v.length < R.typed.length){ tin.value = R.typed; return; }   /* 打對的字不會被 Backspace 刪掉 */
-  if (!sent){ v = v.toLowerCase(); if (!R.t0) R.t0 = performance.now(); }
+  if (!sent){ if (!strict) v = v.toLowerCase(); if (!R.t0) R.t0 = performance.now(); }
   R.idle = performance.now();
   if (!q.startsWith(v)){
     let msg = '';
-    if (sent){ const n = R.typed.length, c = v[n] || '', k = kindOf(n);
-      if (k) R.bad[k] = true; if (c === ' ') R.bad.sp = true;   /* 該空沒空、多按空白，都算空白沒過 */
-      msg = c === ' ' ? '這裡不用空格' : k === 'sp' ? '單字中間要空一格' : c.toLowerCase() === q[n].toLowerCase() ? '看看是大寫還是小寫' : k === 'dot' ? DOT_MSG[q[n]] : ''; }
+    if (strict){ const n = R.typed.length, c = v[n] || '', k = kindOf(n);
+      if (sent && k) R.bad[k] = true; if (sent && c === ' ') R.bad.sp = true;   /* 該空沒空、多按空白，都算空白沒過 */
+      msg = c === ' ' ? '這裡不用空格' : k === 'sp' ? '單字中間要空一格' : c.toLowerCase() === q[n].toLowerCase() ? (sent ? '看看是大寫還是小寫' : k ? wordTip(n) : '這裡是小寫：放開 Shift 再按') : k === 'dot' ? DOT_MSG[q[n]] : ''; }
     tin.value = R.typed; return wrong(msg);
   }
   const more = v.length > R.typed.length; R.typed = v; if (more){ MashGuard.ok(); Sound.key(); }
@@ -306,7 +312,7 @@ tin.addEventListener('compositionend', () => { if (R && !R.locked){ tin.value = 
 document.addEventListener('keydown', e => {
   if (screen !== 'game' || !R || R.locked) return;
   if (e.key === 'Tab'){ e.preventDefault(); focusTin(); }
-  if (R.mode !== 'word' && e.key !== 'CapsLock' && e.getModifierState && e.getModifierState('CapsLock')) setTimeout(() => { if (R && !R.locked) setHint('大寫鎖定開著，按一下 Caps Lock 關掉'); }, 0);
+  if (/[A-Z]/.test(R.qs[R.qi][0]) && e.key !== 'CapsLock' && e.getModifierState && e.getModifierState('CapsLock')) setTimeout(() => { if (R && !R.locked) setHint('大寫鎖定開著，按一下 Caps Lock 關掉'); }, 0);
 }, true);
 function focusTin(){ if (screen === 'game' && R){ tin.value = R.typed; tin.focus({preventScroll:true}); } }
 document.addEventListener('pointerup', () => { if (screen === 'game' && R && !R.locked) setTimeout(focusTin, 0); });

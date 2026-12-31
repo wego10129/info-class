@@ -12,6 +12,8 @@ const win = {}; new Function('window', fs.readFileSync(path.join(L.ROOT, 'data/g
 const fw = fs.readFileSync(path.join(L.ROOT, 'games/fireworks/fireworks.html'), 'utf8').match(/^\s*3:(\[\[.*?\]\])/m)[1];
 const bank = {}; new Function('return ' + fw)().forEach(function (w) { bank[w[0]] = w[1]; });
 const seen = {};
+// 前 4 題小寫、第 5～6 題字首大寫、第 7 題句號、第 8 題問號
+const shownWords = function (i) { return win.GULU[i].words.map(function (w, k) { const c = w[0].charAt(0).toUpperCase() + w[0].slice(1); return k < 4 ? w[0] : k < 6 ? c : k === 6 ? c + '.' : c + '?'; }); };
 IDS.forEach(function (i) { const g = win.GULU[i];
   ok(g.words.length === 8, g.name + ' 第一組不是 8 題');
   g.words.concat(g.more).forEach(function (w) { ok(!seen[w[0]], '題目重複：' + w[0]); seen[w[0]] = 1; ok(bank[w[0]] === w[1], '不在三年級題庫，或中文不同：' + w.join(' ')); });
@@ -34,7 +36,7 @@ const seed = function (n, more) { const o = {intro: 2, saved: {}, medal: {}, run
   const rec = function (p) { return p.evaluate(function (k) { return JSON.parse(localStorage.getItem(k)); }, KEY); };
   const text = function (p, s) { return p.locator(s).innerText(); };
   const go = async function (p, i) { await p.click('[data-i=' + i + ']'); await p.click('[data-go=' + i + ']:not([data-set])'); };
-  async function words(p, i) { await go(p, i); await p.clock.runFor(3200); for (const w of win.GULU[i].words) { await typ(p, w[0]); await p.clock.runFor(400); } }
+  async function words(p, i) { await go(p, i); await p.clock.runFor(3200); for (const w of shownWords(i)) { ok((await text(p, '#word')) === w, i + ' 單字題應該是 ' + w); await typ(p, w); await p.clock.runFor(400); } }
 
   await Promise.all([
     async function flow() {   // 中途離開、只差一句、秒數、提示、恭喜解鎖
@@ -61,6 +63,14 @@ const seed = function (n, more) { const o = {intro: 2, saved: {}, medal: {}, run
       await p.keyboard.press('Escape'); ok(await p.isVisible('#gift'), '恭喜解鎖一出現就被按鍵關掉了');
       await p.clock.runFor(1200); await p.click('#gift .x'); ok(!(await p.isVisible('#gift')), '恭喜解鎖關不掉');
     },
+    async function caps() {   // 單字題：小寫題大小寫都算對；大寫題打小寫不算，而且要說怎麼按
+      const p = await open(seed(1)), w = shownWords('wave'); await go(p, 'wave'); await p.clock.runFor(3200);
+      await typ(p, w[0].toUpperCase()); for (const x of w.slice(1, 4)) await typ(p, x);
+      ok((await text(p, '#hint')).includes('Shift'), '單字字首大寫，沒有寫出怎麼按');
+      await typ(p, w[4][0].toLowerCase()); ok((await text(p, '#word .ok')) === '' && (await text(p, '#hint')).includes('Shift'), '單字字首打小寫也算對，或沒有提醒');
+      await typ(p, w[4] + w[5] + w[6].slice(0, -1)); ok((await text(p, '#hint')).includes('句號'), '單字後面的句號，沒有寫出怎麼按');
+      await typ(p, '.' + w[7].slice(0, -1)); ok((await text(p, '#hint')).includes('問號'), '單字後面的問號，沒有寫出怎麼按');
+    },
     async function pause() {   // 打第一個鍵才計時；切到別的視窗時間要停
       const p = await open(seed(1)); await go(p, 'wave'); await p.clock.runFor(8000);
       ok((await text(p, '#hudM')).startsWith('0.0'), '還沒打第一個鍵，碼錶就在跑');
@@ -78,11 +88,11 @@ const seed = function (n, more) { const o = {intro: 2, saved: {}, medal: {}, run
       for (let k = 0; k < 5; k++) { const q = await p.evaluate(function () { return document.getElementById('word').textContent; }); if (k < 2) await p.click('#hintBtn'); await typ(p, q); await p.clock.runFor(200); }
       await p.clock.runFor(2500); const st = (await rec(p)).king.stars; ok(!st.cap && st.sp && st.dot, '句子試煉的星星算錯：' + JSON.stringify(st));
     },
-    async function boundary() {   // 顯示 84.0 秒，就要拿到 84 秒的金牌；顯示 84.1 秒才沒有
-      await Promise.all([[84050, 2], [84051, 1]].map(async function (z) { const p = await open(seed(1, {medal: {}})); await p.evaluate(function () { window.__T = 1e6; performance.now = function () { return __T; }; });
-        await go(p, 'wave'); await p.clock.runFor(3200); const all = win.GULU.wave.words.map(function (w) { return w[0]; }).join('');
+    async function boundary() {   // 顯示 108.0 秒，就要拿到 108 秒的金牌；顯示 108.1 秒才沒有
+      await Promise.all([[108050, 2], [108051, 1]].map(async function (z) { const p = await open(seed(1, {medal: {}})); await p.evaluate(function () { window.__T = 1e6; performance.now = function () { return __T; }; });
+        await go(p, 'wave'); await p.clock.runFor(3200); const all = shownWords('wave').join('');
         for (let k = 0; k < all.length; k++) { await p.evaluate(function (a) { __T = a; }, k ? (k === all.length - 1 ? 1e6 + z[0] : 1e6 + k * 200) : 1e6); await p.keyboard.type(all[k]); await p.clock.runFor(20); }
-        const r = await rec(p), shown = (z[0] / 1000).toFixed(1); ok(r.runs['wave-a'].last.ms === z[0] && r.medal.wave === (+shown <= 84 ? 2 : 1), z[0] + ' 毫秒（顯示 ' + shown + ' 秒）獎牌不對：' + JSON.stringify(r.medal)); }));
+        const r = await rec(p), shown = (z[0] / 1000).toFixed(1); ok(r.runs['wave-a'].last.ms === z[0] && r.medal.wave === (+shown <= 108 ? 2 : 1), z[0] + ' 毫秒（顯示 ' + shown + ' 秒）獎牌不對：' + JSON.stringify(r.medal)); }));
     },
     async function teach() {   // 第一次打開：先教學，一步一步做完才看開場；有打錯就要再試；過關後不再出現
       const p = await open('{}'), has = async function (s, m) { ok((await text(p, '#tMain')).includes(s), '鍵盤教學：' + m + '（畫面沒有「' + s + '」）'); };
