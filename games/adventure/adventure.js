@@ -92,7 +92,7 @@ function card(icon, t, s, btns){ $('#cIcon').innerHTML = icon; $('#cT').textCont
 function say(s, c){ $('#cS').textContent = s; $('#cS').className = c || ''; }
 /* 跑跳時只說一件事：前面有小溝就說跳，沒有就說往前走 */
 function walkCard(){ const p = G.r.pits.find(p => goo.x < p[0] && p[0] - goo.x < 480), k = p ? 'pit' : 'go'; if (G.tip === k) return; G.tip = k;
-  card(kb(p ? '空白鍵' : '→'), p ? '跳過小溝！' : '按住往前走', '', []); }
+  card(kb(p ? '空白鍵' : '→'), p ? '跳過小溝！' : '按住往前走', '', []); if (p && G.falls >= RULE.fallAt) helpWalk('幫我跳過去'); }
 /* 幫忙：自動走，遇到小溝自動跳。掉 3 次或 25 秒沒動才出現 */
 function helpWalk(t){ $('#cB').innerHTML = `<button type="button" class="btn go" data-a="auto">${t}</button>`; }
 
@@ -385,7 +385,7 @@ document.querySelectorAll('dialog').forEach(d => { d.querySelector('.x').addEven
 (function(){
   let n = 0, t = 0, arm = 0; const b = $('#tReset');
   $('#title').addEventListener('click', () => { n++; clearTimeout(t); t = setTimeout(() => { n = 0; }, 2000); if (n < 5) return; n = 0;
-    $('#tTime').innerHTML = times.length ? '<tr><td><b>剛才這一次</b></td><td><b>時間</b></td><td><b>失敗</b></td></tr>' + times.map(r => `<tr><td>${r[0]}${r[3] ? '' : '（跳過）'}</td><td>${Math.floor(r[1] / 60)} 分 ${Math.round(r[1] % 60)} 秒</td><td>${r[2] === '' ? '' : r[2] + ' 次'}</td></tr>`).join('') : '<tr><td>玩完第 1 關，這裡會列出每個機關用的時間。</td></tr>'; $('#tDlg').showModal(); });
+    $('#tTime').innerHTML = times.length ? '<tr><td><b>剛才這一次</b></td><td><b>時間</b></td><td><b>失敗</b></td></tr>' + times.map(r => { const s = Math.round(r[1]); return `<tr><td>${r[0]}${r[3] ? '' : '（跳過）'}</td><td>${Math.floor(s / 60)} 分 ${s % 60} 秒</td><td>${r[2] === '' ? '' : r[2] + ' 次'}</td></tr>`; }).join('') : '<tr><td>玩完第 1 關，這裡會列出每個機關用的時間。</td></tr>'; $('#tDlg').showModal(); });
   b.addEventListener('click', () => { if (!arm){ b.textContent = '再按一次確認清除'; arm = setTimeout(() => { arm = 0; b.textContent = '清除這台電腦的紀錄'; }, 4000); return; } try{ localStorage.removeItem(STORE); }catch(e){} location.reload(); });
 })();
 
