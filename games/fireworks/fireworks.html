@@ -148,6 +148,8 @@ p{margin:0}
 .pop ul{list-style:none;margin:0;padding:0;font-weight:900;font-size:17px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%}
 .pop li{width:calc(50% - 5px);display:grid;gap:2px;justify-items:center;align-content:start}
 .pop ul.n3 li{width:calc(33.3% - 7px)}
+.pop>div:has(.many){width:min(940px,100%);max-height:100%;overflow:auto;padding:12px 18px}
+.pop ul.many{gap:6px 10px;font-size:15px;line-height:1.3}.pop ul.many li{width:calc(25% - 8px)}.pop ul.many .art>svg{background:#0B1030}.pop ul.many .art{height:clamp(56px,13vh,112px)}
 .pop .art{display:flex;justify-content:center;align-items:center;width:100%;height:clamp(96px,22vh,180px);border-radius:12px;overflow:hidden}
 .pop .art>svg,.pop .art>span{display:block;width:100%;height:100%}
 .pop .art>span>svg{width:100%;height:100%}
@@ -338,10 +340,12 @@ function save(){ if (DEMO) return; try{ localStorage.setItem(STORE, JSON.stringi
 const RACE = read('syups.race.v1');   /* 只讀不寫：運動會解鎖的選手、造型帶過來 */
 const isLit = i => !!P.done[ROUTE[i].id];
 const isOpen = i => DEMO || i === 0 || isLit(i - 1) || isLit(i);
-const hasCos = (i, c) => DEMO || !c || !!(P.done[ROUTE[i].id] || {})[c + 1];
+const hasCos = (i, c) => DEMO || !c || med(i, String(c + 1)) >= 0;
 const allLit = () => ROUTE.every((x, i) => isLit(i));
-/* 某站某類別拿到的最好獎牌：-1 沒有、0 銅、1 銀、2 金。舊紀錄有過關就算銅牌 */
-function med(i, n){ if (DEMO) return 2; const id = ROUTE[i].id, v = (P.m[id] || {})[n]; return v != null ? v : (P.done[id] || {})[n] ? 0 : -1; }
+/* 某站某類別拿到的最好獎牌：-1 沒有、0 銅、1 銀、2 金。舊紀錄有過關就算銅牌。
+   字多的會了，字少的也算會（老師 2026-12-31）：3 個字銀牌＝2 個字、1 個字也是銀牌；單字另外算。只在這裡推算，不寫進紀錄 */
+function med(i, n){ if (DEMO) return 2; const id = ROUTE[i].id, m = P.m[id] || {}, d = P.done[id] || {};
+  return Math.max(...(n === 'w' ? ['w'] : CATS.filter(c => c !== 'w' && c >= n)).map(c => m[c] != null ? m[c] : d[c] ? 0 : -1)); }
 const sv = (i, n) => med(i, n) >= 1;
 /* 獎勵表。[銅, 銀, 金] */
 function reward(i, n, k){
@@ -428,6 +432,7 @@ function renderMenu(){
   document.body.classList.toggle('all', allLit());
   $('#tabs').innerHTML = CATS.map(c => `<button type="button" class="btn${n === c ? ' primary' : ''}" data-len="${c}" aria-pressed="${n === c}">${CAT_NAME[c]}<span role="img" aria-label="${['銅', '銀', '金'][med(cur, c)] || '還沒有獎'}牌">${[0, 1, 2].map(k => dot(med(cur, c) >= k ? k : -1)).join('')}</span></button>`).join('');
   if (n === 'w') $('#tabs').insertAdjacentHTML('beforeend', '<span class="sep" style="align-self:center" aria-hidden="true"></span>' + Object.keys(WORDS).map(g => `<button type="button" class="btn${P.grade === g ? ' primary' : ''}" data-grade="${g}" aria-pressed="${P.grade === g}">${GRADE_NAME[g]}</button>`).join(''));
+  else $('#tabs').insertAdjacentHTML('beforeend', '<b style="align-self:center">4 個字拿到的獎牌，1、2、3 個字也一起拿到！</b>');
   $('#roomBtn').innerHTML = '煙火師傅休息區' + (unlocks().some(k => !P.seen.includes(k)) ? '<span class="new-tag">新！</span>' : '');
   const bursts = (sv(cur, '1') ? burst(190, 210, 75, '#F472B6', 'heart') : on ? fw(190, 210, 80, cur % 6, '', med(cur, '1')) : '') + (sv(cur, '2') ? goldShape(s, 1085, 310) : '');
   const card = $('#card');
@@ -646,16 +651,18 @@ function focusTin(){ if (screen === 'game') tin.focus({preventScroll:true}); }
 function finish(){
   const r = R, ms = elapsed(), i = r.i, s = ROUTE[i], n = r.len, letters = r.qs.join('').length;
   r.done = true; r.locked = true; cancelAnimationFrame(raf); $('#watch').textContent = fmt(ms); drawQ();
-  const first = !isLit(i), prev = med(i, n), wasAll = allLit(), grade = P.grade;
+  const first = !isLit(i), was = CATS.map(c => med(i, c)), prev = med(i, n), wasAll = allLit(), grade = P.grade;
   let k = 0;   /* 用畫面上看到的秒數判定：顯示 12.0 秒，就算在 12 秒內 */
   [1, 2].forEach(j => { if (+fmt(ms) <= medalSec(letters, n, j, grade)) k = j; });
+  const key = `${KEYS}|${s.id}|${n}${n === 'w' && grade === '4' ? '4' : ''}`, old = P.runs[key];   /* 四年級單字不同，時間分開比 */
   const d = P.done[s.id] || {}; d[n] = 1; P.done[s.id] = d;
   const m = P.m[s.id] || {}; m[n] = Math.max(k, prev); P.m[s.id] = m;
-  const news = []; for (let j = prev + 1; j <= k; j++){ const name = reward(i, n, j); if (name) news.push({k:j, name}); }
-  if (first && n !== '1') news.unshift({k:0, cat:'1', name:`新夥伴「${NEW[s.pal].name}」`});
-  const key = `${KEYS}|${s.id}|${n}${n === 'w' && grade === '4' ? '4' : ''}`, old = P.runs[key];   /* 四年級單字不同，時間分開比 */
+  const news = []; CATS.forEach((c, x) => { for (let j = was[x] + 1; j <= med(i, c); j++) news.push({k:j, cat:c, name:reward(i, c, j)}); });   /* 一起拿到的也列出來 */
+  if (first && n === 'w') news.unshift({k:0, cat:'1', name:`新夥伴「${NEW[s.pal].name}」`});
   P.runs[key] = {last:Math.round(ms), best:old ? Math.min(old.best, Math.round(ms)) : Math.round(ms)};
   P.day = {d:today(), n:played() + 1};
+  /* 這一場剛拿到的獎牌，壓軸和回放馬上用新的煙火（老師 2026-12-31：要看得到金牌） */
+  r.medal = med(i, n); r.f = CATS.filter(c => sv(i, c)).join('');
   /* 回放：只記做法，每站留最近 3 場 */
   const list = Array.isArray(P.shows[s.id]) ? P.shows[s.id] : [];
   list.unshift({n, m:r.medal, f:r.f, p:r.who, c:r.cos, k:r.look, s:Math.round(ms / 100) / 10, q:r.log});
@@ -696,7 +703,7 @@ function itemArt(i, n, k){
 }
 function popup(o){
   const p = $('#pop');
-  p.innerHTML = `<div><button type="button" class="btn x" aria-label="關閉">×</button><h2>恭喜解鎖！</h2><ul class="n${o.news.length}">${o.news.map(x => `<li><span class="art">${itemArt(o.i, x.cat || o.n, x.k)}</span><span>${medalIcon(x.k, 24)} ${x.name}</span></li>`).join('')}</ul></div>`;
+  p.innerHTML = `<div><button type="button" class="btn x" aria-label="關閉">×</button><h2>恭喜解鎖！</h2><ul class="n${o.news.length}${o.news.length > 4 ? ' many' : ''}">${o.news.map(x => `<li><span class="art">${itemArt(o.i, x.cat || o.n, x.k)}</span><span>${medalIcon(x.k, 24)} ${x.name}</span></li>`).join('')}</ul></div>`;
   p.hidden = false; popAt = performance.now();
   for (let j = 0; j < 60; j++){ const c = document.createElement('i'); c.className = 'conf';
     c.style.cssText = `left:${Math.random() * 100}vw;background:${COLORS[j % 6]};animation-delay:${Math.random() * .8}s`; document.body.appendChild(c); setTimeout(() => c.remove(), 3600); }
@@ -713,15 +720,15 @@ function result(o){
   const faster = o.old && Math.round(o.ms / 100) < Math.round(o.old.last / 100) ? `　比上次快 ${((Math.round(o.old.last / 100) - Math.round(o.ms / 100)) / 10).toFixed(1)} 秒！` : '';
   let tip = '這一類的金牌拿到了！';
   if (got < 2){ const nk = got + 1, name = reward(o.i, o.n, nk), over = Math.max(.1, fmt(o.ms) - medalSec(o.letters, o.n, nk, o.grade));
-    tip = `再快 ${over.toFixed(1)} 秒拿${['銅', '銀', '金'][nk]}牌${name ? `，可以拿到${name}` : ''}！`; }
+    tip = `再快 ${over.toFixed(1)} 秒，拿${['銅', '銀', '金'][nk]}牌${name ? `，可以拿到${name}` : ''}！`; }
   $('#res').innerHTML = `${o.world ? year() : ''}<h1>${o.world ? '9 站全部點亮了！' : o.first ? city + '點亮了！' : city + '，放完了！'}</h1>
     <div class="new">${figure(myPick())}</div>
     <div class="big">${CAT_NAME[o.n]}　這次 <span class="k">${fmt(o.ms)}</span> 秒${faster}</div>
     <div class="medals">${[0, 1, 2].map(j => `<div class="${o.k >= j ? '' : 'no'}">${medalIcon(j, 52)}${['銅', '銀', '金'][j]} ${j ? medalSec(o.letters, o.n, j, o.grade) + ' 秒' : '打完就給'}</div>`).join('')}</div>
     <p class="note">${tip}</p>${o.zh ? `<div class="words">${o.qs.map((w, j) => `<span>${w}　${o.zh[j]}</span>`).join('')}</div>` : ''}${DEMO ? '<p class="note">老師示範：成績沒有保存</p>' : ''}
-    <div class="btns">${nextI >= 0 ? '<button type="button" class="btn primary" data-go="next">到下一個地點 ▶</button>' : ''}<button type="button" class="btn" data-go="again">再挑戰一次</button><button type="button" class="btn" data-go="menu">回到主選單</button></div>`;
+    <div class="btns">${nextI >= 0 ? '<button type="button" class="btn primary" data-go="next">到下一個地點 ▶</button>' : ''}<button type="button" class="btn" data-go="again">再挑戰一次</button><button type="button" class="btn" data-go="rep">▶ 看這場回放</button><button type="button" class="btn" data-go="menu">回到主選單</button></div>`;
   $('#res').onclick = e => { const b = e.target.closest('button'); if (!b || MashGuard.busy) return;
-    const g = b.dataset.go; if (g === 'again') return start(o.i); R = null; cur = g === 'next' ? nextI : o.i; talkN = 0; todayTalk = ''; show('menu'); };
+    const g = b.dataset.go; if (g === 'again') return start(o.i); R = null; if (g === 'rep'){ repOpen(o.i); return repPlay(0); } cur = g === 'next' ? nextI : o.i; talkN = 0; todayTalk = ''; show('menu'); };
   if (o.news.length) popup(o);
 }
 
