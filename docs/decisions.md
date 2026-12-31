@@ -1177,3 +1177,11 @@
 ## 2026-12-31 咕嚕小隊：救過的島再玩，最後也打一句（老師同意上線）
 - 為什麼：原本救回夥伴後，再玩就只有單字，句子練習太少。
 - 做法：每座島的 3 句輪流出現，不計時、不影響獎牌；中途離開，單字成績照樣保留。紀錄格式沒有改。
+
+## 2026-12-31 三年級單字改用習作出現過的字（等老師看清單）
+- 為什麼：老師說習作的字是孩子確定學過的。原本 51 個字來自課本單字表，有 27 個在習作 Unit 1～4、複習 1～2 找不到。
+- 咕嚕小隊共 50 個字：浪花島＝動物、彩虹島＝顏色、蠟筆島＝學校、積木島＝玩具和朋友、果醬島＝蔬果。課本用複數教的動物、照習作寫複數（cats、dogs）。
+- 煙火大會三年級：同一份清單中 6 個字母以內的 41 個字；四年級不變。每站的 10 題會換。
+- 拿掉：peach cookie bag puzzle big small long short new old father mother sister head eyes ears nose mouth neck hands legs feet read swim drive cook wink。
+- 沒收：teddy bear、pencil case（兩個詞）、whiteboard、blackboard（太長）、igloo、umbrella、fruit、grapes、hair（只在發音或閱讀出現）。
+- 習作是掃描檔，文字用機器辨識，沒有逐頁看圖核對。
