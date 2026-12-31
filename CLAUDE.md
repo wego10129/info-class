@@ -52,6 +52,7 @@ info-class/
   - punct-setup.html：標點符號 → 學生頁 games/ninja/punctuation.html
   - words-setup.html：重要語詞訓練 → 學生頁 games/words/words.html
   - zhuyin-setup.html：注音打字 → 學生頁 games/ninja/zhuyin.html（關卡預設全部不開，老師一定要勾）；zhuyin-keytest.html：老師在教室測注音鍵用
+  - hanzi-wordtest.html：雙字詞驗詞工具，老師在教室用微軟注音驗哪些詞免選字（給之後的「國字打字起步」）
   - levels.html：關卡安排（英文、標點、按鍵、注音共用），設定學生網址的 lv 參數
 - games/ 學生遊戲頁
   - ninja/：typing-ninja.html（英文打字練習）、punctuation.html（標點符號大挑戰）、keyboard-hero.html（重要按鍵練習）、zhuyin.html（注音打字）。四檔只差第 2、6 行，改一檔要同步其他三檔。注音專用的程式在 zhuyin.js（按鍵、出題、夥伴、彩蛋）和 zhuyin.css，四檔都會載入，但只有注音會用到
@@ -65,6 +66,7 @@ info-class/
 - data/ 資料檔
   - levels-data.js：關卡清單（window.LEVELS），教師設定頁與 levels.html 共用。裡面的 `setup` 路徑是從 teacher/ 看的
   - zhuyin-data.js：注音題庫（window.ZHUYIN，不標聲調 383 個、標聲調 1229 個，越前面越常用），zhuyin.js 用
+  - hanzi-data.js：國字打字起步的雙字詞（window.HANZI，依 0-1～0-6 分週；目前是候選，教室驗過才給學生用）
   - words-data.js：重要語詞題庫（window.WBANK），words-setup.html 與 words.html 共用
   - gulu-data.js：咕嚕小隊的單字與句子（window.GULU）。**換句子只改這個檔**
 - tools/ 開發用工具（老師 2026-12-08 同意建立）：record-previews.js 讓電腦自己玩、錄成 assets/previews/*.mp4（關卡選單的「看玩法」影片）。遊戲畫面改版後執行 `node tools/record-previews.js` 重錄

@@ -150,6 +150,48 @@ const SETS = ['ㄐㄑㄒㄧㄨㄩ', 'ㄐㄑㄒㄧㄨㄩㄍㄎㄏㄚㄛㄜㄝˊˇ
     })).forEach(function (m) { L.fail(m); });
     await pg.close();
   }));
+  // 影丸小隊：只在注音忍者出現、依課次加入、飛鏢和刀光、桃櫻打完名字才算加入、舊紀錄照用
+  {
+    const all = 'ㄧㄨㄩㄐㄑㄒㄅㄆㄇㄈㄚㄛㄉㄊㄋㄌㄜㄝㄍㄎㄏㄞㄟㄠㄡㄓㄔㄕㄖㄗㄘㄙㄢㄣㄤㄥㄦˊˇˋ˙';
+    const want = [['ㄐㄑㄒㄧㄨㄩ', 'shadow'], [all.slice(0, 18), 'shadow,red,flash'], [all, 'shadow,red,flash,wind,leaf,moon']];
+    for (const x of want) for (const lv of ['l1,l2,w,m,n', 'l1,l2,w,m']) {
+      const pg = await b.newPage({viewport: {width: 1280, height: 600}}); await pg.route(/^https?:/, function (r) { r.abort(); });
+      pg.on('pageerror', function (e) { if (!/aborted a request/.test(e.message)) L.fail('影丸小隊 程式錯誤：' + e.message); });
+      await pg.addInitScript(function () { localStorage.setItem('zhuyintype1_mates', JSON.stringify({got: ['shadow'], pick: 'shadow', eggs: 1})); });   // 2026-12-28 的舊紀錄
+      await pg.goto(page('games/ninja/zhuyin.html', 'lv=' + lv + '&keys=' + encodeURIComponent(x[0])));
+      (await pg.evaluate(async function (a) {
+        const out = [], hasN = / n$|,n$/.test(a.lv), names = ZYX.NINJAS.map(o => o.name), $id = i => document.getElementById(i), sleep = ms => new Promise(r => setTimeout(r, ms));
+        $id('signWrap').hidden = true; loadSet('cus'); P.unlock = true; renderHome();
+        const ids = md => ZYX.mine(md).map(o => o.id).join();
+        if (ids('n') !== a.want) return ['這幾課的忍者應該是 ' + a.want + '，現在是 ' + ids('n')];
+        const see = t => names.filter(n => t.includes(n)).join('、');
+        if (see($id('entries').textContent)) out.push('首頁出現忍者：' + see($id('entries').textContent));
+        if (ZYX.mates().eggs !== 0) out.push('舊紀錄的影丸還佔著彩蛋名額');
+        const before = ids('m'); if (/shadow|red|flash|wind|leaf|moon|sakura/.test(before)) out.push('流星雨的夥伴混進忍者：' + before);
+        stopAll(); if (ids('m').includes(',')) { ZYX.ready('novice', 'm'); if (see($id('mateWrap').textContent)) out.push('流星雨的選角出現忍者'); $id('mateWrap').querySelector('.x').click(); }
+        if (!hasN) return out;
+        ZYX.mates().nEgg = 1; ZYX.ready('novice', 'n');   // 人最多的時候，選角視窗要放得下
+        const c = document.querySelector('.mate-card'), g = $id('mateGo').getBoundingClientRect();
+        if (c.scrollHeight > c.clientHeight + 1 || g.bottom > innerHeight) out.push('選忍者的視窗要捲動才看得完（' + ZYX.mine('n').length + ' 位）');
+        c.querySelector('.x').click(); ZYX.mates().nEgg = 0;
+        for (const o of ZYX.mine('n')) {
+          stopAll(); ZYX.mates().nPick = o.id; ZYX.skipMate(); startNinja('novice', 'n'); clearInterval(cdTimer); $id('nCover').hidden = true; N.locked = false;
+          if (N.mate.id !== o.id) out.push('派了 ' + o.name + ' 卻不是牠上場');
+          spawn(); const e = N.es[0]; throwStar(e);
+          if (!document.querySelector('#nStage .n-star svg')) out.push(o.name + ' 沒有自己的飛鏢');
+          defeat(e); if (!document.querySelector('.zy-slash')) out.push(o.name + ' 打倒敵人沒有刀光');
+        }
+        const n = N; ZYX.eggShow(n, () => {}); if (ZYX.egg.o.id !== 'sakura') out.push('忍者關遇到的不是桃櫻'); ZYX.stop();
+        if (ZYX.mates().nEgg) out.push('桃櫻的名字沒打完就算加入了');
+        ZYX.eggShow(n, () => {}); const code = k => Object.keys(ZYX.CODE).find(q => ZYX.CODE[q] === k);
+        for (let i = 0; i < 12 && ZYX.eggNext(); i++) { const q = code(ZYX.eggNext()); document.body.dispatchEvent(new KeyboardEvent('keydown', {code: q, key: q, bubbles: true, cancelable: true})); await sleep(35); }
+        if (ZYX.mates().nEgg !== 1 || !ids('n').endsWith('sakura')) out.push('打完桃櫻的名字卻沒有加入');
+        if (ZYX.mates().eggs) out.push('桃櫻用掉了一般彩蛋的名額');
+        ZYX.stop(); stopAll(); return out;
+      }, {want: x[1], lv: lv})).forEach(function (m) { L.fail('影丸小隊（' + lv + '）：' + m); });
+      await pg.close();
+    }
+  }
   // 彩蛋、「再試一次」畫面按很多錯的鍵：不能跳出「不可以亂敲鍵盤」；真的在打敵人時亂敲還是要擋
   await Promise.all(['egg', 'retry', 'play'].map(async function (when) {
     const pg = await b.newPage(); await pg.route(/^https?:/, function (r) { r.abort(); });
